@@ -120,6 +120,10 @@
   `[[nodiscard]] ErrorCode`；`FileWriter` 构造函数不再抛异常，初始化失败由
   `open()` / `get_last_error()` 返回（UTILS-010/011）。
 
+- `script/cmake_tools.sh`：Windows 上不带 `-s` 时的默认 preset 由 `msvc_x64_debug` 改为
+  `win_clang_cl_debug`；`--help` 的 preset 列表同步为全部 12 个 Windows preset，补上此前漏列的
+  `win_clang_mingw_*` / `win_clang_cl_*`。
+
 ### 修复
 
 - 支持被 `FetchContent` / `add_subdirectory` 嵌入：路径改用 `PROJECT_SOURCE_DIR`，

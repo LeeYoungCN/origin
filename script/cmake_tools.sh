@@ -91,10 +91,12 @@ function print_help() {
     echo "                                       List all clean type: --clean=list"
     echo ""
     echo "    -s, --preset[=<preset-name>]       CMake configure preset."
-    echo "                                       Windows: msvc_x64_debug(default),      msvc_x64_release,"
-    echo "                                                msvc_x86_debug,               msvc_x86_release,"
-    echo "                                                win_mingw_debug,              win_mingw_release," 
-    echo "                                                win_clang_msvc_debug,         win_clang_msvc_release,"
+    echo "                                       Windows: win_clang_cl_debug(default),  win_clang_cl_release,"
+    echo "                                                msvc_x64_debug,                msvc_x64_release,"
+    echo "                                                msvc_x86_debug,                msvc_x86_release,"
+    echo "                                                win_mingw_debug,               win_mingw_release,"
+    echo "                                                win_clang_msvc_debug,          win_clang_msvc_release,"
+    echo "                                                win_clang_mingw_debug,         win_clang_mingw_release,"
     echo "                                       Linux:   linux_clang_debug(default),   linux_clang_release"
     echo "                                                linux_gnu_debug,              linux_gnu_release"
     echo "                                       Darwin:  darwin_clang_debug(default),  darwin_clang_release"
@@ -210,7 +212,7 @@ function list_cmake_configure_param() {
 function init_cmake_preset() {
     case ${OS} in
     Windows)
-        cmake_preset="msvc_x64_debug"
+        cmake_preset="win_clang_cl_debug"
         preset_array=("msvc_x64_debug" "msvc_x64_release" "msvc_x86_debug" "msvc_x86_release" "win_mingw_debug" "win_mingw_release" "win_clang_msvc_debug" "win_clang_msvc_release" "win_clang_mingw_debug" "win_clang_mingw_release" "win_clang_cl_debug" "win_clang_cl_release")
         ;;
     Linux)

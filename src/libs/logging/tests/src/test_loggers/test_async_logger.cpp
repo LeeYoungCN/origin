@@ -38,21 +38,28 @@ protected:
 protected:
     void wait_flush_complete(uint32_t expectedCount) const;
     void wait_log_complete(uint32_t expectedCount) const;
-    void init_logger(const testing::TestInfo* test_info);
+    void init_logger(const testing::TestInfo* test_info,
+                     uint32_t capacity = 1024,
+                     uint32_t threadCnt = 1);
 
     std::shared_ptr<Logger> _logger;
     std::shared_ptr<LogContentBufferSink> _sink = std::make_shared<LogContentBufferSink>(2048);
-    // 固定用默认池（单 worker）：多消费者下 flush() 不保证此前日志已落地（LOGGING-015，与
-    // spdlog thread_pool 的固有性质一致），而这里的用例依赖 flush 的顺序保证。
+    // 默认单消费者池：单 worker 严格 FIFO，flush 在顺序上确定，flush 类用例可直接断言。
+    // 多消费者时 flush 只保证日志最终会被处理，不保证返回即落地（LOGGING-015，与
+    // spdlog thread_pool 同源的已知行为）；需要覆盖该路径时显式传 threadCnt。
     std::shared_ptr<TaskPool> _taskPool = create_task_pool();
     const uint32_t _interval = 1;
     const uint32_t _maxWaitTimeMs = 5000;
 };
 
-void TestAsyncLogger::init_logger(const testing::TestInfo* test_info)
+void TestAsyncLogger::init_logger(const testing::TestInfo* test_info,
+                                  uint32_t capacity,
+                                  uint32_t threadCnt)
 {
+    _taskPool = create_task_pool(capacity, threadCnt);
     const std::string name = get_logger_name(test_info);
     _logger = std::make_shared<AsyncLogger>(name, _sink, _taskPool);
+    _logger->set_level(LogLevel::TRACE);
 }
 
 void TestAsyncLogger::wait_log_complete(uint32_t expectedCount) const
@@ -169,7 +176,6 @@ TEST_F(TestAsyncLogger, create_failed_when_task_pool_nullptr)
 TEST_F(TestAsyncLogger, log_filter)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
 
     for (const auto filterLevel : LOG_LEVELS) {
         _sink->clear();
@@ -198,7 +204,7 @@ TEST_F(TestAsyncLogger, log_filter)
 TEST_F(TestAsyncLogger, log_flush)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
+
     constexpr uint32_t logCount = 100;
     for (uint32_t i = 0; i < logCount; ++i) {
         _logger->error(LOG_SRC_LOCAL, "{}", i);
@@ -213,8 +219,6 @@ TEST_F(TestAsyncLogger, log_flush)
 TEST_F(TestAsyncLogger, log_flush_on)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
-    _logger->set_level(LogLevel::TRACE);
 
     for (const auto flushLevel : LOG_LEVELS) {
         // 设置刷新等级
@@ -244,10 +248,7 @@ TEST_F(TestAsyncLogger, log_flush_on)
 
 TEST_F(TestAsyncLogger, log_function)
 {
-    const std::string name = get_logger_name(test_info_);
-    _sink->set_level(LogLevel::TRACE);
-    _logger = std::make_shared<AsyncLogger>(name, _sink, _taskPool);
-    _logger->set_level(LogLevel::TRACE);
+    init_logger(test_info_);
     constexpr uint32_t logCount = 50;
     for (uint32_t i = 0; i < logCount; ++i) {
         // trace
@@ -282,8 +283,8 @@ TEST_F(TestAsyncLogger, log_function)
         _logger->fatal("{}", i);
         sleep_ms(1);
     }
-    _logger->flush();
-    wait_flush_complete(logCount * static_cast<uint32_t>(LOG_LEVELS.size() - 1) * 4);
+
+    wait_log_complete(logCount * static_cast<uint32_t>(LOG_LEVELS.size() - 1) * 4);
 }
 
 TEST_F(TestAsyncLogger, log_after_task_pool_destroyed_falls_back_sync)
@@ -294,6 +295,19 @@ TEST_F(TestAsyncLogger, log_after_task_pool_destroyed_falls_back_sync)
     _logger->log(LOG_SRC_LOCAL, LogLevel::INFO, "fallback");
 
     EXPECT_EQ(_sink->buffer().size(), 1);
+}
+
+TEST_F(TestAsyncLogger, log_reaches_sink_with_multi_worker)
+{
+    init_logger(test_info_, 1024, 3);
+    constexpr uint32_t logCount = 200;
+    for (uint32_t i = 0; i < logCount; ++i) {
+        _logger->error(LOG_SRC_LOCAL, "{}", i);
+    }
+
+    // 多消费者只保证日志最终会被处理，不保证 flush 的顺序语义（LOGGING-015），
+    // 这里只验证不丢日志。
+    wait_log_complete(logCount);
 }
 
 }  // namespace logging_test

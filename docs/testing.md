@@ -115,7 +115,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 - `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；同时校验 tag 与版本一致。
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
 - `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
-- `TestAsyncLogger` 使用默认单消费者池（`create_task_pool()`，1 个 worker）：多 worker 下 `flush()` 不保证此前日志已落地（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修），用例只覆盖单消费者下的顺序保证，见 [`docs/audit/2026-11-29-async-flush-race.md`](audit/2026-11-29-async-flush-race.md)。
+- `TestAsyncLogger` 默认用单消费者池（`init_logger` 的 `threadCnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`log_flush` / `log_flush_on` 依赖这一点；多 worker 下 `flush()` 不保证此前日志已落地（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修），`log_reaches_sink_with_multi_worker` 只覆盖多消费者下“不丢日志”。详见 [`docs/audit/2026-11-29-async-flush-race.md`](audit/2026-11-29-async-flush-race.md)。
 - MSVC ASan 与 googletest：MSVC STL 会给 `std::string` / `vector` / `optional` 的 ASan 注解打 `detect_mismatch` 标记，预编译的 `gtest.lib` 是 0、带 `/fsanitize=address` 的测试对象是 1，混链直接 `LNK1319`。因此 `ORIGIN_ENABLE_ASAN=ON` 且编译器为 MSVC 时，`src/CMakeLists.txt` 跳过预编译包，改由 `cmake/fetch_gtest.cmake` 源码构建并为 `gtest` 补同样的 ASan 选项；Linux/macOS 没有这套机制，仍用预编译包。
 
 CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x64 Debug 与 MinGW Debug 各一次。

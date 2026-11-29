@@ -61,7 +61,7 @@ Origin 的 `TaskPool` 设计源自 spdlog 的 `details::thread_pool`，两者机
 | 执行点 | worker 循环里 `case async_msg_type::flush: worker_ptr->backend_flush_();` | worker 里对 `TaskType::FLUSH` 调 `backend_flush()` |
 | 是否有屏障 | 没有；`post_flush()` 入队即返回，`logger->flush()` 是异步的 | 同样没有 |
 | 顺序来源 | 队列 FIFO + 每个消费者一次只取一条 | 同样 |
-| 消费者数 | 构造参数 `threads_n`（1~1000，无默认值）；`init_thread_pool(q_size, thread_count)` 也要求显式传，只有异步工厂在自建全局池时用 1 个（`async.h` 中 `make_shared<thread_pool>(default_async_q_size, 1U)`） | 构造参数 `threadCnt`（1~64，默认 1）；本仓库测试此前固定用 3 个，现固定用 1 个 |
+| 消费者数 | 构造参数 `threads_n`（1~1000，无默认值）；`init_thread_pool(q_size, thread_count)` 也要求显式传，只有异步工厂在自建全局池时用 1 个（`async.h` 中 `make_shared<thread_pool>(default_async_q_size, 1U)`） | 构造参数 `threadCnt`（1~64，默认 1）；测试经 `init_logger(..., threadCnt)` 显式建池，flush 类用例用 1 个 worker，另有一条 3 个 worker 的到达性用例 |
 
 - spdlog 侧证据：`post_flush()` 实现见
   [thread_pool-inl.h](https://github.com/gabime/spdlog/blob/v1.x/include/spdlog/details/thread_pool-inl.h)，
@@ -84,7 +84,9 @@ Origin 的 `TaskPool` 设计源自 spdlog 的 `details::thread_pool`，两者机
   - 理由：`TaskPool` 是从 spdlog 的 `details::thread_pool` 移植的，上游同样没有同步 flush API，“flush 之后能看到全部此前日志”在两边都只靠单消费者隐式成立。只在 Origin 侧加屏障会让行为与上游分叉，后续同步实现时容易出错。
   - 代价：显式配置多 worker（`create_task_pool(capacity, threadCnt > 1)`）时，`flush()` 后仍可能丢尾部日志；需要强保证时用默认的单 worker，或在业务侧自行等待。
 - 已执行的替代动作：只改用例，不改变库语义，也不让用例继续声称覆盖多消费者顺序：
-  - `src/libs/logging/tests/src/test_loggers/test_async_logger.cpp` 的 fixture 从 `create_task_pool(1024, 3)` 改为 `create_task_pool()`（默认 1 个 worker），并在成员声明处注明原因；
+  - `src/libs/logging/tests/src/test_loggers/test_async_logger.cpp` 的 fixture 成员默认 `create_task_pool()`（单 worker），`init_logger` 增加 `capacity` / `threadCnt` 参数（默认 `1024` / `1`），按用例需要覆盖池；
+  - `log_flush` / `log_flush_on` 走单消费者池，`wait_flush_complete` 只轮询、不在测试侧手动 `flush` sink，保留对 `logger->flush()` 顺序语义的验证；
+  - `log_reaches_sink_with_multi_worker`（`threadCnt = 3`）只断言日志最终全部到达，不碰 flush 顺序；`log_function` 改为等待日志到达，不再借 flush 判断；
   - 多 worker 的风险由 `docs/guide/logging.md` 的“退出前”一行和本报告记录。
 - 若将来恢复多 worker 覆盖：先按上面“修复建议”加序号/在途计数屏障，再单独补一条针对 `flush()` 顺序的回归用例，然后把用例改回多 worker。
 
@@ -96,11 +98,14 @@ TestAsyncLogger.log_function: FAILED (5414 ms), disk 1198 / buffer 2 / expected 
 本地未复现（未启用 ASan，未运行）
 
 2026-11-29 决策后（未构建、未测试）
-test_async_logger.cpp fixture: create_task_pool(1024, 3) -> create_task_pool()（1 worker）
+test_async_logger.cpp: init_logger 增加 capacity/threadCnt（默认 1024/1），用例显式建池
+log_flush / log_flush_on: 单消费者池，wait_flush_complete 不再手动 flush sink
+log_reaches_sink_with_multi_worker: threadCnt=3，只验证日志全部到达
 库代码未改动
 ```
 
 ## 后续
 
-- 2026-11-29：按“设计决策”把 `LOGGING-015` 置为 `wontfix`；只改了测试 fixture（默认单消费者池），库代码未动。
+- 2026-11-29：按“设计决策”把 `LOGGING-015` 置为 `wontfix`；只改了测试（`init_logger` 参数化、flush 类用例固定单消费者、补一条多消费者到达性用例），库代码未动。
+- 2026-11-29：用例复核后收紧——去掉 `wait_flush_complete` 里的 `_sink->flush()`（否则 `log_flush` 测不到 logger flush）、`create_failed_when_*` 用例改为传入真实池、修正 fixture 注释与 `capcity` 笔误。
 - 若将来改变决策（重新评估屏障方案），在本报告追加“后续”说明并把状态从 `wontfix` 改回 `open`/`partial`；修复后置 `fixed` 并补 `fixed_in` 与验证命令结果。

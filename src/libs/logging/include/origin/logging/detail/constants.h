@@ -16,6 +16,12 @@
 #define ROTATING_FILE_SINK_MIN_INDEX             (1)                 // 日志文件索引号 [1, 20000]
 #define ROTATING_FILE_SINK_MAX_INDEX             (20000)             // 日志文件索引号 [1, 20000]
 
+#define TASK_POOL_DEFAULT_CAPACITY        (8192u)      // 默认槽位数（x64 下约 1.2MB）
+#define TASK_POOL_DEFAULT_THREAD_CNT      (1u)         // 默认 worker 数；单消费者按 FIFO
+#define TASK_POOL_MAX_CAPACITY            (1u << 18)   // 槽位上限；乘积受下条预算约束
+#define TASK_POOL_MAX_THREAD_CNT          (64u)        // worker 数上限
+#define TASK_POOL_MAX_QUEUE_MEMORY_BUDGET (96u << 20)  // 槽位内存预算 96MiB（上限约 37MB）
+
 #define LOG_LEVEL_FULL_NAME_TRACE "TRACE"
 #define LOG_LEVEL_FULL_NAME_DEBUG "DEBUG"
 #define LOG_LEVEL_FULL_NAME_INFO  "INFO"

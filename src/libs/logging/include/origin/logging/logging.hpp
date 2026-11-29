@@ -62,6 +62,13 @@ std::unique_ptr<Formatter> create_formatter(FormatterArgs&&... formatterArgs)
     return std::make_unique<FormatterType>(std::forward<FormatterArgs>(formatterArgs)...);
 }
 
+// 使用默认参数创建线程池：容量 TASK_POOL_DEFAULT_CAPACITY、工作线程数
+// TASK_POOL_DEFAULT_THREAD_CNT。
+LOGGING_API std::shared_ptr<TaskPool> create_task_pool();
+
+// 创建线程池。capacity 为队列槽位数，threadCnt 为工作线程数。
+// 参数为 0 抛 std::invalid_argument；超过 TASK_POOL_MAX_CAPACITY / TASK_POOL_MAX_THREAD_CNT
+// 抛 std::out_of_range。
 LOGGING_API std::shared_ptr<TaskPool> create_task_pool(uint32_t capacity, uint32_t threadCnt);
 
 #pragma region Root logger

@@ -94,6 +94,8 @@ LOGGING_API void origin_destroy_formatter(FormatterSt* formatter);
 
 #pragma region Task pool
 LOGGING_API TaskPoolSt* origin_create_task_pool(uint32_t capacity, uint32_t threadCnt);
+// 使用默认容量与工作线程数创建线程池；参数不合法或内存不足时返回 NULL。
+LOGGING_API TaskPoolSt* origin_create_task_pool_default();
 LOGGING_API void origin_destroy_task_pool(TaskPoolSt* taskPool);
 #pragma endregion
 

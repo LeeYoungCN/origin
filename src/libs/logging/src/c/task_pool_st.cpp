@@ -4,6 +4,7 @@
 #include "origin/common/debug/debug_logger.h"
 
 #include "origin/logging/c/logging_c.h"
+#include "origin/logging/detail/constants.h"
 
 #include "c/internal/common_c.hpp"  // NOLINT(misc-include-cleaner): 这里定义了 C API 的桥接结构体
 #include "internal/task_pool.hpp"
@@ -18,6 +19,11 @@ TaskPoolSt* origin_create_task_pool(const uint32_t capacity, const uint32_t thre
     } catch (...) {
         return nullptr;
     }
+}
+
+TaskPoolSt* origin_create_task_pool_default()
+{
+    return origin_create_task_pool(TASK_POOL_DEFAULT_CAPACITY, TASK_POOL_DEFAULT_THREAD_CNT);
 }
 
 void origin_destroy_task_pool(TaskPoolSt* taskPool)

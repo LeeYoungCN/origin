@@ -2,8 +2,10 @@
 
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
+#include "origin/logging/detail/constants.h"
 #include "origin/logging/log_level.hpp"
 #include "origin/logging/log_source.hpp"
 #include "origin/logging/loggers/sync_logger.hpp"
@@ -190,6 +192,26 @@ TEST_F(TestLoggingApi, get_root_task_pool_failed_when_not_set)
 {
     auto taskPool = root_task_pool();
     EXPECT_EQ(nullptr, taskPool);
+}
+
+TEST_F(TestLoggingApi, create_task_pool_with_defaults)
+{
+    auto taskPool = create_task_pool();
+    ASSERT_NE(nullptr, taskPool);
+}
+
+TEST_F(TestLoggingApi, create_task_pool_rejects_invalid_args)
+{
+    EXPECT_THROW(static_cast<void>(create_task_pool(0, 1)), std::invalid_argument);
+    EXPECT_THROW(static_cast<void>(create_task_pool(1, 0)), std::invalid_argument);
+}
+
+TEST_F(TestLoggingApi, create_task_pool_rejects_out_of_range_args)
+{
+    EXPECT_THROW(static_cast<void>(create_task_pool(TASK_POOL_MAX_CAPACITY + 1u, 1)),
+                 std::out_of_range);
+    EXPECT_THROW(static_cast<void>(create_task_pool(1, TASK_POOL_MAX_THREAD_CNT + 1u)),
+                 std::out_of_range);
 }
 
 TEST_F(TestLoggingApi, log_all_writes_to_every_registered_logger)

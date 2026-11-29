@@ -20,6 +20,17 @@
 
 ## [2.0.0] - 未发布
 
+### 新增
+
+- `logging`：新增 `create_task_pool()` 无参重载与 C ABI `origin_create_task_pool_default()`，
+  默认容量 `TASK_POOL_DEFAULT_CAPACITY`（8192）、默认工作线程数
+  `TASK_POOL_DEFAULT_THREAD_CNT`（1）。`TaskPool` 补上上限校验：容量上限
+  `TASK_POOL_MAX_CAPACITY`（262144，按当前槽位约 37MB，受
+  `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET` 96MiB 约束）、线程数上限
+  `TASK_POOL_MAX_THREAD_CNT`（64），越界抛 `std::out_of_range`，C ABI 返回 `NULL`；
+  `capacity == 0` 的错误文本统一为 `Capacity must be greater than zero.`
+  （此前实际由 `BlockingQueue` 抢先抛出，`TaskPool` 里的分支不可达）。
+
 ### 变更
 
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留

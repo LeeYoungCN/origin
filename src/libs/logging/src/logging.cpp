@@ -11,6 +11,7 @@
 
 #include "origin/common/debug/debug_logger.h"
 
+#include "origin/logging/detail/constants.h"
 #include "origin/logging/formatters/formatter.hpp"
 #include "origin/logging/log_level.hpp"
 #include "origin/logging/log_source.hpp"
@@ -48,6 +49,11 @@ std::shared_ptr<Logger> create_async_logger(
     const std::weak_ptr<TaskPool>& pool)
 {
     return std::make_shared<AsyncLogger>(name, sinks, pool);
+}
+
+std::shared_ptr<TaskPool> create_task_pool()
+{
+    return create_task_pool(TASK_POOL_DEFAULT_CAPACITY, TASK_POOL_DEFAULT_THREAD_CNT);
 }
 
 std::shared_ptr<TaskPool> create_task_pool(const uint32_t capacity, const uint32_t threadCnt)

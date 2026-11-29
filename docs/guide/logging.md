@@ -230,8 +230,11 @@ set_root_logger(logger);
 同步 logger 在调用线程里直接写文件，高并发场景会阻塞业务线程。异步 logger 把写操作投递到线程池：
 
 ```cpp
-// 1. 创建并注册全局线程池（capacity 为队列容量，threadCnt 为工作线程数）
-auto pool = create_task_pool(8192, 2);
+// 1. 创建并注册全局线程池
+//    不带参数时使用默认值：容量 8192、1 个工作线程
+auto pool = create_task_pool();
+// 也可以显式指定：capacity 为队列槽位数，threadCnt 为工作线程数
+// auto pool = create_task_pool(8192, 2);
 set_root_task_pool(pool);
 
 // 2. 之后创建的 AsyncLogger 自动使用全局池
@@ -252,7 +255,7 @@ auto logger = create_async_logger("app", sink, pool);
 | 没有池 | `AsyncLogger` 构造抛 `std::runtime_error`（"requires a task pool to be registered in the registry"） |
 | 池失效 | 已持有的 `weak_ptr<TaskPool>` 过期后，`log` / `flush` 静默降级为同步执行，不会抛异常；不会补投递到旧队列 |
 | 池只能设一次 | `set_root_task_pool` 已存在时返回 `false`，不会覆盖 |
-| 参数校验 | `capacity` 或 `threadCnt` 为 0 时构造抛 `std::invalid_argument` |
+| 参数校验 | `capacity` / `threadCnt` 为 0 抛 `std::invalid_argument`；`capacity > 262144`（`TASK_POOL_MAX_CAPACITY`）或 `threadCnt > 64`（`TASK_POOL_MAX_THREAD_CNT`）抛 `std::out_of_range`。上限本身受槽位内存预算 `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET`（96MiB）约束，编译期 `static_assert` 校验。默认容量 8192、默认 1 个 worker |
 | 队列满 | 投递用 `enqueue_wait`，队列满会**阻塞调用线程**（背压）；不丢日志，但会拖慢业务线程 |
 | 生命周期 | `AsyncLogger` 内部持有 `weak_ptr<TaskPool>`，池必须比 logger 活得久 |
 | 退出前 | `flush_all()` 只是往队列投递 flush 任务，**不等待**；`shutdown()` 会排空队列并 join 工作线程，但**不主动 flush sink**。多 worker 下 FLUSH 任务可能越过先前的 LOG；`flush()` 返回不代表已落盘。`shutdown()` 之后不要再写日志（`log` / `flush` 不检查停止标志，可能静默入队或阻塞） |
@@ -401,6 +404,8 @@ origin_destroy_sink(sink);
 - C 版对象都要用 `origin_destroy_*` 释放；`LoggerSt`/`SinkSt` 内部都是 `shared_ptr`，logger 持有 sink 的引用，
   销毁顺序不敏感，但两个都要销毁，否则泄漏；
 - `origin_create_async_logger` 需要传入 `TaskPoolSt*`；用 `origin_create_async_logger_use_root_tp` 可以复用全局池；
+  线程池用 `origin_create_task_pool(capacity, threadCnt)` 创建，或用 `origin_create_task_pool_default()`
+  取默认参数（容量 8192、1 个工作线程）；
 - 版本查询不在 logging 的 C 接口里：用 `origin/common/c/version_c.h` 的 `origin_c_abi_version()` / `origin_version()` /
   `origin_version_commit()`，它们属于 Common，反映整个 Origin 的版本。
 - `origin_logger_name` 返回的是**借用指针**，生命周期随 logger，不要 free，也不要跨线程长期保存；

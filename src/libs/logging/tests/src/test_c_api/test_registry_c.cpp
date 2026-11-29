@@ -232,4 +232,11 @@ TEST_F(TestRegistryC, get_root_task_pool_failed_when_not_set)
     EXPECT_EQ(nullptr, origin_logging_root_task_pool());
 }
 
+TEST_F(TestRegistryC, create_task_pool_with_defaults)
+{
+    auto taskPool = origin_create_task_pool_default();
+    ASSERT_NE(nullptr, taskPool);
+    origin_destroy_task_pool(taskPool);
+}
+
 }  // namespace logging_test

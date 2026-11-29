@@ -116,6 +116,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
 - `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
 - 已知偶发：`TestAsyncLogger.log_function` 在 ASan 下可能因 `LOGGING-015`（`flush()` 不等待在途 LOG 任务）超时失败，重跑可能通过；属库缺陷而非 ASan 配置问题，见 [`docs/audit/2026-11-29-async-flush-race.md`](audit/2026-11-29-async-flush-race.md)。
+- MSVC ASan 与 googletest：MSVC STL 会给 `std::string` / `vector` / `optional` 的 ASan 注解打 `detect_mismatch` 标记，预编译的 `gtest.lib` 是 0、带 `/fsanitize=address` 的测试对象是 1，混链直接 `LNK1319`。因此 `ORIGIN_ENABLE_ASAN=ON` 且编译器为 MSVC 时，`src/CMakeLists.txt` 跳过预编译包，改由 `cmake/fetch_gtest.cmake` 源码构建并为 `gtest` 补同样的 ASan 选项；Linux/macOS 没有这套机制，仍用预编译包。
 
 CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x64 Debug 与 MinGW Debug 各一次。
 

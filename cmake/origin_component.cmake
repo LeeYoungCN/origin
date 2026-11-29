@@ -51,7 +51,15 @@ endfunction()
 function(origin_apply_link_options target)
     if (ORIGIN_ENABLE_ASAN)
         if (MSVC)
-            target_link_options(${target} PRIVATE /fsanitize=address /INCREMENTAL:NO)
+            if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+                # clang-cl 需要链接期带上 runtime；MSVC cl 不认识该选项，见下面的分支。
+                target_link_options(${target} PRIVATE /fsanitize=address /INCREMENTAL:NO)
+            else()
+                # 纯 cl：/fsanitize=address 只对编译期有效，传给 link.exe 会报 LNK4044；
+                # ASan 运行时由编译期对象里的指令配合 STL 的 stl_asan 自动引入。
+                # /INCREMENTAL:NO 仍要保留：增量链接与 ASan 不兼容。
+                target_link_options(${target} PRIVATE /INCREMENTAL:NO)
+            endif()
         elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
             target_link_options(${target} PRIVATE -fsanitize=address)
         endif()

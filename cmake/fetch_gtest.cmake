@@ -43,3 +43,15 @@ if (MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     endif()
   endforeach()
 endif()
+
+# MSVC 的 STL 会给 std::string / vector / optional 的 ASan 注解打 detect_mismatch 标记
+# （见 __msvc_sanitizer_annotate_container.hpp）：带 /fsanitize=address 的 TU 是 1，
+# 不带的 googletest 是 0，同一 exe 混链时 link.exe 直接报 LNK1319。
+# Origin 的测试目标都带 ASan，所以 gtest 必须用同样的开关编译。
+if (ORIGIN_ENABLE_ASAN AND MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  foreach(tgt gtest gtest_main gmock gmock_main)
+    if (TARGET ${tgt})
+      target_compile_options(${tgt} PRIVATE /fsanitize=address /Zi)
+    endif()
+  endforeach()
+endif()

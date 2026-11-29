@@ -21,6 +21,15 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-11-29 MSVC + ASan 混链未插桩的预编译 googletest 会 LNK1319
+
+- 现象：windows-msvc 的 ASan 流水线在链接 `test_Utils.exe` 时失败：`LNK2038: mismatch detected for 'annotate_string'/'annotate_vector'/'annotate_optional': value '0' doesn't match value '1'`，最后 `LNK1319: 3 mismatches detected`；同一链接行还有一条 `LNK4044: unrecognized option '/fsanitize=address'; ignored`。
+- 根因：MSVC STL 的 `__msvc_sanitizer_annotate_container.hpp` 用 `#pragma detect_mismatch` 给容器 ASan 注解打标记——带 `/fsanitize=address` 的 TU 注册 `annotate_*=1` 并 `#pragma comment(lib, "stl_asan")`，不带 ASan 的 TU 注册 `0`；同一 exe 的标记必须一致，所以未插桩的 `gtest.lib`（预编译包或 FetchContent 默认编译）与 ASan 测试对象冲突。Linux/macOS 没有这套机制，因此只在 windows-msvc 暴露。`LNK4044` 则是 CMake 把编译开关 `/fsanitize=address` 也加到了 link 选项里。
+- 修复/规避：ASan 打开时 `googletest` 必须用同样的开关编译——`src/CMakeLists.txt` 在 `ORIGIN_ENABLE_ASAN AND MSVC` 时跳过预编译包、强制 FetchContent 源码构建，`cmake/fetch_gtest.cmake` 对 `gtest` 目标补 `/fsanitize=address /Zi`；`cmake/origin_component.cmake` 的 MSVC 链接选项只保留 `/INCREMENTAL:NO`，不再传 `/fsanitize=address`（clang-cl 分支保留，因为 clang-cl 需要链接期 runtime）。
+- 验证：待本地 MSVC x64 Debug + `-DORIGIN_ENABLE_ASAN=ON` 重新 configure/build 确认 `test_Utils.exe` 链接通过（此前 CI 已复现）；未跑测试。
+- 适用范围：Windows + MSVC（cl.exe）+ `ORIGIN_ENABLE_ASAN=ON` + 使用预编译或默认编译的 googletest；clang-cl、MinGW、Linux/macOS 不触发；不涉及非 ASan 构建。
+- 关联：`.github/workflows/asan-validation.yml` 首次 windows-msvc 运行（提交 `5759b02` 之后），`docs/testing.md` §5。
+
 ### 2026-11-29 用 PowerShell 文本命令读写含中文的 UTF-8 文件会静默损坏内容
 
 - 现象：用 `Get-Content <file> -Raw` + 处理 + `Set-Content` 改写 `.github/workflows/*.yml`（含中文注释）后，`read` 计 201 行而 `Get-Content` 计 185 行；文件里出现“注释行和 `working-directory:` 被合成一行”的怪行，中文全变乱码，YAML 语义被改掉。

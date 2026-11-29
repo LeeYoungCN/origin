@@ -38,6 +38,12 @@
   CI 的 `third_party` 改为从 ThirdPartyBuild 的 GitHub Release 下载对应预设的包并解压到
   `third_party/<preset>/`；本地仍用目录联接指向其 `release/`。
 
+- 修复 MSVC + ASan 下测试链接失败（`LNK2038`/`LNK1319`，`annotate_string` /
+  `annotate_vector` / `annotate_optional`）：MSVC STL 会按是否带 `/fsanitize=address`
+  给容器 ASan 注解打 `detect_mismatch` 标记，预编译 `googletest` 与 ASan 测试对象标记不一致。
+  `ORIGIN_ENABLE_ASAN=ON` 且编译器为 MSVC 时改为源码构建 `googletest` 并补同样的 ASan 选项；
+  同时去掉传给 `link.exe` 的无效 `/fsanitize=address`（消除 `LNK4044`）。
+
 - 错误处理统一为长期方案：可失败接口返回 `ErrorCode`，错误文本用
   `get_utils_err_msg(code)` / `get_comm_err_msg(code)`；公共 thread-local API
   （`get_thread_last_err*`）及其内部实现已彻底移除，错误只随返回值传递。

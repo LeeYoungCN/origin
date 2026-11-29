@@ -714,7 +714,7 @@
       "impact": "flush() 只把 FLUSH 任务排到队尾，3 个 worker 并发出队时不保证先前的 LOG 任务已执行完；flush 先跑会用当时的 buffer 刷盘，尾部日志留在 buffer 且无后续 flush，导致丢日志。用户在 flush() 后立即退出进程会丢掉最后几条。",
       "recommendation": "给池内任务加递增序号/在途计数，FLUSH 执行前等待其中已入队的 LOG 全部完成；或把 flush 串行化并等待队列排空，同时与 shutdown() 的幂等逻辑配合避免死锁。",
       "verification": "待修复后验证：ASan/Debug 下 test_origin --gtest_filter=TestAsyncLogger.log_function 无丢尾；用例断言 disk.size()==1200 且 buffer 为空；MSVC x64 Debug、MinGW Debug ctest 3/3。",
-      "note": "2026-11-29 ASan 流水线 asan/linux-gcc 暴露：TestAsyncLogger.log_function 等待 5000 ms 后 disk 1198、buffer 2（expected 1200），说明最后 2 条日志在 flush 之后才写入。非插桩 Debug 靠时序窗口通常能过，ASan 插桩放大窗口后复现。详见 docs/audit/2026-11-29-async-flush-race.md。"
+      "note": "2026-11-29 ASan 流水线 asan/linux-gcc 暴露：TestAsyncLogger.log_function 等待 5000 ms 后 disk 1198、buffer 2（expected 1200），说明最后 2 条日志在 flush 之后才写入。非插桩 Debug 靠时序窗口通常能过，ASan 插桩放大窗口后复现。与 spdlog v1.x thread_pool 在多消费者下的行为同源（那边默认单 worker 把问题藏住了），见报告“参考：spdlog thread_pool 的 flush 语义”（docs/audit/2026-11-29-async-flush-race.md）。"
     },
     {
       "id": "COMMON-001",

@@ -3,9 +3,9 @@
 ## 元信息
 
 - 仓库：`origin`
-- 基线：`c37a364`；工作区：ASan 流水线改造未提交（`.github/workflows/asan-validation.yml`、`docs/status.md`、`docs/testing.md`、`.dsh/skills/origin-build-verify/SKILL.md`）
+- 基线：`c37a364`；ASan 流水线改造已提交为 `a1d02df`
 - 范围：`src/libs/logging`（`TaskPool`、`AsyncLoggerImpl`）及其测试 `test_async_logger.cpp`
-- 方法：CI 失败日志 + 源码阅读；未做本地复现
+- 方法：CI 失败日志 + 源码阅读，并与 spdlog v1.x 的 `thread_pool` 对照；未做本地复现
 - 限制：只在 `asan/linux-gcc` job 观察到一次失败；未在 MSVC/MinGW 本地跑过 ASan；未确认其他平台是否会稳定复现
 
 ## 结论摘要
@@ -50,6 +50,33 @@
   - 复现：ASan/Debug 下跑 `test_origin --gtest_filter=TestAsyncLogger.log_function`，或人为在 worker 处理 LOG 时插入延迟放大窗口；
   - 断言：用例结束时 `disk().size() == 1200` 且 `buffer().empty()`；
   - 回归：MSVC x64 Debug 与 MinGW Debug 全量 ctest 3/3，加 ASan 四平台。
+
+## 参考：spdlog `thread_pool` 的 flush 语义
+
+Origin 的 `TaskPool` 设计源自 spdlog 的 `details::thread_pool`，两者机制一致，差别只在消费者数量：
+
+| 环节 | spdlog v1.x | Origin |
+|---|---|---|
+| flush 入口 | `async_logger::flush_()` → `post_flush()` → `post_async_msg_(async_msg(worker_ptr, flush), policy)` | `AsyncLoggerImpl::flush_it()` → `pool->flush()` → `enqueue_wait(LogTask(FLUSH, ...))` |
+| 执行点 | worker 循环里 `case async_msg_type::flush: worker_ptr->backend_flush_();` | worker 里对 `TaskType::FLUSH` 调 `backend_flush()` |
+| 是否有屏障 | 没有；`post_flush()` 入队即返回，`logger->flush()` 是异步的 | 同样没有 |
+| 顺序来源 | 队列 FIFO + 每个消费者一次只取一条 | 同样 |
+| 消费者数 | 构造参数 `threads_n`（1~1000，无默认值）；`init_thread_pool(q_size, thread_count)` 也要求显式传，只有异步工厂在自建全局池时用 1 个（`async.h` 中 `make_shared<thread_pool>(default_async_q_size, 1U)`） | 固定 3 个 worker（`task_pool.cpp:87-109`） |
+
+- spdlog 侧证据：`post_flush()` 实现见
+  [thread_pool-inl.h](https://github.com/gabime/spdlog/blob/v1.x/include/spdlog/details/thread_pool-inl.h)，
+  `process_next_msg_()` 对 LOG / FLUSH 各自调用 `backend_sink_it_()` / `backend_flush_()`，
+  每次只 `q_.dequeue()` 一条。
+- 结论：**这套设计里的“flush 之后可见全部此前日志”是靠单消费者隐式成立的，代码里没有显式保证**。
+  spdlog 的异步工厂自建全局池时用 1 个 worker（`async.h`：`make_shared<thread_pool>(default_async_q_size, 1U)`），
+  所以顺序天然成立；但 `init_thread_pool(q_size, thread_count)` / `thread_pool` 构造都没有默认线程数，
+  显式传大于 1 时同样会出现“FLUSH 先于在途 LOG 执行、尾部日志留在用户态缓冲”的现象，与 `LOGGING-015` 完全同源。
+- 单互斥量不能救：sink 的锁只保证 `log()` 与 `flush()` 互斥，不保证先后，FLUSH 仍可能先拿到锁。
+- 唯一会“看起来正常”的场合是进程退出：`~thread_pool()` 向队尾投递 N 条 `terminate` 再 `join`，
+  FIFO + join 会把残余消息排空，所以“退出前 flush 一次”通常看不出问题；危险的是运行中 flush 后立刻
+  读文件或断言，这正是 `test_async_logger.cpp` 的写法。
+- 因此 `LOGGING-015` 不是照抄实现抄错，而是多消费者放大了设计的固有性质；上游同样没有提供同步 flush API，
+  需要的话也得自己在池里加序号/在途计数屏障。
 
 ## 设计决策
 

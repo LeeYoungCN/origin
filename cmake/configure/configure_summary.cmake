@@ -46,6 +46,7 @@ origin_summary_print(CMAKE_BINARY_DIR      "${CMAKE_BINARY_DIR}")
 origin_summary_print(CMAKE_INSTALL_PREFIX  "${CMAKE_INSTALL_PREFIX}")
 origin_summary_print(CPACK_PACKAGE_DIRECTORY "${CPACK_PACKAGE_DIRECTORY}")
 origin_summary_print(CMAKE_THIRD_PARTY_PATH "${CMAKE_THIRD_PARTY_PATH}")
+origin_summary_print(THIRD_PARTY_BUILD_VERSION "${THIRD_PARTY_BUILD_VERSION}")
 
 # 功能开关
 origin_summary_print(ORIGIN_BUILD_TESTS    "${ORIGIN_BUILD_TESTS}")

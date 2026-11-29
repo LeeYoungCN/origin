@@ -65,15 +65,30 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Prepare third_party from third_lib release
-      # 与本地开发一致：把 third_lib 仓库的 release/ 目录原样放到 third_party/。
+    - name: Prepare third_party from ThirdPartyBuild release
+      # 与本地开发一致：third_party/<preset>/ 就是 ThirdPartyBuild 发布的一个预编译包。
+      # 预编译产物已不进版本库，所以只能从 GitHub Release 下载（版本号与 tag 对应）。
       # CMake 默认 CMAKE_THIRD_PARTY_PATH=<源码树>/third_party，因此不需要额外的 -D 参数；
       # third_party 在 .gitignore 里，checkout 不会带出来，只能在这里拉。
       shell: bash
       run: |
         set -euo pipefail
-        git clone --depth 1 https://github.com/LeeYoungCN/third_lib.git "${RUNNER_TEMP}/third_lib"
-        mv "${RUNNER_TEMP}/third_lib/release" "${GITHUB_WORKSPACE}/third_party"
+        version="1.2.0"
+        preset="${{ matrix.preset }}"
+        base="https://github.com/LeeYoungCN/third-party-build/releases/download/v${version}"
+        # Windows 的包是 .zip，Linux/macOS 是 .tar.gz（cmake -E tar 两种都能解）
+        case "${RUNNER_OS}" in
+            Windows) ext="zip" ;;
+            *) ext="tar.gz" ;;
+        esac
+        archive="third_party_build-${preset}-v${version}.${ext}"
+        mkdir -p "${GITHUB_WORKSPACE}/third_party/${preset}"
+        curl -fsSL "${base}/${archive}" -o "${RUNNER_TEMP}/${archive}"
+        ( cd "${GITHUB_WORKSPACE}/third_party/${preset}" && cmake -E tar xf "${RUNNER_TEMP}/${archive}" )
+        # 多预设根目录只需要一份接入脚本；压缩包里自带的那份在 <preset>/cmake/ 下
+        mkdir -p "${GITHUB_WORKSPACE}/third_party/cmake"
+        cp "${GITHUB_WORKSPACE}/third_party/${preset}/cmake/ThirdPartyBuildConfig.cmake" \
+           "${GITHUB_WORKSPACE}/third_party/cmake/"
         ls -1 "${GITHUB_WORKSPACE}/third_party"
 
     - name: Import MSVC environment (vcvars)

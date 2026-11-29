@@ -28,7 +28,8 @@
 - 修复/规避：不要新造根变量——`CMAKE_THIRD_PARTY_PATH` 就是那个根，语义从"某个预设目录"变成"放多个预设的根目录"。顶层保持 `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `${PROJECT_SOURCE_DIR}/third_party`，preset 或 `-D` 给了值就沿用），随后 `if (EXISTS "${CMAKE_THIRD_PARTY_PATH}/cmake/third_lib.cmake") include(...) else() message(WARNING ...)`；脚本会把 `CMAKE_THIRD_PARTY_PATH` 回填成 `<root>/<preset>`，所以 `src/CMakeLists.txt`、`configure_summary`、`origin_build.conf` 全都不用动。`src/CMakeLists.txt` 改 `third_lib_add_package(googletest)`，并按 `TARGET GTest::gtest` 判断是否回退 `FetchContent`（third_lib 在 `find_package(GTest CONFIG)` 失败时会自己造这个 target，所以不能判 `GTest_FOUND`）。`CMakePresets.json` 里同一个变量填 `${sourceDir}/third_party`；需要钉死预设时用 `THIRD_LIB_PRESET`。
 - 验证：本机 MSVC x64 Debug 仅 configure（未编译）：日志 `-- third_lib: E:/code/origin/third_party/msvc_x64_debug`（接入脚本只打印选中路径，且不读消费方 `CMAKE_PRESET`）；`cmake --build ... --target help` 列出 4 个 test target；`build.ninja` 的 `LINK_LIBRARIES` 为 `E:\code\origin\third_party\msvc_x64_debug\googletest\lib\gtest.lib`，且 build 目录没有 `_deps/`（未触发 FetchContent）。
 - 适用范围：Windows/Linux/macOS 全部预设；依赖 third_lib 安装树里存在 `cmake/third_lib.cmake`（第三方产物随 third_lib 一起发布）。third_party 未准备时只告警，不失败。
-- 关联：`CMakeLists.txt`、`src/CMakeLists.txt`、`CMakePresets.json`、`README.md`、`docs/integration.md`、`CHANGELOG.md`、third_lib 仓库 `cmake/config/third_lib.cmake`。
+- 关联：`CMakeLists.txt`、`src/CMakeLists.txt`、`CMakePresets.json`、`README.md`、`docs/integration.md`、`CHANGELOG.md`、ThirdPartyBuild 仓库 `cmake/config/ThirdPartyBuildConfig.cmake`。
+- 更新（2026-11-29）：接入脚本改名为 `cmake/ThirdPartyBuildConfig.cmake`，变量族改为 `THIRD_PARTY_BUILD_*`（`THIRD_PARTY_BUILD_ROOT` / `THIRD_PARTY_BUILD_PRESET`）；`CMAKE_THIRD_PARTY_PATH` 仍被脚本读取并回填，所以顶层只需把 include 文件名换掉。另外 ThirdPartyBuild 从 v1.2.0 起 `release/` 不再入库，CI 改为从 GitHub Release 下载 `third_party_build-<preset>-v<版本>.zip` 解压到 `third_party/<preset>/`，并在 `third_party/cmake/` 放一份接入脚本。
 
 ### 2026-11-26 clang-tidy 的 include-cleaner 会把 windows.h 判成未使用并模拟删除
 

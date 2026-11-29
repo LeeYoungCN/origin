@@ -1,7 +1,7 @@
 if (ORIGIN_BUILD_TESTS)
     set_property(GLOBAL PROPERTY TEST_TIMEOUT 60)
 
-    # third_lib 的接入脚本已把选中预设的 googletest 目录加进 CMAKE_PREFIX_PATH，
+    # ThirdPartyBuild 的接入脚本已把选中预设的 googletest 目录加进 CMAKE_PREFIX_PATH，
     # 这里直接用 googletest 自带的 CMake 包配置（可重定位，不需要自己拼路径）。
     find_package(GTest CONFIG QUIET)
 

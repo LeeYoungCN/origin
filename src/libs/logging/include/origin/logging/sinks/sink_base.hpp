@@ -12,24 +12,51 @@
 #include "origin/logging/sinks/sink.hpp"
 
 namespace origin::logging {
+/**
+ * @brief 带 pImpl 的 sink 基类。
+ *
+ * 公共头只暴露接口，具体写出逻辑在库内部实现；所有转发方法都要求 pImpl 非空，
+ * 否则抛 `std::runtime_error("pImpl nullptr.")`。
+ */
 class LOGGING_API SinkBase : public Sink {
 public:
     SinkBase() = delete;
     ~SinkBase() override;
+
+    /**
+     * @brief 接管 pImpl 的所有权。
+     *
+     * @param pImpl 具体 sink 实现，不能为空
+     * @note pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`
+     */
     explicit SinkBase(std::unique_ptr<Sink> pImpl);
 
+    /// @copydoc Sink::log
     void log(const LogMsg& logMsg) override;
+
+    /// @copydoc Sink::flush
     void flush() override;
 
+    /// @copydoc Sink::set_pattern
     void set_pattern(std::string_view pattern) override;
+
+    /// @copydoc Sink::set_formatter
     void set_formatter(std::unique_ptr<Formatter> formatter) override;
 
+    /// @copydoc Sink::should_log
     [[nodiscard]] bool should_log(LogLevel level) const override;
+
+    /// @copydoc Sink::set_level
     void set_level(LogLevel level) override;
+
+    /// @copydoc Sink::level
     [[nodiscard]] LogLevel level() const override;
+
+    /// @copydoc Sink::param_string
     [[nodiscard]] std::string_view param_string() const override;
 
 protected:
+    /// @brief pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`。
     void throw_if_pimpl_null() const;
 #if COMPILER_MSVC
 #pragma warning(push)

@@ -9,7 +9,11 @@
 namespace origin::logging {
 /**
  * @enum LogLevel
- * @brief 日志级别枚举
+ * @brief 日志级别枚举。
+ *
+ * 是否输出由 logger 当前级别（`set_level` / `Logger::set_level`）和编译期开关共同决定，
+ * `OFF` 表示关闭该 logger 的全部日志。级别顺序即严重程度顺序：TRACE < DEBUG < INFO <
+ * WARN < ERR < FATAL < OFF。
  */
 enum class LogLevel : uint32_t {
     TRACE = LOG_LEVEL_VALUE_TRACE,  // 跟踪信息(最详细的日志级别，适用于非常细粒度的调试信息)
@@ -21,7 +25,22 @@ enum class LogLevel : uint32_t {
     OFF = LOG_LEVEL_VALUE_OFF       // 关闭日志功能
 };
 
+/**
+ * @brief 取日志级别的完整名称，例如 `INFO`。
+ *
+ * @param level 日志级别
+ * @return 指向静态字符串的指针，不需要释放
+ * @note 传入枚举范围之外的值会抛 `std::out_of_range`（内部用 `unordered_map::at` 查表）
+ */
 LOGGING_API const char* log_level_full_name(LogLevel level);
+
+/**
+ * @brief 取日志级别的缩写，例如 `I`；pattern formatter 的 `%l` 使用该缩写。
+ *
+ * @param level 日志级别
+ * @return 指向静态字符串的指针，不需要释放
+ * @note 传入枚举范围之外的值会抛 `std::out_of_range`
+ */
 LOGGING_API const char* log_level_abbr_name(LogLevel level);
 }  // namespace origin::logging
 

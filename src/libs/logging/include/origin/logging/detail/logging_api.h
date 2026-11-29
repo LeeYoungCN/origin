@@ -3,7 +3,9 @@
 
 #include "origin/common/macros/compiler.h"
 
-// 默认编译动态库
+// 默认编译动态库：LOGGING_STATIC 下为空；Windows + MSVC 动态库用
+// dllexport/dllimport（由 LOGGING_BUILD_SHARED 区分构建方与使用方）；其余平台用
+// visibility("default") 导出符号。
 #ifdef LOGGING_STATIC
 #define LOGGING_API
 #else  // LOGGING_STATIC

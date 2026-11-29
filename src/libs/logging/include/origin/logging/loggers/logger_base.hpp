@@ -14,30 +14,63 @@
 #include "origin/logging/sinks/sink.hpp"
 
 namespace origin::logging {
+/**
+ * @brief 带 pImpl 的 logger 基类。
+ *
+ * 公共头只暴露接口，具体写出逻辑在库内部实现；所有转发方法都要求 pImpl 非空，
+ * 否则抛 `std::runtime_error("pImpl nullptr.")`。
+ */
 class LOGGING_API LoggerBase : public Logger {
 public:
     LoggerBase() = delete;
+
+    /**
+     * @brief 接管 pImpl 的所有权。
+     *
+     * @param pImpl 具体 logger 实现，不能为空
+     * @note pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`
+     */
     explicit LoggerBase(std::shared_ptr<Logger> pImpl);
     ~LoggerBase() override;
 
+    /// @copydoc Logger::name
     [[nodiscard]] std::string_view name() const override;
+
+    /// @copydoc Logger::sinks
     [[nodiscard]] const std::vector<std::shared_ptr<Sink>>& sinks() const override;
 
+    /// @copydoc Logger::set_level
     void set_level(LogLevel level) override;
+
+    /// @copydoc Logger::level
     [[nodiscard]] LogLevel level() const override;
+
+    /// @copydoc Logger::should_log
     [[nodiscard]] bool should_log(LogLevel level) const override;
 
+    /// @copydoc Logger::flush_on
     void flush_on(LogLevel level) override;
+
+    /// @copydoc Logger::flush_level
     [[nodiscard]] LogLevel flush_level() const override;
+
+    /// @copydoc Logger::should_flush
     [[nodiscard]] bool should_flush(LogLevel level) const override;
 
+    /// @copydoc Logger::set_pattern
     void set_pattern(std::string_view pattern) const override;
+
+    /// @copydoc Logger::set_formatter
     void set_formatter(const std::unique_ptr<Formatter>& formatter) const override;
 
+    /// @copydoc Logger::flush
     void flush() override;
 
 protected:
+    /// @copydoc Logger::log_unchecked
     void log_unchecked(const LogSource& source, LogLevel level, std::string_view message) override;
+
+    /// @brief pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`。
     void throw_if_pimpl_null() const;
 #if COMPILER_MSVC
 #pragma warning(push)

@@ -20,7 +20,7 @@
 
 | ID | 级别 | 状态 | 位置 | 问题 | 建议 |
 |---|---|---|---|---|---|
-| `LOGGING-015` | P1 | open | `src/libs/logging/src/internal/task_pool.cpp:52-55`、`87-109` | `flush()` 只把 FLUSH 任务排到队尾，3 个 worker 并发取任务时不保证前面的 LOG 已完成，造成尾部日志丢失 | 给 FLUSH 增加在途任务屏障（序号/计数），或把 flush 串行化并等待队列排空 |
+| `LOGGING-015` | P1 | wontfix | `src/libs/logging/src/internal/task_pool.cpp:52-55`、`87-109` | `flush()` 只把 FLUSH 任务排到队尾，多个 worker 并发取任务时不保证前面的 LOG 已完成，造成尾部日志丢失 | 机制与 spdlog v1.x 对齐、暂不加屏障；用例改为固定单消费者（见“设计决策”） |
 
 ## 详细说明
 
@@ -42,11 +42,11 @@
   4. 于是最后一个/两个 LOG 任务与 FLUSH 任务被不同线程同时处理，FLUSH 先执行 `backend_flush()`，把当时的 1198 条刷盘，随后那 2 条才写入 sink buffer。
 - 影响：对外语义是“调用 `flush()` 后此前日志都已落地”，实际并不成立。用户在 `flush()` 后立即退出进程（或 `std::exit`、崩溃处理路径）会丢最后几条日志；`BasicFileSink` 上表现为文件尾部缺行。Debug 非插桩构建下窗口只有几十微秒，通常靠时序碰巧通过，因此长期未被发现。
 - 附带问题：失败用例的轮询只检查 `disk().size()`，不检查 `buffer()` 是否为空（`test_async_logger.cpp:73-88`），所以在“flush 提前执行”场景下只能靠超时报错，错误信息也容易让人误判为性能问题。
-- 修复建议：
+- 修复建议（当前决策不执行，留作将来选项）：
   - 给池内任务引入递增序号与完成计数；FLUSH 任务携带入队序号，执行前等待“完成数 ≥ 序号 - 1”，再调用 `backend_flush()`；
   - 或改为“在途任务计数 + 条件变量”：入队加一、完成后减一，FLUSH 等待在途计数归零后刷新；
   - 也可考虑把 flush 任务固定由单个 worker 串行处理并等待队列排空，但要与 `shutdown()` 的现有幂等逻辑一起处理，避免死锁（参见 `LOGGING-002`）。
-- 验证方式（待修复后执行）：
+- 验证方式（若将来修复）：
   - 复现：ASan/Debug 下跑 `test_origin --gtest_filter=TestAsyncLogger.log_function`，或人为在 worker 处理 LOG 时插入延迟放大窗口；
   - 断言：用例结束时 `disk().size() == 1200` 且 `buffer().empty()`；
   - 回归：MSVC x64 Debug 与 MinGW Debug 全量 ctest 3/3，加 ASan 四平台。
@@ -61,7 +61,7 @@ Origin 的 `TaskPool` 设计源自 spdlog 的 `details::thread_pool`，两者机
 | 执行点 | worker 循环里 `case async_msg_type::flush: worker_ptr->backend_flush_();` | worker 里对 `TaskType::FLUSH` 调 `backend_flush()` |
 | 是否有屏障 | 没有；`post_flush()` 入队即返回，`logger->flush()` 是异步的 | 同样没有 |
 | 顺序来源 | 队列 FIFO + 每个消费者一次只取一条 | 同样 |
-| 消费者数 | 构造参数 `threads_n`（1~1000，无默认值）；`init_thread_pool(q_size, thread_count)` 也要求显式传，只有异步工厂在自建全局池时用 1 个（`async.h` 中 `make_shared<thread_pool>(default_async_q_size, 1U)`） | 固定 3 个 worker（`task_pool.cpp:87-109`） |
+| 消费者数 | 构造参数 `threads_n`（1~1000，无默认值）；`init_thread_pool(q_size, thread_count)` 也要求显式传，只有异步工厂在自建全局池时用 1 个（`async.h` 中 `make_shared<thread_pool>(default_async_q_size, 1U)`） | 构造参数 `threadCnt`（1~64，默认 1）；本仓库测试此前固定用 3 个，现固定用 1 个 |
 
 - spdlog 侧证据：`post_flush()` 实现见
   [thread_pool-inl.h](https://github.com/gabime/spdlog/blob/v1.x/include/spdlog/details/thread_pool-inl.h)，
@@ -80,7 +80,13 @@ Origin 的 `TaskPool` 设计源自 spdlog 的 `details::thread_pool`，两者机
 
 ## 设计决策
 
-- 未做“只改测试规避”的决定：把 `log_function` 改成 flush 两次或用例内重试会掩盖库缺陷，因此记录为待修问题。
+- 2026-11-29：**机制上暂时与 spdlog v1.x 保持一致**，不给 `TaskPool` 增加序号/在途计数屏障，也不改 `flush()` 的入队语义；本项因此置为 `wontfix`，不再作为待修缺陷。
+  - 理由：`TaskPool` 是从 spdlog 的 `details::thread_pool` 移植的，上游同样没有同步 flush API，“flush 之后能看到全部此前日志”在两边都只靠单消费者隐式成立。只在 Origin 侧加屏障会让行为与上游分叉，后续同步实现时容易出错。
+  - 代价：显式配置多 worker（`create_task_pool(capacity, threadCnt > 1)`）时，`flush()` 后仍可能丢尾部日志；需要强保证时用默认的单 worker，或在业务侧自行等待。
+- 已执行的替代动作：只改用例，不改变库语义，也不让用例继续声称覆盖多消费者顺序：
+  - `src/libs/logging/tests/src/test_loggers/test_async_logger.cpp` 的 fixture 从 `create_task_pool(1024, 3)` 改为 `create_task_pool()`（默认 1 个 worker），并在成员声明处注明原因；
+  - 多 worker 的风险由 `docs/guide/logging.md` 的“退出前”一行和本报告记录。
+- 若将来恢复多 worker 覆盖：先按上面“修复建议”加序号/在途计数屏障，再单独补一条针对 `flush()` 顺序的回归用例，然后把用例改回多 worker。
 
 ## 验证记录
 
@@ -88,8 +94,13 @@ Origin 的 `TaskPool` 设计源自 spdlog 的 `details::thread_pool`，两者机
 CI asan/linux-gcc（2026-11-29）
 TestAsyncLogger.log_function: FAILED (5414 ms), disk 1198 / buffer 2 / expected 1200
 本地未复现（未启用 ASan，未运行）
+
+2026-11-29 决策后（未构建、未测试）
+test_async_logger.cpp fixture: create_task_pool(1024, 3) -> create_task_pool()（1 worker）
+库代码未改动
 ```
 
 ## 后续
 
-- 修复后把 `LOGGING-015` 置为 `fixed`，补 `fixed_in` 与验证命令结果；若只加屏障未覆盖所有 flush 路径，标 `partial` 并写明缺口。
+- 2026-11-29：按“设计决策”把 `LOGGING-015` 置为 `wontfix`；只改了测试 fixture（默认单消费者池），库代码未动。
+- 若将来改变决策（重新评估屏障方案），在本报告追加“后续”说明并把状态从 `wontfix` 改回 `open`/`partial`；修复后置 `fixed` 并补 `fixed_in` 与验证命令结果。

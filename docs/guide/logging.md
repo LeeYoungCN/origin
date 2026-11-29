@@ -258,7 +258,7 @@ auto logger = create_async_logger("app", sink, pool);
 | 参数校验 | `capacity` / `threadCnt` 为 0 抛 `std::invalid_argument`；`capacity > 262144`（`TASK_POOL_MAX_CAPACITY`）或 `threadCnt > 64`（`TASK_POOL_MAX_THREAD_CNT`）抛 `std::out_of_range`。上限本身受槽位内存预算 `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET`（96MiB）约束，编译期 `static_assert` 校验。默认容量 8192、默认 1 个 worker |
 | 队列满 | 投递用 `enqueue_wait`，队列满会**阻塞调用线程**（背压）；不丢日志，但会拖慢业务线程 |
 | 生命周期 | `AsyncLogger` 内部持有 `weak_ptr<TaskPool>`，池必须比 logger 活得久 |
-| 退出前 | `flush_all()` 只是往队列投递 flush 任务，**不等待**；`shutdown()` 会排空队列并 join 工作线程，但**不主动 flush sink**。多 worker 下 FLUSH 任务可能越过先前的 LOG；`flush()` 返回不代表已落盘。`shutdown()` 之后不要再写日志（`log` / `flush` 不检查停止标志，可能静默入队或阻塞） |
+| 退出前 | `flush_all()` 只是往队列投递 flush 任务，**不等待**；`shutdown()` 会排空队列并 join 工作线程，但**不主动 flush sink**。多 worker 下 FLUSH 任务可能越过先前的 LOG；`flush()` 返回不代表已落盘（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修；见 [`docs/audit/2026-11-29-async-flush-race.md`](../audit/2026-11-29-async-flush-race.md)）。`shutdown()` 之后不要再写日志（`log` / `flush` 不检查停止标志，可能静默入队或阻塞） |
 
 ## 9. 日志格式（PatternFormatter）
 

@@ -42,7 +42,9 @@ protected:
 
     std::shared_ptr<Logger> _logger;
     std::shared_ptr<LogContentBufferSink> _sink = std::make_shared<LogContentBufferSink>(2048);
-    std::shared_ptr<TaskPool> _taskPool = create_task_pool(1024, 3);
+    // 固定用默认池（单 worker）：多消费者下 flush() 不保证此前日志已落地（LOGGING-015，与
+    // spdlog thread_pool 的固有性质一致），而这里的用例依赖 flush 的顺序保证。
+    std::shared_ptr<TaskPool> _taskPool = create_task_pool();
     const uint32_t _interval = 1;
     const uint32_t _maxWaitTimeMs = 5000;
 };

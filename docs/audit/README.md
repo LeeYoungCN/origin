@@ -28,13 +28,13 @@
 
 基线：`c37a364`。基线时共 54 项：47 `open`、2 `partial`、5 `fixed`。
 2026-11-25：提交 `d075c87` 关闭 13 项；提交 `f0ad8af` 修复 `LOGGING-004/005`。
-当前 55 项 = 1 `open` / 1 `partial` / 53 `fixed`；`LOGGING-015` 是 2026-11-29 ASan 流水线暴露、尚未修复的问题。
+当前 55 项 = 0 `open` / 1 `partial` / 53 `fixed` / 1 `wontfix`；`LOGGING-015` 是 2026-11-29 ASan 流水线暴露的问题，已按“机制与 spdlog 对齐、只改用例”的决定置为 `wontfix`。
 
 | 日期 | 范围 | 报告 | 条目与状态 |
 |---|---|---|---|
 | 2026-11-22 | 全项目：`common`/`container`/`logging`/`utils` | [2026-11-22-full-project-audit.md](2026-11-22-full-project-audit.md) | 新增 26 项（基线时全部 open；2026-11-25 修复已关闭 13 项） |
 | 2026-11-22 | `utils` + `logging` 详细审计 | [2026-11-22-logging-utils-audit.md](2026-11-22-logging-utils-audit.md) | 21 open / 2 partial / 5 fixed |
-| 2026-11-29 | `logging` 异步 `flush()` 语义（ASan CI 暴露） | [2026-11-29-async-flush-race.md](2026-11-29-async-flush-race.md) | 新增 1 项：`LOGGING-015` open |
+| 2026-11-29 | `logging` 异步 `flush()` 语义（ASan CI 暴露） | [2026-11-29-async-flush-race.md](2026-11-29-async-flush-race.md) | 新增 1 项：`LOGGING-015` `wontfix`（与 spdlog 对齐，仅测试改用单消费者） |
 
 ## 条目总览（2026-11-22 基线 54 项 + 2026-11-29 新增 1 项）
 
@@ -102,7 +102,7 @@
 | LOGGING-012 | partial | 测试缺少写失败、权限、旋转失败等注入 | logging |
 | LOGGING-013 | fixed | sink 只捕获 `std::exception` | logging |
 | LOGGING-014 | fixed | `basic_file_sink` 的 `to_absolute_path` 吞错 | logging |
-| LOGGING-015 | open | 多线程 `TaskPool` 下 `flush()` 不保证此前日志已落地 | asan |
+| LOGGING-015 | wontfix | 多线程 `TaskPool` 下 `flush()` 不保证此前日志已落地 | asan |
 
 ### 跨模块条目的明细映射
 
@@ -120,7 +120,7 @@
 2. **错误契约**（2026-11-25 已关闭）：UTILS-004/005/006/007、COMMON-002/010、CONTAINER-004~007、`LOGGING-004`。
 3. **可观测性与 API 收敛**（2026-11-25 已关闭）：UTILS-008/009/010/011/014/016、LOGGING-008/009/010/014。
 4. **测试与剩余 P2**：CONTAINER-011、CROSS-002 及剩余 P2 已关闭；仅 LOGGING-012 partial（缺真实 I/O 失败注入）。
-5. **ASan 暴露的新问题**（2026-11-29）：`LOGGING-015`（P1，异步 `flush()` 丢尾部日志），修复后需在 ASan 四平台回归。
+5. **ASan 暴露的新问题**（2026-11-29）：`LOGGING-015`（P1，异步 `flush()` 丢尾部日志）已按“机制与 spdlog 对齐”的决定置为 `wontfix`，测试改用单消费者池；多 worker 场景仍需自行保证 flush 顺序。
 
 ### 验证来源
 

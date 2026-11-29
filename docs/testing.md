@@ -114,7 +114,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 
 - `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；同时校验 tag 与版本一致。
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
-- `cmake-multi-platform.yml`：旧配置，选项名和测试流程已过时，不要作为依据。
+- `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
 
 CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x64 Debug 与 MinGW Debug 各一次。
 

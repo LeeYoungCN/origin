@@ -19,7 +19,7 @@ description: 仅在用户明确要求构建、测试或验证时使用。默认�
 
 - 所有 `*_build` preset 的 target 是 `all` + `install`；`cmake --build --preset=...` 会顺带安装，不要误判为“多做了事”。
 - `ctest` 只注册 `test_Container` / `test_Utils` / `test_Logging`；聚合进程 `test_origin` 会构建但**不在 ctest**。需要聚合结果时直接运行 `out/build/<preset>/bin/test_origin`（Windows 加 `.exe`），并在报告中说明两者都跑了还是只跑了一个。
-- 当前 CI 的 `cmake-multi-platform.yml` 已过时；`clang-tidy.yml` 三平台但不阻塞合并。不要把“CI 没红”当成完整验证。
+- `asan-validation.yml` 是 Debug + ASan 验证（跑聚合 `test_origin`），`clang-tidy.yml` 三平台但不阻塞合并。不要把“CI 没红”当成完整验证。
 
 纯文档、Skill、注释改动不要求构建；涉及代码/CMake/测试的改动，也只在用户明确要求验证时才走下面的矩阵。
 

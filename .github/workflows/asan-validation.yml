@@ -1,0 +1,124 @@
+# ASan 验证流水线。
+# 在 Debug + AddressSanitizer 下构建并运行聚合测试进程 test_origin（包含全部组件用例），
+# 用于检查内存泄漏、越界等问题；本流水线不安装、不发布，也不上传 artifact。
+# Release 配置的构建与测试由 cmake-multi-cmake-presets.yml 负责，这里不重复。
+# See: https://github.com/actions/starter-workflows/blob/main/ci/cmake-single-platform.yml
+name: ASan validation
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  asan:
+    name: ASan / ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    strategy:
+      # 所有 ASan 组合都跑完，避免一个平台先失败就看不到其他平台的结果。
+      fail-fast: false
+
+      matrix:
+        include:
+          # Linux 上 ASan 默认带 LeakSanitizer；另外 ubuntu-latest 的 vm.mmap_rnd_bits=32
+          # 会让 ASan 的 shadow memory 映射失败，测试前要把熵降到 28。
+          - os: ubuntu-latest
+            name: linux-gcc
+            c_compiler: gcc
+            cpp_compiler: g++
+            generator: "Unix Makefiles"
+            asan_options: "halt_on_error=1:detect_leaks=1:print_stacktrace=1"
+          - os: ubuntu-latest
+            name: linux-clang
+            c_compiler: clang
+            cpp_compiler: clang++
+            generator: "Unix Makefiles"
+            asan_options: "halt_on_error=1:detect_leaks=1:print_stacktrace=1"
+          # Apple clang 不带 LeakSanitizer，detect_leaks 必须关掉，否则会被当成错误配置。
+          - os: macos-15
+            name: macos-clang
+            c_compiler: clang
+            cpp_compiler: clang++
+            generator: "Unix Makefiles"
+            asan_options: "halt_on_error=1:detect_leaks=0:print_stacktrace=1"
+          # MSVC x64 支持 /fsanitize=address（CMakeLists 已剥掉冲突的 /RTC），但不支持 LeakSanitizer。
+          # MinGW GCC 在 Windows 上没有可用的 ASan 运行时，不纳入矩阵。
+          - os: windows-latest
+            name: windows-msvc
+            c_compiler: cl
+            cpp_compiler: cl
+            generator: "Ninja"
+            asan_options: "halt_on_error=1:detect_leaks=0"
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set reusable strings
+      # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
+      id: strings
+      shell: bash
+      run: |
+        echo "build-output-dir=${{ github.workspace }}/out/build" >> "$GITHUB_OUTPUT"
+
+    - name: Import MSVC environment (vcvars)
+      # Ninja 生成器不自己找工具链：vcvars 提供 cl.exe，同时用于定位 ASan 运行时 DLL。
+      if: matrix.os == 'windows-latest'
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+
+    - name: Expose MSVC ASan runtime (Windows only)
+      # 直接把运行时目录加进 PATH，避免聚合测试进程启动时找不到 ASan DLL。
+      if: matrix.os == 'windows-latest'
+      shell: pwsh
+      run: |
+        $asanDir = Join-Path $env:VCToolsInstallDir "bin\Hostx64\x64"
+        $runtime = Get-ChildItem $asanDir -Filter "clang_rt.asan*_dynamic-x86_64.dll" -ErrorAction SilentlyContinue |
+          Sort-Object Name -Descending | Select-Object -First 1
+        if (-not $runtime) {
+          throw "ASan runtime DLL not found under $asanDir"
+        }
+        Write-Output "$($runtime.Directory.FullName)" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        Write-Output "ASan runtime: $($runtime.FullName)"
+
+    - name: Lower ASLR entropy for ASan (Linux only)
+      # ubuntu-latest (24.04) 的 vm.mmap_rnd_bits=32 会让 ASan 在启动时报 shadow memory 映射失败。
+      if: runner.os == 'Linux'
+      run: sudo sysctl vm.mmap_rnd_bits=28
+
+    - name: Configure CMake (Debug + ASan)
+      working-directory: ${{ github.workspace }}
+      # 四个平台都用单配置生成器（Makefiles / Ninja），Debug 由 CMAKE_BUILD_TYPE 决定。
+      run: >
+        cmake -B ${{ steps.strings.outputs.build-output-dir }}
+        -S ${{ github.workspace }}
+        -G "${{ matrix.generator }}"
+        -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
+        -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
+        -DCMAKE_BUILD_TYPE=Debug
+        -DORIGIN_ENABLE_ASAN=ON
+        -DORIGIN_BUILD_TESTS=ON
+
+    - name: Build
+      working-directory: ${{ github.workspace }}
+      run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --parallel
+
+    - name: Test (aggregate test_origin)
+      # 聚合入口包含全部组件用例，跑它即可，不需要再跑 ctest（ctest 只注册三个组件进程）。
+      working-directory: ${{ github.workspace }}
+      shell: bash
+      env:
+        ASAN_OPTIONS: "${{ matrix.asan_options }}"
+      run: |
+        set -euo pipefail
+        exe=$(find out/build/bin -type f \( -name test_origin -o -name test_origin.exe \) | head -n 1)
+        if [ -z "${exe}" ]; then
+          echo "::error::test_origin not found under out/build/bin"
+          exit 1
+        fi
+        echo "running ${exe}"
+        "${exe}" --gtest_shuffle

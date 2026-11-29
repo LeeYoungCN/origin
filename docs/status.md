@@ -32,7 +32,7 @@
 - 2026-11-25 修复：MSVC x64 Debug 与 MinGW Debug 的 configure/build/install 均通过，`ctest` 均 3/3（`test_Container` 30、`test_Utils` 146、`test_Logging` 231）。
 - 2026-11-26 收口：`test_Utils` 增至 150；MSVC 与 MinGW 全量 `ctest` 均 3/3（`test_Logging` 231）。
 - ctest 只注册 `test_Container`、`test_Utils`、`test_Logging`；聚合进程 `test_origin` 会构建但**不在 ctest 中**。
-- `cmake --build --preset=*_build` 会连带 install；CI 的 `cmake-multi-cmake-presets.yml` 覆盖 6 个配置，`clang-tidy.yml` 不阻塞合并，`cmake-multi-platform.yml` 已过时。
+- `cmake --build --preset=*_build` 会连带 install；CI 的 `cmake-multi-cmake-presets.yml` 覆盖 6 个配置，`clang-tidy.yml` 不阻塞合并，`asan-validation.yml` 是 Debug + ASan 验证（Linux gcc/clang、macOS clang、Windows MSVC x64，含聚合 `test_origin`），Release 由 preset 流水线覆盖，这里不重复。
 
 测试目标、补测位置和 CI 详情见 [testing.md](testing.md)。
 

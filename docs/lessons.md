@@ -21,6 +21,15 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-11-29 用 PowerShell 文本命令读写含中文的 UTF-8 文件会静默损坏内容
+
+- 现象：用 `Get-Content <file> -Raw` + 处理 + `Set-Content` 改写 `.github/workflows/*.yml`（含中文注释）后，`read` 计 201 行而 `Get-Content` 计 185 行；文件里出现“注释行和 `working-directory:` 被合成一行”的怪行，中文全变乱码，YAML 语义被改掉。
+- 根因：Windows PowerShell 5.1 无 BOM 时按 ANSI(GBK) 解码 UTF-8 字节，中文被读成两个 GBK 字符；写回时又把 GBK 字节按单字节/错编码输出，部分字节序列吞掉后续 `\n`，换行被并进字符，行数减少而语法块错位。整个过程不报错。
+- 修复/规避：改含中文（或任何非 ASCII）的 UTF-8 文件只用 `edit` / `write` 工具做局部替换或整体重写；不要用 `Get-Content`/`Set-Content`、`-replace` 管道批量改写。必须用 shell 时显式指定编码（`-Encoding utf8`、`[IO.File]::WriteAllText` 且无 BOM），并在写完用 `read` 复核行数与关键行。
+- 验证：重写后用 `read` 逐段核对注释与 `working-directory` 未被合并；`npx yaml-lint` 通过；`git diff` 只出现预期行。
+- 适用范围：Windows PowerShell 5.1（默认 ANSI）；PowerShell 7 默认 UTF-8 一般不受影响，但仍建议同样规避。适用于仓库内所有含中文的 `.md`/`.yml`/`.json`；不涉及纯 ASCII 文件。
+- 关联：2026-11-29 ASan 流水线改造（提交 `a1d02df`）。
+
 ### 2026-11-28 预编译三方仓改由 third_lib 的接入脚本统一接管
 
 - 现象：`third_party/` 已经从 third_lib 的安装树整体刷新（本机是目录联接指向 `third_lib/release`），但 `CMakeLists.txt` / `src/CMakeLists.txt` 仍在拼 `third_party/${CMAKE_PRESET}/googletest` 并 `find_package(GTest QUIET)`；预设名对不上时（如 `win_clang_cl_*` 没有产物、某个 debug 预设被删）就会静默退化成 `FetchContent`，看起来正常其实没用到预编译包。

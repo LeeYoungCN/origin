@@ -41,4 +41,11 @@ ErrorCode va_list_to_string(const char* format, va_list args, std::string& out)
     out = std::move(message);
     return ERR_COMM_SUCCESS;
 }
+std::string va_list_to_string(const char* format, va_list args)
+{
+    std::string out;
+    (void)va_list_to_string(format, args, out);
+    return out;
+}
+
 }  // namespace origin::strings

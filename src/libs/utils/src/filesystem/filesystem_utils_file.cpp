@@ -484,4 +484,41 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
     return ERR_COMM_SUCCESS;
 }
 
+// ------------------------------ 值返回便捷重载 ------------------------------
+
+std::string read_text_file(std::string_view path)
+{
+    std::string out;
+    (void)read_text_file(path, out);
+    return out;
+}
+
+std::vector<uint8_t> read_binary_file(std::string_view path)
+{
+    std::vector<uint8_t> out;
+    (void)read_binary_file(path, out);
+    return out;
+}
+
+FileSize get_file_size(std::string_view path)
+{
+    FileSize out = 0;
+    (void)get_file_size(path, out);
+    return out;
+}
+
+TimestampMs get_file_modify_time(std::string_view path)
+{
+    TimestampMs out = 0;
+    (void)get_file_modify_time(path, out);
+    return out;
+}
+
+FileInfo get_file_info(std::string_view path)
+{
+    FileInfo out{};
+    (void)get_file_info(path, out);
+    return out;
+}
+
 }  // namespace origin::filesystem

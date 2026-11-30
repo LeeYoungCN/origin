@@ -211,4 +211,41 @@ bool is_path_too_long(std::string_view path)
 #endif
 }
 
+// ------------------------------ 值返回便捷重载 ------------------------------
+
+EntryType get_entry_type(std::string_view path)
+{
+    EntryType out = EntryType::UNKNOWN;
+    (void)get_entry_type(path, out);
+    return out;
+}
+
+std::string get_curr_working_dir()
+{
+    std::string out;
+    (void)get_curr_working_dir(out);
+    return out;
+}
+
+std::string join_paths(const std::vector<std::string>& parts)
+{
+    std::string out;
+    (void)join_paths(parts, out);
+    return out;
+}
+
+std::string normalize_path(std::string_view path)
+{
+    std::string out;
+    (void)normalize_path(path, out);
+    return out;
+}
+
+std::string to_absolute_path(std::string_view relPath, std::string_view baseDir)
+{
+    std::string out;
+    (void)to_absolute_path(relPath, baseDir, out);
+    return out;
+}
+
 }  // namespace origin::filesystem

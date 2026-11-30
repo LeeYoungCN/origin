@@ -150,6 +150,22 @@ ErrorCode format_time_string(const DateTimeSt& dateTime,
     return append_time_string(out, dateTime, format);
 }
 
+std::string format_time_string(TimestampMs timestamp,
+                               const std::string_view& format,
+                               TimeZone timeZone)
+{
+    std::string out;
+    (void)format_time_string(timestamp, format, timeZone, out);
+    return out;
+}
+
+std::string format_time_string(const DateTimeSt& dateTime, const std::string_view& format)
+{
+    std::string out;
+    (void)format_time_string(dateTime, format, out);
+    return out;
+}
+
 ErrorCode append_time_string(std::string& timeString,
                              TimestampMs timestamp,
                              const std::string_view& format,
@@ -390,6 +406,27 @@ ErrorCode format_time_buffer(char* buffer,
                              size_t& outLen)
 {
     return format_time_buffer_impl(buffer, bufferSize, dateTime, format, outLen);
+}
+
+size_t format_time_buffer(char* buffer,
+                          size_t bufferSize,
+                          TimestampMs timestamp,
+                          const std::string_view& format,
+                          TimeZone timeZone)
+{
+    size_t outLen = 0;
+    (void)format_time_buffer(buffer, bufferSize, timestamp, format, timeZone, outLen);
+    return outLen;
+}
+
+size_t format_time_buffer(char* buffer,
+                          size_t bufferSize,
+                          const DateTimeSt& dateTime,
+                          const std::string_view& format)
+{
+    size_t outLen = 0;
+    (void)format_time_buffer(buffer, bufferSize, dateTime, format, outLen);
+    return outLen;
 }
 
 }  // namespace origin::date_time

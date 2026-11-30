@@ -198,6 +198,34 @@ ErrorCode date_time_to_timestamp(const DateTimeSt& dateTime, TimestampMs& out)
     return ERR_COMM_SUCCESS;
 }
 
+DateTimeSt local_date_time(TimestampMs timestamp)
+{
+    DateTimeSt out{};
+    (void)local_date_time(timestamp, out);
+    return out;
+}
+
+DateTimeSt utc_date_time(TimestampMs timestamp)
+{
+    DateTimeSt out{};
+    (void)utc_date_time(timestamp, out);
+    return out;
+}
+
+DateTimeSt timestamp_to_date_time(TimestampMs timestamp, TimeZone timeZone)
+{
+    DateTimeSt out{};
+    (void)timestamp_to_date_time(timestamp, timeZone, out);
+    return out;
+}
+
+TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime)
+{
+    TimestampMs out = -1;
+    (void)date_time_to_timestamp(dateTime, out);
+    return out;
+}
+
 DurationMs diff_timestamp(TimestampMs x, TimestampMs y)
 {
     return x - y;

@@ -55,8 +55,9 @@ typedef enum {
 
 ## 接口
 
-可失败接口统一返回 `ErrorCode`，需要产出值的接口用末尾出参；同时为数据返回接口提供
-了同名的**值返回重载**（忽略错误码，失败返回默认值），见各小节的“值返回便捷重载”。
+可失败接口统一返回 `ErrorCode`，需要产出值的接口用末尾出参；同时提供忽略错误码的
+值返回重载（失败返回默认值）。值返回重载在头文件声明、在 `.cpp` 定义，避免头文件
+内联代码膨胀。
 
 ### 获取当前时间
 
@@ -75,7 +76,7 @@ typedef enum {
 | `ErrorCode timestamp_to_date_time(TimestampMs, TimeZone, DateTimeSt& out)` | 指定时区转换（`timeZone` 无默认值） |
 | `ErrorCode date_time_to_timestamp(const DateTimeSt&, TimestampMs& out)` | 本地时间组件 → 时间戳；失败时 `out = -1` |
 
-**值返回便捷重载（忽略错误码）**：
+**值返回重载（忽略错误码，定义在 `.cpp`）**：
 
 ```cpp
 DateTimeSt local_date_time(TimestampMs timestamp);                       // 失败: 字段全 0
@@ -107,8 +108,8 @@ TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);          // 失�
 
 ### 格式化
 
-**值返回版（忽略错误码）**：直接拿结果，失败时返回空串 / `0`；`format` 默认
-`DEFAULT_TIME_FMT`，`timeZone` 默认 `LOCAL`：
+**值返回版（忽略错误码，定义在 `.cpp`）**：直接拿结果，失败时返回空串 / `0`；
+`format` 默认 `DEFAULT_TIME_FMT`，`timeZone` 默认 `LOCAL`：
 
 ```cpp
 std::string format_time_string(TimestampMs timestamp,
@@ -144,8 +145,7 @@ ErrorCode format_time_buffer(char* buffer, size_t bufferSize, const DateTimeSt& 
 ```
 
 > 选择建议：只想要结果就用值返回版；需要区分“参数错误 / 缓冲区不足”时用 ErrorCode 版。
-> `append_time_string` 没有值返回版本（原地追加），忽略错误码时写
-> `(void)append_time_string(...)`。
+> 两套接口都声明在头文件；值返回版的具体实现放在 `.cpp`，不占用头文件内联代码。
 
 | 占位符 | 含义 | 示例 |
 |---|---|---|
@@ -182,16 +182,25 @@ int main()
         return 1;
     }
 
-    // 值返回版：忽略错误码，默认格式 + 默认时区
-    const std::string text = origin::date_time::format_time_string(dt);
+    // 默认格式 + 本地时区
+    std::string text;
+    if (origin::date_time::format_time_string(
+            dt, origin::date_time::DEFAULT_TIME_FMT, origin::date_time::TimeZone::LOCAL, text) !=
+        ERR_COMM_SUCCESS) {
+        return 1;
+    }
     std::printf("%s\n", text.c_str());
 
-    // 值返回版：显式指定带毫秒的格式
-    const std::string textMs =
-        origin::date_time::format_time_string(dt, origin::date_time::DEFAULT_TIME_FMT_MS);
+    // 指定带毫秒的格式
+    std::string textMs;
+    if (origin::date_time::format_time_string(
+            dt, origin::date_time::DEFAULT_TIME_FMT_MS, origin::date_time::TimeZone::LOCAL, textMs) !=
+        ERR_COMM_SUCCESS) {
+        return 1;
+    }
     std::printf("%s\n", textMs.c_str());
 
-    // ErrorCode 版：需要区分错误原因时
+    // 写入缓冲区（需要区分参数错误 / 缓冲区不足时）
     char buffer[origin::date_time::MAX_TIME_STR_LEN];
     size_t len = 0;
     const ErrorCode bufRc = origin::date_time::format_time_buffer(
@@ -209,9 +218,9 @@ int main()
 
 - 时间转换/格式化等可失败接口返回 `ErrorCode`：成功为 `ERR_COMM_SUCCESS`，失败为具体错误码；
   日期名称查询直接返回值，越界返回空视图；
-- 格式化接口有两套：值返回版（`format` 默认 `DEFAULT_TIME_FMT`、`timeZone` 默认
-  `LOCAL`，失败返回空串/`0`）；ErrorCode 版（所有参数显式传入）；
-- ErrorCode 版格式化失败返回错误码（如 `ERR_COMM_BUFFER_OVERFLOW`、
+- 格式化接口有两套：值返回版（声明在头文件、定义在 `.cpp`，失败返回空串/`0`）和
+  ErrorCode 版（所有参数显式传入）；
+- ErrorCode 版格式化失败返回具体错误码（如 `ERR_COMM_BUFFER_OVERFLOW`、
   `ERR_COMM_PARAM_INVALID`）；值返回版失败时返回空串 / `0`，无法区分原因；
 - `format_time_buffer` 的 `buffer` 不能为 `nullptr`，`bufferSize` 必须大于 0，
   建议至少 `MAX_TIME_STR_LEN`；

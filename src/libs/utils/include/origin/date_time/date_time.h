@@ -79,6 +79,32 @@ DateTimeSt get_now_date_time();
 [[nodiscard]] ErrorCode date_time_to_timestamp(const DateTimeSt& dateTime, TimestampMs& out);
 
 /**
+ * @brief 将毫秒级时间戳转换为本地时间组件（值返回，忽略错误码）
+ * @return 转换结果；失败时所有字段为 0
+ */
+[[nodiscard]] DateTimeSt local_date_time(TimestampMs timestamp);
+
+/**
+ * @brief 将毫秒级时间戳转换为UTC时间组件（值返回，忽略错误码）
+ * @return 转换结果；失败时所有字段为 0
+ */
+[[nodiscard]] DateTimeSt utc_date_time(TimestampMs timestamp);
+
+/**
+ * @brief 将毫秒级时间戳转换为时间组件（值返回，忽略错误码）
+ * @param[in] timeZone 时区，默认 LOCAL
+ * @return 转换结果；失败时所有字段为 0
+ */
+[[nodiscard]] DateTimeSt timestamp_to_date_time(TimestampMs timestamp,
+                                                TimeZone timeZone = TimeZone::LOCAL);
+
+/**
+ * @brief 将时间组件转换为毫秒级时间戳（值返回，忽略错误码）
+ * @return 毫秒级时间戳；失败时返回 -1
+ */
+[[nodiscard]] TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);
+
+/**
  * @brief 比较两个毫秒级时间戳之间毫秒级时间差
  * @return DurationMs 毫秒级时间差
  */
@@ -145,6 +171,28 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
 [[nodiscard]] ErrorCode format_time_string(const DateTimeSt& dateTime,
                                            const std::string_view& format,
                                            std::string& out);
+
+/**
+ * @brief 将时间戳按指定格式转换为字符串（值返回，忽略错误码）
+ * @param[in] timestamp 待格式化的毫秒级时间戳
+ * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
+ * @param[in] timeZone 时区，默认 LOCAL
+ * @return 格式化结果；失败时返回空串
+ */
+[[nodiscard]] std::string format_time_string(
+    TimestampMs timestamp,
+    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
+    TimeZone timeZone = TimeZone::LOCAL);
+
+/**
+ * @brief 将时间组件按指定格式转换为字符串（值返回，忽略错误码）
+ * @param[in] dateTime 待格式化的时间组件
+ * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
+ * @return 格式化结果；失败时返回空串
+ */
+[[nodiscard]] std::string format_time_string(
+    const DateTimeSt& dateTime,
+    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
 
 /**
  * @brief 将时间戳按指定格式转换为字符串并追加到已有字符串中
@@ -216,124 +264,35 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
                                            const std::string_view& format,
                                            size_t& outLen);
 
-// ------------------------------ 值返回便捷接口（忽略错误码） ------------------------------
-
 /**
- * @brief 将时间戳按指定格式转换为字符串（值返回）
- * @param[in] timestamp 待格式化的毫秒级时间戳
- * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT（"%Y-%m-%d %H:%M:%S"）
- * @param[in] timeZone 时区，默认 LOCAL
- * @return 格式化结果；失败时返回空串
- */
-inline std::string format_time_string(
-    TimestampMs timestamp,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
-    TimeZone timeZone = TimeZone::LOCAL)
-{
-    std::string out;
-    (void)format_time_string(timestamp, format, timeZone, out);
-    return out;
-}
-
-/**
- * @brief 将时间组件按指定格式转换为字符串（值返回）
- * @param[in] dateTime 待格式化的时间组件
- * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT（"%Y-%m-%d %H:%M:%S"）
- * @return 格式化结果；失败时返回空串
- */
-inline std::string format_time_string(
-    const DateTimeSt& dateTime,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT)
-{
-    std::string out;
-    (void)format_time_string(dateTime, format, out);
-    return out;
-}
-
-/**
- * @brief 将时间戳按指定格式写入字符缓冲区（值返回）
- * @param[out] buffer 目标缓冲区（不可为nullptr）
+ * @brief 将时间戳按指定格式写入字符缓冲区（值返回，忽略错误码）
+ * @param[out] buffer 目标缓冲区（不可为 nullptr）
  * @param[in] bufferSize 缓冲区大小（字节）
  * @param[in] timestamp 待格式化的毫秒级时间戳
  * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
  * @param[in] timeZone 时区，默认 LOCAL
- * @return 实际写入的字符数（不含终止符'\0'）；失败（参数无效/缓冲区不足）返回 0
+ * @return 实际写入的字符数（不含终止符）；失败返回 0
  */
-inline size_t format_time_buffer(
+[[nodiscard]] size_t format_time_buffer(
     char* buffer,
     size_t bufferSize,
     TimestampMs timestamp,
     const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
-    TimeZone timeZone = TimeZone::LOCAL)
-{
-    size_t outLen = 0;
-    (void)format_time_buffer(buffer, bufferSize, timestamp, format, timeZone, outLen);
-    return outLen;
-}
+    TimeZone timeZone = TimeZone::LOCAL);
 
 /**
- * @brief 将时间组件按指定格式写入字符缓冲区（值返回）
- * @param[out] buffer 目标缓冲区（不可为nullptr）
+ * @brief 将时间组件按指定格式写入字符缓冲区（值返回，忽略错误码）
+ * @param[out] buffer 目标缓冲区（不可为 nullptr）
  * @param[in] bufferSize 缓冲区大小（字节）
  * @param[in] dateTime 待格式化的时间组件
  * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
- * @return 实际写入的字符数（不含终止符'\0'）；失败（参数无效/缓冲区不足）返回 0
+ * @return 实际写入的字符数（不含终止符）；失败返回 0
  */
-inline size_t format_time_buffer(
+[[nodiscard]] size_t format_time_buffer(
     char* buffer,
     size_t bufferSize,
     const DateTimeSt& dateTime,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT)
-{
-    size_t outLen = 0;
-    (void)format_time_buffer(buffer, bufferSize, dateTime, format, outLen);
-    return outLen;
-}
-
-/**
- * @brief 将毫秒级时间戳转换为本地时间组件（值返回）
- * @return 转换结果；失败时所有字段为 0
- */
-inline DateTimeSt local_date_time(TimestampMs timestamp)
-{
-    DateTimeSt out{};
-    (void)local_date_time(timestamp, out);
-    return out;
-}
-
-/**
- * @brief 将毫秒级时间戳转换为UTC时间组件（值返回）
- * @return 转换结果；失败时所有字段为 0
- */
-inline DateTimeSt utc_date_time(TimestampMs timestamp)
-{
-    DateTimeSt out{};
-    (void)utc_date_time(timestamp, out);
-    return out;
-}
-
-/**
- * @brief 将毫秒级时间戳转换为时间组件（值返回）
- * @param[in] timeZone 时区，默认 LOCAL
- * @return 转换结果；失败时所有字段为 0
- */
-inline DateTimeSt timestamp_to_date_time(TimestampMs timestamp, TimeZone timeZone = TimeZone::LOCAL)
-{
-    DateTimeSt out{};
-    (void)timestamp_to_date_time(timestamp, timeZone, out);
-    return out;
-}
-
-/**
- * @brief 将时间组件转换为毫秒级时间戳（值返回）
- * @return 毫秒级时间戳；失败时返回 -1
- */
-inline TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime)
-{
-    TimestampMs out = 0;
-    (void)date_time_to_timestamp(dateTime, out);
-    return out;
-}
+    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
 
 // ------------------------------ 系统时间操作 ------------------------------
 

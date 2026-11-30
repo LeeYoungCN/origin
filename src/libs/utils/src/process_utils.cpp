@@ -157,4 +157,27 @@ ProcessId get_curr_proc_id()
 #endif
     return pid;
 }
+// ------------------------------ 值返回便捷重载 ------------------------------
+
+std::string get_proc_path()
+{
+    std::string out;
+    (void)get_proc_path(out);
+    return out;
+}
+
+std::string get_proc_directory()
+{
+    std::string out;
+    (void)get_proc_directory(out);
+    return out;
+}
+
+std::string get_proc_filename_stem()
+{
+    std::string out;
+    (void)get_proc_filename_stem(out);
+    return out;
+}
+
 }  // namespace origin::process

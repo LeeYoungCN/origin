@@ -63,6 +63,7 @@
   `format_time_string`、`append_time_string`、`format_time_buffer`；兼容重载已删除。
   格式化接口保留两套用法：值返回版（直接返回 `std::string` / `size_t`，`format` 与
   `timeZone` 有默认值，失败返回空串/0）与 ErrorCode 版（所有参数显式传入）。
+  值返回版声明在头文件，定义在 `.cpp`，不在头文件内联。
 - **BREAKING**：`date_time` 的 `get_month_*` / `get_weekday_*` 移除 ErrorCode 出参版本，直接返回
   `std::string_view`，参数越界返回空视图；`thread` 的 `set_curr_thread_name` 改为 `void`，
   `get_curr_thread_name` 直接返回 `std::string`。这些接口没有可恢复的运行时失败，不再用
@@ -75,6 +76,7 @@
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充
   值返回便捷重载：直接返回结果，失败时返回空串 / `0` / `UNKNOWN`，不需要写
   `ErrorCode` + 出参；需要区分错误原因时仍用原接口。`thread` 名称接口已直接返回值。
+  `date_time` 的值返回重载定义已从头文件移到 `.cpp`，头文件只保留声明。
 - `logging` 内部继续使用 utils 的值返回便捷接口（`format_time_string`、`join_paths`、
   `to_absolute_path` 等），不引入 `ErrorCode` 出参；文件重试失败的日志只记录文件路径。
 - **BREAKING**：`filesystem` 的写操作（`create_file` / `delete_file` / `copy_file` /

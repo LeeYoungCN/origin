@@ -33,9 +33,7 @@
 
 #include <string>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/macros/compiler.h"
-#include "origin/common/types/error_code_types.h"
 #include "origin/common/types/thread_types.h"
 
 namespace {
@@ -66,16 +64,14 @@ ThreadId get_curr_thread_id()
     return tid;
 }
 
-ErrorCode set_curr_thread_name(const char* name)
+void set_curr_thread_name(const char* name)
 {
     g_threadName = name == nullptr ? "" : name;
-    return ERR_COMM_SUCCESS;
 }
 
-ErrorCode get_curr_thread_name(std::string& out)
+std::string get_curr_thread_name()
 {
-    out = g_threadName;
-    return ERR_COMM_SUCCESS;
+    return g_threadName;
 }
 
 }  // namespace origin::thread

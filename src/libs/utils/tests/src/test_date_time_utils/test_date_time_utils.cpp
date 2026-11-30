@@ -18,20 +18,14 @@ namespace utils_test::date_time_test {
 TEST(TestDateTimeUtilsMonthName, case)
 {
     for (uint32_t i = 0; i < 20; i++) {
-        std::string_view full{};
-        std::string_view abbr{};
-        const ErrorCode rcFull = get_month_full_name(i, full);
-        const ErrorCode rcAbbr = get_month_abbr_name(i, abbr);
+        const std::string_view full = get_month_full_name(i);
+        const std::string_view abbr = get_month_abbr_name(i);
         if (i >= MIN_MONTH && i <= MAX_MONTH) {
-            EXPECT_EQ(rcFull, ERR_COMM_SUCCESS);
-            EXPECT_EQ(rcAbbr, ERR_COMM_SUCCESS);
-            EXPECT_GT(full.length(), 0);
-            EXPECT_GT(abbr.length(), 0);
+            EXPECT_FALSE(full.empty());
+            EXPECT_FALSE(abbr.empty());
         } else {
-            EXPECT_EQ(rcFull, ERR_UTILS_MONTH_INVALID);
-            EXPECT_EQ(rcAbbr, ERR_UTILS_MONTH_INVALID);
-            EXPECT_EQ(full.length(), 0);
-            EXPECT_EQ(abbr.length(), 0);
+            EXPECT_TRUE(full.empty());
+            EXPECT_TRUE(abbr.empty());
         }
     }
 }
@@ -39,20 +33,14 @@ TEST(TestDateTimeUtilsMonthName, case)
 TEST(TestDateTimeUtilsWeekdayName, case)
 {
     for (uint32_t i = 0; i < 20; i++) {
-        std::string_view full{};
-        std::string_view abbr{};
-        const ErrorCode rcFull = get_weekday_full_name(i, full);
-        const ErrorCode rcAbbr = get_weekday_abbr_name(i, abbr);
+        const std::string_view full = get_weekday_full_name(i);
+        const std::string_view abbr = get_weekday_abbr_name(i);
         if (i >= MIN_WEEKDAY && i <= MAX_WEEKDAY) {
-            EXPECT_EQ(rcFull, ERR_COMM_SUCCESS);
-            EXPECT_EQ(rcAbbr, ERR_COMM_SUCCESS);
-            EXPECT_GT(full.length(), 0);
-            EXPECT_GT(abbr.length(), 0);
+            EXPECT_FALSE(full.empty());
+            EXPECT_FALSE(abbr.empty());
         } else {
-            EXPECT_EQ(rcFull, ERR_UTILS_WEEKDAY_INVALID);
-            EXPECT_EQ(rcAbbr, ERR_UTILS_WEEKDAY_INVALID);
-            EXPECT_EQ(full.length(), 0);
-            EXPECT_EQ(abbr.length(), 0);
+            EXPECT_TRUE(full.empty());
+            EXPECT_TRUE(abbr.empty());
         }
     }
 }

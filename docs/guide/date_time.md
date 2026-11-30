@@ -97,19 +97,13 @@ TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);          // 失�
 
 | 接口 | 说明 |
 |---|---|
-| `ErrorCode get_month_full_name(uint32_t month, std::string_view& out)` | `"January"` …；越界返回 `ERR_UTILS_MONTH_INVALID` |
-| `ErrorCode get_month_abbr_name(uint32_t month, std::string_view& out)` | `"Jan"` … |
-| `ErrorCode get_weekday_full_name(uint32_t weekday, std::string_view& out)` | `"Monday"` …；越界返回 `ERR_UTILS_WEEKDAY_INVALID` |
-| `ErrorCode get_weekday_abbr_name(uint32_t weekday, std::string_view& out)` | `"Mon"` … |
+| `std::string_view get_month_full_name(uint32_t month)` | `"January"` …；越界返回空视图 |
+| `std::string_view get_month_abbr_name(uint32_t month)` | `"Jan"` … |
+| `std::string_view get_weekday_full_name(uint32_t weekday)` | `"Monday"` …；越界返回空视图 |
+| `std::string_view get_weekday_abbr_name(uint32_t weekday)` | `"Mon"` … |
 
-**值返回便捷重载（忽略错误码）**：越界或失败时返回空 `string_view`：
-
-```cpp
-std::string_view get_month_full_name(uint32_t month);
-std::string_view get_month_abbr_name(uint32_t month);
-std::string_view get_weekday_full_name(uint32_t weekday);
-std::string_view get_weekday_abbr_name(uint32_t weekday);
-```
+名称查询直接返回结果，不返回 `ErrorCode`；参数越界时返回空 `string_view` 并打
+`DEBUG_LOG_ERR`。名称表不会出现空字符串，因此空视图可以作为失败信号。
 
 ### 格式化
 
@@ -213,7 +207,8 @@ int main()
 
 ## 注意事项
 
-- 可失败接口返回 `ErrorCode`：成功为 `ERR_COMM_SUCCESS`，失败为具体错误码；
+- 时间转换/格式化等可失败接口返回 `ErrorCode`：成功为 `ERR_COMM_SUCCESS`，失败为具体错误码；
+  日期名称查询直接返回值，越界返回空视图；
 - 格式化接口有两套：值返回版（`format` 默认 `DEFAULT_TIME_FMT`、`timeZone` 默认
   `LOCAL`，失败返回空串/`0`）；ErrorCode 版（所有参数显式传入）；
 - ErrorCode 版格式化失败返回错误码（如 `ERR_COMM_BUFFER_OVERFLOW`、

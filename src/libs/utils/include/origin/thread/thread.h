@@ -13,7 +13,6 @@
 
 #include <string>
 
-#include "origin/common/types/error_code_types.h"
 #include "origin/common/types/thread_types.h"
 
 namespace origin::thread {
@@ -28,29 +27,17 @@ ThreadId get_curr_thread_id();
 /**
  * @brief 设置线程名称
  *
- * @param name 线程名称
- * @return 成功返回 ERR_COMM_SUCCESS
+ * 只写入当前线程的 thread-local 存储，不调用平台线程命名 API。
+ *
+ * @param name 线程名称；nullptr 按空串处理
  */
-[[nodiscard]] ErrorCode set_curr_thread_name(const char* name);
+void set_curr_thread_name(const char* name);
 
 /**
  * @brief 获取当前线程名称
- *
- * @param[out] out 当前线程名称，未设置则为空串
- * @return 成功返回 ERR_COMM_SUCCESS
+ * @return 当前线程名称；未设置时为空串
  */
-[[nodiscard]] ErrorCode get_curr_thread_name(std::string& out);
-
-/**
- * @brief 获取当前线程名称（值返回）
- * @return 当前线程名称，未设置或失败时为空串
- */
-inline std::string get_curr_thread_name()
-{
-    std::string out;
-    (void)get_curr_thread_name(out);
-    return out;
-}
+[[nodiscard]] std::string get_curr_thread_name();
 
 }  // namespace origin::thread
 

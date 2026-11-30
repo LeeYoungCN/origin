@@ -290,14 +290,11 @@ TEST(DateTimeErrorCodeApi, Conversions)
 
 TEST(DateTimeErrorCodeApi, NamesAndFormatting)
 {
-    std::string_view name;
-    EXPECT_EQ(get_month_full_name(0, name), ERR_UTILS_MONTH_INVALID);
-    ASSERT_EQ(get_month_full_name(1, name), ERR_COMM_SUCCESS);
-    EXPECT_EQ(name, "January");
+    EXPECT_TRUE(get_month_full_name(0).empty());
+    EXPECT_EQ(get_month_full_name(1), "January");
 
-    EXPECT_EQ(get_weekday_full_name(9, name), ERR_UTILS_WEEKDAY_INVALID);
-    ASSERT_EQ(get_weekday_abbr_name(1, name), ERR_COMM_SUCCESS);
-    EXPECT_EQ(name, "Mon");
+    EXPECT_TRUE(get_weekday_full_name(9).empty());
+    EXPECT_EQ(get_weekday_abbr_name(1), "Mon");
 
     DateTimeSt utc{};
     ASSERT_EQ(utc_date_time(0, utc), ERR_COMM_SUCCESS);
@@ -399,11 +396,10 @@ TEST(UtilsErrorCodeApi, GetterValueReturningOverloads)
     EXPECT_EQ(FormatViaVaList("%d-%s", 7, "x"), "7-x");
 
     // 线程名是线程局部状态，测试后恢复原值，避免影响其他用例
-    std::string originalName;
-    ASSERT_EQ(origin::thread::get_curr_thread_name(originalName), ERR_COMM_SUCCESS);
-    ASSERT_EQ(origin::thread::set_curr_thread_name("value-overload"), ERR_COMM_SUCCESS);
+    std::string originalName = origin::thread::get_curr_thread_name();
+    origin::thread::set_curr_thread_name("value-overload");
     EXPECT_EQ(origin::thread::get_curr_thread_name(), "value-overload");
-    ASSERT_EQ(origin::thread::set_curr_thread_name(originalName.c_str()), ERR_COMM_SUCCESS);
+    origin::thread::set_curr_thread_name(originalName.c_str());
 }
 
 TEST(FilesystemErrorCodeApi, PathLengthUsesPlatformNativeUnits)

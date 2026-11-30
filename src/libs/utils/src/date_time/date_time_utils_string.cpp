@@ -87,88 +87,50 @@ const std::array<std::string_view, 12> MONTH_ABBR_NAMES = {
 
 }  // namespace
 
-namespace {
-std::string_view month_full_name(uint32_t month)
-{
-    std::string_view out{};
-    return origin::date_time::get_month_full_name(month, out) == ERR_COMM_SUCCESS
-               ? out
-               : std::string_view{};
-}
-std::string_view month_abbr_name(uint32_t month)
-{
-    std::string_view out{};
-    return origin::date_time::get_month_abbr_name(month, out) == ERR_COMM_SUCCESS
-               ? out
-               : std::string_view{};
-}
-std::string_view weekday_full_name(uint32_t weekday)
-{
-    std::string_view out{};
-    return origin::date_time::get_weekday_full_name(weekday, out) == ERR_COMM_SUCCESS
-               ? out
-               : std::string_view{};
-}
-std::string_view weekday_abbr_name(uint32_t weekday)
-{
-    std::string_view out{};
-    return origin::date_time::get_weekday_abbr_name(weekday, out) == ERR_COMM_SUCCESS
-               ? out
-               : std::string_view{};
-}
-}  // namespace
 namespace origin::date_time {
 
-ErrorCode get_month_full_name(uint32_t month, std::string_view& out)
+std::string_view get_month_full_name(uint32_t month)
 {
     if (month < MIN_MONTH || month > MAX_MONTH) {
-        out = std::string_view{};
         ORIGIN_DEBUG_ERR(
             "Month invalid out of range [{}, {}]. month: {}.", MIN_MONTH, MAX_MONTH, month);
-        return ERR_UTILS_MONTH_INVALID;
+        return {};
     }
-    out = MONTH_FULL_NAMES.at(month - MIN_MONTH);
-    return ERR_COMM_SUCCESS;
+    return MONTH_FULL_NAMES.at(month - MIN_MONTH);
 }
 
-ErrorCode get_month_abbr_name(uint32_t month, std::string_view& out)
+std::string_view get_month_abbr_name(uint32_t month)
 {
     if (month < MIN_MONTH || month > MAX_MONTH) {
-        out = std::string_view{};
         ORIGIN_DEBUG_ERR(
             "Month invalid out of range [{}, {}]. month: {}.", MIN_MONTH, MAX_MONTH, month);
-        return ERR_UTILS_MONTH_INVALID;
+        return {};
     }
-    out = MONTH_ABBR_NAMES.at(month - MIN_MONTH);
-    return ERR_COMM_SUCCESS;
+    return MONTH_ABBR_NAMES.at(month - MIN_MONTH);
 }
 
-ErrorCode get_weekday_full_name(uint32_t weekday, std::string_view& out)
+std::string_view get_weekday_full_name(uint32_t weekday)
 {
     if (weekday < MIN_WEEKDAY || weekday > MAX_WEEKDAY) {
-        out = std::string_view{};
         ORIGIN_DEBUG_ERR("Weekday invalid out of range [{}, {}]. weekday: {}.",
                          MIN_WEEKDAY,
                          MAX_WEEKDAY,
                          weekday);
-        return ERR_UTILS_WEEKDAY_INVALID;
+        return {};
     }
-    out = WEEKDAY_FULL_NAMES.at(weekday);
-    return ERR_COMM_SUCCESS;
+    return WEEKDAY_FULL_NAMES.at(weekday);
 }
 
-ErrorCode get_weekday_abbr_name(uint32_t weekday, std::string_view& out)
+std::string_view get_weekday_abbr_name(uint32_t weekday)
 {
     if (weekday < MIN_WEEKDAY || weekday > MAX_WEEKDAY) {
-        out = std::string_view{};
         ORIGIN_DEBUG_ERR("Weekday invalid out of range [{}, {}]. weekday: {}.",
                          MIN_WEEKDAY,
                          MAX_WEEKDAY,
                          weekday);
-        return ERR_UTILS_WEEKDAY_INVALID;
+        return {};
     }
-    out = WEEKDAY_ABBR_NAMES.at(weekday);
-    return ERR_COMM_SUCCESS;
+    return WEEKDAY_ABBR_NAMES.at(weekday);
 }
 
 ErrorCode format_time_string(TimestampMs timestamp,
@@ -246,17 +208,17 @@ ErrorCode append_time_string(std::string& timeString,
                 std::format_to(std::back_inserter(timeString), "{:02}", dateTime.second);
                 break;
             case 'B':  // 完整月份名称
-                insertString(month_full_name(dateTime.month));
+                insertString(get_month_full_name(dateTime.month));
                 break;
             case 'b':  // 缩写月份名称
             case 'h':  // 缩写月份名称
-                insertString(month_abbr_name(dateTime.month));
+                insertString(get_month_abbr_name(dateTime.month));
                 break;
             case 'A':  // 完整星期名称
-                insertString(weekday_full_name(dateTime.wday));
+                insertString(get_weekday_full_name(dateTime.wday));
                 break;
             case 'a':  // 缩写星期名称
-                insertString(weekday_abbr_name(dateTime.wday));
+                insertString(get_weekday_abbr_name(dateTime.wday));
                 break;
             case '%':
                 timeString.append("%");
@@ -360,17 +322,17 @@ ErrorCode format_time_buffer_impl(char* buffer,
                 success = insertDateTimeNumber(dateTime.second, 2);
                 break;
             case 'B':  // 完整月份名称
-                success = insertString(month_full_name(dateTime.month));
+                success = insertString(get_month_full_name(dateTime.month));
                 break;
             case 'b':  // 缩写月份名称
             case 'h':  // 缩写月份名称
-                success = insertString(month_abbr_name(dateTime.month));
+                success = insertString(get_month_abbr_name(dateTime.month));
                 break;
             case 'A':  // 完整星期名称
-                success = insertString(weekday_full_name(dateTime.wday));
+                success = insertString(get_weekday_full_name(dateTime.wday));
                 break;
             case 'a':  // 缩写星期名称
-                success = insertString(weekday_abbr_name(dateTime.wday));
+                success = insertString(get_weekday_abbr_name(dateTime.wday));
                 break;
             case '%':
                 buffer[bufferIdx++] = '%';

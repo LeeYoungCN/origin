@@ -93,34 +93,30 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
 /**
  * @brief 获取月份的完整英文名称
  * @param[in] month 月份（1-12，1表示一月，12表示十二月）
- * @param[out] out 完整月份名称（如"January"）；失败时为空字符串视图
- * @return 成功返回 ERR_COMM_SUCCESS，参数越界返回 ERR_UTILS_MONTH_INVALID
+ * @return 完整月份名称（如"January"）；参数越界返回空字符串视图
  */
-[[nodiscard]] ErrorCode get_month_full_name(uint32_t month, std::string_view& out);
+[[nodiscard]] std::string_view get_month_full_name(uint32_t month);
 
 /**
  * @brief 获取月份的缩写英文名称
  * @param[in] month 月份（1-12）
- * @param[out] out 缩写月份名称（如"Jan"）；失败时为空字符串视图
- * @return 成功返回 ERR_COMM_SUCCESS，参数越界返回 ERR_UTILS_MONTH_INVALID
+ * @return 缩写月份名称（如"Jan"）；参数越界返回空字符串视图
  */
-[[nodiscard]] ErrorCode get_month_abbr_name(uint32_t month, std::string_view& out);
+[[nodiscard]] std::string_view get_month_abbr_name(uint32_t month);
 
 /**
  * @brief 获取星期的完整英文名称
  * @param[in] weekday 星期（0-6，0表示星期日，6表示星期六）
- * @param[out] out 完整星期名称（如"Monday"）；失败时为空字符串视图
- * @return 成功返回 ERR_COMM_SUCCESS，参数越界返回 ERR_UTILS_WEEKDAY_INVALID
+ * @return 完整星期名称（如"Monday"）；参数越界返回空字符串视图
  */
-[[nodiscard]] ErrorCode get_weekday_full_name(uint32_t weekday, std::string_view& out);
+[[nodiscard]] std::string_view get_weekday_full_name(uint32_t weekday);
 
 /**
  * @brief 获取星期的缩写英文名称
  * @param[in] weekday 星期（0-6）
- * @param[out] out 缩写星期名称（如"Mon"）；失败时为空字符串视图
- * @return 成功返回 ERR_COMM_SUCCESS，参数越界返回 ERR_UTILS_WEEKDAY_INVALID
+ * @return 缩写星期名称（如"Mon"）；参数越界返回空字符串视图
  */
-[[nodiscard]] ErrorCode get_weekday_abbr_name(uint32_t weekday, std::string_view& out);
+[[nodiscard]] std::string_view get_weekday_abbr_name(uint32_t weekday);
 
 /**
  * @brief 将时间戳按指定格式转换为字符串
@@ -336,50 +332,6 @@ inline TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime)
 {
     TimestampMs out = 0;
     (void)date_time_to_timestamp(dateTime, out);
-    return out;
-}
-
-/**
- * @brief 获取月份的完整英文名称（值返回）
- * @return 完整月份名称（如"January"）；参数越界时返回空字符串视图
- */
-inline std::string_view get_month_full_name(uint32_t month)
-{
-    std::string_view out{};
-    (void)get_month_full_name(month, out);
-    return out;
-}
-
-/**
- * @brief 获取月份的缩写英文名称（值返回）
- * @return 缩写月份名称（如"Jan"）；参数越界时返回空字符串视图
- */
-inline std::string_view get_month_abbr_name(uint32_t month)
-{
-    std::string_view out{};
-    (void)get_month_abbr_name(month, out);
-    return out;
-}
-
-/**
- * @brief 获取星期的完整英文名称（值返回）
- * @return 完整星期名称（如"Monday"）；参数越界时返回空字符串视图
- */
-inline std::string_view get_weekday_full_name(uint32_t weekday)
-{
-    std::string_view out{};
-    (void)get_weekday_full_name(weekday, out);
-    return out;
-}
-
-/**
- * @brief 获取星期的缩写英文名称（值返回）
- * @return 缩写星期名称（如"Mon"）；参数越界时返回空字符串视图
- */
-inline std::string_view get_weekday_abbr_name(uint32_t weekday)
-{
-    std::string_view out{};
-    (void)get_weekday_abbr_name(weekday, out);
     return out;
 }
 

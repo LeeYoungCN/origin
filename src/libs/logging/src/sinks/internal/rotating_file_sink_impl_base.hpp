@@ -33,7 +33,8 @@ protected:
     [[nodiscard]] uint32_t max_files_it() const;
     void push_back_file(std::string_view file);
     void rotate(std::string_view newFile);
-    void delete_overflow_file();
+    /// 按 _maxFiles 收敛历史文件队列；轮转后必须调用。
+    void enforce_max_files();
 
 private:
     std::atomic<uint32_t> _maxFiles{0};

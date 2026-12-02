@@ -250,7 +250,10 @@ TEST_F(TestRotatingFileSink, init_with_existing_files)
     (void)create_file(calc_log_file("a"));
     (void)create_file(calc_log_file(RotatingFileSink::MAX_INDEX + 1));
 
-    const RotatingFileSink sink(logFile, false);
+    const RotatingFileSink sink(logFile,
+                                RotatingFileSink::DEFAULT_MAX_FILE_SIZE,
+                                static_cast<uint32_t>(validFileIdx.size()),
+                                false);
 
     const auto fileList = sink.get_file_list();
     EXPECT_EQ(fileList.size(), validFileIdx.size());

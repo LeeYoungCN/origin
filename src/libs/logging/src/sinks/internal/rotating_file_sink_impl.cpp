@@ -89,7 +89,9 @@ RotatingFileSinkImpl::RotatingFileSinkImpl(const std::string_view file,
     init_file_queue();
 
     if (rotateOnOpen) {
-        rotate(get_next_file());
+        rotate(get_next_file());  // rotate 内部会 enforce
+    } else {
+        enforce_max_files();  // 启动时收敛已有历史文件
     }
 }
 

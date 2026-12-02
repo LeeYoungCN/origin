@@ -5,7 +5,6 @@
 #include <deque>
 #include <format>
 #include <mutex>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -63,26 +62,34 @@ void RotatingFileSinkImplBase::push_back_file(const std::string_view file)
 
 void RotatingFileSinkImplBase::rotate(const std::string_view newFile)
 {
-    (void)_fileWriter.close();
-
-    if (rename_file_retry(file(), newFile, true, RENAME_FILE_RETRY, RENAME_FILE_SLEEP_MS)) {
-        if (const auto errc = _fileWriter.reopen(true); errc != ERR_COMM_SUCCESS) {
-            throw std::runtime_error(
-                "Failed to reopen log file after rotation: " + std::string(newFile) +
-                ", msg: " + std::string(get_utils_err_msg(errc)));
-        }
-        push_back_file(newFile);
-        ORIGIN_DEBUG_DBG("Rotate log file success. {}", newFile);
-    } else if (const auto errc = _fileWriter.reopen(false); errc != ERR_COMM_SUCCESS) {
-        throw std::runtime_error(
-            "Failed to reopen log file after rename failure: " + std::string(file()) +
-            ", msg: " + std::string(get_utils_err_msg(errc)));
+    if (const auto errc = _fileWriter.close(); errc != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("Close log file before rotation failed. file: \"{}\", msg: {}.",
+                         file(),
+                         get_utils_err_msg(errc));
+        // 不阻断轮转：旧数据可能丢失，但句柄通常已关闭，仍应尝试恢复写入。
     }
 
-    delete_overflow_file();
+    if (rename_file_retry(file(), newFile, true, RENAME_FILE_RETRY, RENAME_FILE_SLEEP_MS)) {
+        // rename 成功即视为轮转成功；先入队，避免 reopen 失败时历史文件丢失。
+        push_back_file(newFile);
+        ORIGIN_DEBUG_DBG("Rotate log file success. {}", newFile);
+
+        if (const auto errc = _fileWriter.reopen(true); errc != ERR_COMM_SUCCESS) {
+            ORIGIN_DEBUG_ERR("Failed to reopen log file after rotation. file: \"{}\", msg: {}.",
+                             newFile,
+                             get_utils_err_msg(errc));
+        }
+    } else if (const auto errc = _fileWriter.reopen(false); errc != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("Failed to reopen log file after rename failure. file: \"{}\", msg: {}.",
+                         file(),
+                         get_utils_err_msg(errc));
+    }
+
+    // 清理不依赖重开结果；轮转/重开失败时也要按 maxFiles 收敛历史文件。
+    enforce_max_files();
 }
 
-void RotatingFileSinkImplBase::delete_overflow_file()
+void RotatingFileSinkImplBase::enforce_max_files()
 {
     // 保证剩余文件不超过最大文件数量，直到把能删除的都删了。
     while (_fileQue.size() > _maxFiles.load()) {

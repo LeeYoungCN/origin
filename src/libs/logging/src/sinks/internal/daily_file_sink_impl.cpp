@@ -107,6 +107,7 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
     _fileTime = _rotateTime - MILLIS_PER_DAY;
 
     init_file_queue();
+    enforce_max_files();
 }
 
 void DailyFileSinkImpl::set_max_files(const uint32_t maxFiles)

@@ -99,15 +99,13 @@ struct FileInfo {
 ```cpp
 class FileWriter {
 public:
-    explicit FileWriter(std::string_view file);
+    explicit FileWriter(std::string_view file, bool overwrite = true);
 
-    ErrorCode open(bool overwrite = true);
-    ErrorCode reopen(bool overwrite = true);
-    void close();
+    [[nodiscard]] ErrorCode reopen(bool overwrite = true);
+    [[nodiscard]] ErrorCode close();
     [[nodiscard]] ErrorCode write(std::string_view str);
     [[nodiscard]] ErrorCode write_line(std::string_view str);
     [[nodiscard]] ErrorCode flush();
-    [[nodiscard]] ErrorCode get_last_error() const;
 };
 ```
 
@@ -115,12 +113,12 @@ public:
 
 行为细节：
 
-- `open()` 会自动创建父目录；`reopen()` 只重新打开文件，**不会**创建父目录；
-- `open()` 成功后会固定 `sleep_ms(10)` 等待文件系统就绪（Windows 上更明显）；
-- `write` / `write_line` / `flush` 直接返回 `ErrorCode`，调用方应检查；`get_last_error()` 保留用于兼容旧代码；
-- `write_line` 会按平台计入换行长度（Windows 的 `LF_LENGTH=2`）；`write` 内含 `\n` 时，Windows 文本模式实际写 CRLF，但内部计数只加原字符串长度，`size()` 可能偏小；
-- `size()` 在流打开时返回内部计数，关闭后回退到磁盘查询；
-- 构造函数不再抛异常；空路径或路径解析失败会记录在 `_initError`，由 `open()` / `get_last_error()` 返回；`open` 失败同样不抛。
+- 构造函数打开文件并自动创建父目录；失败抛异常：路径非法为 `std::invalid_argument`，创建目录/打开失败为 `std::runtime_error`；
+- `reopen()` 只重新打开文件，**不会**创建父目录；运行期重开失败返回 `ErrorCode`；
+- 构造/重开成功后会固定 `sleep_ms(10)` 等待文件系统就绪（Windows 上更明显）；
+- `write` / `write_line` / `flush` / `close` 直接返回 `ErrorCode`，调用方应检查；不再提供隐藏状态的 `get_last_error()`；
+- `write` / `write_line` 会按平台计算换行转换（Windows 文本模式下 `\n` 变 `\r\n`，`LF_LENGTH=2`），`size()` 与磁盘实际大小一致；`flush()` 后仍会用实际文件大小校准；
+- `size()` 在流打开时返回内部计数，关闭后回退到磁盘查询。
 
 ### 值返回便捷重载（忽略错误码）
 

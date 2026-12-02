@@ -31,7 +31,6 @@ protected:
     std::string _filename;
     std::string _filenameStem;
     std::string _extension;
-    bool _overwrite{false};
     filesystem::FileWriter _fileWriter;
 };
 

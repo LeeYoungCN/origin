@@ -301,3 +301,11 @@ ctest 均 3/3（`test_Container` 28、`test_Utils` 145、`test_Logging` 231）�
 - UTILS-015：`get_file_modify_time` 的 UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`。
 - LOGGING-011：`ConvertSysEcToErrorCode` 的重复错误日志降为 `TRACE`，错误上报留在调用边界。
 - 验证：MSVC x64 Debug 与 MinGW Debug 全量 ctest 3/3；`test_Utils` 150、`test_Logging` 231。
+
+## 后续（2026-12-02，FileWriter RAII）
+
+- `FileWriter` 改为构造即打开：路径非法抛 `std::invalid_argument`，创建目录/打开失败抛 `std::runtime_error`；删除 public `open()`，保留 `reopen()`。
+- `FileWriterImpl` 同步改为构造即打开并抛异常，删除 `open()`/`_initError`；`FileWriter` 不再重复检查初始化状态。
+- 2026-11-25 的“构造失败不再抛、由 `open()` 返回”只是中间状态，不再是当前契约；`to_absolute_path` 失败仍会被检查并转成异常。
+- `BasicFileSinkImpl` 直接构造 `FileWriter(file, overwrite)`；运行期 `write`/`flush` 仍返回 `ErrorCode`，由 sink 转成异常。
+- `FileWriter::close()` 改为返回 `[[nodiscard]] ErrorCode`，删除 `get_last_error()`；UTILS-010 原先“保留 deprecated `get_last_error()`”的建议不再适用。

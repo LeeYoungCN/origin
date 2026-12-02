@@ -33,6 +33,10 @@
 
 ### 变更
 
+- **BREAKING** `utils`：`FileWriter` 改为构造即打开，失败抛异常；删除 `open()`，首次打开使用构造函数，
+  `reopen()` 保留用于运行期重开；`BasicFileSinkImpl` 直接构造 `FileWriter(file, overwrite)`，
+  不再先构造再调用 `open()`。
+
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留
   `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `<源码>/third_party`），随后
   `include("${CMAKE_THIRD_PARTY_PATH}/cmake/ThirdPartyBuildConfig.cmake")`；脚本按消费方
@@ -121,9 +125,9 @@
   `info` / `warn` / `error` / `fatal` 的单值 `const T&` 重载：字符串统一用
   `std::string_view`，需要格式化时用 `std::format_string`（`info(42)` 需改写为
   `info("{}", 42)`）。
-- **BREAKING**：`FileWriter::write` / `write_line` / `flush` 由 `void` 改为返回
-  `[[nodiscard]] ErrorCode`；`FileWriter` 构造函数不再抛异常，初始化失败由
-  `open()` / `get_last_error()` 返回（UTILS-010/011）。
+- **BREAKING**：`FileWriter` 构造即打开并删除公共 `open()`；路径非法、创建目录或打开失败
+  分别抛 `std::invalid_argument` / `std::runtime_error`；`write` / `write_line` / `flush` /
+  `close` 返回 `[[nodiscard]] ErrorCode`，删除 `get_last_error()`（UTILS-010/011）。
 
 - `script/cmake_tools.sh`：Windows 上不带 `-s` 时的默认 preset 由 `msvc_x64_debug` 改为
   `win_clang_cl_debug`；`--help` 的 preset 列表同步为全部 12 个 Windows preset，补上此前漏列的
@@ -164,8 +168,8 @@
 - `ConcurrentBlockingQueue::at/operator[]` 改为持锁返回元素拷贝，不再返回解锁后的引用
   （CONTAINER-006）；sink 的 `log/flush` 增加 `catch (...)`，非 `std::exception`
   异常也会被上报（LOGGING-013）。
-- `FileWriter` 的写入、刷新错误直接随返回值返回，`get_last_error()` 保留兼容旧用法
-  （UTILS-010/011）。`write_text_file` 写失败统一使用 `generic_category()` + errno，
+- `FileWriter` 的写入、刷新、关闭错误直接随返回值返回；`close()` 也返回 `ErrorCode`，
+  不再使用 `get_last_error()`（UTILS-010/011）。`write_text_file` 写失败统一使用 `generic_category()` + errno，
   并检查 close（UTILS-014）；`file_exists` / `dir_exists` 文档说明权限错误也返回
   `false`（UTILS-016）。
 - 旋转文件 sink 在 `reopen` 失败时上报并抛 `runtime_error`（LOGGING-008）；新增
@@ -234,9 +238,9 @@
    不想写这些参数时用值返回重载（保留 `format = DEFAULT_TIME_FMT`、`timeZone = LOCAL`）。
 7. **并发队列只读访问**：`ConcurrentBlockingQueue::at` / `operator[]` 改为返回元素拷贝，
    不再返回 `const T&`；原先用 `auto&` 绑定的代码改为 `auto`，大对象请改用 `dequeue`。
-8. **FileWriter 写接口**：`write` / `write_line` / `flush` 返回 `ErrorCode`，
-   调用方需检查返回值；构造函数不再抛 `std::invalid_argument`，空路径等初始化错误
-   在 `open()` 时返回，或通过 `get_last_error()` 读取。
+8. **FileWriter 写接口**：构造即打开，路径/打开失败抛异常；`write` / `write_line` /
+   `flush` / `close` 返回 `ErrorCode`，调用方需检查返回值；不再有 `open()` 或
+   `get_last_error()`。
 9. **默认日志路径**：需要区分“解析失败”和“空路径”时改用
    `ErrorCode get_default_log_file(std::string_view, std::string&)`；原值返回版仍可用。
 10. **`[[nodiscard]]`**：`ErrorCode` 返回接口现在标记为 `[[nodiscard]]`，忽略返回值会触发

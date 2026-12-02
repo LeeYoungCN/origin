@@ -46,33 +46,14 @@ BasicFileSinkImpl::BasicFileSinkImpl(const std::string_view file, const bool ove
 BasicFileSinkImpl::BasicFileSinkImpl(const std::string_view file,
                                      const bool overwrite,
                                      const std::string_view paramStr)
-    : SinkImplBase(paramStr), _overwrite(overwrite), _fileWriter(file)
+    : SinkImplBase(paramStr), _fileWriter(file, overwrite)
 {
     _file = _fileWriter.full_path();
-    if (_file.empty()) {
-        const auto errc = _fileWriter.get_last_error();
-        ORIGIN_DEBUG_ERR("Create BasicFileSinkImpl failed. File: \"{}\", mode: {}. msg: \"{}\".",
-                         file,
-                         get_file_mode_str(_overwrite),
-                         get_utils_err_msg(errc));
-        throw std::invalid_argument("Failed to resolve log file: " + std::string(file) +
-                                    ", msg: " + std::string(get_utils_err_msg(errc)));
-    }
 
     _directory = get_directory(_file);
     _filename = get_filename(_file);
     _filenameStem = get_filename_stem(_file);
     _extension = get_extension(_file);
-
-    if (const auto errc = _fileWriter.open(_overwrite); errc != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("Create BasicFileSinkImpl failed. File: \"{}\", mode: {}. msg: \"{}\".",
-                         _file,
-                         get_file_mode_str(_overwrite),
-                         get_utils_err_msg(errc));
-
-        throw std::runtime_error("Failed to open file: " + _file +
-                                 ", msg: " + std::string(get_utils_err_msg(errc)));
-    }
 }
 
 const std::string& BasicFileSinkImpl::file() const

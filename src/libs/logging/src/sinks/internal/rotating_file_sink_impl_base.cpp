@@ -63,7 +63,7 @@ void RotatingFileSinkImplBase::push_back_file(const std::string_view file)
 
 void RotatingFileSinkImplBase::rotate(const std::string_view newFile)
 {
-    _fileWriter.close();
+    (void)_fileWriter.close();
 
     if (rename_file_retry(file(), newFile, true, RENAME_FILE_RETRY, RENAME_FILE_SLEEP_MS)) {
         if (const auto errc = _fileWriter.reopen(true); errc != ERR_COMM_SUCCESS) {

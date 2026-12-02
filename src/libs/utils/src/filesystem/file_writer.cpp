@@ -9,8 +9,6 @@
 
 #include "filesystem/internal/file_writer_impl.hpp"
 
-#define MODE_STR(mode) ((mode) ? "overwrite" : "append")
-
 namespace origin::filesystem {
 
 FileWriter::~FileWriter()
@@ -18,14 +16,12 @@ FileWriter::~FileWriter()
     if (_pimpl == nullptr) {
         return;
     }
-    _pimpl.reset();
+    (void)close();
 }
 
-FileWriter::FileWriter(std::string_view file) : _pimpl(std::make_unique<FileWriterImpl>(file)) {}
-
-ErrorCode FileWriter::open(bool overwrite)
+FileWriter::FileWriter(std::string_view file, bool overwrite)
+    : _pimpl(std::make_unique<FileWriterImpl>(file, overwrite))
 {
-    return _pimpl->open(overwrite);
 }
 
 ErrorCode FileWriter::reopen(bool overwrite)
@@ -33,9 +29,9 @@ ErrorCode FileWriter::reopen(bool overwrite)
     return _pimpl->reopen(overwrite);
 }
 
-void FileWriter::close()
+ErrorCode FileWriter::close()
 {
-    _pimpl->close();
+    return _pimpl->close();
 }
 
 ErrorCode FileWriter::write(std::string_view str)
@@ -81,11 +77,6 @@ std::string FileWriter::full_path() const
 std::string FileWriter::extension() const
 {
     return _pimpl->extension();
-}
-
-ErrorCode FileWriter::get_last_error() const
-{
-    return _pimpl->get_last_error();
 }
 
 }  // namespace origin::filesystem

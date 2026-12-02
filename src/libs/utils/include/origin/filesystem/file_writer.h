@@ -13,12 +13,18 @@ class FileWriterImpl;
 class FileWriter {
 public:
     FileWriter() = delete;
-    explicit FileWriter(std::string_view file);
+    /**
+     * @brief 构造并打开文件。
+     * @param file UTF-8 路径。
+     * @param overwrite true 截断，false 追加。
+     * @throws std::invalid_argument 路径为空或非法。
+     * @throws std::runtime_error 创建目录或打开文件失败。
+     */
+    explicit FileWriter(std::string_view file, bool overwrite = true);
     ~FileWriter();
 
-    [[nodiscard]] ErrorCode open(bool overwrite = true);
     [[nodiscard]] ErrorCode reopen(bool overwrite = true);
-    void close();
+    [[nodiscard]] ErrorCode close();
     [[nodiscard]] ErrorCode write(std::string_view str);
     [[nodiscard]] ErrorCode write_line(std::string_view str);
     [[nodiscard]] ErrorCode flush();
@@ -29,8 +35,6 @@ public:
     [[nodiscard]] std::string directory() const;
     [[nodiscard]] std::string full_path() const;
     [[nodiscard]] std::string extension() const;
-    // 兼容旧用法；新代码应直接检查 write/write_line/flush 的返回值。
-    [[nodiscard]] ErrorCode get_last_error() const;
 
 private:
     std::unique_ptr<FileWriterImpl> _pimpl;

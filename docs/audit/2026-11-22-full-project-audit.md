@@ -229,3 +229,10 @@ MSVC Debug:  test_origin 403 passed
 - COMMON-011/012：`va_list` 格式化补空指针、长度和返回值校验；`remove_cvref_t` 改用 C++17 可实现的写法。
 - CROSS-003：OS/编译器/构建类型默认值集中到 `compiler.h`，独立包含公共头不再把未定义构建宏当成 Release。
 - 验证：MSVC x64 Debug 与 MinGW Debug 全量 ctest 3/3；`test_Utils` 150。
+
+## 后续（2026-12-02，FileWriter RAII）
+
+- `FileWriter` 改为构造即打开，失败抛异常；删除 public `open()`，保留 `reopen()`。
+- `FileWriterImpl` 同步构造即打开并抛异常，删除 `open()`/`_initError`。
+- 本报告 2026-11-25 记录的“构造函数不再抛异常”是中间状态，当前契约已改变；`UTILS-011` 的 `to_absolute_path` 错误检查仍然保留，只是改为构造期抛异常。
+- `FileWriter::close()` 改为返回 `[[nodiscard]] ErrorCode`，删除 `get_last_error()`；不再保留隐藏错误状态。

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "origin/common/common_error_code.h"
@@ -46,17 +47,14 @@ void TestFileWriter::SetUp()
 void TestFileWriter::TearDown()
 {
     if (m_fileWriter) {
-        m_fileWriter->close();
+        (void)m_fileWriter->close();
     }
     (void)delete_dir(m_directory);
 }
 
 TEST_F(TestFileWriter, file_name_empty)
 {
-    FileWriter writer("");
-    EXPECT_EQ(writer.open(true), ERR_COMM_PARAM_EMPTY);
-    EXPECT_EQ(writer.get_last_error(), ERR_COMM_PARAM_EMPTY);
-    EXPECT_TRUE(writer.full_path().empty());
+    EXPECT_THROW(FileWriter(""), std::invalid_argument);
 }
 
 TEST_F(TestFileWriter, file_name_process)
@@ -70,16 +68,12 @@ TEST_F(TestFileWriter, file_name_process)
 TEST_F(TestFileWriter, open_success)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
-    EXPECT_EQ(m_fileWriter->open(true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
     EXPECT_TRUE(file_exists(m_testFile));
 }
 
 TEST_F(TestFileWriter, append_size)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
-    EXPECT_EQ(m_fileWriter->open(true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), 0);
     EXPECT_TRUE(file_exists(m_testFile));
 
@@ -88,20 +82,17 @@ TEST_F(TestFileWriter, append_size)
         std::string line = "line" + std::to_string(i);
         expectSize += line.length();
         EXPECT_EQ(m_fileWriter->write(line), ERR_COMM_SUCCESS);
-        EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->size(), expectSize);
         EXPECT_GE(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
     }
     EXPECT_EQ(m_fileWriter->flush(), ERR_COMM_SUCCESS);
-    m_fileWriter->close();
+    EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
 }
 
 TEST_F(TestFileWriter, append_line_size)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
-    EXPECT_EQ(m_fileWriter->open(true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), 0);
     EXPECT_TRUE(file_exists(m_testFile));
 
@@ -110,21 +101,26 @@ TEST_F(TestFileWriter, append_line_size)
         std::string line = "line" + std::to_string(i);
         expectSize += line.length() + origin::filesystem::LF_LENGTH;
         EXPECT_EQ(m_fileWriter->write_line(line), ERR_COMM_SUCCESS);
-        EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->size(), expectSize);
         EXPECT_GE(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
     }
     EXPECT_EQ(m_fileWriter->flush(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
-    m_fileWriter->close();
+    EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
+    EXPECT_EQ(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
+}
+
+TEST_F(TestFileWriter, append_line_with_internal_newline_size)
+{
+    m_fileWriter = std::make_shared<FileWriter>(m_testFile);
+    ASSERT_EQ(m_fileWriter->write_line("a\nb"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(m_fileWriter->flush(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
 }
 
 TEST_F(TestFileWriter, append_mode)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
-    EXPECT_EQ(m_fileWriter->open(true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), 0);
     EXPECT_TRUE(file_exists(m_testFile));
 
@@ -133,28 +129,31 @@ TEST_F(TestFileWriter, append_mode)
         std::string line = "line" + std::to_string(i);
         expectSize += line.length() + origin::filesystem::LF_LENGTH;
         EXPECT_EQ(m_fileWriter->write_line(line), ERR_COMM_SUCCESS);
-        EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
-        m_fileWriter->close();
+        EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->reopen(false), ERR_COMM_SUCCESS);
-        EXPECT_EQ(m_fileWriter->get_last_error(), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->size(), expectSize);
         EXPECT_GE(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
     }
     EXPECT_EQ(m_fileWriter->flush(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
-    m_fileWriter->close();
+    EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
     EXPECT_EQ(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
+}
+
+TEST_F(TestFileWriter, constructor_reports_open_failure)
+{
+    ASSERT_EQ(create_dir(m_directory, true), ERR_COMM_SUCCESS);
+    ASSERT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_THROW(FileWriter(m_testFile + "/child"), std::runtime_error);
 }
 
 TEST_F(TestFileWriter, write_after_close_reports_not_open)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
-    ASSERT_EQ(m_fileWriter->open(true), ERR_COMM_SUCCESS);
-    m_fileWriter->close();
+    EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(m_fileWriter->write("should fail"), ERR_UTILS_FILE_NOT_OPEN);
     EXPECT_EQ(m_fileWriter->flush(), ERR_UTILS_FILE_NOT_OPEN);
-    EXPECT_EQ(m_fileWriter->get_last_error(), ERR_UTILS_FILE_NOT_OPEN);
 }
 
 }  // namespace utils_test::test_file_writer

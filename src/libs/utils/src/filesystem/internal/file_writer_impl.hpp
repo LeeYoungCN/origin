@@ -14,12 +14,11 @@ namespace origin::filesystem {
 class FileWriterImpl {
 public:
     FileWriterImpl() = delete;
-    explicit FileWriterImpl(std::string_view file);
+    explicit FileWriterImpl(std::string_view file, bool overwrite = true);
     ~FileWriterImpl() = default;
 
-    ErrorCode open(bool overwrite = true);
     ErrorCode reopen(bool overwrite = true);
-    void close();
+    [[nodiscard]] ErrorCode close();
     ErrorCode write(std::string_view str);
     ErrorCode write_line(std::string_view str);
     ErrorCode flush();
@@ -30,17 +29,17 @@ public:
     [[nodiscard]] std::string directory() const;
     [[nodiscard]] std::string full_path() const;
     [[nodiscard]] std::string extension() const;
-    [[nodiscard]] ErrorCode get_last_error() const;
 
 private:
     ErrorCode open_it(bool overwrite);
+    ErrorCode close_it();
     [[nodiscard]] FileSize get_file_size_it();
+    ErrorCode write_it(std::string_view str);
 
 private:
     std::string _file;
     std::ofstream _stream;
     std::ios::openmode _mode{(std::ios::out | std::ios::trunc)};
-    ErrorCode _initError{ERR_COMM_SUCCESS};
     ErrorCode _errcode{ERR_COMM_SUCCESS};
     FileSize _currSize{0};
 };

@@ -21,6 +21,24 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-12-02 MSVC 缺少 /EHsc 会让异常路径残留互斥锁
+
+- 现象：MSVC Debug 下 `test_Container` 的 `out_of_range` 用例期望 `std::out_of_range`，实际抛 `resource deadlock would occur`；MinGW 同一用例通过。编译日志有 `C4530: 使用了 C++ 异常处理程序，但未启用展开语义。请指定 /EHsc`。
+- 根因：`/EHsc` 缺失时异常展开语义不完整，`std::lock_guard` 在异常路径的析构没有执行，`_queueMtx` 保持锁定；下一轮 `enqueue`/`size` 再次加锁，MSVC `std::mutex` 检测到同线程递归并报 resource deadlock。不是 Queue 逻辑或 debug logger 的问题。
+- 修复/规避：在 `cmake/origin_component.cmake` 的 MSVC 分支给 C++ 目标补 `/EHsc`；测试不要只断言异常类型，异常后再执行一次需要同一把锁的操作（`exception_releases_lock`）。
+- 验证：MSVC x64 Debug ctest 3/3，聚合 `test_origin` 426/426；MinGW 聚合 426/426。
+- 适用范围：Windows + MSVC/clang-cl + C++ 异常与 RAII 锁；MinGW 不触发；不涉及 C 目标。
+- 关联：`src/libs/container/tests/src/test_concurrent_blocking_queue_st.cpp`、`cmake/origin_component.cmake`（工作区改动）。
+
+### 2026-12-02 MSVC 干净配置下 CMP0091 OLD 导致 gtest/项目 runtime 不一致
+
+- 现象：清掉 `CMAKE_LINKER` 缓存后重新 configure/build，链接报 `LNK2038: mismatch detected for 'RuntimeLibrary': value 'MT_StaticRelease' doesn't match value 'MD_DynamicRelease'`（以及 `_ITERATOR_DEBUG_LEVEL` 2/0）；gtest 是 `/MDd`，项目对象是 `/MT`。
+- 根因：`cmake_minimum_required(3.14)` 使 CMP0091 为 OLD，CMake 不注入 `CMAKE_MSVC_RUNTIME_LIBRARY`，cl 默认 `/MT`；预编译 googletest 使用 `/MDd`。依赖缓存里的临时 `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebugDLL` 只能绕过，不能复现。
+- 修复/规避：顶层 `CMakeLists.txt` 在 `project()` 前设置 CMP0091 NEW；顶层 MSVC 且调用方未指定时默认 `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>DLL`。嵌入到父项目时不覆盖父项目设置。
+- 验证：待干净 MSVC configure/build 确认 `LNK2038` 消失；未跑。
+- 适用范围：Windows + MSVC + 顶层构建 + 预编译/第三方 googletest；嵌入构建或父项目显式设置 runtime 时不适用；CMake < 3.15 无 CMP0091。
+- 关联：`CMakeLists.txt`、`docs/testing.md`（工作区改动）。
+
 ### 2026-11-29 MSVC + ASan 混链未插桩的预编译 googletest 会 LNK1319
 
 - 现象：windows-msvc 的 ASan 流水线在链接 `test_Utils.exe` 时失败：`LNK2038: mismatch detected for 'annotate_string'/'annotate_vector'/'annotate_optional': value '0' doesn't match value '1'`，最后 `LNK1319: 3 mismatches detected`；同一链接行还有一条 `LNK4044: unrecognized option '/fsanitize=address'; ignored`。

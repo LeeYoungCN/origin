@@ -11,3 +11,7 @@ add_library(${LIB_NAME} SHARED ${SRC_LIST})
 target_compile_definitions(${LIB_NAME} PRIVATE COMMON_BUILD_SHARED)
 
 origin_add_component(${LIB_NAME})
+
+if (ORIGIN_BUILD_TESTS)
+    add_subdirectory(tests)
+endif()

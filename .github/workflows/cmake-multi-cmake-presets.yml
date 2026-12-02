@@ -175,9 +175,19 @@ jobs:
       working-directory: ${{ github.workspace }}
       run: cmake --build --preset=${{ matrix.preset }}_build
 
-    - name: Test
+    - name: Test (aggregate test_origin)
+      # 聚合入口包含全部组件用例；优先只跑它，避免再跑一遍组件 ctest。
       working-directory: ${{ github.workspace }}
-      run: ctest --preset=${{ matrix.preset }}_ctest
+      shell: bash
+      run: |
+        set -euo pipefail
+        exe=$(find "out/build/${{ matrix.preset }}/bin" -maxdepth 1 -type f \
+          \( -name test_origin -o -name test_origin.exe \) | head -n 1)
+        if [ -z "${exe}" ]; then
+          echo "::error::test_origin not found under out/build/${{ matrix.preset }}/bin"
+          exit 1
+        fi
+        "${exe}" --gtest_brief=1
 
     # 打 tag（v1.0.0）时用 tag 号当版本，其余情况用 0.0.0-<短 sha>，
     # 保证同一条流水线产出的包名总能区分来源。

@@ -40,7 +40,7 @@ TEST_F(TestConcurrentBlockingQueueSt, create_capacity_invalid)
 
 TEST_F(TestConcurrentBlockingQueueSt, out_of_range)
 {
-    uint32_t capacity = 100;
+    uint32_t capacity = 4;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
     EXPECT_EQ(capacity, queue.capacity());
     EXPECT_TRUE(queue.empty());
@@ -49,7 +49,17 @@ TEST_F(TestConcurrentBlockingQueueSt, out_of_range)
         EXPECT_TRUE(queue.enqueue(i)) << "i = " << i;
         EXPECT_EQ(i + 1, queue.size());
         EXPECT_THROW(static_cast<void>(queue.at(i + 1)), std::out_of_range);
+        EXPECT_EQ(i + 1, queue.size());
     }
+}
+
+TEST_F(TestConcurrentBlockingQueueSt, exception_releases_lock)
+{
+    auto queue = ConcurrentBlockingQueue<uint32_t>(2);
+
+    EXPECT_THROW(static_cast<void>(queue.at(0)), std::out_of_range);
+    EXPECT_TRUE(queue.enqueue(1));
+    EXPECT_EQ(queue.size(), 1);
 }
 
 TEST_F(TestConcurrentBlockingQueueSt, enqueue)

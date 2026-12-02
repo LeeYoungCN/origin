@@ -133,6 +133,11 @@
 - `script/cmake_tools.sh`：Windows 上不带 `-s` 时的默认 preset 由 `msvc_x64_debug` 改为
   `win_clang_cl_debug`；`--help` 的 preset 列表同步为全部 12 个 Windows preset，补上此前漏列的
   `win_clang_mingw_*` / `win_clang_cl_*`。
+- MSVC 顶层构建启用 CMP0091，并默认 `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>DLL`，
+  与预编译 googletest 的 `/MDd` 保持一致，避免干净配置出现 `LNK2038`。
+- 版本/C ABI 测试从 `src/tests/test_version.cpp` 移到 `src/libs/common/tests/`，新增 `test_Common`；
+  聚合 `test_origin` 仍是全量入口，本地完整验证优先只跑它。
+- MSVC C++ 目标补 `/EHsc`；缺少异常展开语义会让 `std::lock_guard` 析构不执行，异常路径残留互斥锁。
 
 ### 修复
 

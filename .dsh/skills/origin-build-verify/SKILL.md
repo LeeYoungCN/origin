@@ -1,6 +1,6 @@
 ---
 name: origin-build-verify
-description: 仅在用户明确要求构建、测试或验证时使用。默认跑 MSVC x64 Debug 与 MinGW Debug 的构建和测试用例，分类环境、配置、编译、链接和测试失败，并给出可复现命令。用户只说“跑测试”时不要运行 check_layers/check_tidy；只读问答、纯审计评审，或仅发生代码/CMake/测试改动但没有明确验证要求时不要使用。
+description: 仅在用户明确要求构建、测试或验证时使用。默认跑 MSVC x64 Debug 与 MinGW Debug 的构建和聚合测试 test_origin；需要定位单个组件时再用 ctest。分类环境、配置、编译、链接和测试失败，并给出可复现命令。用户只说“跑测试”时不要运行 check_layers/check_tidy；只读问答、纯审计评审，或仅发生代码/CMake/测试改动但没有明确验证要求时不要使用。
 ---
 
 # Origin 构建验证
@@ -10,7 +10,7 @@ description: 仅在用户明确要求构建、测试或验证时使用。默认�
 ## 输入与边界
 
 - 触发条件：用户明确要求“构建 / 测试 / 验证 / 跑全量 / 按本 skill 跑”。仅仅发生代码、CMake 或测试改动不构成触发条件；未明确要求时不运行任何构建、ctest、`check_layers.sh` 或 `check_tidy.sh`。
-- 用户只说“跑测试”时，只做构建 + ctest/gtest；不要自动运行 `check_layers.sh` 或 `check_tidy.sh`。静态检查是独立请求。
+- 用户只说“跑测试”时，只做构建 + 聚合 `test_origin`；需要定位组件时再跑 ctest。不要自动运行 `check_layers.sh` 或 `check_tidy.sh`。静态检查是独立请求。
 - 可选参数：preset 名称、只跑某一个 preset、只跑某个测试。
 - 默认矩阵：`msvc_x64_debug`、`win_mingw_debug`。
 - 只报告和验证，不修改源码，不自动格式化，不提交；用户明确要求修复时才改代码。
@@ -19,7 +19,7 @@ description: 仅在用户明确要求构建、测试或验证时使用。默认�
 ## 0. 先确认三个事实
 
 - 所有 `*_build` preset 的 target 是 `all` + `install`；`cmake --build --preset=...` 会顺带安装，不要误判为“多做了事”。
-- `ctest` 只注册 `test_Container` / `test_Utils` / `test_Logging`；聚合进程 `test_origin` 会构建但**不在 ctest**。需要聚合结果时直接运行 `out/build/<preset>/bin/test_origin`（Windows 加 `.exe`），并在报告中说明两者都跑了还是只跑了一个。
+- `ctest` 注册 `test_Common` / `test_Container` / `test_Utils` / `test_Logging` 四个组件进程；聚合进程 `test_origin` 会构建但**不在 ctest**。默认跑 `test_origin` 即可，它包含全部组件用例；只有在需要定位单个组件时才跑 ctest。
 - `asan-validation.yml` 是 Debug + ASan 验证（跑聚合 `test_origin`），`clang-tidy.yml` 三平台但不阻塞合并。不要把“CI 没红”当成完整验证。
 
 纯文档、Skill、注释改动不要求构建；涉及代码/CMake/测试的改动，也只在用户明确要求验证时才走下面的矩阵。
@@ -50,7 +50,7 @@ command -v cl.exe
 command -v rc.exe
 cmake --preset=msvc_x64_debug
 cmake --build --preset=msvc_x64_debug_build --parallel
-ctest --preset=msvc_x64_debug_ctest --output-on-failure
+./out/build/msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
 ```
 
 PowerShell 对应命令：
@@ -59,7 +59,7 @@ PowerShell 对应命令：
 . .\script\load_msvc_env.ps1
 cmake --preset=msvc_x64_debug
 cmake --build --preset=msvc_x64_debug_build --parallel
-ctest --preset=msvc_x64_debug_ctest --output-on-failure
+.\out\build\msvc_x64_debug\bin\test_origin.exe --gtest_brief=1
 ```
 
 如果 `cl.exe` 或 `rc.exe` 找不到，先按环境问题处理，不要改 CMake 或源码。
@@ -67,10 +67,17 @@ ctest --preset=msvc_x64_debug_ctest --output-on-failure
 ## 3. MinGW Debug
 
 ```bash
-./script/cmake_tools.sh -s win_mingw_debug --configure --build --ctest
+./script/cmake_tools.sh -s win_mingw_debug --configure --build
+./out/build/win_mingw_debug/bin/test_origin.exe --gtest_brief=1
 ```
 
-该脚本会输出 ctest 文本日志和 JUnit 报告，位置在：
+构建完成后直接运行聚合进程：
+
+```bash
+./out/build/win_mingw_debug/bin/test_origin.exe --gtest_brief=1
+```
+
+如果另外跑 ctest，日志和 JUnit 报告在：
 
 ```text
 out/Testing/win_mingw_debug_ctest/Test_ALL.log
@@ -136,4 +143,4 @@ MinGW 可用：
 | 复现 | 可直接执行的失败命令 |
 | 收尾 | 如用户要求静态检查，记录 `check_layers`、`check_tidy` 结果；否则写“未运行（未要求）” |
 
-只有在 ctest 实际跑过且通过时才能说“测试通过”。只跑了构建就明确写“仅构建通过，未跑测试”。
+只有在 `test_origin` 实际跑过且通过时才能说“测试通过”。只跑了组件 ctest 要写明“组件 ctest 通过，聚合进程未跑”。

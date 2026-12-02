@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.14)
 
+# CMP0091: 让 MSVC runtime 由 CMAKE_MSVC_RUNTIME_LIBRARY 控制，而不是把 /MT、/MD
+# 写死在 CMAKE_CXX_FLAGS 里。预编译 googletest 默认是 /MD(d)，项目也统一用 DLL runtime。
+if (POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
+
 # 版本号唯一来源：发版时改这里，并打同名 tag（v<版本号>），CI 负责校验两者一致。
 # 解析逻辑（-D 覆盖、开发版后缀、纯数字提取）见 cmake/version/project_version.cmake。
 set(ORIGIN_VERSION_FILE "2.0.0")
@@ -13,6 +19,14 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
     set(ORIGIN_TOP_LEVEL TRUE)
 else()
     set(ORIGIN_TOP_LEVEL FALSE)
+endif()
+
+# 顶层 MSVC 默认使用 DLL runtime；嵌入时交给父项目决定，避免覆盖父项目设置。
+# CMake < 3.15 没有 CMP0091，仍需要调用方自行传 CMAKE_MSVC_RUNTIME_LIBRARY。
+if (MSVC AND ORIGIN_TOP_LEVEL AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY
+        "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+        CACHE STRING "MSVC runtime library" FORCE)
 endif()
 
 # Windows 下为 DLL 嵌入 VERSIONINFO 资源（资源管理器/GetFileVersionInfo 可读版本）

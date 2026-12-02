@@ -108,7 +108,7 @@ jobs:
       run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --parallel
 
     - name: Test (aggregate test_origin)
-      # 聚合入口包含全部组件用例，跑它即可，不需要再跑 ctest（ctest 只注册三个组件进程）。
+      # 聚合入口包含全部组件用例，跑它即可，不需要再跑 ctest（ctest 只注册四个组件进程）。
       working-directory: ${{ github.workspace }}
       shell: bash
       env:

@@ -13,7 +13,7 @@
     "editor.mouseWheelZoom": true,
     "editor.fontFamily": "'JetBrains Mono', Consolas, monospace",
     "editor.fontSize": 18,
-    "editor.wordWrap": "bounded",
+    "editor.wordWrap": "wordWrapColumn",
     "editor.wordWrapColumn": 120,
     "editor.rulers": [
         100,

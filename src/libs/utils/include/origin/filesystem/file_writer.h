@@ -23,10 +23,28 @@ public:
     explicit FileWriter(std::string_view file, bool overwrite = true);
     ~FileWriter();
 
+    /**
+     * @brief 重新打开文件。
+     *
+     * 先 best-effort 关闭当前句柄；关闭失败只记录，不阻止重开。
+     * 旧文件最后一段数据可能未落盘；返回值由新文件的打开结果决定。
+     * 不会创建父目录。
+     */
     [[nodiscard]] ErrorCode reopen(bool overwrite = true);
+    /**
+     * @brief 释放文件句柄，不显式 flush。
+     *
+     * 需要区分“写缓冲失败”和“关闭失败”时，先调用 flush() 并检查返回值，再调用 close()。
+     * close() 返回错误表示关闭过程不干净或数据可能未落盘；对象不应继续写入，
+     * 需要继续写时用 reopen()。close() 可重复调用。
+     */
     [[nodiscard]] ErrorCode close();
     [[nodiscard]] ErrorCode write(std::string_view str);
     [[nodiscard]] ErrorCode write_line(std::string_view str);
+    /**
+     * @brief 刷新写缓冲，文件保持打开。
+     * @return 失败时数据未落盘，但文件仍可用，可重试。
+     */
     [[nodiscard]] ErrorCode flush();
 
     [[nodiscard]] FileSize size() const;

@@ -128,6 +128,7 @@
 - **BREAKING**：`FileWriter` 构造即打开并删除公共 `open()`；路径非法、创建目录或打开失败
   分别抛 `std::invalid_argument` / `std::runtime_error`；`write` / `write_line` / `flush` /
   `close` 返回 `[[nodiscard]] ErrorCode`，删除 `get_last_error()`（UTILS-010/011）。
+  `close()` 只释放句柄，不显式 flush；需要判断缓冲是否落盘时先调用 `flush()`。
 
 - `script/cmake_tools.sh`：Windows 上不带 `-s` 时的默认 preset 由 `msvc_x64_debug` 改为
   `win_clang_cl_debug`；`--help` 的 preset 列表同步为全部 12 个 Windows preset，补上此前漏列的

@@ -83,19 +83,23 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite) : _file()
 ErrorCode FileWriterImpl::close_it()
 {
     _errcode = ERR_COMM_SUCCESS;
-    if (_stream.is_open()) {
-        _stream.flush();
-        _stream.close();
-        if (_stream.fail()) {
-            _errcode = ERR_UTILS_IO_ERROR;
-            ORIGIN_DEBUG_ERR("Close file failed. file: \"{}\", msg: {}.",
-                             _file.c_str(),
-                             get_utils_err_msg(_errcode));
-            return _errcode;
-        }
-        _currSize = 0;
-        ORIGIN_DEBUG_TRACE("Close file success. file: \"{}\".", _file.data());
+    if (!_stream.is_open()) {
+        return _errcode;
     }
+
+    _stream.close();
+    if (!_stream.is_open()) {
+        _currSize = 0;
+    }
+    if (_stream.fail()) {
+        _errcode = ERR_UTILS_IO_ERROR;
+        ORIGIN_DEBUG_ERR("Close file failed. file: \"{}\", msg: {}.",
+                         _file.c_str(),
+                         get_utils_err_msg(_errcode));
+        return _errcode;
+    }
+
+    ORIGIN_DEBUG_TRACE("Close file success. file: \"{}\".", _file.data());
     return _errcode;
 }
 
@@ -141,7 +145,10 @@ FileSize FileWriterImpl::get_file_size_it()
 
 ErrorCode FileWriterImpl::reopen(bool overwrite)
 {
-    close_it();
+    (void)close_it();
+
+    // close 失败时旧流状态不可信，丢弃后强制重新关联；close 错误只记录，不阻断恢复。
+    _stream = std::ofstream{};
     return open_it(overwrite);
 }
 

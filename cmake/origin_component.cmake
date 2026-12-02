@@ -22,6 +22,7 @@ function(origin_apply_compile_options target)
     if (MSVC)
         target_compile_options(${target} PRIVATE
             /utf-8
+            $<$<COMPILE_LANGUAGE:CXX>:/EHsc>
             $<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>)
         if (NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
             # clang-cl 不支持这两个 MSVC 专有选项

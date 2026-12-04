@@ -43,5 +43,5 @@
         }                                                       \
     } while (0)
 #endif  // COMMON_ASSERT_MSG
-#endif  // ORIGIN_BUILD_DEBUG 
+#endif  // ORIGIN_BUILD_DEBUG
 #endif  // COMMON_DEBUG_ASSERT_H

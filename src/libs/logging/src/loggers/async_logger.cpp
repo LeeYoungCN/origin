@@ -8,8 +8,8 @@
 #include "origin/logging/loggers/logger_base.hpp"
 #include "origin/logging/sinks/sink.hpp"
 
-#include "task_pool.hpp"
 #include "loggers/detail/async_logger_impl.hpp"
+#include "task_pool.hpp"
 
 namespace origin::logging {
 using detail::AsyncLoggerImpl;

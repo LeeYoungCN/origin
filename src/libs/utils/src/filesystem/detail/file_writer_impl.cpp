@@ -35,8 +35,7 @@ FileSize text_size(std::string_view str)
 
 [[noreturn]] void throw_file_writer_error(const ErrorCode errc, std::string_view file)
 {
-    ORIGIN_DEBUG_ERR(
-        "Open file failed. file: \"{}\", msg: {}.", file, get_utils_err_msg(errc));
+    ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", msg: {}.", file, get_utils_err_msg(errc));
 
     std::string message = "Failed to open file: \"";
     message.append(file).append("\", msg: ").append(get_utils_err_msg(errc));

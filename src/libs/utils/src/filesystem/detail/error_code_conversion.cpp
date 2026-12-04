@@ -22,7 +22,7 @@
 #include "origin/utils/utils_error_code.h"
 
 namespace {
-ErrorCode ConvertGenericCategory(const std::error_code& ec)
+ErrorCode map_generic_error(const std::error_code& ec)
 {
     static const std::unordered_map<int, ErrorCode> ERR_MAP = {
         {static_cast<int>(std::errc::permission_denied), ERR_UTILS_PERMISSION_DENIED},
@@ -40,7 +40,7 @@ ErrorCode ConvertGenericCategory(const std::error_code& ec)
 }
 
 #if OS_WINDOWS
-ErrorCode ConvertSystemCategory(const std::error_code& ec)
+ErrorCode map_system_error(const std::error_code& ec)
 {
     static const std::unordered_map<int, ErrorCode> ERR_MAP = {
         {ERROR_FILE_NOT_FOUND, ERR_UTILS_NOT_FOUND},
@@ -62,19 +62,19 @@ ErrorCode ConvertSystemCategory(const std::error_code& ec)
 }  // namespace
 
 namespace origin::filesystem::detail {
-ErrorCode ConvertExceptionToErrorCode(const std::exception& ex)
+ErrorCode to_error_code(const std::exception& ex)
 {
     // 必须按动态类型判型。不要用 throw_with_nested(ex)：模板参数取的是 ex 的静态
     // 类型 std::exception，抛出的对象只派生自 std::exception，下面两个派生类型分支
     // 永远不会命中，所有异常都会被当成普通 std::exception。
     if (const auto* fse = dynamic_cast<const std::filesystem::filesystem_error*>(&ex)) {
         ORIGIN_DEBUG_WARN("File system error: {} (code: {})", fse->what(), fse->code().value());
-        return fse->code() ? ConvertSysEcToErrorCode(fse->code()) : ERR_COMM_SYSTEM_ERROR;
+        return fse->code() ? to_error_code(fse->code()) : ERR_COMM_SYSTEM_ERROR;
     }
 
     if (const auto* se = dynamic_cast<const std::system_error*>(&ex)) {
         ORIGIN_DEBUG_WARN("System error: {} (code: {})", se->what(), se->code().value());
-        return se->code() ? ConvertSysEcToErrorCode(se->code()) : ERR_COMM_SYSTEM_ERROR;
+        return se->code() ? to_error_code(se->code()) : ERR_COMM_SYSTEM_ERROR;
     }
 
     if (dynamic_cast<const std::bad_alloc*>(&ex) != nullptr) {
@@ -86,7 +86,7 @@ ErrorCode ConvertExceptionToErrorCode(const std::exception& ex)
     return ERR_COMM_GENERIC_ERROR;
 }
 
-ErrorCode ConvertSysEcToErrorCode(const std::error_code& ec)
+ErrorCode to_error_code(const std::error_code& ec)
 {
     if (!ec) {
         return ERR_COMM_SUCCESS;
@@ -99,16 +99,16 @@ ErrorCode ConvertSysEcToErrorCode(const std::error_code& ec)
 
     if (ec.category() == std::system_category()) {
 #if OS_WINDOWS
-        return ConvertSystemCategory(ec);
+        return map_system_error(ec);
 #else
         // POSIX 的 system_category 也是 errno，复用 generic 映射；
         // 未命中时仍回退 ERR_COMM_SYSTEM_ERROR。
-        return ConvertGenericCategory(ec);
+        return map_generic_error(ec);
 #endif
     }
 
     if (ec.category() == std::generic_category()) {
-        return ConvertGenericCategory(ec);
+        return map_generic_error(ec);
     }
 
     // 自定义 error_category 是合法输入；FATAL 在 Debug 下会 abort，不能用在这里。

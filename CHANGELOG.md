@@ -141,7 +141,7 @@
 
 ### 修复
 
-- 修复 `ConvertExceptionToErrorCode` 使用 `std::throw_with_nested` 导致静态类型切片、
+- 修复 `to_error_code` 使用 `std::throw_with_nested` 导致静态类型切片、
   `filesystem_error` / `system_error` 的具体错误码永远丢失的问题；未知 `error_category`
   不再在 Debug 下 `abort`；POSIX `system_category` 复用 errno 映射；异常携带空
   `error_code` 时不再返回成功。
@@ -167,7 +167,7 @@
   `stderr` 固定文本。
 - `get_entry_type` 改用 `symlink_status(path, ec)`，不再用会抛异常的 `fs::exists`；
   断链 symlink 保留链接类型，FIFO/SOCKET 分开映射，系统错误统一经
-  `ConvertSysEcToErrorCode` 转换（UTILS-004/005）。`copy_file` / `rename_file`
+  `to_error_code` 转换（UTILS-004/005）。`copy_file` / `rename_file`
   不再忽略目标路径探测错误（UTILS-006）。
 - 路径辅助函数（`join_paths`、`to_absolute_path`、`get_directory`、`get_filename`、
   `get_filename_stem`、`get_extension`、`is_absolute_path`）不再让 `std::filesystem`
@@ -203,7 +203,7 @@
 - `is_path_too_long` 在 Windows 按 UTF-16 码元计数；`get_proc_path` 的 Windows 分支
   改用 `GetModuleFileNameW`、动态扩容并输出 UTF-8；`get_file_modify_time` 的
   UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`（UTILS-012/013/015）。
-- `ConvertSysEcToErrorCode` 的重复错误日志降为 `TRACE`，错误上报只保留在调用边界
+- `to_error_code` 的重复错误日志降为 `TRACE`，错误上报只保留在调用边界
   （LOGGING-011）。
 
 ### 新增

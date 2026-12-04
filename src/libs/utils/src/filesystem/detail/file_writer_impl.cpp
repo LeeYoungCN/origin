@@ -115,7 +115,7 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
 
     if (!_stream.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        _errcode = ConvertSysEcToErrorCode(ec);
+        _errcode = to_error_code(ec);
         ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", mode: {}, msg: {}",
                          _file.data(),
                          MODE_STR(overwrite),

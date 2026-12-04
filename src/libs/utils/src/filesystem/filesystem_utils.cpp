@@ -41,7 +41,7 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
         }
         ORIGIN_DEBUG_ERR("Failed to get symlink status. errCode: {}", ec.value());
         out = EntryType::UNKNOWN;
-        return detail::ConvertSysEcToErrorCode(ec);
+        return detail::to_error_code(ec);
     }
     switch (status.type()) {
         case fs::file_type::not_found:

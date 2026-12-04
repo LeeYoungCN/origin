@@ -50,11 +50,11 @@ ErrorCode get_curr_working_dir(std::string& out)
         out = fs::current_path().string();
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::to_error_code(e.code());
         ORIGIN_DEBUG_ERR("Get current working dir failed: {}", get_utils_err_msg(code));
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::to_error_code(e);
         ORIGIN_DEBUG_ERR("Get current working dir failed: {}", get_utils_err_msg(code));
         return code;
     }
@@ -75,12 +75,12 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
         out = result.string();
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::to_error_code(e.code());
         ORIGIN_DEBUG_ERR(
             "Join paths failed. message: {}. ex: {}", get_utils_err_msg(code), e.what());
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::to_error_code(e);
         ORIGIN_DEBUG_ERR(
             "Join paths failed. message: {}. ex: {}", get_utils_err_msg(code), e.what());
         return code;
@@ -93,14 +93,14 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
         out = fs::path(path).lexically_normal().string();
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::to_error_code(e.code());
         ORIGIN_DEBUG_ERR("Normalize path failed. path: \"{}\", message: {}. ex: {}",
                          path,
                          get_utils_err_msg(code),
                          e.what());
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::to_error_code(e);
         ORIGIN_DEBUG_ERR("Normalize path failed. path: \"{}\", message: {}. ex: {}",
                          path,
                          get_utils_err_msg(code),
@@ -131,14 +131,14 @@ ErrorCode to_absolute_path(std::string_view relPath, std::string_view baseDir, s
         out = fs::absolute(combined).lexically_normal().string();
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::to_error_code(e.code());
         ORIGIN_DEBUG_ERR("Absolute path failed. path: \"{}\", message: {}. ex: {}",
                          relPath,
                          get_utils_err_msg(code),
                          e.what());
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::to_error_code(e);
         ORIGIN_DEBUG_ERR("Absolute path failed. path: \"{}\", message: {}. ex: {}",
                          relPath,
                          get_utils_err_msg(code),

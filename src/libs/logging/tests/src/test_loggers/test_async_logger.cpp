@@ -1,3 +1,7 @@
+/**
+ * @file test_async_logger.cpp
+ * @brief test_async_logger 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

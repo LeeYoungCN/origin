@@ -1,3 +1,7 @@
+/**
+ * @file log_file_utils.cpp
+ * @brief log_file_utils 实现。
+ */
 #include "detail/log_file_utils.hpp"
 
 #include <cstdint>

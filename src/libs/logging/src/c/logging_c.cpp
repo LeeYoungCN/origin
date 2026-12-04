@@ -1,3 +1,7 @@
+/**
+ * @file logging_c.cpp
+ * @brief logging_c 实现。
+ */
 #include "origin/logging/c/logging_c.h"
 
 #include <cstdarg>

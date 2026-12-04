@@ -1,3 +1,7 @@
+/**
+ * @file task_pool.hpp
+ * @brief task_pool 声明。
+ */
 
 #ifndef ORIGIN_LOGGING_TASK_POOL_HPP
 #define ORIGIN_LOGGING_TASK_POOL_HPP

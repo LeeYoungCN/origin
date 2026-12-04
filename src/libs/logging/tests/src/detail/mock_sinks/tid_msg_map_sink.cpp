@@ -1,3 +1,7 @@
+/**
+ * @file tid_msg_map_sink.cpp
+ * @brief tid_msg_map_sink 测试。
+ */
 #include "detail/mock_sinks/tid_msg_map_sink.hpp"
 
 #include <iostream>

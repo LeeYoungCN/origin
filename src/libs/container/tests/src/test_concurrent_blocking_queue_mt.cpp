@@ -1,3 +1,7 @@
+/**
+ * @file test_concurrent_blocking_queue_mt.cpp
+ * @brief test_concurrent_blocking_queue_mt 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <atomic>

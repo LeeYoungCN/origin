@@ -1,3 +1,7 @@
+/**
+ * @file strings.cpp
+ * @brief strings 实现。
+ */
 #include "origin/strings/strings.h"
 
 #include <cstdarg>

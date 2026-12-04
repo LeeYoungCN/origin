@@ -1,3 +1,7 @@
+/**
+ * @file rotating_file_sink.cpp
+ * @brief rotating_file_sink 实现。
+ */
 #include "origin/logging/sinks/rotating_file_sink.hpp"
 
 #include <cstdint>

@@ -1,3 +1,7 @@
+/**
+ * @file tid_msg_map_sink.hpp
+ * @brief tid_msg_map_sink 测试。
+ */
 #ifndef LOGGING_TEST_TID_MSG_SINK_HPP
 #define LOGGING_TEST_TID_MSG_SINK_HPP
 

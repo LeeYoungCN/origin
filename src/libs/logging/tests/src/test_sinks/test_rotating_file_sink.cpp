@@ -1,3 +1,7 @@
+/**
+ * @file test_rotating_file_sink.cpp
+ * @brief test_rotating_file_sink 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstddef>

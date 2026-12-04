@@ -1,3 +1,7 @@
+/**
+ * @file formatter_st.cpp
+ * @brief formatter_st 实现。
+ */
 #include "origin/logging/c/logging_c.h"
 #include "origin/logging/formatters/pattern_formatter.hpp"
 

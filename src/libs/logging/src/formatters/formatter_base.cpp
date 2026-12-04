@@ -1,3 +1,7 @@
+/**
+ * @file formatter_base.cpp
+ * @brief formatter_base 实现。
+ */
 #include "origin/logging/formatters/formatter_base.hpp"
 
 #include <memory>

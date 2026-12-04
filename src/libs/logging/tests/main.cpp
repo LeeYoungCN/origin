@@ -1,3 +1,7 @@
+/**
+ * @file main.cpp
+ * @brief 测试入口。
+ */
 #include "gtest/gtest.h"
 
 #include "origin/common/debug/debug_logger.h"

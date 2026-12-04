@@ -1,3 +1,7 @@
+/**
+ * @file log_content_buffer_sink.hpp
+ * @brief log_content_buffer_sink 测试。
+ */
 #ifndef LOGGING_TEST_LOG_CONTENT_BUFFER_SINK_HPP
 #define LOGGING_TEST_LOG_CONTENT_BUFFER_SINK_HPP
 

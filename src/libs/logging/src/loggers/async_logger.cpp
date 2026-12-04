@@ -1,3 +1,7 @@
+/**
+ * @file async_logger.cpp
+ * @brief async_logger 实现。
+ */
 #include "origin/logging/loggers/async_logger.hpp"
 
 #include <initializer_list>

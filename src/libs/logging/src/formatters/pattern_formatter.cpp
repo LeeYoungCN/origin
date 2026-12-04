@@ -1,3 +1,7 @@
+/**
+ * @file pattern_formatter.cpp
+ * @brief pattern_formatter 实现。
+ */
 #include "origin/logging/formatters/pattern_formatter.hpp"
 
 #include <memory>

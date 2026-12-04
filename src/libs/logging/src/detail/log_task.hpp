@@ -1,3 +1,7 @@
+/**
+ * @file log_task.hpp
+ * @brief log_task 声明。
+ */
 
 #ifndef ORIGIN_LOGGING_DETAIL_LOG_TASK_HPP
 #define ORIGIN_LOGGING_DETAIL_LOG_TASK_HPP

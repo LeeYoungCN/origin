@@ -1,3 +1,7 @@
+/**
+ * @file sink_impl_base.cpp
+ * @brief sink_impl_base 实现。
+ */
 #include "sinks/detail/sink_impl_base.hpp"
 
 #include <atomic>

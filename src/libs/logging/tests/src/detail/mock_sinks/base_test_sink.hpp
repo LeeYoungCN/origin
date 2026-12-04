@@ -1,3 +1,7 @@
+/**
+ * @file base_test_sink.hpp
+ * @brief base_test_sink 测试。
+ */
 #ifndef LOGGING_TEST_BASE_TEST_SINK_H
 #define LOGGING_TEST_BASE_TEST_SINK_H
 

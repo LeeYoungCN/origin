@@ -1,3 +1,7 @@
+/**
+ * @file registry.cpp
+ * @brief registry 实现。
+ */
 #include "detail/registry.hpp"
 
 #include <functional>

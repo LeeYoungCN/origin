@@ -1,3 +1,7 @@
+/**
+ * @file pattern_formatter_impl.cpp
+ * @brief pattern_formatter_impl 实现。
+ */
 #include "formatters/detail/pattern_formatter_impl.hpp"
 
 #include <cstdint>

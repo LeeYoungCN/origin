@@ -1,3 +1,7 @@
+/**
+ * @file logger_base.cpp
+ * @brief logger_base 实现。
+ */
 #include "origin/logging/loggers/logger_base.hpp"
 
 #include <memory>

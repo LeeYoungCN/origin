@@ -1,3 +1,7 @@
+/**
+ * @file common.cpp
+ * @brief common 测试。
+ */
 #include "detail/common.hpp"
 
 #include <gtest/gtest.h>

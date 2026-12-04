@@ -1,3 +1,7 @@
+/**
+ * @file log_content_buffer_sink.cpp
+ * @brief log_content_buffer_sink 测试。
+ */
 #include "detail/mock_sinks/log_content_buffer_sink.hpp"
 
 #include <cstdint>

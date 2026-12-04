@@ -1,3 +1,7 @@
+/**
+ * @file logger_impl_base.hpp
+ * @brief logger_impl_base 声明。
+ */
 #ifndef ORIGIN_LOGGING_LOGGERS_DETAIL_LOGGER_IMPL_BASE_HPP
 #define ORIGIN_LOGGING_LOGGERS_DETAIL_LOGGER_IMPL_BASE_HPP
 

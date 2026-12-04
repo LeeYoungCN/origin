@@ -1,3 +1,7 @@
+/**
+ * @file rotating_file_sink_impl.hpp
+ * @brief rotating_file_sink_impl 声明。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_DETAIL_ROTATING_FILE_SINK_IMPL_HPP
 #define ORIGIN_LOGGING_SINKS_DETAIL_ROTATING_FILE_SINK_IMPL_HPP
 

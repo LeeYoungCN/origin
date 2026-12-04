@@ -1,3 +1,7 @@
+/**
+ * @file test_pattern_formatter.cpp
+ * @brief test_pattern_formatter 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <format>

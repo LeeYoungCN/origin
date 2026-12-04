@@ -1,3 +1,7 @@
+/**
+ * @file basic_file_sink_impl.cpp
+ * @brief basic_file_sink_impl 实现。
+ */
 #include "sinks/detail/basic_file_sink_impl.hpp"
 
 #include <format>

@@ -1,3 +1,7 @@
+/**
+ * @file test_error_code_api.cpp
+ * @brief test_error_code_api 测试。
+ */
 #include <gtest/gtest.h>
 
 #include <origin/common/common_error_code.h>

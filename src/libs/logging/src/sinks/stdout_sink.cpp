@@ -1,3 +1,7 @@
+/**
+ * @file stdout_sink.cpp
+ * @brief stdout_sink 实现。
+ */
 #include "origin/logging/sinks/stdout_sink.hpp"
 
 #include <iostream>

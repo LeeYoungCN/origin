@@ -1,3 +1,7 @@
+/**
+ * @file base_test_sink.cpp
+ * @brief base_test_sink 测试。
+ */
 #include "detail/mock_sinks/base_test_sink.hpp"
 
 #include <atomic>

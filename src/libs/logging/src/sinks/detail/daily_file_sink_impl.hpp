@@ -1,3 +1,7 @@
+/**
+ * @file daily_file_sink_impl.hpp
+ * @brief 按照日期滚动日志。
+ */
 
 #ifndef ORIGIN_LOGGING_SINKS_DETAIL_DAILY_FILE_SINK_IMPL_HPP
 #define ORIGIN_LOGGING_SINKS_DETAIL_DAILY_FILE_SINK_IMPL_HPP

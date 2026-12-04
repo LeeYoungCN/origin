@@ -1,3 +1,7 @@
+/**
+ * @file common_c.cpp
+ * @brief common_c 实现。
+ */
 #include "c/detail/common_c.hpp"
 
 #include <cstdarg>

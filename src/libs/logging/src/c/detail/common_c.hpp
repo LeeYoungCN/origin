@@ -1,3 +1,7 @@
+/**
+ * @file common_c.hpp
+ * @brief common_c 声明。
+ */
 
 #ifndef ORIGIN_LOGGING_C_DETAIL_COMMON_C_HPP
 #define ORIGIN_LOGGING_C_DETAIL_COMMON_C_HPP

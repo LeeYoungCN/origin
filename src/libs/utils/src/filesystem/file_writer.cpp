@@ -1,3 +1,7 @@
+/**
+ * @file file_writer.cpp
+ * @brief file_writer 实现。
+ */
 #include "origin/filesystem/file_writer.h"
 
 #include <memory>

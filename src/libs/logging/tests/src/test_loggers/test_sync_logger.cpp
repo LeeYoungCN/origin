@@ -1,3 +1,7 @@
+/**
+ * @file test_sync_logger.cpp
+ * @brief test_sync_logger 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

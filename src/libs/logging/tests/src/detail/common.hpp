@@ -1,3 +1,7 @@
+/**
+ * @file common.hpp
+ * @brief common 测试。
+ */
 #ifndef TEST_LOGGING_DETAIL_COMMON_H
 #define TEST_LOGGING_DETAIL_COMMON_H
 

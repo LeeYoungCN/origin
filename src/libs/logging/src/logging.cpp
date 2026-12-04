@@ -1,3 +1,7 @@
+/**
+ * @file logging.cpp
+ * @brief logging 实现。
+ */
 #include "origin/logging/logging.hpp"
 
 #include <cstdint>

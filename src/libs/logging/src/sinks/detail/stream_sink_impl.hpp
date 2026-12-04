@@ -1,3 +1,7 @@
+/**
+ * @file stream_sink_impl.hpp
+ * @brief stream_sink_impl 声明。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_DETAIL_STREAM_SINK_IMPL_HPP
 #define ORIGIN_LOGGING_SINKS_DETAIL_STREAM_SINK_IMPL_HPP
 

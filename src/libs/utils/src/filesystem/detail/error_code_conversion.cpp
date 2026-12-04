@@ -1,3 +1,7 @@
+/**
+ * @file error_code_conversion.cpp
+ * @brief error_code_conversion 实现。
+ */
 #include "filesystem/detail/error_code_conversion.hpp"
 
 #include "origin/common/macros/compiler.h"

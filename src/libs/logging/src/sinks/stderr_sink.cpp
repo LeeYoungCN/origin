@@ -1,3 +1,7 @@
+/**
+ * @file stderr_sink.cpp
+ * @brief stderr_sink 实现。
+ */
 #include "origin/logging/sinks/stderr_sink.hpp"
 
 #include <iostream>

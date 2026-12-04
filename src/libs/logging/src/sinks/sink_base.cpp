@@ -1,3 +1,7 @@
+/**
+ * @file sink_base.cpp
+ * @brief sink_base 实现。
+ */
 #include "origin/logging/sinks/sink_base.hpp"
 
 #include <memory>

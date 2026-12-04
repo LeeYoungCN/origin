@@ -1,3 +1,7 @@
+/**
+ * @file pattern_formatter_impl.hpp
+ * @brief Format log message by pattern.
+ */
 #ifndef ORIGIN_LOGGING_FORMATTERS_DETAIL_PATTERN_FORMATTER_IMPL_HPP
 #define ORIGIN_LOGGING_FORMATTERS_DETAIL_PATTERN_FORMATTER_IMPL_HPP
 

@@ -1,3 +1,7 @@
+/**
+ * @file test_daily_file_sink.cpp
+ * @brief test_daily_file_sink 测试。
+ */
 
 #include "gtest/gtest.h"
 

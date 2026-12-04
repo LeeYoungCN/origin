@@ -1,3 +1,7 @@
+/**
+ * @file logger_st.cpp
+ * @brief logger_st 实现。
+ */
 #include <cassert>
 #include <cstdarg>
 #include <cstdint>

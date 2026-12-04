@@ -1,3 +1,7 @@
+/**
+ * @file test_basic_file_sink.cpp
+ * @brief test_basic_file_sink 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <stdexcept>

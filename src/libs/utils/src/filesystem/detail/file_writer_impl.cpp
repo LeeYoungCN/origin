@@ -1,3 +1,7 @@
+/**
+ * @file file_writer_impl.cpp
+ * @brief file_writer_impl 实现。
+ */
 #include "filesystem/detail/file_writer_impl.hpp"
 
 #include <cerrno>

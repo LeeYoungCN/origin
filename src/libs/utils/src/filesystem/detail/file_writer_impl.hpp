@@ -1,3 +1,7 @@
+/**
+ * @file file_writer_impl.hpp
+ * @brief file_writer_impl 声明。
+ */
 #ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #define ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #include <fstream>

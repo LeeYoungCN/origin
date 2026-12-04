@@ -1,3 +1,7 @@
+/**
+ * @file test_sink_api.cpp
+ * @brief test_sink_api 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <iostream>

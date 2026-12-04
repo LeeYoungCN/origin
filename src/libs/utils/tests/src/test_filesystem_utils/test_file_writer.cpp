@@ -1,3 +1,7 @@
+/**
+ * @file test_file_writer.cpp
+ * @brief test_file_writer 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

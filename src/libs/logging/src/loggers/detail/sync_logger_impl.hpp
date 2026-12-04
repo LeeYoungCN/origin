@@ -1,3 +1,7 @@
+/**
+ * @file sync_logger_impl.hpp
+ * @brief sync_logger_impl 声明。
+ */
 #ifndef ORIGIN_LOGGING_LOGGERS_DETAIL_SYNC_LOGGER_IMPL_HPP
 #define ORIGIN_LOGGING_LOGGERS_DETAIL_SYNC_LOGGER_IMPL_HPP
 

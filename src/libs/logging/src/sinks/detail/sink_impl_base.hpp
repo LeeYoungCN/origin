@@ -1,3 +1,7 @@
+/**
+ * @file sink_impl_base.hpp
+ * @brief sink_impl_base 声明。
+ */
 
 #ifndef ORIGIN_LOGGING_SINKS_DETAIL_BASE_SINK_IMPL_HPP
 #define ORIGIN_LOGGING_SINKS_DETAIL_BASE_SINK_IMPL_HPP

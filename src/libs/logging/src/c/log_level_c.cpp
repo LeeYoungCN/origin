@@ -1,3 +1,7 @@
+/**
+ * @file log_level_c.cpp
+ * @brief log_level_c 实现。
+ */
 #include <cstdint>
 
 #include "origin/logging/c/logging_c.h"

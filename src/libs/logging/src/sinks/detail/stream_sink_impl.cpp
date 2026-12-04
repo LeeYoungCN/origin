@@ -1,3 +1,7 @@
+/**
+ * @file stream_sink_impl.cpp
+ * @brief stream_sink_impl 实现。
+ */
 #include "sinks/detail/stream_sink_impl.hpp"
 
 #include <iostream>

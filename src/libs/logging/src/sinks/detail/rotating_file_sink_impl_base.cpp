@@ -1,3 +1,7 @@
+/**
+ * @file rotating_file_sink_impl_base.cpp
+ * @brief rotating_file_sink_impl_base 实现。
+ */
 #include "sinks/detail/rotating_file_sink_impl_base.hpp"
 
 #include <atomic>

@@ -1,3 +1,7 @@
+/**
+ * @file test_registry_c.cpp
+ * @brief test_registry_c 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

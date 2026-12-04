@@ -1,3 +1,7 @@
+/**
+ * @file test_logging_mpmc.cpp
+ * @brief test_logging_mpmc 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <algorithm>

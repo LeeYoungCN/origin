@@ -1,3 +1,7 @@
+/**
+ * @file sink_st.cpp
+ * @brief sink_st 实现。
+ */
 #include <cstdint>
 #include <memory>
 

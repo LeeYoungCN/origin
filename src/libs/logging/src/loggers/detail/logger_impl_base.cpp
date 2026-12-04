@@ -1,3 +1,7 @@
+/**
+ * @file logger_impl_base.cpp
+ * @brief logger_impl_base 实现。
+ */
 #include "loggers/detail/logger_impl_base.hpp"
 
 #include <atomic>

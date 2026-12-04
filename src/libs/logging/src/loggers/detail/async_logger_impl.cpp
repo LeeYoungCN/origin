@@ -1,3 +1,7 @@
+/**
+ * @file async_logger_impl.cpp
+ * @brief async_logger_impl 实现。
+ */
 #include "loggers/detail/async_logger_impl.hpp"
 
 #include <memory>

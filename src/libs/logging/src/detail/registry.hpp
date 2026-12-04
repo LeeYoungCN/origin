@@ -1,3 +1,7 @@
+/**
+ * @file registry.hpp
+ * @brief registry 声明。
+ */
 
 
 #ifndef ORIGIN_LOGGING_DETAIL_REGISTRY_HPP

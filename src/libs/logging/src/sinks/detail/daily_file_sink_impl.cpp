@@ -1,3 +1,7 @@
+/**
+ * @file daily_file_sink_impl.cpp
+ * @brief daily_file_sink_impl 实现。
+ */
 #include "sinks/detail/daily_file_sink_impl.hpp"
 
 #include <algorithm>

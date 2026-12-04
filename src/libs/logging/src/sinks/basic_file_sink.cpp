@@ -1,3 +1,7 @@
+/**
+ * @file basic_file_sink.cpp
+ * @brief basic_file_sink 实现。
+ */
 #include "origin/logging/sinks/basic_file_sink.hpp"
 
 #include <memory>

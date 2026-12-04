@@ -1,3 +1,7 @@
+/**
+ * @file log_msg.cpp
+ * @brief log_msg 实现。
+ */
 #include "origin/logging/log_msg.hpp"
 
 #include <string>

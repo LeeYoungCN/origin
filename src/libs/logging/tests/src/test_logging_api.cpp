@@ -1,3 +1,7 @@
+/**
+ * @file test_logging_api.cpp
+ * @brief test_logging_api 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

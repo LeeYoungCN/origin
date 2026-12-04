@@ -1,3 +1,7 @@
+/**
+ * @file test_concurrent_blocking_queue_st.cpp
+ * @brief test_concurrent_blocking_queue_st 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

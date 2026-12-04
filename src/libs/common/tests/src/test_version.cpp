@@ -1,3 +1,7 @@
+/**
+ * @file test_version.cpp
+ * @brief 单版本策略：版本信息只由 Common 提供一套
+ */
 #include "gtest/gtest.h"
 
 #include <regex>

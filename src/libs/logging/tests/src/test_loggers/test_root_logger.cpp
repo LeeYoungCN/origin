@@ -1,3 +1,7 @@
+/**
+ * @file test_root_logger.cpp
+ * @brief test_root_logger 测试。
+ */
 #include "gtest/gtest.h"
 
 #include <cstdint>

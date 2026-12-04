@@ -1,3 +1,7 @@
+/**
+ * @file daily_file_sink.cpp
+ * @brief daily_file_sink 实现。
+ */
 #include "origin/logging/sinks/daily_file_sink.hpp"
 
 #include <cstdint>

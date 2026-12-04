@@ -1,3 +1,7 @@
+/**
+ * @file sync_logger.cpp
+ * @brief sync_logger 实现。
+ */
 #include "origin/logging/loggers/sync_logger.hpp"
 
 #include <initializer_list>

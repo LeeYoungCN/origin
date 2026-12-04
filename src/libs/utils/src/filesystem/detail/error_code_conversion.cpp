@@ -95,8 +95,8 @@ ErrorCode to_error_code(const std::error_code& ec)
     // Debug 下可能出现重复日志。
     ORIGIN_DEBUG_WARN("Convert error: {} (category: {}, value: {})",
                       ec.message().c_str(),
-                       ec.category().name(),
-                       ec.value());
+                      ec.category().name(),
+                      ec.value());
 
     if (ec.category() == std::system_category()) {
 #if OS_WINDOWS

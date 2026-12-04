@@ -7,13 +7,13 @@
 
 #include "origin/logging/logging.hpp"
 
-#include "c/internal/common_c.hpp"
-#include "internal/registry.hpp"
+#include "c/detail/common_c.hpp"
+#include "detail/registry.hpp"
 
 using namespace origin::logging;
 using namespace origin::logging::c_api;
 
-#define ROOT_LOGGER (INST(Registry).root_logger())
+#define ROOT_LOGGER (INST(origin::logging::detail::Registry).root_logger())
 
 extern "C" {
 LoggerSt* origin_logging_root_logger()

@@ -9,7 +9,10 @@
 #include "origin/common/types/filesystem_types.h"
 
 namespace origin::filesystem {
+namespace detail {
 class FileWriterImpl;
+}  // namespace detail
+
 class FileWriter {
 public:
     FileWriter() = delete;
@@ -55,7 +58,7 @@ public:
     [[nodiscard]] std::string extension() const;
 
 private:
-    std::unique_ptr<FileWriterImpl> _pimpl;
+    std::unique_ptr<detail::FileWriterImpl> _pimpl;
 };
 
 }  // namespace origin::filesystem

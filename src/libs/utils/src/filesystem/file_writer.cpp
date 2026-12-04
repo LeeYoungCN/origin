@@ -7,9 +7,10 @@
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
-#include "filesystem/internal/file_writer_impl.hpp"
+#include "filesystem/detail/file_writer_impl.hpp"
 
 namespace origin::filesystem {
+using detail::FileWriterImpl;
 
 FileWriter::~FileWriter()
 {

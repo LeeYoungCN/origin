@@ -8,10 +8,11 @@
 #include "origin/logging/loggers/logger_base.hpp"
 #include "origin/logging/sinks/sink.hpp"
 
-#include "internal/task_pool.hpp"
-#include "loggers/internal/async_logger_impl.hpp"
+#include "task_pool.hpp"
+#include "loggers/detail/async_logger_impl.hpp"
 
 namespace origin::logging {
+using detail::AsyncLoggerImpl;
 
 AsyncLogger::AsyncLogger(const std::string_view name, const std::shared_ptr<Sink>& sink)
     : LoggerBase(std::make_shared<AsyncLoggerImpl>(name, sink))

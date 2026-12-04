@@ -8,9 +8,10 @@
 
 #include "origin/logging/sinks/sink_base.hpp"
 
-#include "sinks/internal/daily_file_sink_impl.hpp"
+#include "sinks/detail/daily_file_sink_impl.hpp"
 
 namespace origin::logging {
+using detail::DailyFileSinkImpl;
 
 DailyFileSink::DailyFileSink() : SinkBase(std::make_unique<DailyFileSinkImpl>()) {}
 

@@ -21,7 +21,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "filesystem/internal/common.hpp"
+#include "filesystem/detail/error_code_conversion.hpp"
 
 namespace origin::filesystem {
 
@@ -67,14 +67,14 @@ ErrorCode create_dir(std::string_view path, bool recursive)
             "Create dir {} success. dir: \"{}\".", recursive_mode_str(recursive), path.data());
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
         ORIGIN_DEBUG_ERR("Create dir {} failed. dir: \"{}\". msg: \"{}\".",
                          recursive_mode_str(recursive),
                          path.data(),
                          get_utils_err_msg(code));
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
         ORIGIN_DEBUG_ERR("Create dir {} failed. dir: \"{}\". msg: \"{}\".",
                          recursive_mode_str(recursive),
                          path.data(),
@@ -107,14 +107,14 @@ ErrorCode delete_dir(std::string_view path, bool recursive)
                            result);
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
         ORIGIN_DEBUG_ERR("Delete dir {} failed. dir: \"{}\". msg: \"{}\".",
                          recursive ? "recursive" : "not recursive",
                          path.data(),
                          get_utils_err_msg(code));
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
         ORIGIN_DEBUG_ERR("Delete dir {} failed. dir: \"{}\". msg: \"{}\".",
                          recursive ? "recursive" : "not recursive",
                          path.data(),

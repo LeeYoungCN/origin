@@ -5,9 +5,10 @@
 
 #include "origin/logging/formatters/formatter_base.hpp"
 
-#include "formatters/internal/pattern_formatter_impl.hpp"
+#include "formatters/detail/pattern_formatter_impl.hpp"
 
 namespace origin::logging {
+using detail::PatternFormatterImpl;
 
 PatternFormatter::PatternFormatter() : FormatterBase(std::make_unique<PatternFormatterImpl>()) {}
 

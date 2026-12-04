@@ -5,9 +5,10 @@
 
 #include "origin/logging/sinks/sink_base.hpp"
 
-#include "sinks/internal/stream_sink_impl.hpp"
+#include "sinks/detail/stream_sink_impl.hpp"
 
 namespace origin::logging {
+using detail::StreamSinkImpl;
 StderrSink::StderrSink() : SinkBase(std::make_unique<StreamSinkImpl>(std::cerr, "StderrSink.")) {}
 
 }  // namespace origin::logging

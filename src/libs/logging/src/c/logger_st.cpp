@@ -10,7 +10,7 @@
 #include "origin/logging/loggers/async_logger.hpp"
 #include "origin/logging/loggers/sync_logger.hpp"
 
-#include "c/internal/common_c.hpp"
+#include "c/detail/common_c.hpp"
 
 using namespace origin::logging;
 using namespace origin::logging::c_api;

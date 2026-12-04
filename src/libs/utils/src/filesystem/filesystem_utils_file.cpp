@@ -51,7 +51,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "filesystem/internal/common.hpp"
+#include "filesystem/detail/error_code_conversion.hpp"
 
 // std::ios::out：默认模式，创建文件（若存在则截断）。
 // std::ios::app：追加模式（文件存在时在末尾添加内容，不截断）。
@@ -89,11 +89,11 @@ ErrorCode delete_file_it(std::string_view path)
         ORIGIN_DEBUG_TRACE("Delete file success. file: \"{}\".", path);
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
         ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\". msg: \"{}\".", path, e.what());
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
         ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\". msg: \"{}\".", path, e.what());
         return code;
     }
@@ -131,7 +131,7 @@ ErrorCode create_file(std::string_view path)
         return ERR_COMM_SUCCESS;
     }
     std::error_code const ec(errno, std::generic_category());
-    const ErrorCode code = ConvertSysEcToErrorCode(ec);
+    const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
     ORIGIN_DEBUG_ERR(
         "Create file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
     return code;
@@ -189,11 +189,11 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
         fs::copy_file(src, dest, option);
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
         ORIGIN_DEBUG_ERR("Copy file failed. file: {}, msg: \"{}\".", src, e.what());
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
         ORIGIN_DEBUG_ERR("Copy file failed. file: {}, msg: \"{}\".", src, e.what());
         return code;
     }
@@ -235,11 +235,11 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
         fs::rename(src, dest);
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
         ORIGIN_DEBUG_ERR("Rename file failed. file: {}, msg: \"{}\".", src, e.what());
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
         ORIGIN_DEBUG_ERR("Rename file failed. file: {}, msg: \"{}\".", src, e.what());
         return code;
     }
@@ -257,7 +257,7 @@ ErrorCode read_text_file(std::string_view path, std::string& out)
     std::ifstream file(std::string(path), std::ios::in);
     if (!file.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        const ErrorCode code = ConvertSysEcToErrorCode(ec);
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
         ORIGIN_DEBUG_ERR(
             "Read file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
         return code;
@@ -281,7 +281,7 @@ ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
     std::ifstream file(std::string(path), std::ios::in);
     if (!file.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        const ErrorCode code = ConvertSysEcToErrorCode(ec);
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
         ORIGIN_DEBUG_ERR(
             "Read binary file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
         return code;
@@ -290,7 +290,7 @@ ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
     std::error_code ec;
     const FileSize fileSize = fs::file_size(path, ec);
     if (ec) {
-        const ErrorCode code = ConvertSysEcToErrorCode(ec);
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
         ORIGIN_DEBUG_ERR(
             "Read binary file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
         return code;
@@ -328,7 +328,7 @@ ErrorCode write_text_file(std::string_view path, std::string_view content, bool 
     std::ofstream file(std::string(path), mode);
     if (!file.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        const ErrorCode code = ConvertSysEcToErrorCode(ec);
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
         ORIGIN_DEBUG_ERR(
             "Write to text file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
         return code;
@@ -347,7 +347,7 @@ ErrorCode write_text_file(std::string_view path, std::string_view content, bool 
     }
 
     std::error_code const ec(errno, std::generic_category());
-    const ErrorCode code = ConvertSysEcToErrorCode(ec);
+    const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
     ORIGIN_DEBUG_ERR("Write text failed. file \"{}\", mode: {}. msg: \"{}\".",
                      path,
                      get_file_mode_str(overwrite),
@@ -367,7 +367,7 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
     std::error_code ec;
     const FileSize size = static_cast<FileSize>(fs::file_size(path, ec));
     if (ec) {
-        const ErrorCode code = ConvertSysEcToErrorCode(ec);
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
         ORIGIN_DEBUG_ERR(
             "Get file size failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
         return code;
@@ -403,7 +403,7 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
     }
     BOOL ok = GetFileAttributesExW(wpath.c_str(), GetFileExInfoStandard, &fileAttr);
     if (!ok) {
-        const ErrorCode code = ConvertSysEcToErrorCode(
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(
             std::error_code(static_cast<int>(GetLastError()), std::system_category()));
         ORIGIN_DEBUG_ERR("Get file modify time failed. file: \"{}\", msg: \"{}\".",
                          path,
@@ -431,13 +431,13 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
         out = static_cast<TimestampMs>(ms.count());
         return ERR_COMM_SUCCESS;
     } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = ConvertSysEcToErrorCode(e.code());
+        const ErrorCode code = detail::ConvertSysEcToErrorCode(e.code());
         ORIGIN_DEBUG_ERR("Get file modify time failed. file: \"{}\", msg: \"{}\".",
                          path,
                          get_utils_err_msg(code));
         return code;
     } catch (const std::exception& e) {
-        const ErrorCode code = ConvertExceptionToErrorCode(e);
+        const ErrorCode code = detail::ConvertExceptionToErrorCode(e);
         ORIGIN_DEBUG_ERR("Get file modify time failed. file: \"{}\", msg: \"{}\".",
                          path,
                          get_utils_err_msg(code));
@@ -466,7 +466,7 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
         std::error_code ec;
         fileInfo.size = fs::file_size(path, ec);
         if (ec) {
-            const ErrorCode code = ConvertSysEcToErrorCode(ec);
+            const ErrorCode code = detail::ConvertSysEcToErrorCode(ec);
             out = fileInfo;
             return code;
         }

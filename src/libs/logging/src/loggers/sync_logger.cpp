@@ -8,9 +8,11 @@
 #include "origin/logging/loggers/logger_base.hpp"
 #include "origin/logging/sinks/sink.hpp"
 
-#include "loggers/internal/sync_logger_impl.hpp"
+#include "loggers/detail/sync_logger_impl.hpp"
 
 namespace origin::logging {
+using detail::SyncLoggerImpl;
+
 SyncLogger::SyncLogger(const std::string_view name, const std::shared_ptr<Sink>& sink)
     : LoggerBase(std::make_shared<SyncLoggerImpl>(name, sink))
 {

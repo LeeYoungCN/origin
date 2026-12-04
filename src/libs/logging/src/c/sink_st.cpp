@@ -10,7 +10,7 @@
 #include "origin/logging/sinks/stderr_sink.hpp"
 #include "origin/logging/sinks/stdout_sink.hpp"
 
-#include "c/internal/common_c.hpp"
+#include "c/detail/common_c.hpp"
 
 using namespace origin::logging;
 using namespace origin::logging::c_api;

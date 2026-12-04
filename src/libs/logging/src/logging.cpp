@@ -19,9 +19,9 @@
 #include "origin/logging/loggers/logger.hpp"
 #include "origin/logging/sinks/sink.hpp"
 
-#include "c/internal/common_c.hpp"
-#include "internal/registry.hpp"
-#include "internal/task_pool.hpp"
+#include "c/detail/common_c.hpp"
+#include "detail/registry.hpp"
+#include "task_pool.hpp"
 
 namespace origin::logging {
 namespace {

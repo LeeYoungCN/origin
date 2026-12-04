@@ -8,10 +8,11 @@
 
 #include "origin/logging/sinks/sink_base.hpp"
 
-#include "sinks/internal/rotating_file_sink_impl.hpp"
+#include "sinks/detail/rotating_file_sink_impl.hpp"
 
 namespace origin::logging {
 using namespace origin::filesystem;
+using detail::RotatingFileSinkImpl;
 
 RotatingFileSink::RotatingFileSink() : SinkBase(std::make_unique<RotatingFileSinkImpl>()) {}
 

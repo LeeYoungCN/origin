@@ -3,7 +3,7 @@
 #include "origin/logging/c/logging_c.h"
 #include "origin/logging/log_level.hpp"
 
-#include "internal/common_c.hpp"
+#include "detail/common_c.hpp"
 
 using namespace origin::logging;
 using namespace c_api;

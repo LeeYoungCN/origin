@@ -6,9 +6,10 @@
 
 #include "origin/logging/sinks/sink_base.hpp"
 
-#include "sinks/internal/basic_file_sink_impl.hpp"
+#include "sinks/detail/basic_file_sink_impl.hpp"
 
 namespace origin::logging {
+using detail::BasicFileSinkImpl;
 
 BasicFileSink::BasicFileSink() : SinkBase(std::make_unique<BasicFileSinkImpl>()) {}
 

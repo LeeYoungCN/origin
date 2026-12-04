@@ -91,9 +91,10 @@ ErrorCode to_error_code(const std::error_code& ec)
     if (!ec) {
         return ERR_COMM_SUCCESS;
     }
-    // 错误转换本身不做业务级上报，避免与调用方的错误日志重复；仅在 TRACE 下保留线索。
-    ORIGIN_DEBUG_TRACE("Convert error: {} (category: {}, value: {})",
-                       ec.message().c_str(),
+    // 转换失败时输出 WARN，便于默认 INFO 级别下观察映射线索；调用方仍会自行上报，
+    // Debug 下可能出现重复日志。
+    ORIGIN_DEBUG_WARN("Convert error: {} (category: {}, value: {})",
+                      ec.message().c_str(),
                        ec.category().name(),
                        ec.value());
 

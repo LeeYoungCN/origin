@@ -203,8 +203,8 @@
 - `is_path_too_long` 在 Windows 按 UTF-16 码元计数；`get_proc_path` 的 Windows 分支
   改用 `GetModuleFileNameW`、动态扩容并输出 UTF-8；`get_file_modify_time` 的
   UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`（UTILS-012/013/015）。
-- `to_error_code` 的重复错误日志降为 `TRACE`，错误上报只保留在调用边界
-  （LOGGING-011）。
+- `to_error_code` 的非成功转换日志由 `TRACE` 提升为 `WARN`，默认 `INFO` 级别下可见；
+  调用方仍保留错误上报，Debug 下可能出现重复（与 LOGGING-011 的降噪取舍相反）。
 
 ### 新增
 

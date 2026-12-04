@@ -19,6 +19,15 @@ function(origin_apply_compile_options target)
         target_compile_definitions(${target} PUBLIC ORIGIN_DEBUG_LOG_ALL_LEVELS=0)
     endif()
 
+    if (WIN32)
+        # 业界常用的 Windows SDK 收敛宏。只作用于 Origin 自己的目标，
+        # 避免作为子项目/被 FetchContent 时污染父项目或下游。
+        target_compile_definitions(${target} PRIVATE
+            WIN32_LEAN_AND_MEAN
+            NOMINMAX
+            STRICT)
+    endif()
+
     if (MSVC)
         target_compile_options(${target} PRIVATE
             /utf-8

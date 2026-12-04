@@ -68,7 +68,7 @@ LogLevel LoggerImplBase::level() const
 
 bool LoggerImplBase::should_log(const LogLevel level) const
 {
-    return (level != LogLevel::OFF && level >= this->level());
+    return (level != LogLevel::Off && level >= this->level());
 }
 
 void LoggerImplBase::flush_on(const LogLevel level)
@@ -83,7 +83,7 @@ LogLevel LoggerImplBase::flush_level() const
 
 bool LoggerImplBase::should_flush(const LogLevel level) const
 {
-    return (level != LogLevel::OFF && level >= this->flush_level());
+    return (level != LogLevel::Off && level >= this->flush_level());
 }
 
 void LoggerImplBase::set_pattern(const std::string_view pattern) const

@@ -97,14 +97,14 @@ TEST_F(TestSyncLogger, create_failed_when_sinks_empty)
 TEST_F(TestSyncLogger, log_level_filter)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
     for (const LogLevel filterLevel : LOG_LEVELS) {
         _logger->set_level(filterLevel);
         for (const LogLevel logLevel : LOG_LEVELS) {
             _logger->log(LOG_SRC_LOCAL, logLevel, "test");
         }
-        if (filterLevel != LogLevel::OFF) {
-            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::FATAL, _logger->level()) + 1)
+        if (filterLevel != LogLevel::Off) {
+            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::Fatal, _logger->level()) + 1)
                 << log_level_full_name(filterLevel);
         } else {
             EXPECT_EQ(_sink->buffer().size(), 0);
@@ -116,15 +116,15 @@ TEST_F(TestSyncLogger, log_level_filter)
 TEST_F(TestSyncLogger, flush_level_filter)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
-    _logger->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
+    _logger->set_level(LogLevel::Trace);
 
     for (const LogLevel flushLevel : LOG_LEVELS) {
         // 设置刷新等级
         _logger->flush_on(flushLevel);
         for (uint32_t i = 0; i < LOG_LEVELS.size(); ++i) {
             const LogLevel level = LOG_LEVELS[i];
-            if (level == LogLevel::OFF) {
+            if (level == LogLevel::Off) {
                 break;
             }
             _logger->log(LOG_SRC_LOCAL, level, "{}", i);
@@ -143,7 +143,7 @@ TEST_F(TestSyncLogger, flush_level_filter)
 TEST_F(TestSyncLogger, log_flush)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
     constexpr uint32_t MAX_ITEM_CNT = 100;
     for (uint32_t i = 0; i < MAX_ITEM_CNT; ++i) {
         _logger->error(LOG_SRC_LOCAL, "{}", i);
@@ -158,8 +158,8 @@ TEST_F(TestSyncLogger, log_flush)
 TEST_F(TestSyncLogger, log_function)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
-    _logger->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
+    _logger->set_level(LogLevel::Trace);
     constexpr uint32_t logCount = 100;
     for (uint32_t i = 0; i < logCount; ++i) {
         // trace

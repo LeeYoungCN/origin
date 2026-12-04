@@ -36,7 +36,7 @@ protected:
     virtual void log_it(const LogMsg& logMsg) = 0;
     virtual void flush_it() = 0;
 
-    std::atomic<LogLevel> _level{LogLevel::TRACE};  // 默认不按级别过滤，由 logger 决定
+    std::atomic<LogLevel> _level{LogLevel::Trace};  // 默认不按级别过滤，由 logger 决定
     std::unique_ptr<Formatter> _formatter{std::make_unique<PatternFormatter>()};
     mutable std::mutex _sinkMtx;
     const std::string _paramStr{"unknown"};

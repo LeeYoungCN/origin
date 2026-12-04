@@ -37,7 +37,7 @@ void BaseTestSink::flush()
 
 bool BaseTestSink::should_log(const LogLevel level) const
 {
-    if (level == LogLevel::OFF) {
+    if (level == LogLevel::Off) {
         return false;
     }
     return level >= _level.load(std::memory_order_relaxed);

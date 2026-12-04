@@ -49,8 +49,8 @@ void TestRootLogger::init_logger(const testing::TestInfo* test_info_)
     _name = get_logger_name(test_info_);
     _logger = create_logger<SyncLogger>(_name, _sink);
     set_root_logger(_logger);
-    set_level(LogLevel::TRACE);
-    _sink->set_level(LogLevel::TRACE);
+    set_level(LogLevel::Trace);
+    _sink->set_level(LogLevel::Trace);
 }
 
 TEST_F(TestRootLogger, set_and_get_root_logger)
@@ -78,8 +78,8 @@ TEST_F(TestRootLogger, log_level_filter)
                 log_level_full_name(filterLevel),
                 log_level_full_name(logLevel));
         }
-        if (filterLevel != LogLevel::OFF) {
-            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::FATAL, level()) + 1)
+        if (filterLevel != LogLevel::Off) {
+            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::Fatal, level()) + 1)
                 << log_level_full_name(filterLevel);
         } else {
             EXPECT_EQ(_sink->buffer().size(), 0);
@@ -96,7 +96,7 @@ TEST_F(TestRootLogger, flush_level_filter)
         flush_on(flushLevel);
         for (uint32_t i = 0; i < LOG_LEVELS.size(); ++i) {
             const LogLevel level = LOG_LEVELS[i];
-            if (level == LogLevel::OFF) {
+            if (level == LogLevel::Off) {
                 break;
             }
             log(LOG_SRC_LOCAL, level, "{}", i);
@@ -175,10 +175,10 @@ TEST_F(TestRootLogger, log_level)
         set_level(fileterLevel);
         EXPECT_EQ(level(), fileterLevel);
         for (const LogLevel level : LOG_LEVELS) {
-            if (fileterLevel != LogLevel::OFF) {
+            if (fileterLevel != LogLevel::Off) {
                 EXPECT_TRUE(should_log(fileterLevel));
             } else {
-                if (level >= fileterLevel && level != LogLevel::OFF) {
+                if (level >= fileterLevel && level != LogLevel::Off) {
                     EXPECT_TRUE(should_log(fileterLevel));
                 } else {
                     EXPECT_FALSE(should_log(fileterLevel));
@@ -190,7 +190,7 @@ TEST_F(TestRootLogger, log_level)
 
 TEST_F(TestRootLogger, set_level_failed_when_root_logger_nullptr)
 {
-    EXPECT_THROW(set_level(LogLevel::INFO), std::runtime_error);
+    EXPECT_THROW(set_level(LogLevel::Info), std::runtime_error);
 }
 
 TEST_F(TestRootLogger, level_failed_when_root_logger_nullptr)
@@ -200,7 +200,7 @@ TEST_F(TestRootLogger, level_failed_when_root_logger_nullptr)
 
 TEST_F(TestRootLogger, should_log_failed_when_root_logger_nullptr)
 {
-    EXPECT_THROW(should_log(LogLevel::INFO), std::runtime_error);
+    EXPECT_THROW(should_log(LogLevel::Info), std::runtime_error);
 }
 
 TEST_F(TestRootLogger, flush_on)
@@ -210,10 +210,10 @@ TEST_F(TestRootLogger, flush_on)
         flush_on(flushLevel);
         EXPECT_EQ(_logger->flush_level(), flushLevel);
         for (const LogLevel level : LOG_LEVELS) {
-            if (flushLevel != LogLevel::OFF) {
+            if (flushLevel != LogLevel::Off) {
                 EXPECT_TRUE(should_flush(flushLevel));
             } else {
-                if (level >= flushLevel && level != LogLevel::OFF) {
+                if (level >= flushLevel && level != LogLevel::Off) {
                     EXPECT_TRUE(should_flush(flushLevel));
                 } else {
                     EXPECT_FALSE(should_flush(flushLevel));
@@ -225,7 +225,7 @@ TEST_F(TestRootLogger, flush_on)
 
 TEST_F(TestRootLogger, flush_on_failed_when_root_logger_nullptr)
 {
-    EXPECT_THROW(flush_on(LogLevel::INFO), std::runtime_error);
+    EXPECT_THROW(flush_on(LogLevel::Info), std::runtime_error);
 }
 
 TEST_F(TestRootLogger, flush_level_failed_when_root_logger_nullptr)
@@ -235,7 +235,7 @@ TEST_F(TestRootLogger, flush_level_failed_when_root_logger_nullptr)
 
 TEST_F(TestRootLogger, should_flush_failed_when_root_logger_nullptr)
 {
-    EXPECT_THROW(should_flush(LogLevel::INFO), std::runtime_error);
+    EXPECT_THROW(should_flush(LogLevel::Info), std::runtime_error);
 }
 
 TEST_F(TestRootLogger, set_pattern)

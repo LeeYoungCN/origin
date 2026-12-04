@@ -32,7 +32,7 @@ protected:
 void TestSyncLoggerSt::SetUp()
 {
     _sink->set_pattern("%v");
-    _sink->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
     _sink->enable_debug_info(false);
 }
 

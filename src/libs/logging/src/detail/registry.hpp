@@ -71,8 +71,8 @@ private:
     std::mutex _loggerMapMtx;
 
     // global options
-    LogLevel _globalLevel{LogLevel::INFO};
-    LogLevel _globalFlushLevel{LogLevel::OFF};
+    LogLevel _globalLevel{LogLevel::Info};
+    LogLevel _globalFlushLevel{LogLevel::Off};
     std::unique_ptr<Formatter> _globalFormatter;
     std::recursive_mutex _taskPoolMtx;
     std::shared_ptr<TaskPool> _rootTaskPool;

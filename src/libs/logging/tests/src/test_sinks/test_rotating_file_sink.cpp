@@ -122,7 +122,7 @@ void TestRotatingFileSink::InsertLogMsg(RotatingFileSink& sink,
 
     size_t currSize = 0;
     while (currSize < rotateCount * maxFileSize) {
-        LogMsg const logMsg = create_log_msg(LOG_SRC_LOCAL, "noname", LogLevel::ERR, logContent);
+        LogMsg const logMsg = create_log_msg(LOG_SRC_LOCAL, "noname", LogLevel::Error, logContent);
         sink.log(logMsg);
         currSize += logMsgSize;
     }

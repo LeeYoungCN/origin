@@ -55,7 +55,7 @@ void SinkImplBase::report_error(const char* action, const char* detail) const no
 
 bool SinkImplBase::should_log(const LogLevel level) const
 {
-    if (level == LogLevel::OFF) {
+    if (level == LogLevel::Off) {
         return false;
     }
     return level >= _level.load(std::memory_order_relaxed);

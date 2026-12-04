@@ -86,9 +86,9 @@ void TestDailyFileSink::TestRotate(const testing::TestInfo* testInfo,
     std::string const baseFile = join_paths({_dir, get_logger_name(testInfo) + ".log"});
     DailyFileSink sink(baseFile, hour, minute);
     sink.set_pattern("[%d][%l][%n]: %v");
-    sink.set_level(LogLevel::TRACE);
+    sink.set_level(LogLevel::Trace);
 
-    LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, testInfo->name(), LogLevel::ERR, "");
+    LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, testInfo->name(), LogLevel::Error, "");
     std::vector<std::string> expectFiles;
 
     for (uint32_t i = 0; i <= rotationDays; ++i) {
@@ -129,9 +129,9 @@ void TestDailyFileSink::TestRotateAndDelete(const testing::TestInfo* testInfo,
 
     DailyFileSink sink(baseFile, 0, 0, maxFiles);
     sink.set_pattern("[%d][%l][%n]: %v");
-    sink.set_level(LogLevel::TRACE);
+    sink.set_level(LogLevel::Trace);
 
-    LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, testInfo->name(), LogLevel::ERR, "");
+    LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, testInfo->name(), LogLevel::Error, "");
 
     for (uint32_t i = 0; i <= rotationDays; ++i) {
         logMsg.timestamp = now + i * MILLIS_PER_DAY;

@@ -45,10 +45,10 @@ TEST_F(TestLoggerApi, log_level)
         _logger->set_level(fileterLevel);
         EXPECT_EQ(_logger->level(), fileterLevel);
         for (const LogLevel level : LOG_LEVELS) {
-            if (fileterLevel != LogLevel::OFF) {
+            if (fileterLevel != LogLevel::Off) {
                 EXPECT_TRUE(_logger->should_log(fileterLevel));
             } else {
-                if (level >= fileterLevel && level != LogLevel::OFF) {
+                if (level >= fileterLevel && level != LogLevel::Off) {
                     EXPECT_TRUE(_logger->should_log(fileterLevel));
                 } else {
                     EXPECT_FALSE(_logger->should_log(fileterLevel));
@@ -65,10 +65,10 @@ TEST_F(TestLoggerApi, flush_level)
         _logger->flush_on(flushLevel);
         EXPECT_EQ(_logger->flush_level(), flushLevel);
         for (const LogLevel level : LOG_LEVELS) {
-            if (flushLevel != LogLevel::OFF) {
+            if (flushLevel != LogLevel::Off) {
                 EXPECT_TRUE(_logger->should_flush(flushLevel));
             } else {
-                if (level >= flushLevel && level != LogLevel::OFF) {
+                if (level >= flushLevel && level != LogLevel::Off) {
                     EXPECT_TRUE(_logger->should_flush(flushLevel));
                 } else {
                     EXPECT_FALSE(_logger->should_flush(flushLevel));
@@ -112,8 +112,8 @@ TEST_F(TestLoggerApi, set_pattern_failed_when_empty)
 TEST_F(TestLoggerApi, set_formatter)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::TRACE);
-    _logger->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
+    _logger->set_level(LogLevel::Trace);
     const std::unique_ptr<Formatter> formatter = std::make_unique<PatternFormatter>("%v");
     _logger->set_formatter(formatter);
     for (uint32_t i = 0; i < 100; i++) {

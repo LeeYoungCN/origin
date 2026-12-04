@@ -54,8 +54,8 @@ protected:
 
     std::string _name;
     std::vector<std::shared_ptr<Sink>> _sinks;
-    std::atomic<LogLevel> _level{LogLevel::INFO};
-    std::atomic<LogLevel> _flushLevel{LogLevel::OFF};
+    std::atomic<LogLevel> _level{LogLevel::Info};
+    std::atomic<LogLevel> _flushLevel{LogLevel::Off};
 };
 }  // namespace origin::logging::detail
 #endif  // ORIGIN_LOGGING_LOGGERS_DETAIL_LOGGER_IMPL_BASE_HPP

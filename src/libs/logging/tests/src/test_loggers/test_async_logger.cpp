@@ -59,7 +59,7 @@ void TestAsyncLogger::init_logger(const testing::TestInfo* test_info,
     _taskPool = create_task_pool(capacity, threadCnt);
     const std::string name = get_logger_name(test_info);
     _logger = std::make_shared<AsyncLogger>(name, _sink, _taskPool);
-    _logger->set_level(LogLevel::TRACE);
+    _logger->set_level(LogLevel::Trace);
 }
 
 void TestAsyncLogger::wait_log_complete(uint32_t expectedCount) const
@@ -190,10 +190,10 @@ TEST_F(TestAsyncLogger, log_filter)
             sleep_ms(1);
         }
 
-        if (filterLevel != LogLevel::OFF) {
-            wait_log_complete(static_cast<uint32_t>(diff_log_level(LogLevel::FATAL, filterLevel)) +
+        if (filterLevel != LogLevel::Off) {
+            wait_log_complete(static_cast<uint32_t>(diff_log_level(LogLevel::Fatal, filterLevel)) +
                               1);
-            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::FATAL, filterLevel) + 1)
+            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::Fatal, filterLevel) + 1)
                 << log_level_full_name(filterLevel);
         } else {
             EXPECT_EQ(_sink->buffer().size(), 0);
@@ -225,7 +225,7 @@ TEST_F(TestAsyncLogger, log_flush_on)
         _logger->flush_on(flushLevel);
         for (uint32_t i = 0; i < LOG_LEVELS.size(); ++i) {
             const LogLevel level = LOG_LEVELS[i];
-            if (level == LogLevel::OFF) {
+            if (level == LogLevel::Off) {
                 break;
             }
             std::string const logMsg = std::format("FlushLevel: {}, Level: {}.",
@@ -292,7 +292,7 @@ TEST_F(TestAsyncLogger, log_after_task_pool_destroyed_falls_back_sync)
     init_logger(test_info_);
     _taskPool.reset();
 
-    _logger->log(LOG_SRC_LOCAL, LogLevel::INFO, "fallback");
+    _logger->log(LOG_SRC_LOCAL, LogLevel::Info, "fallback");
 
     EXPECT_EQ(_sink->buffer().size(), 1);
 }

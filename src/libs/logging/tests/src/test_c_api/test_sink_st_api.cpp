@@ -68,7 +68,7 @@ TEST_F(TestSinkStApi, set_pattern)
     InitSink(test_info_);
 
     origin_sink_set_pattern(_sink, _pattern);
-    LogMsg const logMsg = create_log_msg(LOG_SRC_LOCAL, _name, LogLevel::INFO, "Test message.");
+    LogMsg const logMsg = create_log_msg(LOG_SRC_LOCAL, _name, LogLevel::Info, "Test message.");
     origin_logger_log(_logger,
                       logMsg.source.file.c_str(),
                       logMsg.source.line,
@@ -110,7 +110,7 @@ TEST_F(TestSinkStApi, set_formatter)
     origin_sink_set_formatter(_sink, formatterSt);
     origin_destroy_formatter(formatterSt);
 
-    LogMsg const logMsg = create_log_msg(LOG_SRC_LOCAL, _name, LogLevel::INFO, "Test message.");
+    LogMsg const logMsg = create_log_msg(LOG_SRC_LOCAL, _name, LogLevel::Info, "Test message.");
     origin_logger_log(_logger,
                       logMsg.source.file.c_str(),
                       logMsg.source.line,

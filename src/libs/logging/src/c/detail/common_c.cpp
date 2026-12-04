@@ -24,19 +24,19 @@ LogLevel c_to_cpp_log_level(const LogLevelC level)
 {
     switch (level) {
         case LOG_LEVEL_C_TRACE:
-            return LogLevel::TRACE;
+            return LogLevel::Trace;
         case LOG_LEVEL_C_DEBUG:
-            return LogLevel::DEBUG;
+            return LogLevel::Debug;
         case LOG_LEVEL_C_INFO:
-            return LogLevel::INFO;
+            return LogLevel::Info;
         case LOG_LEVEL_C_WARN:
-            return LogLevel::WARN;
+            return LogLevel::Warn;
         case LOG_LEVEL_C_ERROR:
-            return LogLevel::ERR;
+            return LogLevel::Error;
         case LOG_LEVEL_C_FATAL:
-            return LogLevel::FATAL;
+            return LogLevel::Fatal;
         case LOG_LEVEL_C_OFF:
-            return LogLevel::OFF;
+            return LogLevel::Off;
         default:
             throw std::invalid_argument(LOG_LEVEL_C_INVALID_LOG.data());
     }
@@ -45,19 +45,19 @@ LogLevel c_to_cpp_log_level(const LogLevelC level)
 LogLevelC cpp_to_c_log_level(const LogLevel level)
 {
     switch (level) {
-        case LogLevel::TRACE:
+        case LogLevel::Trace:
             return LOG_LEVEL_C_TRACE;
-        case LogLevel::DEBUG:
+        case LogLevel::Debug:
             return LOG_LEVEL_C_DEBUG;
-        case LogLevel::INFO:
+        case LogLevel::Info:
             return LOG_LEVEL_C_INFO;
-        case LogLevel::WARN:
+        case LogLevel::Warn:
             return LOG_LEVEL_C_WARN;
-        case LogLevel::ERR:
+        case LogLevel::Error:
             return LOG_LEVEL_C_ERROR;
-        case LogLevel::FATAL:
+        case LogLevel::Fatal:
             return LOG_LEVEL_C_FATAL;
-        case LogLevel::OFF:
+        case LogLevel::Off:
             return LOG_LEVEL_C_OFF;
         default:
             throw std::invalid_argument("LogLevel invalid.");

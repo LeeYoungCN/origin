@@ -35,7 +35,7 @@ using namespace origin::logging;
 
 int main()
 {
-    set_level(LogLevel::DEBUG);
+    set_level(LogLevel::Debug);
     set_pattern("[%d][%L][%s:%#] %v");
 
     info("service started, version={}", "1.0.0");
@@ -48,7 +48,7 @@ int main()
 }
 ```
 
-示例里的 `set_level(LogLevel::DEBUG)` 一步就能看到 `debug` 日志 —— sink 默认是 `TRACE`，不会额外过滤；只有需要按 sink 分流时才去设 sink 级别（见第 4 节）。
+示例里的 `set_level(LogLevel::Debug)` 一步就能看到 `debug` 日志 —— sink 默认是 `TRACE`，不会额外过滤；只有需要按 sink 分流时才去设 sink 级别（见第 4 节）。
 
 CMake 里链接组件即可（头文件路径由组件自动带出）：
 
@@ -60,7 +60,7 @@ target_link_libraries(your_target PRIVATE Origin::Logging)
 
 | 概念 | 类型 | 作用 |
 |---|---|---|
-| `LogLevel` | `enum class` | 级别：`TRACE`/`DEBUG`/`INFO`/`WARN`/`ERR`/`FATAL`/`OFF` |
+| `LogLevel` | `enum class` | 级别：`TRACE`/`DEBUG`/`INFO`/`WARN`/`Error`/`FATAL`/`OFF` |
 | `Logger` | 抽象基类 | 级别过滤、组装 `LogMsg`、分发到 sink；实现有 `SyncLogger`、`AsyncLogger` |
 | `Sink` | 抽象基类 | 日志落地点；实现有 `StdoutSink`、`StderrSink`、`BasicFileSink`、`DailyFileSink`、`RotatingFileSink` |
 | `Formatter` | 抽象基类 | 把 `LogMsg` 拼成文本；实现有 `PatternFormatter` |
@@ -74,13 +74,13 @@ target_link_libraries(your_target PRIVATE Origin::Logging)
 
 | 枚举 | 数值 | 缩写 | 全名 |
 |---|---|---|---|
-| `LogLevel::TRACE` | 0 | `T` | `TRACE` |
-| `LogLevel::DEBUG` | 1 | `D` | `DEBUG` |
-| `LogLevel::INFO` | 2 | `I` | `INFO` |
-| `LogLevel::WARN` | 3 | `W` | `WARN` |
-| `LogLevel::ERR` | 4 | `E` | `ERROR` |
-| `LogLevel::FATAL` | 5 | `F` | `FATAL` |
-| `LogLevel::OFF` | 6 | `O` | `OFF` |
+| `LogLevel::Trace` | 0 | `T` | `TRACE` |
+| `LogLevel::Debug` | 1 | `D` | `DEBUG` |
+| `LogLevel::Info` | 2 | `I` | `INFO` |
+| `LogLevel::Warn` | 3 | `W` | `WARN` |
+| `LogLevel::Error` | 4 | `E` | `ERROR` |
+| `LogLevel::Fatal` | 5 | `F` | `FATAL` |
+| `LogLevel::Off` | 6 | `O` | `OFF` |
 
 过滤规则是**两级过滤**，两条都满足才会真正落盘：
 
@@ -97,28 +97,28 @@ target_link_libraries(your_target PRIVATE Origin::Logging)
 所以平时只调 logger 就够了：
 
 ```cpp
-set_level(LogLevel::DEBUG);   // 一步到位，sink 默认不挡
+set_level(LogLevel::Debug);   // 一步到位，sink 默认不挡
 ```
 
 只有需要**按 sink 分流**时才去动 sink 级别（比如控制台只留 info+、文件要 debug+）：
 
 ```cpp
 auto console = create_sink<StdoutSink>();
-console->set_level(LogLevel::INFO);
+console->set_level(LogLevel::Info);
 
 auto file = create_sink<BasicFileSink>("logs/app.log", true);
-file->set_level(LogLevel::DEBUG);
+file->set_level(LogLevel::Debug);
 
 auto logger = create_logger<SyncLogger>("app", {console, file});
-logger->set_level(LogLevel::DEBUG);   // logger 这层放到 debug
+logger->set_level(LogLevel::Debug);   // logger 这层放到 debug
 ```
 
-`sink->set_level(LogLevel::OFF)` 等价于**关掉这个 sink**：`OFF` 比任何级别都大，`level >= OFF` 永不成立。
+`sink->set_level(LogLevel::Off)` 等价于**关掉这个 sink**：`OFF` 比任何级别都大，`level >= OFF` 永不成立。
 
 `should_log(level)` 可以在格式化代价高的日志前先判断，避免无谓的格式化开销：
 
 ```cpp
-if (should_log(LogLevel::DEBUG)) {
+if (should_log(LogLevel::Debug)) {
     debug("dump: {}", build_expensive_string());
 }
 ```
@@ -126,7 +126,7 @@ if (should_log(LogLevel::DEBUG)) {
 `flush_on(level)` 表示"级别达到该值就立即 flush"。默认是 `OFF`（不自动 flush），关键日志建议：
 
 ```cpp
-flush_on(LogLevel::ERR);
+flush_on(LogLevel::Error);
 ```
 
 ## 5. 快捷日志函数（root logger）
@@ -145,7 +145,7 @@ info(LOG_SRC_LOCAL, "user {} logged in", 42);
 info(std::string_view("already formatted"));
 
 // 4. 任意级别
-log(LOG_SRC_LOCAL, LogLevel::WARN, "value={}", 1);
+log(LOG_SRC_LOCAL, LogLevel::Warn, "value={}", 1);
 ```
 
 单值数字/任意可转字符串的重载已删除：`info(42)` 不再合法，请写
@@ -312,8 +312,8 @@ logger->set_formatter(create_formatter<PatternFormatter>("[%L] %v"));
 `log_all` 的两种调用形态：
 
 ```cpp
-log_all(LOG_SRC_LOCAL, LogLevel::INFO, "config reloaded, version={}", 2);  // 格式化：消息只格式化一次
-log_all(LOG_SRC_LOCAL, LogLevel::INFO, std::string_view("already formatted"));  // 原始字符串
+log_all(LOG_SRC_LOCAL, LogLevel::Info, "config reloaded, version={}", 2);  // 格式化：消息只格式化一次
+log_all(LOG_SRC_LOCAL, LogLevel::Info, std::string_view("already formatted"));  // 原始字符串
 ```
 
 `std::string_view` 和字符串字面量都按原始消息处理，不会当成格式串；需要格式化时

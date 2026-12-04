@@ -33,7 +33,7 @@ protected:
 
 void TestRootLoggerC::SetUp()
 {
-    _sink->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
     _sink->enable_debug_info(false);
     origin_logging_shutdown();
 }

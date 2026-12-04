@@ -36,7 +36,7 @@ using namespace origin::date_time;
 using namespace origin::filesystem;
 
 namespace {
-constexpr auto TEST_LOG_LEVEL = LogLevel::ERR;
+constexpr auto TEST_LOG_LEVEL = LogLevel::Error;
 
 LogSource TEST_LOG_SRC = {__FILE__, __LINE__, "function"};
 }  // namespace
@@ -71,7 +71,7 @@ void TestLoggingMPMC::SetUp()
 {
     (void)delete_dir(_dir);
     EXPECT_FALSE(dir_exists(_dir));
-    _sink->set_level(LogLevel::TRACE);
+    _sink->set_level(LogLevel::Trace);
     _sink->enable_debug_info(false);
 }
 
@@ -176,7 +176,7 @@ void TestLoggingMPMC::init_logger(const testing::TestInfo* test_info, uint32_t c
         _logger =
             std::make_shared<SyncLogger>(name, std::vector<std::shared_ptr<Sink>>{_sink, logSink});
     }
-    _logger->set_level(LogLevel::TRACE);
+    _logger->set_level(LogLevel::Trace);
 }
 
 TEST_F(TestLoggingMPMC, Sync_SPSC)

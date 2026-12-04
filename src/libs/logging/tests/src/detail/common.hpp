@@ -55,13 +55,13 @@ struct MockTaskPoolSt {
 };
 
 namespace logging_test {
-const std::vector<origin::logging::LogLevel> LOG_LEVELS = {origin::logging::LogLevel::TRACE,
-                                                           origin::logging::LogLevel::DEBUG,
-                                                           origin::logging::LogLevel::INFO,
-                                                           origin::logging::LogLevel::WARN,
-                                                           origin::logging::LogLevel::ERR,
-                                                           origin::logging::LogLevel::FATAL,
-                                                           origin::logging::LogLevel::OFF};
+const std::vector<origin::logging::LogLevel> LOG_LEVELS = {origin::logging::LogLevel::Trace,
+                                                           origin::logging::LogLevel::Debug,
+                                                           origin::logging::LogLevel::Info,
+                                                           origin::logging::LogLevel::Warn,
+                                                           origin::logging::LogLevel::Error,
+                                                           origin::logging::LogLevel::Fatal,
+                                                           origin::logging::LogLevel::Off};
 
 const std::vector<LogLevelC> C_LOG_LEVELS = {LOG_LEVEL_C_TRACE,
                                              LOG_LEVEL_C_DEBUG,

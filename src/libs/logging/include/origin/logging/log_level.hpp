@@ -12,17 +12,17 @@ namespace origin::logging {
  * @brief 日志级别枚举。
  *
  * 是否输出由 logger 当前级别（`set_level` / `Logger::set_level`）和编译期开关共同决定，
- * `OFF` 表示关闭该 logger 的全部日志。级别顺序即严重程度顺序：TRACE < DEBUG < INFO <
- * WARN < ERR < FATAL < OFF。
+ * `OFF` 表示关闭该 logger 的全部日志。级别顺序即严重程度顺序：Trace < Debug < Info <
+ * Warn < Error < Fatal < Off
  */
 enum class LogLevel : uint32_t {
-    TRACE = LOG_LEVEL_VALUE_TRACE,  // 跟踪信息(最详细的日志级别，适用于非常细粒度的调试信息)
-    DEBUG = LOG_LEVEL_VALUE_DEBUG,  // 调试信息(仅开发/测试环境使用，包含详细调试数据)
-    INFO = LOG_LEVEL_VALUE_INFO,    // 一般信息(正常运行时的流程性信息，如服务启动成功)
-    WARN = LOG_LEVEL_VALUE_WARN,    // 警告信息(不影响主流程但需关注的异常，如配置项缺失使用默认值)
-    ERR = LOG_LEVEL_VALUE_ERROR,    // 错误信息(功能异常但不导致程序退出，如单次接口调用失败)
-    FATAL = LOG_LEVEL_VALUE_FATAL,  // 致命错误(导致程序无法继续运行的严重异常)
-    OFF = LOG_LEVEL_VALUE_OFF       // 关闭日志功能
+    Trace = LOG_LEVEL_VALUE_TRACE,  // 跟踪信息(最详细的日志级别，适用于非常细粒度的调试信息)
+    Debug = LOG_LEVEL_VALUE_DEBUG,  // 调试信息(仅开发/测试环境使用，包含详细调试数据)
+    Info = LOG_LEVEL_VALUE_INFO,    // 一般信息(正常运行时的流程性信息，如服务启动成功)
+    Warn = LOG_LEVEL_VALUE_WARN,    // 警告信息(不影响主流程但需关注的异常，如配置项缺失使用默认值)
+    Error = LOG_LEVEL_VALUE_ERROR,  // 错误信息(功能异常但不导致程序退出，如单次接口调用失败)
+    Fatal = LOG_LEVEL_VALUE_FATAL,  // 致命错误(导致程序无法继续运行的严重异常)
+    Off = LOG_LEVEL_VALUE_OFF       // 关闭日志功能
 };
 
 /**

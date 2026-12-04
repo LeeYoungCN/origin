@@ -222,19 +222,19 @@ TEST_F(TestLoggingApi, log_all_writes_to_every_registered_logger)
 
     auto sink1 = std::make_shared<LogContentBufferSink>();
     auto sink2 = std::make_shared<LogContentBufferSink>();
-    sink1->set_level(LogLevel::TRACE);
-    sink2->set_level(LogLevel::TRACE);
+    sink1->set_level(LogLevel::Trace);
+    sink2->set_level(LogLevel::Trace);
     sink1->set_pattern("%n=%v");
     sink2->set_pattern("%n=%v");
 
     auto logger1 = create_logger<SyncLogger>(name1, sink1);
     auto logger2 = create_logger<SyncLogger>(name2, sink2);
-    logger1->set_level(LogLevel::TRACE);
-    logger2->set_level(LogLevel::TRACE);
+    logger1->set_level(LogLevel::Trace);
+    logger2->set_level(LogLevel::Trace);
     ASSERT_TRUE(register_logger(logger1));
     ASSERT_TRUE(register_logger(logger2));
 
-    const uint32_t count = log_all(LOG_SRC_LOCAL, LogLevel::INFO, "hello {}", 1);
+    const uint32_t count = log_all(LOG_SRC_LOCAL, LogLevel::Info, "hello {}", 1);
 
     EXPECT_EQ(count, 2u);
     ASSERT_EQ(sink1->buffer().size(), 1u);
@@ -251,19 +251,19 @@ TEST_F(TestLoggingApi, log_all_skips_logger_below_level)
 
     auto sink1 = std::make_shared<LogContentBufferSink>();
     auto sink2 = std::make_shared<LogContentBufferSink>();
-    sink1->set_level(LogLevel::TRACE);
-    sink2->set_level(LogLevel::TRACE);
+    sink1->set_level(LogLevel::Trace);
+    sink2->set_level(LogLevel::Trace);
     sink1->set_pattern("%v");
     sink2->set_pattern("%v");
 
     auto logger1 = create_logger<SyncLogger>(name1, sink1);
     auto logger2 = create_logger<SyncLogger>(name2, sink2);
-    logger1->set_level(LogLevel::TRACE);
-    logger2->set_level(LogLevel::ERR);
+    logger1->set_level(LogLevel::Trace);
+    logger2->set_level(LogLevel::Error);
     ASSERT_TRUE(register_logger(logger1));
     ASSERT_TRUE(register_logger(logger2));
 
-    const uint32_t count = log_all(LOG_SRC_LOCAL, LogLevel::INFO, "filtered");
+    const uint32_t count = log_all(LOG_SRC_LOCAL, LogLevel::Info, "filtered");
 
     EXPECT_EQ(count, 1u);
     EXPECT_EQ(sink1->buffer().size(), 1u);
@@ -273,24 +273,24 @@ TEST_F(TestLoggingApi, log_all_skips_logger_below_level)
 TEST_F(TestLoggingApi, log_all_returns_zero_when_registry_empty)
 {
     remove_all();
-    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::INFO, "nobody"), 0u);
+    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::Info, "nobody"), 0u);
 }
 
 TEST_F(TestLoggingApi, log_all_accepts_plain_string_without_recursion)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
-    sink->set_level(LogLevel::TRACE);
+    sink->set_level(LogLevel::Trace);
     sink->set_pattern("%v");
 
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger>(name, sink);
-    logger->set_level(LogLevel::TRACE);
+    logger->set_level(LogLevel::Trace);
     ASSERT_TRUE(register_logger(logger));
 
     // 走 const T& 重载：内部必须先转成 string_view 再委托，否则会递归到栈溢出
     const std::string text = "plain string";
-    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::INFO, text), 1u);
+    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::Info, text), 1u);
 
     ASSERT_EQ(sink->buffer().size(), 1u);
     EXPECT_EQ(sink->buffer()[0], text);
@@ -300,21 +300,21 @@ TEST_F(TestLoggingApi, log_all_accepts_formatted_and_string_view_message)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
-    sink->set_level(LogLevel::TRACE);
+    sink->set_level(LogLevel::Trace);
     sink->set_pattern("%v");
 
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger>(name, sink);
-    logger->set_level(LogLevel::TRACE);
+    logger->set_level(LogLevel::Trace);
     ASSERT_TRUE(register_logger(logger));
 
-    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::INFO, "{}", 42), 1u);
+    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::Info, "{}", 42), 1u);
     ASSERT_EQ(sink->buffer().size(), 1u);
     EXPECT_EQ(sink->buffer()[0], "42");
 
     sink->clear();
     const std::string_view text = "from string_view";
-    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::INFO, text), 1u);
+    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::Info, text), 1u);
     ASSERT_EQ(sink->buffer().size(), 1u);
     EXPECT_EQ(sink->buffer()[0], text);
 }
@@ -323,16 +323,16 @@ TEST_F(TestLoggingApi, log_all_treats_bare_literal_as_message)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
-    sink->set_level(LogLevel::TRACE);
+    sink->set_level(LogLevel::Trace);
     sink->set_pattern("%v");
 
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger>(name, sink);
-    logger->set_level(LogLevel::TRACE);
+    logger->set_level(LogLevel::Trace);
     ASSERT_TRUE(register_logger(logger));
 
     // 不带参数的字面量走 string_view 重载，不会被当成格式串解析
-    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::INFO, "{plain}"), 1u);
+    EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::Info, "{plain}"), 1u);
     ASSERT_EQ(sink->buffer().size(), 1u);
     EXPECT_EQ(sink->buffer()[0], "{plain}");
 }
@@ -347,15 +347,15 @@ TEST_F(TestLoggingApi, set_level_all_applies_to_all_loggers)
     ASSERT_TRUE(register_logger(logger1));
     ASSERT_TRUE(register_logger(logger2));
 
-    set_level_all(LogLevel::WARN);
+    set_level_all(LogLevel::Warn);
 
-    EXPECT_EQ(logger1->level(), LogLevel::WARN);
-    EXPECT_EQ(logger2->level(), LogLevel::WARN);
+    EXPECT_EQ(logger1->level(), LogLevel::Warn);
+    EXPECT_EQ(logger2->level(), LogLevel::Warn);
 
     // 之后经 initialize_logger 注册的 logger 继承全局级别
     auto logger3 = create_logger<SyncLogger, StdoutSink>(name1 + "_3");
     initialize_logger(logger3);
-    EXPECT_EQ(logger3->level(), LogLevel::WARN);
+    EXPECT_EQ(logger3->level(), LogLevel::Warn);
 }
 
 TEST_F(TestLoggingApi, flush_on_all_applies_to_all_loggers)
@@ -368,22 +368,22 @@ TEST_F(TestLoggingApi, flush_on_all_applies_to_all_loggers)
     ASSERT_TRUE(register_logger(logger1));
     ASSERT_TRUE(register_logger(logger2));
 
-    flush_on_all(LogLevel::ERR);
+    flush_on_all(LogLevel::Error);
 
-    EXPECT_EQ(logger1->flush_level(), LogLevel::ERR);
-    EXPECT_EQ(logger2->flush_level(), LogLevel::ERR);
+    EXPECT_EQ(logger1->flush_level(), LogLevel::Error);
+    EXPECT_EQ(logger2->flush_level(), LogLevel::Error);
 }
 
 TEST_F(TestLoggingApi, flush_all_flushes_every_sink)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
-    sink->set_level(LogLevel::TRACE);
+    sink->set_level(LogLevel::Trace);
     sink->set_pattern("%v");
 
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger>(name, sink);
-    logger->set_level(LogLevel::TRACE);
+    logger->set_level(LogLevel::Trace);
     ASSERT_TRUE(register_logger(logger));
 
     logger->info("hello");
@@ -400,11 +400,11 @@ TEST_F(TestLoggingApi, set_pattern_all_applies_to_all_loggers)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
-    sink->set_level(LogLevel::TRACE);
+    sink->set_level(LogLevel::Trace);
 
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger>(name, sink);
-    logger->set_level(LogLevel::TRACE);
+    logger->set_level(LogLevel::Trace);
     ASSERT_TRUE(register_logger(logger));
 
     set_pattern_all("%v");

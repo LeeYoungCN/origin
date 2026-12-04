@@ -150,115 +150,115 @@ public:
     template <typename... Args>
     void trace(const LogSource& source, std::format_string<Args...> format, Args&&... args)
     {
-        log(source, LogLevel::TRACE, format, std::forward<Args>(args)...);
+        log(source, LogLevel::Trace, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void debug(const LogSource& source, std::format_string<Args...> format, Args&&... args)
     {
-        log(source, LogLevel::DEBUG, format, std::forward<Args>(args)...);
+        log(source, LogLevel::Debug, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void info(const LogSource& source, std::format_string<Args...> format, Args&&... args)
     {
-        log(source, LogLevel::INFO, format, std::forward<Args>(args)...);
+        log(source, LogLevel::Info, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void warn(const LogSource& source, std::format_string<Args...> format, Args&&... args)
     {
-        log(source, LogLevel::WARN, format, std::forward<Args>(args)...);
+        log(source, LogLevel::Warn, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void error(const LogSource& source, std::format_string<Args...> format, Args&&... args)
     {
-        log(source, LogLevel::ERR, format, std::forward<Args>(args)...);
+        log(source, LogLevel::Error, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void fatal(const LogSource& source, std::format_string<Args...> format, Args&&... args)
     {
-        log(source, LogLevel::FATAL, format, std::forward<Args>(args)...);
+        log(source, LogLevel::Fatal, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void trace(std::format_string<Args...> format, Args&&... args)
     {
-        log(LogSource(), LogLevel::TRACE, format, std::forward<Args>(args)...);
+        log(LogSource(), LogLevel::Trace, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void debug(std::format_string<Args...> format, Args&&... args)
     {
-        log(LogSource(), LogLevel::DEBUG, format, std::forward<Args>(args)...);
+        log(LogSource(), LogLevel::Debug, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void info(std::format_string<Args...> format, Args&&... args)
     {
-        log(LogSource(), LogLevel::INFO, format, std::forward<Args>(args)...);
+        log(LogSource(), LogLevel::Info, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void warn(std::format_string<Args...> format, Args&&... args)
     {
-        log(LogSource(), LogLevel::WARN, format, std::forward<Args>(args)...);
+        log(LogSource(), LogLevel::Warn, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void error(std::format_string<Args...> format, Args&&... args)
     {
-        log(LogSource(), LogLevel::ERR, format, std::forward<Args>(args)...);
+        log(LogSource(), LogLevel::Error, format, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
     void fatal(std::format_string<Args...> format, Args&&... args)
     {
-        log(LogSource(), LogLevel::FATAL, format, std::forward<Args>(args)...);
+        log(LogSource(), LogLevel::Fatal, format, std::forward<Args>(args)...);
     }
 
-    void trace(const std::string_view message) { log(LogSource(), LogLevel::TRACE, message); }
+    void trace(const std::string_view message) { log(LogSource(), LogLevel::Trace, message); }
 
-    void debug(const std::string_view message) { log(LogSource(), LogLevel::DEBUG, message); }
+    void debug(const std::string_view message) { log(LogSource(), LogLevel::Debug, message); }
 
-    void info(const std::string_view message) { log(LogSource(), LogLevel::INFO, message); }
+    void info(const std::string_view message) { log(LogSource(), LogLevel::Info, message); }
 
-    void warn(const std::string_view message) { log(LogSource(), LogLevel::WARN, message); }
+    void warn(const std::string_view message) { log(LogSource(), LogLevel::Warn, message); }
 
-    void error(const std::string_view message) { log(LogSource(), LogLevel::ERR, message); }
+    void error(const std::string_view message) { log(LogSource(), LogLevel::Error, message); }
 
-    void fatal(const std::string_view message) { log(LogSource(), LogLevel::FATAL, message); }
+    void fatal(const std::string_view message) { log(LogSource(), LogLevel::Fatal, message); }
 
     void trace(const LogSource& source, const std::string_view message)
     {
-        log(source, LogLevel::TRACE, message);
+        log(source, LogLevel::Trace, message);
     }
 
     void debug(const LogSource& source, const std::string_view message)
     {
-        log(source, LogLevel::DEBUG, message);
+        log(source, LogLevel::Debug, message);
     }
 
     void info(const LogSource& source, const std::string_view message)
     {
-        log(source, LogLevel::INFO, message);
+        log(source, LogLevel::Info, message);
     }
 
     void warn(const LogSource& source, const std::string_view message)
     {
-        log(source, LogLevel::WARN, message);
+        log(source, LogLevel::Warn, message);
     }
 
     void error(const LogSource& source, const std::string_view message)
     {
-        log(source, LogLevel::ERR, message);
+        log(source, LogLevel::Error, message);
     }
 
     void fatal(const LogSource& source, const std::string_view message)
     {
-        log(source, LogLevel::FATAL, message);
+        log(source, LogLevel::Fatal, message);
     }
 
     /// @}

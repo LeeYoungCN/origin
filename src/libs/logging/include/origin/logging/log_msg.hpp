@@ -21,7 +21,7 @@ namespace origin::logging {
  */
 struct LogMsg {
     std::string loggerName;           // 产生该消息的 logger 名称
-    LogLevel level{LogLevel::DEBUG};  // 日志级别
+    LogLevel level{LogLevel::Debug};  // 日志级别
     std::string data;                 // 已格式化好的日志正文
     LogSource source;                 // 调用点信息（文件/行号/函数）
     TimestampMs timestamp{0};         // 毫秒时间戳，由 init_log_msg 填入当前时间

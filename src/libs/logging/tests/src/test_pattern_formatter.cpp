@@ -183,7 +183,7 @@ TEST_F(TestPatternFormatter, percent)
 TEST_F(TestPatternFormatter, default_pattern)
 {
     PatternFormatter formatter;
-    LogMsg msg = create_log_msg(LOG_SRC_LOCAL, test_info_->name(), LogLevel::ERR, "test message");
+    LogMsg msg = create_log_msg(LOG_SRC_LOCAL, test_info_->name(), LogLevel::Error, "test message");
     std::string content;
     formatter.format(msg, content);
     // "[%d][%L][%s:%#]: %v"

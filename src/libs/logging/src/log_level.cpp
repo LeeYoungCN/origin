@@ -11,19 +11,19 @@ struct LogLvlStrInfo {
 };
 
 const std::unordered_map<origin::logging::LogLevel, LogLvlStrInfo> LOG_STR_MAP = {
-    {origin::logging::LogLevel::TRACE,
+    {origin::logging::LogLevel::Trace,
      {.full = LOG_LEVEL_FULL_NAME_TRACE, .abbr = LOG_LEVEL_ABBR_NAME_TRACE}},
-    {origin::logging::LogLevel::DEBUG,
+    {origin::logging::LogLevel::Debug,
      {.full = LOG_LEVEL_FULL_NAME_DEBUG, .abbr = LOG_LEVEL_ABBR_NAME_DEBUG}},
-    {origin::logging::LogLevel::INFO,
+    {origin::logging::LogLevel::Info,
      {.full = LOG_LEVEL_FULL_NAME_INFO, .abbr = LOG_LEVEL_ABBR_NAME_INFO}},
-    {origin::logging::LogLevel::WARN,
+    {origin::logging::LogLevel::Warn,
      {.full = LOG_LEVEL_FULL_NAME_WARN, .abbr = LOG_LEVEL_ABBR_NAME_WARN}},
-    {origin::logging::LogLevel::ERR,
+    {origin::logging::LogLevel::Error,
      {.full = LOG_LEVEL_FULL_NAME_ERROR, .abbr = LOG_LEVEL_ABBR_NAME_ERROR}},
-    {origin::logging::LogLevel::FATAL,
+    {origin::logging::LogLevel::Fatal,
      {.full = LOG_LEVEL_FULL_NAME_FATAL, .abbr = LOG_LEVEL_ABBR_NAME_FATAL}},
-    {origin::logging::LogLevel::OFF,
+    {origin::logging::LogLevel::Off,
      {.full = LOG_LEVEL_FULL_NAME_OFF, .abbr = LOG_LEVEL_ABBR_NAME_OFF}}};
 
 }  // namespace

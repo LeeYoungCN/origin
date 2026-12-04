@@ -72,7 +72,7 @@ TEST_F(TestBasicFileSink, sink_log_level)
         sink.set_level(level);
         EXPECT_EQ(sink.level(), level);
         for (const LogLevel log_level : LOG_LEVELS) {
-            if (log_level == LogLevel::OFF) {
+            if (log_level == LogLevel::Off) {
                 EXPECT_FALSE(sink.should_log(log_level));
             } else if (log_level >= sink.level()) {
                 EXPECT_TRUE(sink.should_log(log_level));
@@ -97,7 +97,7 @@ TEST_F(TestBasicFileSink, sink_log_and_flush)
 
     const FileSize messageSize = logContent.size() + LF_LENGTH;
 
-    const LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, "logger", LogLevel::INFO, message);
+    const LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, "logger", LogLevel::Info, message);
 
     for (int i = 0; i < 100; ++i) {
         sink.log(logMsg);

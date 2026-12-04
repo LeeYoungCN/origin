@@ -156,9 +156,9 @@ Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系�
 
 - `MAKE_ERROR` 会先把 `severity/module/type/id` 各自截到 16 位再拼接，超宽值不会污染
   相邻字段；但截断仍会改变原值，新增模块/类型 ID 时应保持在 16 位范围内。
-- `system_category` 到 Origin 错误码的映射很有限：Windows 只覆盖少量 Win32 错误，
-  POSIX 基本统一坍缩成 `ERR_COMM_SYSTEM_ERROR`。不要指望从 `ErrorCode` 反推出精确的
-  `errno`（见 UTILS-005）。
+- `system_category` 到 Origin 错误码的映射仍有限：Windows 覆盖常见 Win32 错误；
+  POSIX 的 `system_category` 复用 `generic_category` 的 errno 映射，未命中时回退
+  `ERR_COMM_SYSTEM_ERROR`。不要指望从 `ErrorCode` 反推出精确的 `errno`（见 UTILS-005）。
 - **值返回重载不能表达错误原因**：`get_directory`、`get_filename` 等路径辅助函数已
   捕获 `std::filesystem` 异常，非法 UTF-8 / 超长路径下返回空串，`is_absolute_path`
   返回 `false`（见 UTILS-007）；需要区分错误时用 `ErrorCode` 版。

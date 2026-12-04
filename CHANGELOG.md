@@ -141,6 +141,10 @@
 
 ### 修复
 
+- 修复 `ConvertExceptionToErrorCode` 使用 `std::throw_with_nested` 导致静态类型切片、
+  `filesystem_error` / `system_error` 的具体错误码永远丢失的问题；未知 `error_category`
+  不再在 Debug 下 `abort`；POSIX `system_category` 复用 errno 映射；异常携带空
+  `error_code` 时不再返回成功。
 - 支持被 `FetchContent` / `add_subdirectory` 嵌入：路径改用 `PROJECT_SOURCE_DIR`，
   `CMAKE_INSTALL_PREFIX` / `CMAKE_THIRD_PARTY_PATH` / `CPACK_PACKAGE_DIRECTORY` / `include(CPack)`
   只在顶层生效，测试与 ASan 选项统一使用 `ORIGIN_` 前缀，

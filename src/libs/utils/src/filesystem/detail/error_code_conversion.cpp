@@ -11,6 +11,7 @@
 
 #include <exception>
 #include <filesystem>
+#include <new>
 #include <system_error>
 #include <unordered_map>
 
@@ -29,6 +30,7 @@ ErrorCode ConvertGenericCategory(const std::error_code& ec)
         {static_cast<int>(std::errc::file_exists), ERR_UTILS_ALREADY_EXISTS},
         {static_cast<int>(std::errc::directory_not_empty), ERR_UTILS_DIR_NOT_EMPTY},
         {static_cast<int>(std::errc::is_a_directory), ERR_UTILS_IS_A_DIRECTORY},
+        {static_cast<int>(std::errc::not_a_directory), ERR_UTILS_NOT_DIRECTORY},
         {static_cast<int>(std::errc::filename_too_long), ERR_UTILS_PATH_TOO_LONG},
         {static_cast<int>(std::errc::invalid_argument), ERR_UTILS_PATH_INVALID},
         {static_cast<int>(std::errc::io_error), ERR_UTILS_IO_ERROR}};
@@ -37,40 +39,51 @@ ErrorCode ConvertGenericCategory(const std::error_code& ec)
     return (it != ERR_MAP.end() ? it->second : ERR_COMM_GENERIC_ERROR);
 }
 
+#if OS_WINDOWS
 ErrorCode ConvertSystemCategory(const std::error_code& ec)
 {
     static const std::unordered_map<int, ErrorCode> ERR_MAP = {
-#if OS_WINDOWS
         {ERROR_FILE_NOT_FOUND, ERR_UTILS_NOT_FOUND},
-        {ERROR_DIR_NOT_EMPTY, ERR_UTILS_DIR_NOT_EMPTY},
         {ERROR_PATH_NOT_FOUND, ERR_UTILS_NOT_FOUND},
+        {ERROR_DIR_NOT_EMPTY, ERR_UTILS_DIR_NOT_EMPTY},
         {ERROR_FILE_EXISTS, ERR_UTILS_ALREADY_EXISTS},
+        {ERROR_ALREADY_EXISTS, ERR_UTILS_ALREADY_EXISTS},
         {ERROR_SHARING_VIOLATION, ERR_UTILS_SHARING_VIOLATION},
-        {ERROR_ACCESS_DENIED, ERR_UTILS_PERMISSION_DENIED}
-#else
-#endif
-    };
+        {ERROR_ACCESS_DENIED, ERR_UTILS_PERMISSION_DENIED},
+        {ERROR_FILENAME_EXCED_RANGE, ERR_UTILS_PATH_TOO_LONG},
+        {ERROR_INVALID_NAME, ERR_UTILS_PATH_INVALID},
+        {ERROR_BAD_PATHNAME, ERR_UTILS_PATH_INVALID},
+        {ERROR_DIRECTORY, ERR_UTILS_NOT_DIRECTORY}};
 
     auto it = ERR_MAP.find(ec.value());
     return (it != ERR_MAP.end() ? it->second : ERR_COMM_SYSTEM_ERROR);
 }
+#endif
 }  // namespace
 
 namespace origin::filesystem::detail {
 ErrorCode ConvertExceptionToErrorCode(const std::exception& ex)
 {
-    try {
-        std::throw_with_nested(ex);
-    } catch (const std::filesystem::filesystem_error& fse) {
-        ORIGIN_DEBUG_WARN("File system error: {} (code: {})", fse.what(), fse.code().value());
-        return ConvertSysEcToErrorCode(fse.code());
-    } catch (const std::system_error& se) {
-        ORIGIN_DEBUG_WARN("System error: {} (code: {})", se.what(), se.code().value());
-        return ConvertSysEcToErrorCode(se.code());
-    } catch (const std::exception& other) {
-        ORIGIN_DEBUG_ERR("Non-filesystem exception, ex: {}.", other.what());
-        return ERR_COMM_SYSTEM_ERROR;
+    // 必须按动态类型判型。不要用 throw_with_nested(ex)：模板参数取的是 ex 的静态
+    // 类型 std::exception，抛出的对象只派生自 std::exception，下面两个派生类型分支
+    // 永远不会命中，所有异常都会被当成普通 std::exception。
+    if (const auto* fse = dynamic_cast<const std::filesystem::filesystem_error*>(&ex)) {
+        ORIGIN_DEBUG_WARN("File system error: {} (code: {})", fse->what(), fse->code().value());
+        return fse->code() ? ConvertSysEcToErrorCode(fse->code()) : ERR_COMM_SYSTEM_ERROR;
     }
+
+    if (const auto* se = dynamic_cast<const std::system_error*>(&ex)) {
+        ORIGIN_DEBUG_WARN("System error: {} (code: {})", se->what(), se->code().value());
+        return se->code() ? ConvertSysEcToErrorCode(se->code()) : ERR_COMM_SYSTEM_ERROR;
+    }
+
+    if (dynamic_cast<const std::bad_alloc*>(&ex) != nullptr) {
+        ORIGIN_DEBUG_ERR("Allocation failure: {}.", ex.what());
+        return ERR_COMM_MALLOC_FAILED;
+    }
+
+    ORIGIN_DEBUG_ERR("Non-filesystem exception, ex: {}.", ex.what());
+    return ERR_COMM_GENERIC_ERROR;
 }
 
 ErrorCode ConvertSysEcToErrorCode(const std::error_code& ec)
@@ -85,13 +98,21 @@ ErrorCode ConvertSysEcToErrorCode(const std::error_code& ec)
                        ec.value());
 
     if (ec.category() == std::system_category()) {
+#if OS_WINDOWS
         return ConvertSystemCategory(ec);
+#else
+        // POSIX 的 system_category 也是 errno，复用 generic 映射；
+        // 未命中时仍回退 ERR_COMM_SYSTEM_ERROR。
+        return ConvertGenericCategory(ec);
+#endif
     }
 
     if (ec.category() == std::generic_category()) {
         return ConvertGenericCategory(ec);
     }
-    ORIGIN_DEBUG_FATAL("Unknown error category: {}", ec.category().name());
+
+    // 自定义 error_category 是合法输入；FATAL 在 Debug 下会 abort，不能用在这里。
+    ORIGIN_DEBUG_ERR("Unknown error category: {}", ec.category().name());
     return ERR_COMM_UNKNOWN_ERROR;
 }
 

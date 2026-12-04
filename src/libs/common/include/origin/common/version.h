@@ -1,11 +1,7 @@
 /**
  * @file version.h
- * @author your name (you@domain.com)
  * @brief 版本信息查询接口
- * @version 0.1
- * @date 2025-11-05
  *
- * @copyright Copyright (c) 2025
  *
  */
 #pragma once

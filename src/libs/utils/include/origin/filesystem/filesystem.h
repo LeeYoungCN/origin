@@ -1,11 +1,7 @@
 /**
  * @file filesystem_utils.h
- * @author LiYang
  * @brief 文件系统封装（std::filesystem 的薄封装层）
- * @version 0.2
- * @date 2025-07-22
  *
- * @copyright Copyright (c) 2025
  *
  * ## 为什么不用裸 std::filesystem
  *

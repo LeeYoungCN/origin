@@ -1,3 +1,7 @@
+/**
+ * @file concurrent_blocking_queue.hpp
+ * @brief 线程安全并发阻塞队列。
+ */
 #ifndef ORIGIN_CONTAINER_CONCURRENT_BLOCKING_QUEUE_HPP
 #define ORIGIN_CONTAINER_CONCURRENT_BLOCKING_QUEUE_HPP
 

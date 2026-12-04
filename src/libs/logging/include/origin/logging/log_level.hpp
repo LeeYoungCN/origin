@@ -1,3 +1,7 @@
+/**
+ * @file log_level.hpp
+ * @brief 日志级别枚举与 C 映射。
+ */
 #ifndef ORIGIN_LOGGING_LOG_LEVEL_HPP
 #define ORIGIN_LOGGING_LOG_LEVEL_HPP
 

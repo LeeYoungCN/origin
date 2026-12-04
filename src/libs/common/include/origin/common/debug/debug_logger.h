@@ -1,3 +1,7 @@
+/**
+ * @file debug_logger.h
+ * @brief 调试日志接口。
+ */
 #ifndef COMMON_DEBUG_DEBUG_LOGGER_H
 #define COMMON_DEBUG_DEBUG_LOGGER_H
 

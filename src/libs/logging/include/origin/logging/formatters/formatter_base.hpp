@@ -1,3 +1,7 @@
+/**
+ * @file formatter_base.hpp
+ * @brief 日志格式化器基类。
+ */
 #ifndef ORIGIN_LOGGING_FORMATTERS_FORMATTER_BASE_HPP
 #define ORIGIN_LOGGING_FORMATTERS_FORMATTER_BASE_HPP
 

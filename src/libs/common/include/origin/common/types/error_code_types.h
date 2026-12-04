@@ -1,3 +1,7 @@
+/**
+ * @file error_code_types.h
+ * @brief 错误码类型与编码宏。
+ */
 #ifndef COMMON_TYPES_ERROR_CODE_H
 #define COMMON_TYPES_ERROR_CODE_H
 

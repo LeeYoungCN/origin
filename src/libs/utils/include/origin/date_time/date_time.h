@@ -2,10 +2,6 @@
  * @file date_time.h
  * @brief 时间工具库核心接口声明，提供时间获取、转换、格式化及日期名称查询功能
  * @details 跨平台支持Windows/Linux/macOS，封装底层系统差异，提供统一时间处理接口
- * @author 自动生成
- * @version 1.0.0
- * @date 2025-07-27
- * @copyright Copyright (c) 2025
  */
 #ifndef ORIGIN_DATE_TIME_DATE_TIME_H
 #define ORIGIN_DATE_TIME_DATE_TIME_H

@@ -1,3 +1,7 @@
+/**
+ * @file logging_c.h
+ * @brief 日志 C API。
+ */
 #ifndef ORIGIN_LOGGING_C_LOGGING_C_H
 #define ORIGIN_LOGGING_C_LOGGING_C_H
 

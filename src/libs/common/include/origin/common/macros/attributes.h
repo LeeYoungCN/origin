@@ -1,3 +1,7 @@
+/**
+ * @file attributes.h
+ * @brief 编译器属性宏。
+ */
 #ifndef COMMON_COMPILER_ATTRIBUTES_H
 #define COMMON_COMPILER_ATTRIBUTES_H
 

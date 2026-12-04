@@ -137,6 +137,7 @@ ctest --preset=linux_gnu_debug_ctest
 - C ABI 入口不得让 C++ 异常穿出，必须捕获所有异常并返回错误码/空值；C ABI 不暴露 STL 类型。
 - 面向 C#/Python 等宿主语言的导出接口使用 `extern "C"`，保持结构体布局、调用约定和句柄生命周期稳定；字符串统一 UTF-8，明确由哪一侧分配/释放。
 - 库代码不打业务日志；日志组件自身也不应把业务语义写死。调试日志统一带 `文件:行号[函数]`。
+- 文件头按 [`docs/header-conventions.md`](docs/header-conventions.md)：只写 `@file` / `@brief` / `@details`，不写作者、版本、日期、版权。
 - 优先使用 RAII；避免裸 `new/delete` 和长期持有裸指针；异步回调要明确生命周期归属。
 - 风格以 `.clang-format` / `.clang-tidy` 为准；提交前跑：
 

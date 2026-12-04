@@ -1,3 +1,7 @@
+/**
+ * @file async_logger.hpp
+ * @brief 异步 logger。
+ */
 #ifndef ORIGIN_LOGGING_LOGGERS_ASYNC_LOGGER_HPP
 #define ORIGIN_LOGGING_LOGGERS_ASYNC_LOGGER_HPP
 

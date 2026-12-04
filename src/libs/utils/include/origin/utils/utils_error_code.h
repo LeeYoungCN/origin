@@ -1,3 +1,7 @@
+/**
+ * @file utils_error_code.h
+ * @brief Utils 错误码定义。
+ */
 #ifndef ORIGIN_UTILS_ERROR_CODE_H
 #define ORIGIN_UTILS_ERROR_CODE_H
 

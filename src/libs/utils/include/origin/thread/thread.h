@@ -1,11 +1,7 @@
 /**
  * @file thread.h
- * @author your name (you@domain.com)
  * @brief
- * @version 0.1
- * @date 2025-08-07
  *
- * @copyright Copyright (c) 2025
  *
  */
 #ifndef ORIGIN_THREAD_THREAD_H

@@ -1,3 +1,7 @@
+/**
+ * @file file_writer.h
+ * @brief 文件写入器。
+ */
 #ifndef ORIGIN_FILESYSTEM_FILE_WRITER_H
 #define ORIGIN_FILESYSTEM_FILE_WRITER_H
 

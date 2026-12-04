@@ -1,11 +1,7 @@
 /**
  * @file assert.h
- * @author LiYang
  * @brief 公共模块，断言
- * @version 0.1
- * @date 2025-07-22
  *
- * @copyright Copyright (c) 2025
  *
  */
 #pragma once

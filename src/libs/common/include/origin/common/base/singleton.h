@@ -1,3 +1,7 @@
+/**
+ * @file singleton.h
+ * @brief SingletonBase 单例基类。
+ */
 #ifndef COMMON_BASE_SINGLETON_H
 #define COMMON_BASE_SINGLETON_H
 

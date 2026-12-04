@@ -1,3 +1,7 @@
+/**
+ * @file sink_base.hpp
+ * @brief 日志 sink 基类。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_BASE_SINK_HPP
 #define ORIGIN_LOGGING_SINKS_BASE_SINK_HPP
 

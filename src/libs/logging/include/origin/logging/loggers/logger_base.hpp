@@ -1,3 +1,7 @@
+/**
+ * @file logger_base.hpp
+ * @brief logger 基类与 pImpl。
+ */
 #ifndef ORIGIN_LOGGING_LOGGERS_LOGGER_BASE_HPP
 #define ORIGIN_LOGGING_LOGGERS_LOGGER_BASE_HPP
 #include <memory>

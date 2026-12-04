@@ -1,3 +1,7 @@
+/**
+ * @file feature.h
+ * @brief C++ 与平台特性检测宏。
+ */
 #ifndef COMMON_COMPILER_FEATURE_H
 #define COMMON_COMPILER_FEATURE_H
 

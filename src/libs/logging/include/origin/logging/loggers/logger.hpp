@@ -1,3 +1,7 @@
+/**
+ * @file logger.hpp
+ * @brief 同步 logger 接口与便捷日志方法。
+ */
 #ifndef ORIGIN_LOGGING_LOGGERS_LOGGER_HPP
 #define ORIGIN_LOGGING_LOGGERS_LOGGER_HPP
 

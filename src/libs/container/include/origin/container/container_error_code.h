@@ -1,3 +1,7 @@
+/**
+ * @file container_error_code.h
+ * @brief Container 错误码定义。
+ */
 #ifndef ORIGIN_CONTAINER_ERROR_CODE_H
 #define ORIGIN_CONTAINER_ERROR_CODE_H
 

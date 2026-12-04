@@ -1,3 +1,7 @@
+/**
+ * @file basic_file_sink.hpp
+ * @brief 基础文件 sink。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_BASIC_FILE_SINK_HPP
 #define ORIGIN_LOGGING_SINKS_BASIC_FILE_SINK_HPP
 

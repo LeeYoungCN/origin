@@ -1,3 +1,7 @@
+/**
+ * @file warnings.h
+ * @brief 编译器警告控制宏。
+ */
 #ifndef COMMON_COMPILER_WARNINGS_H
 #define COMMON_COMPILER_WARNINGS_H
 

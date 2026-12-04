@@ -1,3 +1,7 @@
+/**
+ * @file sync_logger.hpp
+ * @brief 同步 logger 实现。
+ */
 #ifndef ORIGIN_LOGGING_LOGGERS_SYNC_LOGGER_HPP
 #define ORIGIN_LOGGING_LOGGERS_SYNC_LOGGER_HPP
 

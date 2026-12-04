@@ -1,3 +1,7 @@
+/**
+ * @file version_c.h
+ * @brief 版本查询 C API。
+ */
 #ifndef ORIGIN_COMMON_C_VERSION_C_H
 #define ORIGIN_COMMON_C_VERSION_C_H
 

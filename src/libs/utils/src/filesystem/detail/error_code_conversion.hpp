@@ -1,11 +1,7 @@
 /**
  * @file error_code_conversion.hpp
- * @author your name (you@domain.com)
  * @brief
- * @version 0.1
- * @date 2025-07-29
  *
- * @copyright Copyright (c) 2025
  *
  */
 #ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_ERROR_CODE_CONVERSION_HPP

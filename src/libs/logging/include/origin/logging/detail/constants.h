@@ -1,3 +1,7 @@
+/**
+ * @file constants.h
+ * @brief 日志默认常量。
+ */
 #ifndef ORIGIN_LOGGING_DETAIL_CONSTANTS_DEF_H
 #define ORIGIN_LOGGING_DETAIL_CONSTANTS_DEF_H
 

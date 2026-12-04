@@ -1,3 +1,7 @@
+/**
+ * @file logging_api.h
+ * @brief Logging 组件导出宏。
+ */
 #ifndef ORIGIN_LOGGING_DETAIL_LOGGING_API_H
 #define ORIGIN_LOGGING_DETAIL_LOGGING_API_H
 

@@ -1,3 +1,7 @@
+/**
+ * @file compiler.h
+ * @brief 编译器与平台检测宏。
+ */
 #ifndef COMMON_MACROS_COMPILER_H
 #define COMMON_MACROS_COMPILER_H
 

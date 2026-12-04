@@ -1,3 +1,7 @@
+/**
+ * @file formatter.hpp
+ * @brief 日志格式化器接口。
+ */
 #ifndef ORIGIN_LOGGING_FORMATTERS_FORMATTER_HPP
 #define ORIGIN_LOGGING_FORMATTERS_FORMATTER_HPP
 

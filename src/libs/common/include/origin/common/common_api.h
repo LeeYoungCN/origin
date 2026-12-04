@@ -1,3 +1,7 @@
+/**
+ * @file common_api.h
+ * @brief Common 组件导出宏。
+ */
 #ifndef COMMON_COMMON_API_H
 #define COMMON_COMMON_API_H
 #include "origin/common/macros/compiler.h"

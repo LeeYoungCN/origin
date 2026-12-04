@@ -1,3 +1,7 @@
+/**
+ * @file type_traits.h
+ * @brief 类型到字符串的编译期特性。
+ */
 #ifndef COMMON_TYPES_TYPE_TRAITS_H
 #define COMMON_TYPES_TYPE_TRAITS_H
 
@@ -11,8 +15,6 @@
  * @note   兼容 C++17 及以上，支持：
  *         1. 字符串类：const char*、char*、std::string、std::string_view
  *         2. 数字类：int、long、long long、unsigned 系列、float、double、long double
- * @author 你的名字
- * @date   当前日期
  */
 
 namespace origin::type_traits {  // 放入项目公共命名空间，避免命名冲突

@@ -1,3 +1,7 @@
+/**
+ * @file common_error_code.h
+ * @brief Common 错误码定义。
+ */
 #ifndef ORIGIN_COMMON_ERROR_CODE_H
 #define ORIGIN_COMMON_ERROR_CODE_H
 

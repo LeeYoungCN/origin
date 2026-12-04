@@ -1,3 +1,7 @@
+/**
+ * @file blocking_queue.hpp
+ * @brief 阻塞队列的基础实现。
+ */
 #ifndef ORIGIN_CONTAINER_BLOCKING_QUEUE_HPP
 #define ORIGIN_CONTAINER_BLOCKING_QUEUE_HPP
 

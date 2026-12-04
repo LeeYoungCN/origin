@@ -1,3 +1,7 @@
+/**
+ * @file stdout_sink.hpp
+ * @brief stdout sink。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_STDOUT_SINK_HPP
 #define ORIGIN_LOGGING_SINKS_STDOUT_SINK_HPP
 

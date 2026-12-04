@@ -1,3 +1,7 @@
+/**
+ * @file process_types.h
+ * @brief 进程信息类型。
+ */
 #ifndef COMMON_TYPES_PROCESS_TYPES_H
 #define COMMON_TYPES_PROCESS_TYPES_H
 #include "origin/common/macros/compiler.h"

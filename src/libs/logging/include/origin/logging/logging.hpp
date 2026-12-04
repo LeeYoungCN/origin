@@ -1,3 +1,7 @@
+/**
+ * @file logging.hpp
+ * @brief 日志组件公共入口。
+ */
 #ifndef ORIGIN_LOGGING_LOGGING_HPP
 #define ORIGIN_LOGGING_LOGGING_HPP
 

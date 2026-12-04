@@ -1,3 +1,7 @@
+/**
+ * @file strings.h
+ * @brief 字符串工具。
+ */
 #ifndef ORIGIN_STRINGS_STRINGS_H
 #define ORIGIN_STRINGS_STRINGS_H
 

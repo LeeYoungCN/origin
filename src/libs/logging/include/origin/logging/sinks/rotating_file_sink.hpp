@@ -1,3 +1,7 @@
+/**
+ * @file rotating_file_sink.hpp
+ * @brief 按大小轮转的文件 sink。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_ROTATING_FILE_SINK_HPP
 #define ORIGIN_LOGGING_SINKS_ROTATING_FILE_SINK_HPP
 

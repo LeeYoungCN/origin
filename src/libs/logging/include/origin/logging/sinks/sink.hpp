@@ -1,3 +1,7 @@
+/**
+ * @file sink.hpp
+ * @brief 日志 sink 接口。
+ */
 #ifndef ORIGIN_LOGGING_SINKS_SINK_HPP
 #define ORIGIN_LOGGING_SINKS_SINK_HPP
 

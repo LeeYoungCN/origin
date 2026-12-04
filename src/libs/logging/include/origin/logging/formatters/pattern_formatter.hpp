@@ -1,3 +1,7 @@
+/**
+ * @file pattern_formatter.hpp
+ * @brief 日志 pattern 格式化器。
+ */
 #ifndef ORIGIN_LOGGING_FORMATTERS_PATTERN_FORMATTER_HPP
 #define ORIGIN_LOGGING_FORMATTERS_PATTERN_FORMATTER_HPP
 

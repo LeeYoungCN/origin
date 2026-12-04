@@ -1,3 +1,7 @@
+/**
+ * @file log_source.hpp
+ * @brief 日志来源位置。
+ */
 #ifndef ORIGIN_LOGGING_LOG_SOURCE_HPP
 #define ORIGIN_LOGGING_LOG_SOURCE_HPP
 

@@ -1,3 +1,7 @@
+/**
+ * @file log_msg.hpp
+ * @brief 日志消息结构。
+ */
 #ifndef ORIGIN_LOGGING_LOG_MSG_HPP
 #define ORIGIN_LOGGING_LOG_MSG_HPP
 

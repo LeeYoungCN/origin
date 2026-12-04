@@ -1,11 +1,7 @@
 /**
  * @file date_time_types.h
- * @author your name (you@domain.com)
  * @brief 时间戳
- * @version 0.1
- * @date 2025-07-23
  *
- * @copyright Copyright (c) 2025
  *
  */
 #pragma once

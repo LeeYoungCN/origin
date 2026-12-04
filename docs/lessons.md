@@ -21,6 +21,13 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-12-04 MinGW 测试进程 127 / 0xC0000135 是运行时 DLL 不在 PATH
+
+- 现象：MinGW 用 bash 直接跑 `test_origin` 退出 127；把 `mingw64\bin` 移出 PATH 后 exe / ctest 报 `Exit code 0xc0000135`。
+- 根因：MinGW 没有 RPATH，进程启动就要从 PATH 加载 `libstdc++-6.dll` / `libgcc_s_seh-1.dll` / `libwinpthread-1.dll`；CMake 缓存编译器绝对路径，所以 configure/build 正常、只有测试失败。
+- 修复/规避：CI 测试步骤先解析 `command -v g++` 的目录并前置 PATH 再跑 ctest（`2845d76`）；本地统一入口对 MinGW preset 设 `env_param_file` 指向 `script/load_mingw_env.sh`，脚本把写死的 MinGW 目录前置到 PATH。
+- 验证/适用：`bash -n` 通过；仅 Windows + MinGW-w64，MSVC 和全静态链接（`-static`）不适用。`g++ -print-file-name=libstdc++-6.dll` 在本机 GCC 15.2.0 只返回裸文件名，不要用它推目录。
+
 ### 2026-12-02 MSVC 缺少 /EHsc 会让异常路径残留互斥锁
 
 - 现象：MSVC Debug 下 `test_Container` 的 `out_of_range` 用例期望 `std::out_of_range`，实际抛 `resource deadlock would occur`；MinGW 同一用例通过。编译日志有 `C4530: 使用了 C++ 异常处理程序，但未启用展开语义。请指定 /EHsc`。

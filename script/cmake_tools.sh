@@ -243,11 +243,13 @@ function init_cmake_configure_param() {
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_mingw.cmake"
             cmake_generator="MinGW Makefiles"
             cmake_build_type="Debug"
+            env_param_file="${SCRIPT_DIR}/load_mingw_env.sh"
             ;;
         win_mingw_release)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_mingw.cmake"
             cmake_generator="MinGW Makefiles"
             cmake_build_type="Release"
+            env_param_file="${SCRIPT_DIR}/load_mingw_env.sh"
             ;;
         win_clang_msvc_debug)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_clang_msvc.cmake"
@@ -263,11 +265,13 @@ function init_cmake_configure_param() {
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_clang_mingw.cmake"
             cmake_generator="MinGW Makefiles"
             cmake_build_type="Debug"
+            env_param_file="${SCRIPT_DIR}/load_mingw_env.sh"
             ;;
         win_clang_mingw_release)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_clang_mingw.cmake"
             cmake_generator="MinGW Makefiles"
             cmake_build_type="Release"
+            env_param_file="${SCRIPT_DIR}/load_mingw_env.sh"
             ;;
         msvc_x64_debug)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_msvc.cmake"

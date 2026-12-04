@@ -175,19 +175,33 @@ jobs:
       working-directory: ${{ github.workspace }}
       run: cmake --build --preset=${{ matrix.preset }}_build
 
-    - name: Test (aggregate test_origin)
-      # 聚合入口包含全部组件用例；优先只跑它，避免再跑一遍组件 ctest。
+    - name: Test (ctest)
+      # 用 ctest 统一跑四个组件测试。MinGW 的测试进程还依赖 System32 之外的 GCC 运行时
+      # （libstdc++-6.dll / libgcc_s_seh-1.dll / libwinpthread-1.dll），构建成功不代表
+      # 测试进程能找到它们；这里显式解析编译器目录并校验，不依赖镜像状态或 GITHUB_PATH
+      # 的隐式契约（缺失时进程根本起不来，bash 只会报 127 / 0xC0000135）。
       working-directory: ${{ github.workspace }}
       shell: bash
       run: |
         set -euo pipefail
-        exe=$(find "out/build/${{ matrix.preset }}/bin" -maxdepth 1 -type f \
-          \( -name test_origin -o -name test_origin.exe \) | head -n 1)
-        if [ -z "${exe}" ]; then
-          echo "::error::test_origin not found under out/build/${{ matrix.preset }}/bin"
-          exit 1
+        if [ "${{ matrix.compiler }}" = "mingw" ]; then
+          runtime_dir=""
+          if gxx_path=$(command -v g++); then
+            runtime_dir=$(dirname "${gxx_path}")
+          fi
+          # 兜底：GitHub Windows runner 的 MSYS2 固定在 C:\msys64
+          if [ ! -f "${runtime_dir}/libstdc++-6.dll" ]; then
+            runtime_dir="/c/msys64/mingw64/bin"
+          fi
+          if [ ! -f "${runtime_dir}/libstdc++-6.dll" ]; then
+            echo "::error::MinGW runtime dir not found (g++: ${gxx_path:-<missing>})"
+            exit 1
+          fi
+          export PATH="${runtime_dir}:${PATH}"
+          echo "MinGW runtime dir: ${runtime_dir}"
+          objdump -p "out/build/${{ matrix.preset }}/bin/test_origin.exe" | grep -i "DLL Name"
         fi
-        "${exe}" --gtest_brief=1
+        ctest --preset=${{ matrix.preset }}_ctest
 
     # 打 tag（v1.0.0）时用 tag 号当版本，其余情况用 0.0.0-<短 sha>，
     # 保证同一条流水线产出的包名总能区分来源。

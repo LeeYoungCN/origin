@@ -112,7 +112,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 
 ## 5. CI 现状
 
-- `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；测试步骤统一运行聚合 `test_origin`，同时校验 tag 与版本一致。
+- `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；测试步骤统一运行 `ctest --preset=<preset>_ctest`（四个组件测试），同时校验 tag 与版本一致。MinGW 的测试进程依赖 System32 之外的 GCC 运行时 DLL，测试步骤会先解析编译器目录并加入 `PATH`；缺少该目录时进程起不来，表现为 `127` / `0xC0000135`，不是用例失败。
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
 - `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
 - `TestAsyncLogger` 默认用单消费者池（`init_logger` 的 `threadCnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`log_flush` / `log_flush_on` 依赖这一点；多 worker 下 `flush()` 不保证此前日志已落地（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修），`log_reaches_sink_with_multi_worker` 只覆盖多消费者下“不丢日志”。详见 [`docs/audit/2026-11-29-async-flush-race.md`](audit/2026-11-29-async-flush-race.md)。

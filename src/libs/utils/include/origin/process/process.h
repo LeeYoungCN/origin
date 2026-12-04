@@ -16,6 +16,8 @@
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/process_types.h"
 
+#include "origin/utils/utils_api.h"
+
 namespace origin::process {
 
 /**
@@ -26,7 +28,7 @@ namespace origin::process {
  *       - Windows: 通过GetModuleFileName获取
  *       - Linux/macOS: 通过/proc/self/exe符号链接获取
  */
-[[nodiscard]] ErrorCode get_proc_path(std::string& out);
+[[nodiscard]] UTILS_API ErrorCode get_proc_path(std::string& out);
 
 /**
  * @brief 获取当前进程所在目录
@@ -34,7 +36,7 @@ namespace origin::process {
  * @param[out] out 目录的绝对路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode get_proc_directory(std::string& out);
+[[nodiscard]] UTILS_API ErrorCode get_proc_directory(std::string& out);
 
 /**
  * @brief 获取当前进程名称（不含扩展名）
@@ -42,21 +44,21 @@ namespace origin::process {
  * @param[out] out 进程文件名；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode get_proc_filename_stem(std::string& out);
+[[nodiscard]] UTILS_API ErrorCode get_proc_filename_stem(std::string& out);
 
 /**
  * @brief 获取当前进程ID
  *
  * @return ProcessId 当前进程ID。
  */
-ProcessId get_curr_proc_id();
+UTILS_API ProcessId get_curr_proc_id();
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串；需要错误原因时调用上面的 ErrorCode 版本。
 
-[[nodiscard]] std::string get_proc_path();
-[[nodiscard]] std::string get_proc_directory();
-[[nodiscard]] std::string get_proc_filename_stem();
+[[nodiscard]] UTILS_API std::string get_proc_path();
+[[nodiscard]] UTILS_API std::string get_proc_directory();
+[[nodiscard]] UTILS_API std::string get_proc_filename_stem();
 
 }  // namespace origin::process
 #endif  // ORIGIN_PROCESS_PROCESS_H

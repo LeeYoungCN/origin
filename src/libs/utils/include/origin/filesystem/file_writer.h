@@ -5,15 +5,18 @@
 #include <string>
 #include <string_view>
 
+#include "origin/common/macros/warnings.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
+
+#include "origin/utils/utils_api.h"
 
 namespace origin::filesystem {
 namespace detail {
 class FileWriterImpl;
 }  // namespace detail
 
-class FileWriter {
+class UTILS_API FileWriter {
 public:
     FileWriter() = delete;
     /**
@@ -58,7 +61,10 @@ public:
     [[nodiscard]] std::string extension() const;
 
 private:
+    ORIGIN_WARNINGS_PUSH
+    ORIGIN_WARNINGS_DISABLE_4251
     std::unique_ptr<detail::FileWriterImpl> _pimpl;
+    ORIGIN_WARNINGS_POP
 };
 
 }  // namespace origin::filesystem

@@ -15,6 +15,8 @@
 
 #include "origin/common/types/thread_types.h"
 
+#include "origin/utils/utils_api.h"
+
 namespace origin::thread {
 
 /**
@@ -22,7 +24,7 @@ namespace origin::thread {
  *
  * @return 当前线程ID
  */
-ThreadId get_curr_thread_id();
+UTILS_API ThreadId get_curr_thread_id();
 
 /**
  * @brief 设置线程名称
@@ -31,13 +33,13 @@ ThreadId get_curr_thread_id();
  *
  * @param name 线程名称；nullptr 按空串处理
  */
-void set_curr_thread_name(const char* name);
+UTILS_API void set_curr_thread_name(const char* name);
 
 /**
  * @brief 获取当前线程名称
  * @return 当前线程名称；未设置时为空串
  */
-[[nodiscard]] std::string get_curr_thread_name();
+[[nodiscard]] UTILS_API std::string get_curr_thread_name();
 
 }  // namespace origin::thread
 

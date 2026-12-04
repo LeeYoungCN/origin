@@ -12,12 +12,16 @@
 #if COMPILER_MSVC
 #define ORIGIN_WARNINGS_PUSH _Pragma("warning(push, 4)")
 #define ORIGIN_WARNINGS_POP  _Pragma("warning(pop)")
+// MSVC 对导出类中的 STL/pImpl 成员误报“需要 DLL 接口”，pImpl 类局部屏蔽。
+#define ORIGIN_WARNINGS_DISABLE_4251 _Pragma("warning(disable : 4251)")
 #elif COMPILER_GCC || COMPILER_CLANG
 #define ORIGIN_WARNINGS_PUSH _Pragma("GCC diagnostic push")
 #define ORIGIN_WARNINGS_POP  _Pragma("GCC diagnostic pop")
+#define ORIGIN_WARNINGS_DISABLE_4251
 #else
 #define ORIGIN_WARNINGS_PUSH
 #define ORIGIN_WARNINGS_POP
+#define ORIGIN_WARNINGS_DISABLE_4251
 #endif
 
 // 屏蔽"未使用变量"警告（用于必须定义但暂时不用的变量）

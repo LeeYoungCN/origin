@@ -38,6 +38,8 @@
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
+#include "origin/utils/utils_api.h"
+
 namespace origin::filesystem {
 
 /**
@@ -62,9 +64,9 @@ namespace origin::filesystem {
  * @note 函数内部处理了符号链接的特殊情况：返回链接本身的类型，
  *       而非链接指向的目标类型。如需获取目标类型，需先解析链接。
  */
-[[nodiscard]] ErrorCode get_entry_type(std::string_view path, EntryType& out);
+[[nodiscard]] UTILS_API ErrorCode get_entry_type(std::string_view path, EntryType& out);
 
-const char* get_entry_type_str(EntryType type);
+UTILS_API const char* get_entry_type_str(EntryType type);
 
 inline const char* get_file_mode_str(bool overwrite)
 {
@@ -77,7 +79,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param[out] out 当前工作路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode get_curr_working_dir(std::string& out);
+[[nodiscard]] UTILS_API ErrorCode get_curr_working_dir(std::string& out);
 
 /**
  * @brief 拼接多个路径片段为完整路径
@@ -88,7 +90,8 @@ inline const char* get_file_mode_str(bool overwrite)
  * @note 片段中若出现绝对路径，会替换掉前面已拼接的部分
  *       （std::filesystem::operator/= 语义）
  */
-[[nodiscard]] ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out);
+[[nodiscard]] UTILS_API ErrorCode join_paths(const std::vector<std::string>& parts,
+                                             std::string& out);
 
 /**
  * @brief 纯词法规范化路径（不访问磁盘）
@@ -104,7 +107,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  * @see to_absolute_path 需要绝对路径时使用
  */
-[[nodiscard]] ErrorCode normalize_path(std::string_view path, std::string& out);
+[[nodiscard]] UTILS_API ErrorCode normalize_path(std::string_view path, std::string& out);
 
 /**
  * @brief 将路径拼到基准目录后转为绝对路径
@@ -124,9 +127,9 @@ inline const char* get_file_mode_str(bool overwrite)
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  * @see normalize_path 只做词法规范化、不转绝对路径
  */
-[[nodiscard]] ErrorCode to_absolute_path(std::string_view relPath,
-                                         std::string_view baseDir,
-                                         std::string& out);
+[[nodiscard]] UTILS_API ErrorCode to_absolute_path(std::string_view relPath,
+                                                   std::string_view baseDir,
+                                                   std::string& out);
 
 /**
  * @brief 获取路径中的目录部分（父目录路径）
@@ -135,7 +138,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @note 与 std::filesystem::path::parent_path() 一致：`a/b/` 的父目录是 `a`，
  *       根目录的父目录为空串。
  */
-std::string get_directory(std::string_view path);
+UTILS_API std::string get_directory(std::string_view path);
 
 /**
  * @brief 获取路径中的文件名（含扩展名）
@@ -144,7 +147,7 @@ std::string get_directory(std::string_view path);
  * @note 与 std::filesystem::path::filename() 一致：以分隔符结尾的路径
  *       （如 `a/b/`）返回空串。
  */
-std::string get_filename(std::string_view path);
+UTILS_API std::string get_filename(std::string_view path);
 
 /**
  * @brief 获取路径中的文件名（不含扩展名）
@@ -152,7 +155,7 @@ std::string get_filename(std::string_view path);
  * @return 不带扩展名的文件名
  * @note 只去掉最后一段扩展名：`archive.tar.gz` → `archive.tar`。
  */
-std::string get_filename_stem(std::string_view path);
+UTILS_API std::string get_filename_stem(std::string_view path);
 
 /**
  * @brief 获取文件的扩展名（含.）
@@ -160,14 +163,14 @@ std::string get_filename_stem(std::string_view path);
  * @return 文件扩展名（如".txt"），无扩展名则返回空字符串
  * @note 含前导点；以点开头的文件名（如 `.gitignore`）没有扩展名，返回空串。
  */
-std::string get_extension(std::string_view path);
+UTILS_API std::string get_extension(std::string_view path);
 
 /**
  * @brief 判断路径是否为绝对路径
  * @param path 待判断的路径
  * @return 是绝对路径返回true，否则返回false
  */
-bool is_absolute_path(std::string_view path);
+UTILS_API bool is_absolute_path(std::string_view path);
 
 /**
  * @brief 判断路径长度是否超过系统限制
@@ -176,7 +179,7 @@ bool is_absolute_path(std::string_view path);
  * @note 按 UTF-8 字符串字节数估算（Windows 用 MAX_PATH_LONG，其它平台用
  *       MAX_PATH_STD），不是精确的 UTF-16 码元长度；仅作快速预检。
  */
-bool is_path_too_long(std::string_view path);
+UTILS_API bool is_path_too_long(std::string_view path);
 
 /**
  * @brief 判断文件是否存在且为普通文件
@@ -185,7 +188,7 @@ bool is_path_too_long(std::string_view path);
  * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false。
  *       需要区分“不存在”和“无法访问”时，请使用 get_entry_type。
  */
-bool file_exists(std::string_view path);
+UTILS_API bool file_exists(std::string_view path);
 
 /**
  * @brief 创建空文件
@@ -193,14 +196,14 @@ bool file_exists(std::string_view path);
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  * @note 若文件已存在，直接返回成功，不会截断或修改内容。
  */
-[[nodiscard]] ErrorCode create_file(std::string_view path);
+[[nodiscard]] UTILS_API ErrorCode create_file(std::string_view path);
 
 /**
  * @brief 删除文件
  * @param path 要删除的文件路径
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode delete_file(std::string_view path);
+[[nodiscard]] UTILS_API ErrorCode delete_file(std::string_view path);
 
 /**
  * @brief 复制文件
@@ -209,9 +212,9 @@ bool file_exists(std::string_view path);
  * @param overwrite 若目标已存在，是否覆盖（默认为false）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode copy_file(std::string_view src,
-                                  std::string_view dest,
-                                  bool overwrite = false);
+[[nodiscard]] UTILS_API ErrorCode copy_file(std::string_view src,
+                                            std::string_view dest,
+                                            bool overwrite = false);
 
 /**
  * @brief 移动文件
@@ -220,9 +223,9 @@ bool file_exists(std::string_view path);
  * @param overwrite 若目标已存在，是否覆盖（默认为false）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode rename_file(std::string_view src,
-                                    std::string_view dest,
-                                    bool overwrite = false);
+[[nodiscard]] UTILS_API ErrorCode rename_file(std::string_view src,
+                                              std::string_view dest,
+                                              bool overwrite = false);
 
 /**
  * @brief 读取文本文件内容
@@ -231,7 +234,7 @@ bool file_exists(std::string_view path);
  * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_UTILS_NOT_FOUND，
  *         存在但不是文件返回 ERR_UTILS_NOT_FILE
  */
-[[nodiscard]] ErrorCode read_text_file(std::string_view path, std::string& out);
+[[nodiscard]] UTILS_API ErrorCode read_text_file(std::string_view path, std::string& out);
 
 /**
  * @brief 读取二进制文件内容
@@ -240,7 +243,8 @@ bool file_exists(std::string_view path);
  * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_UTILS_NOT_FOUND，
  *         存在但不是文件返回 ERR_UTILS_NOT_FILE
  */
-[[nodiscard]] ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out);
+[[nodiscard]] UTILS_API ErrorCode read_binary_file(std::string_view path,
+                                                   std::vector<uint8_t>& out);
 
 /**
  * @brief 写入文本内容到文件
@@ -249,9 +253,9 @@ bool file_exists(std::string_view path);
  * @param overwrite 是否以覆盖模式写入（默认为false，追加模式）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode write_text_file(std::string_view path,
-                                        std::string_view content,
-                                        bool overwrite = false);
+[[nodiscard]] UTILS_API ErrorCode write_text_file(std::string_view path,
+                                                  std::string_view content,
+                                                  bool overwrite = false);
 
 /**
  * @brief 获取文件大小（字节数）
@@ -260,7 +264,7 @@ bool file_exists(std::string_view path);
  * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_UTILS_NOT_FOUND，
  *         存在但不是文件返回 ERR_UTILS_NOT_FILE
  */
-[[nodiscard]] ErrorCode get_file_size(std::string_view path, FileSize& out);
+[[nodiscard]] UTILS_API ErrorCode get_file_size(std::string_view path, FileSize& out);
 
 /**
  * @brief 获取文件的最后修改时间
@@ -268,7 +272,7 @@ bool file_exists(std::string_view path);
  * @param[out] out 毫秒级时间戳（Unix纪元基准）；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out);
+[[nodiscard]] UTILS_API ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out);
 
 /**
  * @brief 获取文件的详细信息
@@ -277,7 +281,7 @@ bool file_exists(std::string_view path);
  *                 仍会写入，size 与 modifyTime 保持默认值
  * @return 成功返回 ERR_COMM_SUCCESS；路径不存在返回 ERR_UTILS_NOT_FOUND
  */
-[[nodiscard]] ErrorCode get_file_info(std::string_view path, FileInfo& out);
+[[nodiscard]] UTILS_API ErrorCode get_file_info(std::string_view path, FileInfo& out);
 
 /**
  * @brief 判断目录是否存在且为目录
@@ -286,7 +290,7 @@ bool file_exists(std::string_view path);
  * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false。
  *       需要区分“不存在”和“无法访问”时，请使用 get_entry_type。
  */
-bool dir_exists(std::string_view path);
+UTILS_API bool dir_exists(std::string_view path);
 
 /**
  * @brief 创建目录
@@ -294,7 +298,7 @@ bool dir_exists(std::string_view path);
  * @param recursive 是否递归创建父目录（默认为true）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode create_dir(std::string_view path, bool recursive = true);
+[[nodiscard]] UTILS_API ErrorCode create_dir(std::string_view path, bool recursive = true);
 
 /**
  * @brief 删除目录
@@ -302,21 +306,22 @@ bool dir_exists(std::string_view path);
  * @param recursive 是否递归删除非空目录（默认为true）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode delete_dir(std::string_view path, bool recursive = true);
+[[nodiscard]] UTILS_API ErrorCode delete_dir(std::string_view path, bool recursive = true);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
 
-[[nodiscard]] EntryType get_entry_type(std::string_view path);
-[[nodiscard]] std::string get_curr_working_dir();
-[[nodiscard]] std::string join_paths(const std::vector<std::string>& parts);
-[[nodiscard]] std::string normalize_path(std::string_view path);
-[[nodiscard]] std::string to_absolute_path(std::string_view relPath, std::string_view baseDir = "");
-[[nodiscard]] std::string read_text_file(std::string_view path);
-[[nodiscard]] std::vector<uint8_t> read_binary_file(std::string_view path);
-[[nodiscard]] FileSize get_file_size(std::string_view path);
-[[nodiscard]] TimestampMs get_file_modify_time(std::string_view path);
-[[nodiscard]] FileInfo get_file_info(std::string_view path);
+[[nodiscard]] UTILS_API EntryType get_entry_type(std::string_view path);
+[[nodiscard]] UTILS_API std::string get_curr_working_dir();
+[[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
+[[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
+[[nodiscard]] UTILS_API std::string to_absolute_path(std::string_view relPath,
+                                                     std::string_view baseDir = "");
+[[nodiscard]] UTILS_API std::string read_text_file(std::string_view path);
+[[nodiscard]] UTILS_API std::vector<uint8_t> read_binary_file(std::string_view path);
+[[nodiscard]] UTILS_API FileSize get_file_size(std::string_view path);
+[[nodiscard]] UTILS_API TimestampMs get_file_modify_time(std::string_view path);
+[[nodiscard]] UTILS_API FileInfo get_file_info(std::string_view path);
 
 }  // namespace origin::filesystem
 #endif  // ORIGIN_FILESYSTEM_FILESYSTEM_H

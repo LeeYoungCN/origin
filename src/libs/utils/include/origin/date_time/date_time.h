@@ -19,6 +19,8 @@
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 
+#include "origin/utils/utils_api.h"
+
 namespace origin::date_time {
 /**
  * @brief 获取当前系统时间的毫秒级时间戳
@@ -26,14 +28,14 @@ namespace origin::date_time {
  * @return TimestampMs 毫秒级时间戳
  * @note 跨平台实现：Windows使用GetSystemTimeAsFileTime，Linux/macOS使用std::chrono
  */
-TimestampMs get_now_timestamp_ms();
+UTILS_API TimestampMs get_now_timestamp_ms();
 
 /**
  * @brief 获取当前系统时间的时间组件
  * @param[out] out 当前本地时间的分解结构；失败时所有字段置 0
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode get_now_date_time(DateTimeSt& out);
+[[nodiscard]] UTILS_API ErrorCode get_now_date_time(DateTimeSt& out);
 
 /**
  * @brief 获取当前系统时间的时间组件（值返回）
@@ -41,7 +43,7 @@ TimestampMs get_now_timestamp_ms();
  * 直接返回分解后的时间信息（年、月、日等），等价于Timestamp2Component(get_now_timestamp_ms())
  * @return DateTimeSt 当前时间的分解结构；失败时所有字段为 0
  */
-DateTimeSt get_now_date_time();
+UTILS_API DateTimeSt get_now_date_time();
 
 /**
  * @brief 将毫秒级时间戳转换为本地时间的时间组件
@@ -49,7 +51,7 @@ DateTimeSt get_now_date_time();
  * @param[out] out 转换后的时间组件；失败时所有字段置0
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode local_date_time(TimestampMs timestamp, DateTimeSt& out);
+[[nodiscard]] UTILS_API ErrorCode local_date_time(TimestampMs timestamp, DateTimeSt& out);
 
 /**
  * @brief 将毫秒级时间戳转换为UTC时间的时间组件
@@ -57,7 +59,7 @@ DateTimeSt get_now_date_time();
  * @param[out] out 转换后的时间组件；失败时所有字段置0
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode utc_date_time(TimestampMs timestamp, DateTimeSt& out);
+[[nodiscard]] UTILS_API ErrorCode utc_date_time(TimestampMs timestamp, DateTimeSt& out);
 
 /**
  * @brief 将毫秒级时间戳转换为时间组件
@@ -66,9 +68,9 @@ DateTimeSt get_now_date_time();
  * @param[out] out 转换后的时间组件；失败时所有字段置0
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_UTILS_TIMESTAMP_INVALID 等错误码
  */
-[[nodiscard]] ErrorCode timestamp_to_date_time(TimestampMs timestamp,
-                                               TimeZone timeZone,
-                                               DateTimeSt& out);
+[[nodiscard]] UTILS_API ErrorCode timestamp_to_date_time(TimestampMs timestamp,
+                                                         TimeZone timeZone,
+                                                         DateTimeSt& out);
 
 /**
  * @brief 将时间组件转换为毫秒级时间戳
@@ -76,73 +78,74 @@ DateTimeSt get_now_date_time();
  * @param[out] out 转换后的毫秒级时间戳；失败时置 -1
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_UTILS_TIMESTAMP_INVALID
  */
-[[nodiscard]] ErrorCode date_time_to_timestamp(const DateTimeSt& dateTime, TimestampMs& out);
+[[nodiscard]] UTILS_API ErrorCode date_time_to_timestamp(const DateTimeSt& dateTime,
+                                                         TimestampMs& out);
 
 /**
  * @brief 将毫秒级时间戳转换为本地时间组件（值返回，忽略错误码）
  * @return 转换结果；失败时所有字段为 0
  */
-[[nodiscard]] DateTimeSt local_date_time(TimestampMs timestamp);
+[[nodiscard]] UTILS_API DateTimeSt local_date_time(TimestampMs timestamp);
 
 /**
  * @brief 将毫秒级时间戳转换为UTC时间组件（值返回，忽略错误码）
  * @return 转换结果；失败时所有字段为 0
  */
-[[nodiscard]] DateTimeSt utc_date_time(TimestampMs timestamp);
+[[nodiscard]] UTILS_API DateTimeSt utc_date_time(TimestampMs timestamp);
 
 /**
  * @brief 将毫秒级时间戳转换为时间组件（值返回，忽略错误码）
  * @param[in] timeZone 时区，默认 LOCAL
  * @return 转换结果；失败时所有字段为 0
  */
-[[nodiscard]] DateTimeSt timestamp_to_date_time(TimestampMs timestamp,
-                                                TimeZone timeZone = TimeZone::LOCAL);
+[[nodiscard]] UTILS_API DateTimeSt timestamp_to_date_time(TimestampMs timestamp,
+                                                          TimeZone timeZone = TimeZone::LOCAL);
 
 /**
  * @brief 将时间组件转换为毫秒级时间戳（值返回，忽略错误码）
  * @return 毫秒级时间戳；失败时返回 -1
  */
-[[nodiscard]] TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);
+[[nodiscard]] UTILS_API TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);
 
 /**
  * @brief 比较两个毫秒级时间戳之间毫秒级时间差
  * @return DurationMs 毫秒级时间差
  */
-DurationMs diff_timestamp(TimestampMs x, TimestampMs y);
+UTILS_API DurationMs diff_timestamp(TimestampMs x, TimestampMs y);
 
 /**
  * @brief 比较两个时间组件之间毫秒级时间差
  * @return DurationMs 毫秒级时间差
  */
-DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
+UTILS_API DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
 
 /**
  * @brief 获取月份的完整英文名称
  * @param[in] month 月份（1-12，1表示一月，12表示十二月）
  * @return 完整月份名称（如"January"）；参数越界返回空字符串视图
  */
-[[nodiscard]] std::string_view get_month_full_name(uint32_t month);
+[[nodiscard]] UTILS_API std::string_view get_month_full_name(uint32_t month);
 
 /**
  * @brief 获取月份的缩写英文名称
  * @param[in] month 月份（1-12）
  * @return 缩写月份名称（如"Jan"）；参数越界返回空字符串视图
  */
-[[nodiscard]] std::string_view get_month_abbr_name(uint32_t month);
+[[nodiscard]] UTILS_API std::string_view get_month_abbr_name(uint32_t month);
 
 /**
  * @brief 获取星期的完整英文名称
  * @param[in] weekday 星期（0-6，0表示星期日，6表示星期六）
  * @return 完整星期名称（如"Monday"）；参数越界返回空字符串视图
  */
-[[nodiscard]] std::string_view get_weekday_full_name(uint32_t weekday);
+[[nodiscard]] UTILS_API std::string_view get_weekday_full_name(uint32_t weekday);
 
 /**
  * @brief 获取星期的缩写英文名称
  * @param[in] weekday 星期（0-6）
  * @return 缩写星期名称（如"Mon"）；参数越界返回空字符串视图
  */
-[[nodiscard]] std::string_view get_weekday_abbr_name(uint32_t weekday);
+[[nodiscard]] UTILS_API std::string_view get_weekday_abbr_name(uint32_t weekday);
 
 /**
  * @brief 将时间戳按指定格式转换为字符串
@@ -154,10 +157,10 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[out] out 格式化结果；函数进入时先清空
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode format_time_string(TimestampMs timestamp,
-                                           const std::string_view& format,
-                                           TimeZone timeZone,
-                                           std::string& out);
+[[nodiscard]] UTILS_API ErrorCode format_time_string(TimestampMs timestamp,
+                                                     const std::string_view& format,
+                                                     TimeZone timeZone,
+                                                     std::string& out);
 
 /**
  * @brief 将时间组件按指定格式转换为字符串
@@ -168,9 +171,9 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[out] out 格式化结果；函数进入时先清空
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode format_time_string(const DateTimeSt& dateTime,
-                                           const std::string_view& format,
-                                           std::string& out);
+[[nodiscard]] UTILS_API ErrorCode format_time_string(const DateTimeSt& dateTime,
+                                                     const std::string_view& format,
+                                                     std::string& out);
 
 /**
  * @brief 将时间戳按指定格式转换为字符串（值返回，忽略错误码）
@@ -179,7 +182,7 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[in] timeZone 时区，默认 LOCAL
  * @return 格式化结果；失败时返回空串
  */
-[[nodiscard]] std::string format_time_string(
+[[nodiscard]] UTILS_API std::string format_time_string(
     TimestampMs timestamp,
     const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
     TimeZone timeZone = TimeZone::LOCAL);
@@ -190,7 +193,7 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
  * @return 格式化结果；失败时返回空串
  */
-[[nodiscard]] std::string format_time_string(
+[[nodiscard]] UTILS_API std::string format_time_string(
     const DateTimeSt& dateTime,
     const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
 
@@ -205,10 +208,10 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[in] timeZone 时区（LOCAL / UTC）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode append_time_string(std::string& timeString,
-                                           TimestampMs timestamp,
-                                           const std::string_view& format,
-                                           TimeZone timeZone);
+[[nodiscard]] UTILS_API ErrorCode append_time_string(std::string& timeString,
+                                                     TimestampMs timestamp,
+                                                     const std::string_view& format,
+                                                     TimeZone timeZone);
 
 /**
  * @brief 将时间组件按指定格式转换为字符串并追加到已有字符串中
@@ -220,9 +223,9 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] ErrorCode append_time_string(std::string& timeString,
-                                           const DateTimeSt& dateTime,
-                                           const std::string_view& format);
+[[nodiscard]] UTILS_API ErrorCode append_time_string(std::string& timeString,
+                                                     const DateTimeSt& dateTime,
+                                                     const std::string_view& format);
 
 /**
  * @brief 将时间戳按指定格式写入字符缓冲区（高性能）
@@ -238,12 +241,12 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @return 成功返回 ERR_COMM_SUCCESS；参数无效返回 ERR_COMM_PARAM_INVALID，
  *         缓冲区不足返回 ERR_COMM_BUFFER_OVERFLOW
  */
-[[nodiscard]] ErrorCode format_time_buffer(char* buffer,
-                                           size_t bufferSize,
-                                           TimestampMs timestamp,
-                                           const std::string_view& format,
-                                           TimeZone timeZone,
-                                           size_t& outLen);
+[[nodiscard]] UTILS_API ErrorCode format_time_buffer(char* buffer,
+                                                     size_t bufferSize,
+                                                     TimestampMs timestamp,
+                                                     const std::string_view& format,
+                                                     TimeZone timeZone,
+                                                     size_t& outLen);
 
 /**
  * @brief 将时间组件按指定格式写入字符缓冲区（高性能）
@@ -258,11 +261,11 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @return 成功返回 ERR_COMM_SUCCESS；参数无效返回 ERR_COMM_PARAM_INVALID，
  *         缓冲区不足返回 ERR_COMM_BUFFER_OVERFLOW
  */
-[[nodiscard]] ErrorCode format_time_buffer(char* buffer,
-                                           size_t bufferSize,
-                                           const DateTimeSt& dateTime,
-                                           const std::string_view& format,
-                                           size_t& outLen);
+[[nodiscard]] UTILS_API ErrorCode format_time_buffer(char* buffer,
+                                                     size_t bufferSize,
+                                                     const DateTimeSt& dateTime,
+                                                     const std::string_view& format,
+                                                     size_t& outLen);
 
 /**
  * @brief 将时间戳按指定格式写入字符缓冲区（值返回，忽略错误码）
@@ -273,12 +276,12 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[in] timeZone 时区，默认 LOCAL
  * @return 实际写入的字符数（不含终止符）；失败返回 0
  */
-[[nodiscard]] size_t format_time_buffer(
-    char* buffer,
-    size_t bufferSize,
-    TimestampMs timestamp,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
-    TimeZone timeZone = TimeZone::LOCAL);
+[[nodiscard]] UTILS_API size_t
+    format_time_buffer(char* buffer,
+                       size_t bufferSize,
+                       TimestampMs timestamp,
+                       const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
+                       TimeZone timeZone = TimeZone::LOCAL);
 
 /**
  * @brief 将时间组件按指定格式写入字符缓冲区（值返回，忽略错误码）
@@ -288,11 +291,11 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
  * @return 实际写入的字符数（不含终止符）；失败返回 0
  */
-[[nodiscard]] size_t format_time_buffer(
-    char* buffer,
-    size_t bufferSize,
-    const DateTimeSt& dateTime,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
+[[nodiscard]] UTILS_API size_t
+    format_time_buffer(char* buffer,
+                       size_t bufferSize,
+                       const DateTimeSt& dateTime,
+                       const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
 
 // ------------------------------ 系统时间操作 ------------------------------
 
@@ -300,7 +303,7 @@ DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @brief 线程睡眠指定毫秒数
  * @param ms 睡眠时长（毫秒）
  */
-void sleep_ms(DurationMs ms);
+UTILS_API void sleep_ms(DurationMs ms);
 
 }  // namespace origin::date_time
 #endif  // ORIGIN_DATE_TIME_DATE_TIME_H

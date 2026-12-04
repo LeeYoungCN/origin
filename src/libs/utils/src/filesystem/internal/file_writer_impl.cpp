@@ -1,6 +1,5 @@
 #include "filesystem/internal/file_writer_impl.hpp"
 
-#include <algorithm>
 #include <cerrno>
 #include <fstream>
 #include <ios>

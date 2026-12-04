@@ -6,7 +6,6 @@
 #include <string_view>
 
 #include "origin/common/common_error_code.h"
-#include "origin/common/debug/debug_logger.h"
 
 #include "origin/filesystem/file_writer.h"
 #include "origin/filesystem/filesystem.h"

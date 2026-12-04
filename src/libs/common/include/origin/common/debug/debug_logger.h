@@ -4,6 +4,7 @@
 #include <string>
 
 #include "origin/common/common_api.h"
+#include "origin/common/macros/compiler.h"
 
 #ifdef __cplusplus
 extern "C" {

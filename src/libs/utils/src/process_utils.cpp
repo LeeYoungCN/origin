@@ -1,8 +1,6 @@
 /**
  * @file process_utils.cpp
- * @brief
- *
- *
+ * @brief 进程信息查询实现。
  */
 #include "origin/process/process.h"
 

@@ -1,8 +1,6 @@
 /**
  * @file filesystem_types.h
- * @brief
- *
- *
+ * @brief 文件系统类型。
  */
 #pragma once
 

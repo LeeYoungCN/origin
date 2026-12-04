@@ -1,8 +1,6 @@
 /**
  * @file thread.h
- * @brief
- *
- *
+ * @brief 线程信息查询接口。
  */
 #ifndef ORIGIN_THREAD_THREAD_H
 #define ORIGIN_THREAD_THREAD_H

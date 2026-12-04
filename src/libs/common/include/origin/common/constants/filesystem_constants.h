@@ -1,8 +1,6 @@
 /**
  * @file filesystem_constants.h
- * @brief
- *
- *
+ * @brief 文件系统相关常量。
  */
 #pragma once
 #ifndef COMMON_CONSTANTS_FILESYSTEM_CONSTANTS_H

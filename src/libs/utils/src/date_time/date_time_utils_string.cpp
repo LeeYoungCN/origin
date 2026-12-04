@@ -1,8 +1,6 @@
 /**
  * @file date_time_utils_string.cpp
- * @brief
- *
- *
+ * @brief 时间格式化与名称查询实现。
  */
 #include <array>
 #include <cstddef>

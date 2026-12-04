@@ -1,8 +1,6 @@
 /**
  * @file date_time_constants.h
- * @brief
- *
- *
+ * @brief 时间相关常量。
  */
 
 #pragma once

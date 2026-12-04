@@ -1,8 +1,6 @@
 /**
  * @file thread_utils.cpp
- * @brief
- *
- *
+ * @brief 线程信息查询实现。
  */
 
 #include "origin/thread/thread.h"

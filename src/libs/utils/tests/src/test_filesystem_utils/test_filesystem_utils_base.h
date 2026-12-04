@@ -1,8 +1,6 @@
 /**
  * @file test_filesystem_utils_base.h
- * @brief
- *
- *
+ * @brief 文件系统测试夹具。
  */
 
 #include "gtest/gtest.h"

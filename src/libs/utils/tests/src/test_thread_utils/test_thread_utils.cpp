@@ -1,8 +1,6 @@
 /**
  * @file test_thread_utils.cpp
- * @brief
- *
- *
+ * @brief 线程工具测试。
  */
 
 #include "gtest/gtest.h"

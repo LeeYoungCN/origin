@@ -1,8 +1,6 @@
 /**
  * @file error_code_conversion.hpp
- * @brief
- *
- *
+ * @brief 错误码转换内部实现。
  */
 #ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_ERROR_CODE_CONVERSION_HPP
 #define ORIGIN_UTILS_FILESYSTEM_DETAIL_ERROR_CODE_CONVERSION_HPP

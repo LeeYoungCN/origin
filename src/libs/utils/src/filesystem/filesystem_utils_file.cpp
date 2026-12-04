@@ -1,8 +1,6 @@
 /**
  * @file filesystem_utils.cpp
- * @brief
- *
- *
+ * @brief 文件操作实现。
  */
 
 #include "origin/common/macros/compiler.h"

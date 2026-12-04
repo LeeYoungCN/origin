@@ -1,8 +1,6 @@
 /**
  * @file process.h
- * @brief
- *
- *
+ * @brief 进程信息查询接口。
  */
 #ifndef ORIGIN_PROCESS_PROCESS_H
 #define ORIGIN_PROCESS_PROCESS_H

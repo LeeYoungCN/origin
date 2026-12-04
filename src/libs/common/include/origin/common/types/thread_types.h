@@ -1,8 +1,6 @@
 /**
  * @file thread_types.h
- * @brief
- *
- *
+ * @brief 线程相关类型。
  */
 #pragma once
 

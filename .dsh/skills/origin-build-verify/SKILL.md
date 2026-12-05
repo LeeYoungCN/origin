@@ -12,7 +12,7 @@ description: 仅在用户明确要求构建、测试或验证时使用。默认�
 - 触发条件：用户明确要求“构建 / 测试 / 验证 / 跑全量 / 按本 skill 跑”。仅仅发生代码、CMake 或测试改动不构成触发条件；未明确要求时不运行任何构建、ctest、`check_layers.sh` 或 `check_tidy.sh`。
 - 用户只说“跑测试”时，只做构建 + 聚合 `test_origin`；需要定位组件时再跑 ctest。不要自动运行 `check_layers.sh` 或 `check_tidy.sh`。静态检查是独立请求。
 - 可选参数：preset 名称、只跑某一个 preset、只跑某个测试。
-- 默认矩阵：`msvc_x64_debug`、`win_mingw_debug`。
+- 默认矩阵：`win_msvc_x64_debug`、`win_mingw_debug`。
 - 只报告和验证，不修改源码，不自动格式化，不提交；用户明确要求修复时才改代码。
 - 不执行 `git clean`、`rm -rf out`、`--clean` 等破坏性操作；需要清理构建目录时先征得用户同意。
 
@@ -48,18 +48,18 @@ git status --short
 source ./script/load_msvc_env.sh
 command -v cl.exe
 command -v rc.exe
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build --parallel
-./out/build/msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build --parallel
+./out/build/win_msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
 ```
 
 PowerShell 对应命令：
 
 ```powershell
 . .\script\load_msvc_env.ps1
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build --parallel
-.\out\build\msvc_x64_debug\bin\test_origin.exe --gtest_brief=1
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build --parallel
+.\out\build\win_msvc_x64_debug\bin\test_origin.exe --gtest_brief=1
 ```
 
 如果 `cl.exe` 或 `rc.exe` 找不到，先按环境问题处理，不要改 CMake 或源码。
@@ -97,8 +97,8 @@ out/Testing/win_mingw_debug_ctest/Test_ALL.xml
 定向复跑：
 
 ```bash
-ctest --preset=msvc_x64_debug_ctest -R '<test-regex>' --output-on-failure
-ctest --preset=msvc_x64_debug_ctest --rerun-failed --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest -R '<test-regex>' --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest --rerun-failed --output-on-failure
 ```
 
 MinGW 可用：

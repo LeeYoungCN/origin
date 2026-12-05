@@ -34,19 +34,19 @@ jobs:
             compiler: mingw
           # ---- Windows: MSVC（cl.exe + Ninja，需 vcvars；MSVC ABI 必须 debug/release 双份）----
           - os: windows-latest
-            preset: msvc_x64_debug
+            preset: win_msvc_x64_debug
             compiler: msvc
             arch: x64
           - os: windows-latest
-            preset: msvc_x64_release
+            preset: win_msvc_x64_release
             compiler: msvc
             arch: x64
           - os: windows-latest
-            preset: msvc_x86_debug
+            preset: win_msvc_x86_debug
             compiler: msvc
             arch: x86
           - os: windows-latest
-            preset: msvc_x86_release
+            preset: win_msvc_x86_release
             compiler: msvc
             arch: x86
           # ---- Linux: gcc ----
@@ -93,7 +93,7 @@ jobs:
 
     - name: Import MSVC environment (vcvars)
       # Windows runner 默认不初始化 VS 环境，cl.exe 不在 PATH；preset 用 Ninja + cl.exe，
-      # 必须先导入 vcvars。arch 必须跟随矩阵，否则 msvc_x86_* 会静默编出 x64 产物。
+      # 必须先导入 vcvars。arch 必须跟随矩阵，否则 win_msvc_x86_* 会静默编出 x64 产物。
       if: matrix.compiler == 'msvc'
       uses: ilammy/msvc-dev-cmd@v1
       with:

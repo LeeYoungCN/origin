@@ -71,25 +71,25 @@ logging <- common / container / utils
 
 ```bash
 source ./script/load_msvc_env.sh
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build
-ctest --preset=msvc_x64_debug_ctest
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build
+ctest --preset=win_msvc_x64_debug_ctest
 ```
 
 PowerShell 使用对应脚本：
 
 ```powershell
 . .\script\load_msvc_env.ps1
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build
-ctest --preset=msvc_x64_debug_ctest
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build
+ctest --preset=win_msvc_x64_debug_ctest
 ```
 
 说明：
 
 - 必须用 `source`（或 `.`）执行 `load_msvc_env.sh`；直接运行 `./script/load_msvc_env.sh` 只会修改子进程环境，当前 shell 仍然找不到 `cl.exe`。
 - 手动运行 `cmake` / `cl.exe` / `ninja` 前必须先导入；否则可能找不到 `cl.exe`、`rc.exe` 或 Windows SDK。
-- `script/cmake_tools.sh` 对 `msvc_*` preset 会自动 source 该脚本，手动调用 CMake 时仍需自己导入。
+- `script/cmake_tools.sh` 对 `win_msvc_*` preset 会自动 source 该脚本，手动调用 CMake 时仍需自己导入。
 - 编译 x86 时先 `export ARCHITECTURE=x86`，再 source。
 
 ### Windows（MinGW / Git Bash / MSYS2）

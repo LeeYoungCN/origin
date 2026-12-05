@@ -57,8 +57,8 @@ cpack_package_directory=""
 function init_cmake_preset() {
     case ${OS} in
     Windows)
-        cmake_preset="msvc_x64_debug"
-        preset_array=("msvc_x64_debug" "msvc_x64_release" "msvc_x86_debug" "msvc_x86_release" "win_mingw_debug" "win_mingw_release" "win_clang_msvc_debug" "win_clang_msvc_release")
+        cmake_preset="win_msvc_x64_debug"
+        preset_array=("win_msvc_x64_debug" "win_msvc_x64_release" "win_msvc_x86_debug" "win_msvc_x86_release" "win_mingw_debug" "win_mingw_release" "win_clang_msvc_debug" "win_clang_msvc_release")
         ;;
     Linux)
         cmake_preset="linux_clang_debug"
@@ -114,26 +114,26 @@ function init_cmake_configure_param() {
             cmake_generator="MinGW Makefiles"
             cmake_build_type="Release"
             ;;
-        msvc_x64_debug)
+        win_msvc_x64_debug)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_msvc.cmake"
             cmake_generator="Ninja"
             cmake_build_type="Debug"
             env_param_file="${SCRIPT_DIR}/load_msvc_env.sh"
             ;;
-        msvc_x64_release)
+        win_msvc_x64_release)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_msvc.cmake"
             cmake_generator="Ninja"
             cmake_build_type="Release"
             env_param_file="${SCRIPT_DIR}/load_msvc_env.sh"
             ;;
-        msvc_x86_debug)
+        win_msvc_x86_debug)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_msvc.cmake"
             cmake_generator="Ninja"
             cmake_build_type="Debug"
             ARCHITECTURE="x86"
             env_param_file="${SCRIPT_DIR}/load_msvc_env.sh"
             ;;
-        msvc_x86_release)
+        win_msvc_x86_release)
             cmake_toolchain_file="${TOOLCHAIN_FILE_DIR}/win_msvc.cmake"
             cmake_generator="Ninja"
             cmake_build_type="Release"

@@ -79,9 +79,9 @@ Set-ExecutionPolicy -Scope Process Bypass   # 仅在系统禁止运行脚本时�
 . .\script\load_msvc_env.ps1
 
 # 2) 配置、构建、测试
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build
-ctest --preset=msvc_x64_debug_ctest
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build
+ctest --preset=win_msvc_x64_debug_ctest
 ```
 
 ### Linux / macOS
@@ -98,11 +98,11 @@ Git Bash / MSYS2 / Linux 下可用一个脚本完成全部操作，并自动处�
 
 ```bash
 ./script/cmake_tools.sh --preset=list                     # 列出当前平台可用 preset
-./script/cmake_tools.sh -s msvc_x64_debug --configure     # 配置
-./script/cmake_tools.sh -s msvc_x64_debug --build         # 构建
-./script/cmake_tools.sh -s msvc_x64_debug --ctest         # 跑 ctest
-./script/cmake_tools.sh -s msvc_x64_debug --gtest=Version.*  # 按 gtest 过滤用例
-./script/cmake_tools.sh -s msvc_x64_debug --pkg           # CPack 打包
+./script/cmake_tools.sh -s win_msvc_x64_debug --configure        # 配置
+./script/cmake_tools.sh -s win_msvc_x64_debug --build            # 构建
+./script/cmake_tools.sh -s win_msvc_x64_debug --ctest            # 跑 ctest
+./script/cmake_tools.sh -s win_msvc_x64_debug --gtest=Version.*  # 按 gtest 过滤用例
+./script/cmake_tools.sh -s win_msvc_x64_debug --pkg              # CPack 打包
 ./script/cmake_tools.sh --help                            # 全部参数
 ```
 
@@ -110,7 +110,7 @@ Git Bash / MSYS2 / Linux 下可用一个脚本完成全部操作，并自动处�
 
 | 平台 | configure presets |
 |---|---|
-| Windows (MSVC) | `msvc_x64_debug` / `msvc_x64_release`、`msvc_x86_debug` / `msvc_x86_release` |
+| Windows (MSVC) | `win_msvc_x64_debug` / `win_msvc_x64_release`、`win_msvc_x86_debug` / `win_msvc_x86_release` |
 | Windows (MinGW) | `win_mingw_debug` / `win_mingw_release` |
 | Windows (clang-cl) | `win_clang_cl_debug` / `win_clang_cl_release` |
 | Windows (clang + MSVC/MinGW target) | `win_clang_msvc_*`、`win_clang_mingw_*` |
@@ -120,8 +120,8 @@ Git Bash / MSYS2 / Linux 下可用一个脚本完成全部操作，并自动处�
 每个 configure preset 都配套 `*_build`、`*_ctest`，打包则用 `*_pkg`：
 
 ```bash
-cpack --preset=msvc_x64_debug_pkg
-# → out/pkg/msvc_x64_debug/origin-<完整版本>-<preset>.zip
+cpack --preset=win_msvc_x64_debug_pkg
+# → out/pkg/win_msvc_x64_debug/origin-<完整版本>-<preset>.zip
 ```
 
 ## 构建选项
@@ -261,7 +261,7 @@ origin::headers_match_binary();    // 头文件与二进制是否一致
 
 ```bash
 ./script/check_tidy.sh
-./script/cmake_tools.sh -s msvc_x64_debug --configure --build --ctest
+./script/cmake_tools.sh -s win_msvc_x64_debug --configure --build --ctest
 ```
 
 ## 许可证

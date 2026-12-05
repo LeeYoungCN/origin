@@ -81,9 +81,9 @@ docs/audit/findings.json
 
 ```bash
 source ./script/load_msvc_env.sh
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build --parallel
-ctest --preset=msvc_x64_debug_ctest --output-on-failure
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build --parallel
+ctest --preset=win_msvc_x64_debug_ctest --output-on-failure
 
 ./script/cmake_tools.sh -s win_mingw_debug --configure --build --ctest
 ./script/check_layers.sh

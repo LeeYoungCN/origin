@@ -20,8 +20,8 @@
 ctest 用于定位单个组件：
 
 ```bash
-out/build/msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
-ctest --preset=msvc_x64_debug_ctest -R test_Utils --output-on-failure
+out/build/win_msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
+ctest --preset=win_msvc_x64_debug_ctest -R test_Utils --output-on-failure
 ```
 
 （Linux/macOS 去掉 `.exe`；路径以实际 preset 的构建目录为准。）
@@ -30,26 +30,26 @@ ctest --preset=msvc_x64_debug_ctest -R test_Utils --output-on-failure
 
 ```bash
 # 配置 + 构建 + 聚合测试（推荐）
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build --parallel
-out/build/msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build --parallel
+out/build/win_msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
 
 # 只跑组件 ctest（用于定位）
 
 # 只跑一个组件 / 一个用例
-ctest --preset=msvc_x64_debug_ctest -R test_Utils --output-on-failure
-ctest --preset=msvc_x64_debug_ctest --rerun-failed --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest -R test_Utils --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest --rerun-failed --output-on-failure
 
 # 统一入口（会自动处理 MSVC 环境）
 ./script/cmake_tools.sh -s win_mingw_debug --configure --build --ctest
-./script/cmake_tools.sh -s msvc_x64_debug --gtest-target=test_Utils --gtest='FileWriter.*'
+./script/cmake_tools.sh -s win_msvc_x64_debug --gtest-target=test_Utils --gtest='FileWriter.*'
 ```
 
 日志和 JUnit 报告在 `out/Testing/<preset>_ctest/`：
 
 ```text
-out/Testing/msvc_x64_debug_ctest/Test_ALL.log
-out/Testing/msvc_x64_debug_ctest/Test_ALL.xml
+out/Testing/win_msvc_x64_debug_ctest/Test_ALL.log
+out/Testing/win_msvc_x64_debug_ctest/Test_ALL.xml
 ```
 
 注意：`*_build` preset 会顺带 install；如果只想编译不安装，用 `cmake --build out/build/<preset> --target <target>`。
@@ -124,7 +124,7 @@ CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x6
 
 ```text
 基线：<commit>，工作区 <clean/dirty>
-矩阵：msvc_x64_debug / win_mingw_debug
+矩阵：win_msvc_x64_debug / win_mingw_debug
 配置：通过/失败（首个错误）
 构建：通过/失败（首个错误）
 ctest：通过数/失败用例；是否跑了 test_origin（是/否）

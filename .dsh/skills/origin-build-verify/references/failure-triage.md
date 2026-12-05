@@ -49,7 +49,7 @@ generator : Ninja does not match the generator used previously
 定向构建单个目标：
 
 ```bash
-cmake --build --preset=msvc_x64_debug_build --target test_Utils
+cmake --build --preset=win_msvc_x64_debug_build --target test_Utils
 ```
 
 MinGW 可加：
@@ -63,8 +63,8 @@ MinGW 可加：
 先看失败测试名和断言，再用过滤器复现：
 
 ```bash
-ctest --preset=msvc_x64_debug_ctest -R 'Utils' --output-on-failure
-ctest --preset=msvc_x64_debug_ctest --rerun-failed --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest -R 'Utils' --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest --rerun-failed --output-on-failure
 ```
 
 日志和 JUnit：

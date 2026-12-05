@@ -17,7 +17,7 @@
             }
         },
         {
-            "name": "msvc_base",
+            "name": "win_msvc_base",
             "hidden": true,
             "generator": "Ninja",
             "inherits": "project_base",
@@ -34,10 +34,10 @@
             }
         },
         {
-            "name": "msvc_x64_debug",
-            "displayName": "MSVC x64 Debug Configure",
+            "name": "win_msvc_x64_debug",
+            "displayName": "Win MSVC x64 Debug Configure",
             "description": "Load the MSVC environment first: . ./script/load_msvc_env.ps1",
-            "inherits": "msvc_base",
+            "inherits": "win_msvc_base",
             "architecture": {
                 "value": "x64",
                 "strategy": "external"
@@ -47,18 +47,18 @@
             }
         },
         {
-            "name": "msvc_x64_release",
-            "displayName": "MSVC x64 Release Configure",
-            "inherits": "msvc_x64_debug",
+            "name": "win_msvc_x64_release",
+            "displayName": "Win MSVC x64 Release Configure",
+            "inherits": "win_msvc_x64_debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
         },
         {
-            "name": "msvc_x86_debug",
-            "displayName": "MSVC x86 Debug Configure",
+            "name": "win_msvc_x86_debug",
+            "displayName": "Win MSVC x86 Debug Configure",
             "description": "Load the MSVC environment first: . ./script/load_msvc_env.ps1 -Architecture x86",
-            "inherits": "msvc_base",
+            "inherits": "win_msvc_base",
             "architecture": {
                 "value": "x86",
                 "strategy": "external"
@@ -71,9 +71,9 @@
             }
         },
         {
-            "name": "msvc_x86_release",
-            "displayName": "MSVC x86 Release Configure",
-            "inherits": "msvc_x86_debug",
+            "name": "win_msvc_x86_release",
+            "displayName": "Win MSVC x86 Release Configure",
+            "inherits": "win_msvc_x86_debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
@@ -326,9 +326,9 @@
             ]
         },
         {
-            "name": "msvc_x64_debug_build",
-            "configurePreset": "msvc_x64_debug",
-            "displayName": "MSVC x64 Debug Build",
+            "name": "win_msvc_x64_debug_build",
+            "configurePreset": "win_msvc_x64_debug",
+            "displayName": "Win MSVC x64 Debug Build",
             "description": "Build the MSVC x64 Debug target.",
             "inherits": [
                 "project_build_base",
@@ -336,27 +336,27 @@
             ]
         },
         {
-            "name": "msvc_x64_release_build",
-            "configurePreset": "msvc_x64_release",
-            "displayName": "MSVC x64 Release Build",
+            "name": "win_msvc_x64_release_build",
+            "configurePreset": "win_msvc_x64_release",
+            "displayName": "Win MSVC x64 Release Build",
             "description": "Build the MSVC x64 Release target.",
             "inherits": [
                 "windows_build_base"
             ]
         },
         {
-            "name": "msvc_x86_debug_build",
-            "configurePreset": "msvc_x86_debug",
-            "displayName": "MSVC x86 Debug Build",
+            "name": "win_msvc_x86_debug_build",
+            "configurePreset": "win_msvc_x86_debug",
+            "displayName": "Win MSVC x86 Debug Build",
             "description": "Build the MSVC x86 Debug target.",
             "inherits": [
                 "windows_build_base"
             ]
         },
         {
-            "name": "msvc_x86_release_build",
-            "configurePreset": "msvc_x86_release",
-            "displayName": "MSVC x86 Release Build",
+            "name": "win_msvc_x86_release_build",
+            "configurePreset": "win_msvc_x86_release",
+            "displayName": "Win MSVC x86 Release Build",
             "description": "Build the MSVC x86 Release target.",
             "inherits": [
                 "windows_build_base"
@@ -541,37 +541,37 @@
             ]
         },
         {
-            "name": "msvc_x64_debug_ctest",
-            "displayName": "MSVC x64 Debug Ctest",
+            "name": "win_msvc_x64_debug_ctest",
+            "displayName": "Win MSVC x64 Debug Ctest",
             "description": "Test the MSVC x64 Debug target.",
-            "configurePreset": "msvc_x64_debug",
+            "configurePreset": "win_msvc_x64_debug",
             "inherits": [
                 "windows_ctest_base"
             ]
         },
         {
-            "name": "msvc_x64_release_ctest",
-            "displayName": "MSVC x64 Release Ctest",
+            "name": "win_msvc_x64_release_ctest",
+            "displayName": "Win MSVC x64 Release Ctest",
             "description": "Test the MSVC x64 Release target.",
-            "configurePreset": "msvc_x64_release",
+            "configurePreset": "win_msvc_x64_release",
             "inherits": [
                 "windows_ctest_base"
             ]
         },
         {
-            "name": "msvc_x86_debug_ctest",
-            "displayName": "MSVC x86 Debug Ctest",
+            "name": "win_msvc_x86_debug_ctest",
+            "displayName": "Win MSVC x86 Debug Ctest",
             "description": "Test the MSVC x86 Debug target.",
-            "configurePreset": "msvc_x86_debug",
+            "configurePreset": "win_msvc_x86_debug",
             "inherits": [
                 "windows_ctest_base"
             ]
         },
         {
-            "name": "msvc_x86_release_ctest",
-            "displayName": "MSVC x86 Release Configure",
+            "name": "win_msvc_x86_release_ctest",
+            "displayName": "Win MSVC x86 Release Ctest",
             "description": "Test the MSVC x86 Release target.",
-            "configurePreset": "msvc_x86_release",
+            "configurePreset": "win_msvc_x86_release",
             "inherits": [
                 "windows_ctest_base"
             ]
@@ -736,20 +736,20 @@
             ]
         },
         {
-            "name": "msvc_x64_debug_pkg",
+            "name": "win_msvc_x64_debug_pkg",
             "description": "MSVC x64 Debug Package",
             "inherits": [
                 "project_package_base"
             ],
-            "configurePreset": "msvc_x64_debug"
+            "configurePreset": "win_msvc_x64_debug"
         },
         {
-            "name": "msvc_x64_release_pkg",
+            "name": "win_msvc_x64_release_pkg",
             "description": "MSVC x64 Release Package",
             "inherits": [
                 "project_package_base"
             ],
-            "configurePreset": "msvc_x64_release"
+            "configurePreset": "win_msvc_x64_release"
         },
         {
             "name": "linux_gnu_debug_pkg",
@@ -784,20 +784,20 @@
             "configurePreset": "darwin_clang_release"
         },
         {
-            "name": "msvc_x86_debug_pkg",
+            "name": "win_msvc_x86_debug_pkg",
             "description": "MSVC x86 Debug Package",
             "inherits": [
                 "project_package_base"
             ],
-            "configurePreset": "msvc_x86_debug"
+            "configurePreset": "win_msvc_x86_debug"
         },
         {
-            "name": "msvc_x86_release_pkg",
+            "name": "win_msvc_x86_release_pkg",
             "description": "MSVC x86 Release Package",
             "inherits": [
                 "project_package_base"
             ],
-            "configurePreset": "msvc_x86_release"
+            "configurePreset": "win_msvc_x86_release"
         },
         {
             "name": "win_clang_msvc_debug_pkg",
@@ -996,40 +996,40 @@
             ]
         },
         {
-            "name": "msvc_x64_debug_workflow",
+            "name": "win_msvc_x64_debug_workflow",
             "description": "MSVC x64 Debug Workflow",
-            "displayName": "MSVC x64 Debug Workflow",
+            "displayName": "Win MSVC x64 Debug Workflow",
             "steps": [
                 {
                     "type": "configure",
-                    "name": "msvc_x64_debug"
+                    "name": "win_msvc_x64_debug"
                 },
                 {
                     "type": "build",
-                    "name": "msvc_x64_debug_build"
+                    "name": "win_msvc_x64_debug_build"
                 },
                 {
                     "type": "test",
-                    "name": "msvc_x64_debug_ctest"
+                    "name": "win_msvc_x64_debug_ctest"
                 }
             ]
         },
         {
-            "name": "msvc_x64_release_workflow",
+            "name": "win_msvc_x64_release_workflow",
             "description": "MSVC x64 Release Workflow",
-            "displayName": "MSVC x64 Release Workflow",
+            "displayName": "Win MSVC x64 Release Workflow",
             "steps": [
                 {
                     "type": "configure",
-                    "name": "msvc_x64_release"
+                    "name": "win_msvc_x64_release"
                 },
                 {
                     "type": "build",
-                    "name": "msvc_x64_release_build"
+                    "name": "win_msvc_x64_release_build"
                 },
                 {
                     "type": "test",
-                    "name": "msvc_x64_release_ctest"
+                    "name": "win_msvc_x64_release_ctest"
                 }
             ]
         },

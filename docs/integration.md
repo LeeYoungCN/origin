@@ -23,13 +23,13 @@
 
 ```bash
 # 从源码安装
-cmake --preset=msvc_x64_debug
-cmake --build --preset=msvc_x64_debug_build
-cmake --install out/build/msvc_x64_debug --prefix <install-prefix>
+cmake --preset=win_msvc_x64_debug
+cmake --build --preset=win_msvc_x64_debug_build
+cmake --install out/build/win_msvc_x64_debug --prefix <install-prefix>
 
 # 或直接用 CPack 产物解压
-cpack --preset=msvc_x64_debug_pkg
-# 生成 out/pkg/msvc_x64_debug/origin-<version>-<preset>.zip
+cpack --preset=win_msvc_x64_debug_pkg
+# 生成 out/pkg/win_msvc_x64_debug/origin-<version>-<preset>.zip
 ```
 
 ### 2. 在下游工程里查找

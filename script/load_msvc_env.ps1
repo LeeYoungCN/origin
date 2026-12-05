@@ -7,8 +7,8 @@
     用 vswhere 定位 Visual Studio，执行 vcvarsall.bat，把 PATH / INCLUDE / LIB
     等变量导入当前进程。之后可以直接使用：
 
-        cmake --preset=msvc_x64_debug
-        cmake --build --preset=msvc_x64_debug_build
+        cmake --preset=win_msvc_x64_debug
+        cmake --build --preset=win_msvc_x64_debug_build
 
     注意：本脚本需要“点源”（dot-source）执行才会影响当前会话：
 
@@ -77,5 +77,5 @@ if (-not $Quiet) {
     Write-Host "[env] Visual Studio: $vsPath" -ForegroundColor DarkGray
     Write-Host "[env] architecture : $Architecture" -ForegroundColor DarkGray
     Write-Host "[env] cl.exe       : $($cl.Source)" -ForegroundColor DarkGray
-    Write-Host '[env] now run: cmake --preset=msvc_x64_debug' -ForegroundColor Green
+    Write-Host '[env] now run: cmake --preset=win_msvc_x64_debug' -ForegroundColor Green
 }

@@ -68,6 +68,7 @@ jobs:
     - name: Prepare third_party from ThirdPartyBuild release
       # 与本地开发一致：third_party/<preset>/ 就是 ThirdPartyBuild 发布的一个预编译包。
       # 预编译产物已不进版本库，所以只能从 GitHub Release 下载（版本号与 tag 对应）。
+      # 压缩包根目录是 <preset>/ 与 cmake/（接入脚本 + preset_info.cmake），直接解压到 third_party/。
       # CMake 默认 CMAKE_THIRD_PARTY_PATH=<源码树>/third_party，因此不需要额外的 -D 参数；
       # third_party 在 .gitignore 里，checkout 不会带出来，只能在这里拉。
       shell: bash
@@ -82,7 +83,7 @@ jobs:
             *) ext="tar.gz" ;;
         esac
         archive="third_party_build-${preset}-v${version}.${ext}"
-        mkdir -p "${GITHUB_WORKSPACE}/third_party/${preset}"
+        mkdir -p "${GITHUB_WORKSPACE}/third_party"
         # 预编译包只是加速手段：下载/解压失败时只告警，不中断流水线，
         # 后续 configure 会退化为自行获取依赖（或直接暴露缺依赖的错误）。
         if ! curl -fsSL "${base}/${archive}" -o "${RUNNER_TEMP}/${archive}"; then
@@ -90,16 +91,9 @@ jobs:
           echo "::warning::跳过预编译包，继续执行流水线"
           exit 0
         fi
-        if ! ( cd "${GITHUB_WORKSPACE}/third_party/${preset}" && cmake -E tar xf "${RUNNER_TEMP}/${archive}" ); then
+        if ! ( cd "${GITHUB_WORKSPACE}/third_party" && cmake -E tar xf "${RUNNER_TEMP}/${archive}" ); then
           echo "::warning::ThirdPartyBuild 包解压失败：${archive}"
           echo "::warning::跳过预编译包，继续执行流水线"
-          exit 0
-        fi
-        # 多预设根目录只需要一份接入脚本；压缩包里自带的那份在 <preset>/cmake/ 下
-        mkdir -p "${GITHUB_WORKSPACE}/third_party/cmake"
-        if ! cp "${GITHUB_WORKSPACE}/third_party/${preset}/cmake/ThirdPartyBuildConfig.cmake" \
-             "${GITHUB_WORKSPACE}/third_party/cmake/"; then
-          echo "::warning::ThirdPartyBuild 接入脚本拷贝失败，跳过预编译包，继续执行流水线"
           exit 0
         fi
         ls -1 "${GITHUB_WORKSPACE}/third_party"

@@ -5,6 +5,8 @@ set(SRC_LIST
     # date_time
     src/date_time/date_time_utils.cpp
     src/date_time/date_time_utils_string.cpp
+    # utf8
+    src/detail/utf8.cpp
     # filesystem
     src/filesystem/filesystem_utils.cpp
     src/filesystem/filesystem_utils_directory.cpp

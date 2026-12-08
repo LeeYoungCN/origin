@@ -15,6 +15,7 @@ set(SRC_LIST
     src/filesystem/file_writer.cpp
     src/filesystem/detail/error_code_conversion.cpp
     src/filesystem/detail/file_writer_impl.cpp
+    src/filesystem/detail/path_encoding.cpp
     # process / string / thread
     src/process_utils.cpp
     src/strings.cpp

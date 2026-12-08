@@ -1,3 +1,9 @@
+/**
+ * @file utf8.cpp
+ * @brief UTF-8 与宽字符串转换的实现。
+ * @details Windows 使用 MultiByteToWideChar / WideCharToMultiByte（CP_UTF8 + 严格错误模式）；
+ *          POSIX 不需要 wide 转换，保留占位实现以保证接口在各平台都存在。
+ */
 #include "detail/utf8.hpp"
 
 #include "origin/common/macros/compiler.h"
@@ -23,6 +29,7 @@
 
 #include "origin/common/debug/debug_logger.h"
 
+namespace origin::utf8 {
 #if OS_WINDOWS
 
 bool utf8_to_wide(std::string_view utf8, std::wstring& out)
@@ -57,10 +64,9 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
     if (const DWORD error = GetLastError(); error == ERROR_NO_UNICODE_TRANSLATION) {
         ORIGIN_DEBUG_ERR("UTF8 to wide failed. Invalid UTF-8 input. size: {}.", utf8.size());
     } else {
-        ORIGIN_DEBUG_ERR(
-            "UTF8 to wide failed. MultiByteToWideChar failed. size: {}, error: {}.",
-            utf8.size(),
-            error);
+        ORIGIN_DEBUG_ERR("UTF8 to wide failed. MultiByteToWideChar failed. size: {}, error: {}.",
+                         utf8.size(),
+                         error);
     }
     return false;
 }
@@ -105,10 +111,9 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     if (const DWORD error = GetLastError(); error == ERROR_NO_UNICODE_TRANSLATION) {
         ORIGIN_DEBUG_ERR("Wide to utf8 failed. Invalid UTF-16 input. size: {}.", wide.size());
     } else {
-        ORIGIN_DEBUG_ERR(
-            "Wide to utf8 failed. WideCharToMultiByte failed. size: {}, error: {}.",
-            wide.size(),
-            error);
+        ORIGIN_DEBUG_ERR("Wide to utf8 failed. WideCharToMultiByte failed. size: {}, error: {}.",
+                         wide.size(),
+                         error);
     }
     return false;
 }
@@ -117,6 +122,10 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
 
 bool utf8_to_wide(std::string_view utf8, std::wstring& out)
 {
+    // POSIX 的 fs::path 直接使用字节序列，不需要 wide 转换；
+    // 保留占位实现，保证接口在各平台都存在。
+    (void)utf8;
+    (void)out;
     return false;
 }
 
@@ -129,3 +138,4 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     return false;
 }
 #endif  // OS_WINDOWS
+}  // namespace origin::utf8

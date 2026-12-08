@@ -19,10 +19,13 @@ namespace origin::process {
  * @param[out] out 可执行文件的绝对路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  * @note 不同平台实现方式不同：
- *       - Windows: 通过GetModuleFileName获取
- *       - Linux/macOS: 通过/proc/self/exe符号链接获取
+ *       - Windows: 通过 GetModuleFileNameW 获取
+ *       - Linux: 通过 /proc/self/exe 符号链接获取
+ *       - macOS: 通过 _NSGetExecutablePath 获取
  */
 [[nodiscard]] UTILS_API ErrorCode get_proc_path(std::string& out);
+
+[[nodiscard]] UTILS_API std::string get_proc_path();
 
 /**
  * @brief 获取当前进程所在目录
@@ -50,7 +53,6 @@ UTILS_API ProcessId get_curr_proc_id();
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串；需要错误原因时调用上面的 ErrorCode 版本。
 
-[[nodiscard]] UTILS_API std::string get_proc_path();
 [[nodiscard]] UTILS_API std::string get_proc_directory();
 [[nodiscard]] UTILS_API std::string get_proc_filename_stem();
 

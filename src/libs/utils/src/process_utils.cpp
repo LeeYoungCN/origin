@@ -4,8 +4,10 @@
  */
 #include "origin/process/process.h"
 
+#include "detail/utf8.hpp"
+#include "filesystem/detail/error_code_conversion.hpp"
+
 #if OS_WINDOWS
-#include <cstddef>
 
 // SDK 窄头文件依赖 windows.h 先建立目标架构与基础类型；include-cleaner
 // 无法识别这种依赖，因此保留 windows.h 并显式标记为需要。
@@ -19,8 +21,6 @@
 #include <stringapiset.h>
 #include <winnls.h>
 
-#include <utility>
-
 #include "origin/utils/utils_error_code.h"
 
 #elif OS_LINUX
@@ -32,6 +32,8 @@
 #include <cstdint>
 #endif
 #include <string>
+#include <string_view>
+#include <system_error>
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
@@ -48,52 +50,40 @@ using namespace origin::filesystem;
 ErrorCode get_proc_path(std::string& out)
 {
 #if OS_WINDOWS
-    // 使用宽字符 API 并按返回长度扩容，避免 ANSI 编码和 MAX_PATH 截断。
+    // 常见路径在 MAX_PATH_STD 内，先按标准长度查询；不够时一次性扩到长路径上限，
+    // 避免按 260 → 520 → 1040… 多次翻倍调用。
     std::wstring widePath(MAX_PATH_STD, L'\0');
-    DWORD length = 0;
-    while (true) {
-        length = GetModuleFileNameW(nullptr, widePath.data(), static_cast<DWORD>(widePath.size()));
+    DWORD length =
+        GetModuleFileNameW(nullptr, widePath.data(), static_cast<DWORD>(widePath.size()));
+    if (length == 0) {
+        const DWORD error = GetLastError();
+        ORIGIN_DEBUG_ERR("[WIN32] Get process path failed, error: {}", error);
+        const ErrorCode ec = origin::filesystem::detail::to_error_code(
+            std::error_code(static_cast<int>(error), std::system_category()));
+        return ec == ERR_COMM_SUCCESS ? ERR_COMM_SYSTEM_ERROR : ec;
+    }
+    if (length >= widePath.size()) {
+        // MAX_PATH_LONG 是路径字符数上限，缓冲区再多留一个 NUL 的位置。
+        widePath.resize(MAX_PATH_LONG + 1);
+        length =
+            GetModuleFileNameW(nullptr, widePath.data(), static_cast<DWORD>(widePath.size()));
         if (length == 0) {
-            ORIGIN_DEBUG_ERR("[WIN32] Get process path failed, error: {}", GetLastError());
-            return ERR_COMM_SYSTEM_ERROR;
+            const DWORD error = GetLastError();
+            ORIGIN_DEBUG_ERR("[WIN32] Get process path failed, error: {}", error);
+            const ErrorCode ec = origin::filesystem::detail::to_error_code(
+                std::error_code(static_cast<int>(error), std::system_category()));
+            return ec == ERR_COMM_SUCCESS ? ERR_COMM_SYSTEM_ERROR : ec;
         }
-        if (length < widePath.size()) {
-            break;
-        }
-        if (widePath.size() >= MAX_PATH_LONG) {
+        if (length >= widePath.size()) {
             ORIGIN_DEBUG_ERR("[WIN32] Get process path is too long.");
             return ERR_UTILS_PATH_TOO_LONG;
         }
-        widePath.resize(widePath.size() * 2);
     }
-    widePath.resize(length);
 
-    const int utf8Length = WideCharToMultiByte(CP_UTF8,
-                                               WC_ERR_INVALID_CHARS,
-                                               widePath.data(),
-                                               static_cast<int>(widePath.size()),
-                                               nullptr,
-                                               0,
-                                               nullptr,
-                                               nullptr);
-    if (utf8Length <= 0) {
-        ORIGIN_DEBUG_ERR("[WIN32] Convert process path to UTF-8 failed.");
+    if (!origin::utf8::wide_to_utf8(std::wstring_view(widePath.data(), length), out)) {
+        ORIGIN_DEBUG_ERR("[WIN32] Get process path failed. invalid path.");
         return ERR_UTILS_PATH_INVALID;
     }
-    std::string utf8Path(static_cast<size_t>(utf8Length), '\0');
-    if (WideCharToMultiByte(CP_UTF8,
-                            WC_ERR_INVALID_CHARS,
-                            widePath.data(),
-                            static_cast<int>(widePath.size()),
-                            utf8Path.data(),
-                            utf8Length,
-                            nullptr,
-                            nullptr) <= 0) {
-        ORIGIN_DEBUG_ERR("[WIN32] Convert process path to UTF-8 failed.");
-        return ERR_UTILS_PATH_INVALID;
-    }
-    out = std::move(utf8Path);
-    ORIGIN_DEBUG_TRACE("Get process path: {}", out);
 #elif OS_LINUX
     char path[MAX_PATH_STD] = {'\0'};
     auto length = readlink("/proc/self/exe", path, MAX_PATH_STD - 1);
@@ -117,6 +107,13 @@ ErrorCode get_proc_path(std::string& out)
 #error "Unsupport system."
 #endif
     return ERR_COMM_SUCCESS;
+}
+
+std::string get_proc_path()
+{
+    std::string out;
+    (void)get_proc_path(out);
+    return out;
 }
 
 ErrorCode get_proc_directory(std::string& out)
@@ -152,13 +149,6 @@ ProcessId get_curr_proc_id()
     return pid;
 }
 // ------------------------------ 值返回便捷重载 ------------------------------
-
-std::string get_proc_path()
-{
-    std::string out;
-    (void)get_proc_path(out);
-    return out;
-}
 
 std::string get_proc_directory()
 {

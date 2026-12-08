@@ -57,7 +57,7 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `get_entry_type(path, out)` | 出参 `EntryType`；符号链接返回链接本身 |
+| `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `NONEXISTENT`，转换失败或查询失败返回 `UNKNOWN`；符号链接返回链接本身 |
 | `get_entry_type_str(type)` | 枚举转字符串 |
 | `get_curr_working_dir(out)` | 当前工作目录 |
 | `join_paths(parts, out)` | 拼接路径；空列表返回 `ERR_UTILS_PATH_INVALID` |
@@ -128,7 +128,6 @@ public:
 
 | 接口 | 失败时 |
 |---|---|
-| `EntryType get_entry_type(path)` | 不存在 `NONEXISTENT`；读取失败 `UNKNOWN` |
 | `std::string get_curr_working_dir()` | 空串 |
 | `std::string join_paths(parts)` | 空串（空列表也返回空串） |
 | `std::string normalize_path(path)` | 空串 |

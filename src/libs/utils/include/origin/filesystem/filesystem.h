@@ -41,26 +41,15 @@ namespace origin::filesystem {
 /**
  * @brief 判断指定路径的文件系统条目类型
  *
- * 该函数使用C++17标准文件系统库，跨平台判断给定路径对应的
+ * 该函数使用 C++17 标准文件系统库，跨平台判断给定路径对应的
  * 文件系统条目类型（如文件、目录、符号链接等），或路径是否不存在。
- * 相比直接使用平台API，该实现具有良好的可移植性。
  *
- * @param path 待判断的路径字符串（支持相对路径和绝对路径）
- * @return EntryType 条目类型枚举值：
- *         - EntryType::Nonexistent：路径不存在
- *         - EntryType::File：普通文件
- *         - EntryType::Directory：目录
- *         - EntryType::SymbolicLink：符号链接（软链接）
- *         - EntryType::CharacterDevice：字符设备文件
- *         - EntryType::BlockDevice：块设备文件
- *         - EntryType::FIFO：FIFO管道文件
- *         - EntryType::Socket：套接字文件
- *         - EntryType::Unknown：无法识别的类型或获取信息失败（如权限不足）
- *
- * @note 函数内部处理了符号链接的特殊情况：返回链接本身的类型，
- *       而非链接指向的目标类型。如需获取目标类型，需先解析链接。
+ * @param path UTF-8 编码的路径字符串（支持相对路径和绝对路径）
+ * @return 条目类型；路径不存在返回 EntryType::NONEXISTENT；
+ *         路径无法转换为原生路径，或查询失败（如权限不足）时返回 EntryType::UNKNOWN
+ * @note 返回链接本身的类型，而非链接指向的目标类型。如需获取目标类型，需先解析链接。
  */
-[[nodiscard]] UTILS_API ErrorCode get_entry_type(std::string_view path, EntryType& out);
+[[nodiscard]] UTILS_API EntryType get_entry_type(std::string_view path);
 
 UTILS_API const char* get_entry_type_str(EntryType type);
 
@@ -181,8 +170,8 @@ UTILS_API bool is_path_too_long(std::string_view path);
  * @brief 判断文件是否存在且为普通文件
  * @param path 文件路径
  * @return 存在且为文件返回true，否则返回false
- * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false。
- *       需要区分“不存在”和“无法访问”时，请使用 get_entry_type。
+ * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false，
+ *       不区分“不存在”和“无法访问”。
  */
 UTILS_API bool file_exists(std::string_view path);
 
@@ -283,8 +272,8 @@ UTILS_API bool file_exists(std::string_view path);
  * @brief 判断目录是否存在且为目录
  * @param path 目录路径
  * @return 存在且为目录返回true，否则返回false
- * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false。
- *       需要区分“不存在”和“无法访问”时，请使用 get_entry_type。
+ * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false，
+ *       不区分“不存在”和“无法访问”。
  */
 UTILS_API bool dir_exists(std::string_view path);
 
@@ -306,8 +295,6 @@ UTILS_API bool dir_exists(std::string_view path);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
-
-[[nodiscard]] UTILS_API EntryType get_entry_type(std::string_view path);
 [[nodiscard]] UTILS_API std::string get_curr_working_dir();
 [[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
 [[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);

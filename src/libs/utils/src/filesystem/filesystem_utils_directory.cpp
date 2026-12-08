@@ -28,15 +28,12 @@ inline const char* recursive_mode_str(bool recursive)
 
 bool dir_exists(std::string_view path)
 {
-    EntryType type = EntryType::UNKNOWN;
-    (void)get_entry_type(path, type);
-    return type == EntryType::DIRECTORY;
+    return get_entry_type(path) == EntryType::DIRECTORY;
 }
 
 ErrorCode create_dir(std::string_view path, bool recursive)
 {
-    EntryType type = EntryType::UNKNOWN;
-    (void)get_entry_type(path, type);
+    const EntryType type = get_entry_type(path);
     if (type == EntryType::DIRECTORY) {
         ORIGIN_DEBUG_TRACE("Create dir success. dir: \"{}\", mode: {}. message: \"already exist\".",
                            path.data(),
@@ -79,8 +76,7 @@ ErrorCode create_dir(std::string_view path, bool recursive)
 
 ErrorCode delete_dir(std::string_view path, bool recursive)
 {
-    EntryType type = EntryType::UNKNOWN;
-    (void)get_entry_type(path, type);
+    const EntryType type = get_entry_type(path);
     if (type == EntryType::NONEXISTENT) {
         return ERR_COMM_SUCCESS;
     }

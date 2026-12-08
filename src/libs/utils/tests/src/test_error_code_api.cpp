@@ -145,9 +145,7 @@ TEST(FilesystemErrorCodeApi, ReadAndQuery)
     ASSERT_EQ(binary.size(), 5u);
     EXPECT_EQ(binary[0], static_cast<uint8_t>('h'));
 
-    EntryType type = EntryType::UNKNOWN;
-    ASSERT_EQ(get_entry_type(dir, type), ERR_COMM_SUCCESS);
-    EXPECT_EQ(type, EntryType::DIRECTORY);
+    EXPECT_EQ(get_entry_type(dir), EntryType::DIRECTORY);
 
     std::string normalized;
     ASSERT_EQ(normalize_path("a/./b/../c", normalized), ERR_COMM_SUCCESS);
@@ -168,9 +166,7 @@ TEST(FilesystemErrorCodeApi, MissingPath)
     FileSize size = 0;
     EXPECT_EQ(get_file_size(missing, size), ERR_UTILS_NOT_FOUND);
 
-    EntryType type = EntryType::UNKNOWN;
-    EXPECT_EQ(get_entry_type(missing, type), ERR_UTILS_NOT_FOUND);
-    EXPECT_EQ(type, EntryType::NONEXISTENT);
+    EXPECT_EQ(get_entry_type(missing), EntryType::NONEXISTENT);
 }
 
 TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
@@ -189,9 +185,7 @@ TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
 
     // 路径中间一段是普通文件，任何子项都不可能存在；应与 ENOENT 一样按不存在处理。
     const std::string missing = file + "/missing";
-    EntryType type = EntryType::UNKNOWN;
-    EXPECT_EQ(get_entry_type(missing, type), ERR_UTILS_NOT_FOUND);
-    EXPECT_EQ(type, EntryType::NONEXISTENT);
+    EXPECT_EQ(get_entry_type(missing), EntryType::NONEXISTENT);
     EXPECT_EQ(delete_dir(missing), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
@@ -216,18 +210,14 @@ TEST(FilesystemErrorCodeApi, SymlinkAndSpecialFiles)
     std::error_code ec;
     std::filesystem::create_symlink(target, link, ec);
     if (!ec) {
-        EntryType type = EntryType::UNKNOWN;
-        EXPECT_EQ(get_entry_type(link, type), ERR_COMM_SUCCESS);
-        EXPECT_EQ(type, EntryType::SYMBOL_LINK);
+        EXPECT_EQ(get_entry_type(link), EntryType::SYMBOL_LINK);
     }
 
 #ifndef _WIN32
     std::string fifo;
     ASSERT_EQ(join_paths({dir, "fifo"}, fifo), ERR_COMM_SUCCESS);
     if (mkfifo(fifo.c_str(), 0600) == 0) {
-        EntryType fifoType = EntryType::UNKNOWN;
-        EXPECT_EQ(get_entry_type(fifo, fifoType), ERR_COMM_SUCCESS);
-        EXPECT_EQ(fifoType, EntryType::FIFO);
+        EXPECT_EQ(get_entry_type(fifo), EntryType::FIFO);
     } else {
         // 某些文件系统（如 WSL 的 /mnt 挂载）不支持 FIFO；不影响后续 socket 检查。
         GTEST_LOG_(INFO) << "mkfifo not supported at " << fifo << ", skipping FIFO assertion";
@@ -248,9 +238,7 @@ TEST(FilesystemErrorCodeApi, SymlinkAndSpecialFiles)
     ASSERT_EQ(bind(fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)), 0);
     close(fd);
 
-    EntryType socketType = EntryType::UNKNOWN;
-    EXPECT_EQ(get_entry_type(socketPath, socketType), ERR_COMM_SUCCESS);
-    EXPECT_EQ(socketType, EntryType::SOCKET);
+    EXPECT_EQ(get_entry_type(socketPath), EntryType::SOCKET);
     (void)unlink(socketPath.c_str());
 #endif
 
@@ -429,6 +417,8 @@ TEST(FilesystemErrorCodeApi, InvalidUtf8PathReturnsPathInvalid)
     TimestampMs timestamp = 0;
     EXPECT_EQ(get_file_modify_time(std::string(1, static_cast<char>(0xFF)), timestamp),
               ERR_UTILS_PATH_INVALID);
+
+    EXPECT_EQ(get_entry_type(std::string(1, static_cast<char>(0xFF))), EntryType::UNKNOWN);
 }
 #endif
 

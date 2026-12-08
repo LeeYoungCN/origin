@@ -19,7 +19,7 @@ namespace origin::filesystem::detail {
 namespace fs = std::filesystem;
 namespace utf8 = origin::utf8;
 
-bool path_from_utf8(std::string_view utf8, std::filesystem::path& out)
+bool utf8_to_path(std::string_view utf8, std::filesystem::path& out)
 {
     if (utf8.empty()) {
         out.clear();

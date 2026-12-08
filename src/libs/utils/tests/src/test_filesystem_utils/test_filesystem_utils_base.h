@@ -41,9 +41,7 @@ inline FileSize fs_size(std::string_view path)
 }
 inline EntryType fs_type(std::string_view path)
 {
-    EntryType out = EntryType::UNKNOWN;
-    (void)get_entry_type(path, out);
-    return out;
+    return get_entry_type(path);
 }
 inline std::string fs_join(const std::vector<std::string>& parts)
 {

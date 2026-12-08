@@ -60,13 +60,12 @@ using namespace origin::date_time;
 #endif  // OS_WINDOWS
 
 // 确认 path 为普通文件：不存在返回 ERR_UTILS_NOT_FOUND，存在但不是普通文件
-// 返回 ERR_UTILS_NOT_FILE，其余失败返回底层错误码。
+// 返回 ERR_UTILS_NOT_FILE；查询失败时类型为 UNKNOWN，同样按非普通文件处理。
 ErrorCode check_is_file(std::string_view path)
 {
-    EntryType type = EntryType::UNKNOWN;
-    const ErrorCode code = get_entry_type(path, type);
-    if (code != ERR_COMM_SUCCESS) {
-        return code;
+    const EntryType type = get_entry_type(path);
+    if (type == EntryType::NONEXISTENT) {
+        return ERR_UTILS_NOT_FOUND;
     }
     return type == EntryType::FILE ? ERR_COMM_SUCCESS : ERR_UTILS_NOT_FILE;
 }
@@ -100,15 +99,12 @@ namespace fs = std::filesystem;
 
 bool file_exists(std::string_view path)
 {
-    EntryType entrType = EntryType::UNKNOWN;
-    (void)get_entry_type(path, entrType);
-    return entrType == EntryType::FILE;
+    return get_entry_type(path) == EntryType::FILE;
 }
 
 ErrorCode create_file(std::string_view path)
 {
-    EntryType type = EntryType::UNKNOWN;
-    (void)get_entry_type(path, type);
+    const EntryType type = get_entry_type(path);
     if (type == EntryType::FILE) {
         ORIGIN_DEBUG_TRACE("File already exist: {}", path);
         return ERR_COMM_SUCCESS;
@@ -133,13 +129,7 @@ ErrorCode create_file(std::string_view path)
 
 ErrorCode delete_file(std::string_view path)
 {
-    EntryType type = EntryType::UNKNOWN;
-    const ErrorCode typeCode = get_entry_type(path, type);
-    if (typeCode != ERR_COMM_SUCCESS && type != EntryType::NONEXISTENT) {
-        ORIGIN_DEBUG_ERR(
-            "Delete file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(typeCode));
-        return typeCode;
-    }
+    const EntryType type = get_entry_type(path);
     if (type == EntryType::NONEXISTENT) {
         // 删除不存在的文件视为成功（幂等）。
         ORIGIN_DEBUG_TRACE("Delete file success. file: \"{}\".", path);
@@ -163,18 +153,12 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
         return srcCode;
     }
 
-    EntryType type = EntryType::UNKNOWN;
-    const ErrorCode destCode = get_entry_type(dest, type);
-    if (destCode != ERR_COMM_SUCCESS && destCode != ERR_UTILS_NOT_FOUND) {
-        ORIGIN_DEBUG_ERR(
-            "Copy file failed. dest: {}, error: {}", dest, get_utils_err_msg(destCode));
-        return destCode;
-    }
-    if (type != EntryType::FILE && type != EntryType::NONEXISTENT) {
+    const EntryType destType = get_entry_type(dest);
+    if (destType != EntryType::FILE && destType != EntryType::NONEXISTENT) {
         ORIGIN_DEBUG_ERR("Copy file failed. file: {}, dest invalid: {}, type: {}",
                          src,
                          dest,
-                         get_entry_type_str(type));
+                         get_entry_type_str(destType));
         return ERR_UTILS_NOT_FILE;
     }
     fs::copy_options const option =
@@ -202,23 +186,17 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
         return srcCode;
     }
 
-    EntryType type = EntryType::UNKNOWN;
-    const ErrorCode destCode = get_entry_type(dest, type);
-    if (destCode != ERR_COMM_SUCCESS && destCode != ERR_UTILS_NOT_FOUND) {
-        ORIGIN_DEBUG_ERR(
-            "Rename file failed. dest: {}, error: {}", dest, get_utils_err_msg(destCode));
-        return destCode;
-    }
+    const EntryType destType = get_entry_type(dest);
     // 类型错误
-    if (type != EntryType::FILE && type != EntryType::NONEXISTENT) {
+    if (destType != EntryType::FILE && destType != EntryType::NONEXISTENT) {
         ORIGIN_DEBUG_ERR("Rename file failed. file: {}. dest invalid: {}, type: {}",
                          (overwrite ? "overwrite " : "not overwrite"),
                          dest,
-                         get_entry_type_str(type));
+                         get_entry_type_str(destType));
         return ERR_UTILS_NOT_FILE;
     }
     // 已存在
-    if (!overwrite && type == EntryType::FILE) {
+    if (!overwrite && destType == EntryType::FILE) {
         ORIGIN_DEBUG_ERR("Rename file failed. file: {}. dest already exist: {}.",
                          (overwrite ? "overwrite " : "not overwrite"),
                          dest);
@@ -444,17 +422,12 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
 {
     FileInfo fileInfo{};
     fileInfo.path = path;
-    EntryType type = EntryType::UNKNOWN;
-    const ErrorCode typeCode = get_entry_type(path, type);
+    const EntryType type = get_entry_type(path);
     fileInfo.type = type;
 
     if (type == EntryType::NONEXISTENT) {
         out = fileInfo;
-        return typeCode != ERR_COMM_SUCCESS ? typeCode : ERR_UTILS_NOT_FOUND;
-    }
-    if (typeCode != ERR_COMM_SUCCESS) {
-        out = fileInfo;
-        return typeCode;
+        return ERR_UTILS_NOT_FOUND;
     }
     if (fileInfo.type == EntryType::FILE) {
         std::error_code ec;

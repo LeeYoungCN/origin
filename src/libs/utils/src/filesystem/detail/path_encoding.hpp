@@ -20,7 +20,7 @@ namespace origin::filesystem::detail {
  * @return 成功返回 true，失败返回 false；失败时 out 保持不变。
  * @note 空串是有效输入，得到空路径。POSIX 上字节串直接交给 fs::path，不做 UTF-8 校验。
  */
-[[nodiscard]] bool path_from_utf8(std::string_view utf8, std::filesystem::path& out);
+[[nodiscard]] bool utf8_to_path(std::string_view utf8, std::filesystem::path& out);
 
 /**
  * @brief 把原生文件系统路径转换为 UTF-8 路径文本。

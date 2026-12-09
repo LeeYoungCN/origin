@@ -203,7 +203,7 @@ int main()
 
 ## 注意事项
 
-- 所有路径参数/返回值都是 UTF-8；Windows 内部转 UTF-16（例外：`process::get_executable_path` 当前用 ANSI API，见 `docs/status.md`）；
+- 所有路径参数/返回值都是 UTF-8；Windows 内部转 UTF-16；
 - 输入 `\` 和 `/` 都接受，返回值使用平台原生分隔符；
 - `normalize_path`、`to_absolute_path` 都是纯词法操作，**不检查路径是否存在**，
   也不解析符号链接；

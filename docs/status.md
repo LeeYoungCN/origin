@@ -66,7 +66,7 @@
 
 2026-11-26 后续（提交 `db4db92`）：关闭 `COMMON-004/005/006/007/008/009/011/012`、`CROSS-003`、
 `UTILS-012/013/015`、`LOGGING-011`。公共宏层集中到 `compiler.h`；`MAKE_ERROR` 增加字段掩码；
-`get_proc_path` 的 Windows 分支改用宽字符 API；`is_path_too_long` 按 UTF-16 码元判断；
+`get_executable_path` 的 Windows 分支改用宽字符 API；`is_path_too_long` 按 UTF-16 码元判断；
 UTF-8 转 UTF-16 失败返回 `ERR_UTILS_PATH_INVALID`。审计计数变为 0 open / 1 partial / 53 fixed。
 
 ## 5. 文档偏差记录

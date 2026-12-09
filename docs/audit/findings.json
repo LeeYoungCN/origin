@@ -456,7 +456,7 @@
       "severity": "P2",
       "status": "fixed",
       "module": "utils",
-      "title": "get_proc_path 使用 ANSI API 和固定缓冲区",
+      "title": "get_executable_path 使用 ANSI API 和固定缓冲区",
       "files": [
         {
           "path": "src/libs/utils/src/process_utils.cpp",
@@ -469,7 +469,7 @@
       ],
       "impact": "Unicode 路径丢失；长路径失败。",
       "recommendation": "改用 W API + UTF-8 转换，支持长路径。",
-      "verification": "Windows 改用 GetModuleFileNameW + 动态扩容 + UTF-8 转换；get_proc_path 测试通过。",
+      "verification": "Windows 改用 GetModuleFileNameW + 动态扩容 + UTF-8 转换；get_executable_path 测试通过。",
       "fixed_in": "db4db92"
     },
     {

@@ -96,7 +96,7 @@
 | LOGGING-004 | fixed | C API 非法 `LogLevel` 不再抛异常，入口已校验 | logging |
 | LOGGING-005 | fixed | sink 失败用强制调试日志上报，写失败不再被吞 | logging |
 | LOGGING-008 | fixed | 旋转后 `reopen` 返回码被忽略 | logging |
-| LOGGING-009 | fixed | `get_proc_path` 失败导致默认路径变成 `logs/.log` | logging |
+| LOGGING-009 | fixed | `get_executable_path` 失败导致默认路径变成 `logs/.log` | logging |
 | LOGGING-010 | fixed | `set_param_string` 无锁，与 `log()` 存在数据竞争 | logging |
 | LOGGING-011 | fixed | `ConvertSysEcToErrorCode` 重复打错误日志 | logging |
 | LOGGING-012 | partial | 测试缺少写失败、权限、旋转失败等注入 | logging |

@@ -382,9 +382,8 @@ TEST(UtilsErrorCodeApi, GetterValueReturningOverloads)
     ASSERT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
 
     // process / strings / thread
-    EXPECT_FALSE(origin::process::get_proc_path().empty());
-    EXPECT_FALSE(origin::process::get_proc_directory().empty());
-    EXPECT_FALSE(origin::process::get_proc_filename_stem().empty());
+    EXPECT_FALSE(origin::process::get_executable_path().empty());
+    EXPECT_FALSE(origin::process::get_executable_directory().empty());
     EXPECT_EQ(FormatViaVaList("%d-%s", 7, "x"), "7-x");
 
     // 线程名是线程局部状态，测试后恢复原值，避免影响其他用例

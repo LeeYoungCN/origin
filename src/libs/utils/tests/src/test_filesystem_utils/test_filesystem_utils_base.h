@@ -72,7 +72,7 @@ protected:
     static void TearDownTestSuite() {}
     void SetUp() override
     {
-        (void)get_proc_path(m_process);
+        (void)get_executable_path(m_process);
         m_processDir = get_directory(m_process);
         m_workDir = fs_cwd();
         m_pid = get_curr_proc_id();

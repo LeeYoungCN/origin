@@ -36,6 +36,8 @@
 - **BREAKING** `utils`：`FileWriter` 改为构造即打开，失败抛异常；删除 `open()`，首次打开使用构造函数，
   `reopen()` 保留用于运行期重开；`BasicFileSinkImpl` 直接构造 `FileWriter(file, overwrite)`，
   不再先构造再调用 `open()`。
+- **BREAKING** `utils`：移除 `process::get_proc_filename_stem()` 的 ErrorCode 与值返回重载；
+  需要进程名时用 `get_filename_stem(get_executable_path())` 组合。
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase
   （`Trace`/`Debug`/`Info`/`Warn`/`Error`/`Fatal`/`Off`），避免与 Windows SDK 的
   `ERROR` 等宏冲突；C ABI 的 `LOG_LEVEL_C_*` 和日志文本 `TRACE`/`ERROR` 等不变。
@@ -203,7 +205,7 @@
   `unsigned long`，避免公共头宏污染（COMMON-009）。
 - `va_list_to_string` 增加空指针、缓冲区长度和 `vsnprintf` 返回值校验；
   `remove_cvref_t` 改用 C++17 可实现的写法（COMMON-011/012）。
-- `is_path_too_long` 在 Windows 按 UTF-16 码元计数；`get_proc_path` 的 Windows 分支
+- `is_path_too_long` 在 Windows 按 UTF-16 码元计数；`get_executable_path` 的 Windows 分支
   改用 `GetModuleFileNameW`、动态扩容并输出 UTF-8；`get_file_modify_time` 的
   UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`（UTILS-012/013/015）。
 - `to_error_code` 的非成功转换日志由 `TRACE` 提升为 `WARN`，默认 `INFO` 级别下可见；

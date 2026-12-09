@@ -25,7 +25,7 @@ using namespace origin::date_time;
 ErrorCode get_default_log_file(const std::string_view suffix, std::string& out)
 {
     std::string process;
-    if (const auto errc = get_proc_path(process); errc != ERR_COMM_SUCCESS) {
+    if (const auto errc = get_executable_path(process); errc != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("Get default log file failed. msg: \"{}\".", get_utils_err_msg(errc));
         out.clear();
         return errc;

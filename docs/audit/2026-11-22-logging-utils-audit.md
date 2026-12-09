@@ -197,7 +197,7 @@ Release 保留 ERR，所以默认可见；但它仍受 `origin_set_debug_logger_
 | UTILS-015 | open | `filesystem_utils_file.cpp:374-384` | UTF-8 转 UTF-16 失败时 `wpath` 为空，最终报系统错误而非路径非法 | 转换失败返回 `ERR_UTILS_PATH_INVALID` |
 | UTILS-016 | open | `filesystem_utils_file.cpp:107-112`、`directory.cpp:35-40` | `file_exists`/`dir_exists` 忽略错误，权限错误也返回 false | 文档写清；需要区分时用 `get_entry_type` |
 | LOGGING-008 | open | `rotating_file_sink_impl_base.cpp:80-92` | 旋转后 `reopen` 返回码被忽略，失败后继续用坏 writer | 检查 `reopen` 返回码并报警 |
-| LOGGING-009 | open | `logging/src/internal/common.cpp:18-24` | `get_proc_path()` 失败返回空串，默认日志路径可能变成 `logs/.log` | 用 ErrorCode 版本；失败时明确报错 |
+| LOGGING-009 | open | `logging/src/internal/common.cpp:18-24` | `get_executable_path()` 失败返回空串，默认日志路径可能变成 `logs/.log` | 用 ErrorCode 版本；失败时明确报错 |
 | LOGGING-010 | open | `sink_impl_base.cpp:88-91` | `set_param_string` 无锁，`log()` 持锁读，存在数据竞争 | 加锁或改为初始化后不可变 |
 | LOGGING-011 | open | 多处 | `ConvertSysEcToErrorCode` 已打一条，调用方 catch 又打一条，Debug 下重复 | 只在调用边界打一次，或降为 TRACE |
 | LOGGING-012 | open | tests | 缺少写失败、权限拒绝、旋转失败、async 销毁等失败注入 | 增加故障注入和并发测试 |
@@ -297,7 +297,7 @@ ctest 均 3/3（`test_Container` 28、`test_Utils` 145、`test_Logging` 231）�
 ## 后续（2026-11-26，平台/Utils/Logging 收口）
 
 - UTILS-012：`is_path_too_long` 在 Windows 按 UTF-16 码元计数，POSIX 仍按字节。
-- UTILS-013：`get_proc_path` 的 Windows 分支改用 `GetModuleFileNameW`、动态扩容并转 UTF-8。
+- UTILS-013：`get_executable_path` 的 Windows 分支改用 `GetModuleFileNameW`、动态扩容并转 UTF-8。
 - UTILS-015：`get_file_modify_time` 的 UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`。
 - LOGGING-011：`ConvertSysEcToErrorCode` 的重复错误日志降为 `TRACE`，错误上报留在调用边界。
 - 验证：MSVC x64 Debug 与 MinGW Debug 全量 ctest 3/3；`test_Utils` 150、`test_Logging` 231。

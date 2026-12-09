@@ -42,7 +42,7 @@ protected:
 void TestFileWriter::SetUp()
 {
     std::string procDir;
-    (void)get_proc_directory(procDir);
+    (void)get_executable_directory(procDir);
     m_directory = utils_test::filesystem_test::fs_join(
         {procDir, "test_file_writer_" + std::to_string(get_curr_proc_id())});
     m_testFile = utils_test::filesystem_test::fs_join({m_directory, m_filename + m_suffix});

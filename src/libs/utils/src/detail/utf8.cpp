@@ -9,7 +9,9 @@
 #include "origin/common/macros/compiler.h"
 
 #if OS_WINDOWS
-#include <windows.h>
+// 先引入 windows.h：SDK 的 minwinbase.h 等头依赖它带进来的 PCONTEXT 等基础类型，
+// 单独包含上面的细分头会编译失败。include-cleaner 看不到这种传递依赖关系。
+#include <windows.h> // NOLINT(misc-include-cleaner)
 
 #include <errhandlingapi.h>
 #include <minwindef.h>

@@ -14,7 +14,6 @@
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/debug/debug_logger.h"
 #include "origin/common/macros/compiler.h"
-#include "origin/common/types/filesystem_types.h"
 
 #if OS_WINDOWS
 // SDK 的窄头文件依赖 windows.h 先建立目标架构与基础类型；include-cleaner

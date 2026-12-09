@@ -1,6 +1,6 @@
 # .clangd
 CompileFlags:
-  CompilationDatabase: out/build      # script/check_tidy.sh 与 VS Code 会把当前 preset 的 compile_commands.json 复制到这里
+  CompilationDatabase: out/build      # 需要把当前 preset 的 compile_commands.json 复制到这里
 
 Completion:
   AllScopes: Yes

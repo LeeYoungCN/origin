@@ -104,19 +104,15 @@ jobs:
     - name: clangd config smoke check
       working-directory: ${{ github.workspace }}
       shell: bash
-      # 先让脚本把 out/build/<preset>/compile_commands.json 复制到 out/build，
-      # 确保 .clangd 与提交前脚本用的是同一份编译参数，再让 clangd 完整解析一次。
+      # 先把当前 preset 的编译数据库复制到 out/build，保证 .clangd 与脚本用的是同一份编译参数，再让 clangd 完整解析一次。
       run: |
-        bash ./script/check_tidy.sh --prepare-db --no-configure --preset ${{ matrix.preset }}
+        cp "out/build/${{ matrix.preset }}/compile_commands.json" out/build/compile_commands.json
         clangd --check=src/libs/common/src/version.cpp
 
     - name: clang-tidy check
       working-directory: ${{ github.workspace }}
       shell: bash
-      # 失败必须体现为红叉，避免“绿色但没人看”的假象：
-      #   保留默认的 --warnings-as-errors，有告警 => 步骤失败 => PR 上红叉；
-      #   --github-annotations 再把每条告警标到具体文件/行，方便直接定位。
-      # 不设为分支保护的 required check，所以红叉可见但不阻塞合并。
+      # CI 中没有未提交改动，用 --all 检查 src 全部编译单元，并直接使用当前 preset 的编译数据库；
+      # --warnings-as-errors 在脚本内固定，有告警即步骤失败，PR 上会显示红叉。
       run: |
-        bash ./script/check_tidy.sh --all --no-configure --preset ${{ matrix.preset }} \
-          --github-annotations
+        bash ./script/check_tidy.sh --all -s "${{ matrix.preset }}"

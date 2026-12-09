@@ -143,7 +143,7 @@ ctest --preset=linux_gnu_debug_ctest
 
 ```bash
 ./script/format_all.sh          # 需要时
-./script/check_tidy.sh          # 默认检查改动文件
+./script/check_tidy.sh          # 默认检查改动文件；--all 全量，-s <preset> 指定数据库
 ./script/check_layers.sh
 ```
 

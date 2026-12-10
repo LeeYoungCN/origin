@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <vector>
 
+#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -54,6 +55,62 @@ TEST_F(TestFilesystemUtilsPath, ToAbsolute)
     auto absFile = fs_abs(relPah, m_processDir);
     EXPECT_TRUE(is_absolute_path(absFile));
     EXPECT_EQ(fs_type(m_process), EntryType::FILE);
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_EmptyPathUsesBaseDir)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("", m_workDir, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, m_workDir);
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_EmptyPathUsesCurrentWorkingDirectory)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("", "", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, m_workDir);
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_EmptyPathWithRelativeBaseDir)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("", "sub", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({m_workDir, "sub"}));
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_JoinsRelativePathWithBaseDir)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("sub/a.txt", m_workDir, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({m_workDir, "sub", "a.txt"}));
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_ResolvesRelativeBaseDirFromCwd)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("a.txt", "sub", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({m_workDir, "sub", "a.txt"}));
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_AbsolutePathIgnoresBaseDir)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path(m_process, m_workDir, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, m_process);
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_FoldsDotSegments)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("a/./b/../c.txt", m_workDir, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({m_workDir, "a", "c.txt"}));
+}
+
+TEST_F(TestFilesystemUtilsPath, MakeAbsolutePath_TwoArgUsesCurrentWorkingDirectory)
+{
+    std::string out;
+    ASSERT_EQ(make_absolute_path("rel.txt", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({m_workDir, "rel.txt"}));
 }
 
 TEST_F(TestFilesystemUtilsPath, BaseName)

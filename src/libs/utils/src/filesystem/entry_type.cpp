@@ -1,5 +1,5 @@
 /**
- * @file filesystem_utils.cpp
+ * @file entry_type.cpp
  * @brief 文件系统入口实现。
  */
 
@@ -70,31 +70,6 @@ EntryType get_entry_type(std::string_view path)
         default:
             ORIGIN_DEBUG_WARN("Get entry failed. Unknown entry type. path: \"{}\".", path);
             return EntryType::UNKNOWN;
-    }
-}
-
-const char* get_entry_type_str(EntryType type)
-{
-    switch (type) {
-        case EntryType::NONEXISTENT:
-            return "Nonexistent";
-        case EntryType::FILE:
-            return "File";
-        case EntryType::DIRECTORY:
-            return "Directory";
-        case EntryType::SYMBOL_LINK:
-            return "Symbol link";
-        case EntryType::BLOCK_DEVICE:
-            return "Block device";
-        case EntryType::CHARACTER_DEVICE:
-            return "Character Device";
-        case EntryType::FIFO:
-            return "FIFO";
-        case EntryType::SOCKET:
-            return "Socket";
-        case EntryType::UNKNOWN:
-        default:
-            return "Unknown";
     }
 }
 

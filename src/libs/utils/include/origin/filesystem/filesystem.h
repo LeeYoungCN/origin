@@ -51,8 +51,6 @@ namespace origin::filesystem {
  */
 [[nodiscard]] UTILS_API EntryType get_entry_type(std::string_view path);
 
-UTILS_API const char* get_entry_type_str(EntryType type);
-
 inline const char* get_file_mode_str(bool overwrite)
 {
     return overwrite ? "overwrite" : "append";

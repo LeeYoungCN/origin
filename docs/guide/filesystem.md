@@ -58,7 +58,7 @@ struct FileInfo {
 | 接口 | 说明 |
 |---|---|
 | `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `NONEXISTENT`，转换失败或查询失败返回 `UNKNOWN`；符号链接返回链接本身 |
-| `get_entry_type_str(type)` | 枚举转字符串 |
+| `get_entry_type_name(type)` | 枚举转字符串 |
 | `get_curr_working_dir(out)` | 当前工作目录 |
 | `join_paths(parts, out)` | 拼接路径；空列表返回 `ERR_UTILS_PATH_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |

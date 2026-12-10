@@ -91,6 +91,10 @@
 - **BREAKING**：`filesystem` 的写操作（`create_file` / `delete_file` / `copy_file` /
   `rename_file` / `write_text_file` / `create_dir` / `delete_dir`）返回值由 `bool`
   改为 `ErrorCode`（成功为 `ERR_COMM_SUCCESS`）。
+- **BREAKING** `filesystem`：`get_entry_type_str(EntryType)` 由
+  `origin::filesystem::get_entry_type_name(EntryType)` 取代，返回静态存储的
+  `std::string_view` 显示名；声明移到 `origin/common/types/filesystem_types.h`，
+  原 `UTILS_API` 符号删除，下游需重新编译并更新调用。
 - **BREAKING**：`origin/utils/{filesystem_utils,date_time_utils,thread_utils,process_utils,
   string_utils}.h` 迁移为 `origin/<domain>/<domain>.h`（如 `origin/filesystem/filesystem.h`），
   `file_writer.h` 移到 `origin/filesystem/file_writer.h`；旧路径直接删除，下游需更新 include。

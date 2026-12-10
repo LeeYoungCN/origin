@@ -1,5 +1,5 @@
 /**
- * @file filesystem_utils.cpp
+ * @file file.cpp
  * @brief 文件操作实现。
  */
 
@@ -158,7 +158,7 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
         ORIGIN_DEBUG_ERR("Copy file failed. file: {}, dest invalid: {}, type: {}",
                          src,
                          dest,
-                         get_entry_type_str(destType));
+                         get_entry_type_name(destType));
         return ERR_UTILS_NOT_FILE;
     }
     fs::copy_options const option =
@@ -189,16 +189,16 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
     const EntryType destType = get_entry_type(dest);
     // 类型错误
     if (destType != EntryType::FILE && destType != EntryType::NONEXISTENT) {
-        ORIGIN_DEBUG_ERR("Rename file failed. file: {}. dest invalid: {}, type: {}",
-                         (overwrite ? "overwrite " : "not overwrite"),
+        ORIGIN_DEBUG_ERR("Rename file failed. mode: {}. dest invalid: {}, type: {}.",
+                         (overwrite ? "overwrite" : "not overwrite"),
                          dest,
-                         get_entry_type_str(destType));
+                         get_entry_type_name(destType));
         return ERR_UTILS_NOT_FILE;
     }
     // 已存在
     if (!overwrite && destType == EntryType::FILE) {
-        ORIGIN_DEBUG_ERR("Rename file failed. file: {}. dest already exist: {}.",
-                         (overwrite ? "overwrite " : "not overwrite"),
+        ORIGIN_DEBUG_ERR("Rename file failed. mode: {}. dest already exist: {}.",
+                         (overwrite ? "overwrite" : "not overwrite"),
                          dest);
         return ERR_UTILS_ALREADY_EXISTS;
     }

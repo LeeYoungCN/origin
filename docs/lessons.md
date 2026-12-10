@@ -82,6 +82,7 @@
 - 验证：本机 clang-tidy 22.1.8 对 `filesystem_utils_path.cpp`、`process_utils.cpp` 加 `--warnings-as-errors='*'` 均无诊断；`test_version.cpp` 也无诊断；MSVC Debug 与 MinGW Debug 全量 ctest 均 3/3（`test_Utils` 150、`test_Logging` 231）。
 - 适用范围：clang-tidy 22 + Windows SDK（10.0.26100）+ MSVC 14.52 的 Windows 目标；Linux/macOS 不涉及 windows.h；MinGW 的 SDK 头实现不同，未复现，改动仍兼容。
 - 关联：2026-11-26 Windows clang-tidy CI 失败、`src/libs/utils/src/filesystem/filesystem_utils_path.cpp`、`src/libs/utils/src/process_utils.cpp`、`docs/guide/platform_macros.md`。
+- 后续（2026-12-10）：`filesystem_utils_path.cpp` 已拆分为 `src/libs/utils/src/filesystem/path.cpp`（提交 `33a2e0b`）；上面保留旧路径和旧行号作为当时的证据。
 
 ### 2026-11-26 移除公共头的 windows.h 后，.cpp 不能单独包含 processthreadsapi.h
 

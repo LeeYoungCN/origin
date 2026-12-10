@@ -8,10 +8,10 @@ set(SRC_LIST
     # utf8
     src/detail/utf8.cpp
     # filesystem
-    src/filesystem/filesystem_utils.cpp
-    src/filesystem/filesystem_utils_directory.cpp
-    src/filesystem/filesystem_utils_file.cpp
-    src/filesystem/filesystem_utils_path.cpp
+    src/filesystem/entry_type.cpp
+    src/filesystem/directory.cpp
+    src/filesystem/file.cpp
+    src/filesystem/path.cpp
     src/filesystem/file_writer.cpp
     src/filesystem/detail/error_code_conversion.cpp
     src/filesystem/detail/file_writer_impl.cpp

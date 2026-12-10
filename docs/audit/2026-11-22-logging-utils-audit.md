@@ -309,3 +309,17 @@ ctest 均 3/3（`test_Container` 28、`test_Utils` 145、`test_Logging` 231）�
 - 2026-11-25 的“构造失败不再抛、由 `open()` 返回”只是中间状态，不再是当前契约；`to_absolute_path` 失败仍会被检查并转成异常。
 - `BasicFileSinkImpl` 直接构造 `FileWriter(file, overwrite)`；运行期 `write`/`flush` 仍返回 `ErrorCode`，由 sink 转成异常。
 - `FileWriter::close()` 改为返回 `[[nodiscard]] ErrorCode`，删除 `get_last_error()`；UTILS-010 原先“保留 deprecated `get_last_error()`”的建议不再适用。
+
+## 后续（2026-12-10，实现文件拆分）
+
+提交 `33a2e0b` 将本报告引用的实现文件拆分并重命名，正文与 `findings.json` 中的旧路径只作为当时的证据保留：
+
+| 旧路径 | 新路径 |
+|---|---|
+| `src/libs/utils/src/filesystem/filesystem_utils.cpp` | `src/libs/utils/src/filesystem/entry_type.cpp` |
+| `src/libs/utils/src/filesystem/filesystem_utils_file.cpp` | `src/libs/utils/src/filesystem/file.cpp` |
+| `src/libs/utils/src/filesystem/filesystem_utils_directory.cpp` | `src/libs/utils/src/filesystem/directory.cpp` |
+| `src/libs/utils/src/filesystem/filesystem_utils_path.cpp` | `src/libs/utils/src/filesystem/path.cpp` |
+
+`FileWriter` 实现仍在 `src/libs/utils/src/filesystem/file_writer.cpp` 与
+`src/libs/utils/src/filesystem/detail/file_writer_impl.cpp`，未移动；行号可能随后续改动漂移。

@@ -8,6 +8,7 @@
 #define COMMON_TYPES_FILESYSTEM_TYPES_H
 #include <cstddef>
 #include <string>
+#include <string_view>
 
 #include "origin/common/types/date_time_types.h"
 
@@ -67,5 +68,39 @@ struct FileInfo {
     EntryType type;          ///< 条目类型（文件/目录等）
     TimestampMs modifyTime;  ///< 最后修改时间戳
 };
+
+namespace origin::filesystem {
+
+/**
+ * @brief 获取 EntryType 的显示名称。
+ * @param type 条目类型。
+ * @return 静态存储的显示名，用于日志等场景；未知类型返回 "Unknown"。
+ */
+[[nodiscard]] constexpr std::string_view get_entry_type_name(EntryType type) noexcept
+{
+    switch (type) {
+        case EntryType::NONEXISTENT:
+            return "Nonexistent";
+        case EntryType::FILE:
+            return "File";
+        case EntryType::DIRECTORY:
+            return "Directory";
+        case EntryType::SYMBOL_LINK:
+            return "Symbol link";
+        case EntryType::BLOCK_DEVICE:
+            return "Block device";
+        case EntryType::CHARACTER_DEVICE:
+            return "Character device";
+        case EntryType::FIFO:
+            return "FIFO";
+        case EntryType::SOCKET:
+            return "Socket";
+        case EntryType::UNKNOWN:
+        default:
+            return "Unknown";
+    }
+}
+
+}  // namespace origin::filesystem
 
 #endif  // COMMON_TYPES_FILESYSTEM_TYPES_H

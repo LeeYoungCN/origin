@@ -78,8 +78,11 @@
   `get_curr_thread_name` 直接返回 `std::string`。这些接口没有可恢复的运行时失败，不再用
   `ErrorCode` 表达“参数越界/未设置”。
 - `filesystem` 的读/路径接口改为 `ErrorCode` + 出参：`read_text_file`、
-  `get_file_size`、`get_entry_type`、`get_curr_working_dir`、`join_paths`、
+  `get_file_size`、`get_entry_type`、`get_current_working_dir`、`join_paths`、
   `normalize_path`、`to_absolute_path`；兼容重载已删除。
+- 新增路径编码错误码：`ERR_UTILS_PATH_UTF8_INVALID`（输入路径不是合法 UTF-8）、
+  `ERR_UTILS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_dir`
+  在 `path_to_utf8` 失败时返回后者。
 - `process` / `strings` 的可失败接口改为 `ErrorCode` + 出参：`get_proc_*`、
   `va_list_to_string`。
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充

@@ -109,7 +109,7 @@ static_assert(origin::type_traits::is_convertible_to_string_v<int>);
 TEST(FilesystemErrorCodeApi, ReadAndQuery)
 {
     std::string cwd;
-    ASSERT_EQ(get_curr_working_dir(cwd), ERR_COMM_SUCCESS);
+    ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
     ASSERT_FALSE(cwd.empty());
 
     std::string dir;
@@ -172,7 +172,7 @@ TEST(FilesystemErrorCodeApi, MissingPath)
 TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
 {
     std::string cwd;
-    ASSERT_EQ(get_curr_working_dir(cwd), ERR_COMM_SUCCESS);
+    ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
 
     std::string dir;
     ASSERT_EQ(to_absolute_path("origin_ec_test_under_file", cwd, dir), ERR_COMM_SUCCESS);
@@ -194,7 +194,7 @@ TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
 TEST(FilesystemErrorCodeApi, SymlinkAndSpecialFiles)
 {
     std::string cwd;
-    ASSERT_EQ(get_curr_working_dir(cwd), ERR_COMM_SUCCESS);
+    ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
 
     std::string dir;
     ASSERT_EQ(to_absolute_path("origin_ec_test_special_dir", cwd, dir), ERR_COMM_SUCCESS);
@@ -353,12 +353,12 @@ TEST(UtilsErrorCodeApi, GetterValueReturningOverloads)
     EXPECT_TRUE(get_weekday_full_name(9).empty());
 
     // filesystem：路径与文件查询
-    EXPECT_FALSE(get_curr_working_dir().empty());
+    EXPECT_FALSE(get_current_working_dir().empty());
     EXPECT_FALSE(join_paths({"a", "b"}).empty());
     EXPECT_EQ(normalize_path("a/./b/../c"), normalize_path("a/c"));
 
     std::string dir;
-    ASSERT_EQ(to_absolute_path("origin_ec_test_value_dir", get_curr_working_dir(), dir),
+    ASSERT_EQ(to_absolute_path("origin_ec_test_value_dir", get_current_working_dir(), dir),
               ERR_COMM_SUCCESS);
     (void)delete_dir(dir, true);
     ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);

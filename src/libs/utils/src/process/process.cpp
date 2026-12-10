@@ -79,8 +79,9 @@ ErrorCode get_executable_path(std::string& out)
     }
 
     if (!origin::utf8::wide_to_utf8(std::wstring_view(widePath.data(), length), out)) {
-        ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed. invalid path.");
-        return ERR_UTILS_PATH_INVALID;
+        ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed. {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
+        return ERR_UTILS_PATH_ENCODE_FAILED;
     }
 #elif OS_LINUX
     char path[MAX_PATH_STD] = {'\0'};

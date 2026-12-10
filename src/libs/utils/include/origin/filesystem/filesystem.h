@@ -62,7 +62,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param[out] out 当前工作路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] UTILS_API ErrorCode get_curr_working_dir(std::string& out);
+[[nodiscard]] UTILS_API ErrorCode get_current_working_dir(std::string& out);
 
 /**
  * @brief 拼接多个路径片段为完整路径
@@ -95,7 +95,7 @@ inline const char* get_file_mode_str(bool overwrite)
 /**
  * @brief 将路径拼到基准目录后转为绝对路径
  *
- * 过程：base = baseDir（为空时取 get_curr_working_dir()）→ base / relPath
+ * 过程：base = baseDir（为空时取 get_current_working_dir()）→ base / relPath
  * → std::filesystem::absolute → lexically_normal。
  *
  * - relPath 为空时直接返回 ERR_COMM_SUCCESS，并将 out 置为空串；
@@ -293,7 +293,7 @@ UTILS_API bool dir_exists(std::string_view path);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
-[[nodiscard]] UTILS_API std::string get_curr_working_dir();
+[[nodiscard]] UTILS_API std::string get_current_working_dir();
 [[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
 [[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
 [[nodiscard]] UTILS_API std::string to_absolute_path(std::string_view relPath,

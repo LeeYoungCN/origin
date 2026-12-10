@@ -8,12 +8,16 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 #include <vector>
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/debug/debug_logger.h"
 #include "origin/common/macros/compiler.h"
+
+#include "filesystem/detail/path_encoding.hpp"
 
 #if OS_WINDOWS
 // SDK 的窄头文件依赖 windows.h 先建立目标架构与基础类型；include-cleaner
@@ -37,20 +41,23 @@ namespace fs = std::filesystem;
 
 // ------------------------------ 系统路径接口 ------------------------------
 
-ErrorCode get_curr_working_dir(std::string& out)
+ErrorCode get_current_working_dir(std::string& out)
 {
-    try {
-        out = fs::current_path().string();
-        return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Get current working dir failed: {}", get_utils_err_msg(code));
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Get current working dir failed: {}", get_utils_err_msg(code));
-        return code;
+    std::error_code ec;
+    const fs::path cwd = fs::current_path(ec);
+
+    if (ErrorCode err = detail::to_error_code(ec); err != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("Get current working directory failed. {}.", get_utils_err_msg(err));
+        return err;
     }
+    std::string result;
+    if (!detail::path_to_utf8(cwd, result)) {
+        ORIGIN_DEBUG_ERR("Get current working directory failed. {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
+        return ERR_UTILS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    return ERR_COMM_SUCCESS;
 }
 
 // ------------------------------ 路径处理接口 ------------------------------
@@ -112,7 +119,7 @@ ErrorCode to_absolute_path(std::string_view relPath, std::string_view baseDir, s
     try {
         std::string base;
         if (baseDir.empty()) {
-            const ErrorCode rc = get_curr_working_dir(base);
+            const ErrorCode rc = get_current_working_dir(base);
             if (rc != ERR_COMM_SUCCESS) {
                 return rc;
             }
@@ -206,10 +213,10 @@ bool is_path_too_long(std::string_view path)
 }
 
 // ------------------------------ 值返回便捷重载 ------------------------------
-std::string get_curr_working_dir()
+std::string get_current_working_dir()
 {
     std::string out;
-    (void)get_curr_working_dir(out);
+    (void)get_current_working_dir(out);
     return out;
 }
 

@@ -24,7 +24,7 @@ using namespace origin::process;
 inline std::string fs_cwd()
 {
     std::string out;
-    (void)get_curr_working_dir(out);
+    (void)get_current_working_dir(out);
     return out;
 }
 inline std::string fs_read_text(std::string_view path)

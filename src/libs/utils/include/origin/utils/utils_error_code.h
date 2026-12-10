@@ -42,6 +42,8 @@ typedef enum {
     FS_ERR_ID_SHARING_VIOLATION,  ///< 文件共享冲突
     FS_ERR_ID_IS_A_DIRECTORY,     ///< 目标是文件夹
     FS_ERR_ID_FILE_NOT_OPEN,      ///< 文件未打开
+    FS_ERR_ID_PATH_UTF8_INVALID,  ///< 传入路径不是合法 UTF-8
+    FS_ERR_ID_PATH_ENCODE_FAILED, ///< 原生路径无法编码为 UTF-8
 } FileSysErrId;
 
 #define MAKE_FILESYS_ERROR(errId) \
@@ -59,6 +61,8 @@ typedef enum {
 #define ERR_UTILS_SHARING_VIOLATION MAKE_FILESYS_ERROR(FS_ERR_ID_SHARING_VIOLATION)
 #define ERR_UTILS_IS_A_DIRECTORY    MAKE_FILESYS_ERROR(FS_ERR_ID_IS_A_DIRECTORY)
 #define ERR_UTILS_FILE_NOT_OPEN     MAKE_FILESYS_ERROR(FS_ERR_ID_FILE_NOT_OPEN)
+#define ERR_UTILS_PATH_UTF8_INVALID MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_UTF8_INVALID)
+#define ERR_UTILS_PATH_ENCODE_FAILED MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_ENCODE_FAILED)
 
 static inline const char* get_utils_err_msg(ErrorCode errCode)
 {
@@ -97,6 +101,10 @@ static inline const char* get_utils_err_msg(ErrorCode errCode)
             return "Target is a directory";
         case ERR_UTILS_FILE_NOT_OPEN:
             return "File not open";
+        case ERR_UTILS_PATH_UTF8_INVALID:
+            return "Path string is not valid UTF-8";
+        case ERR_UTILS_PATH_ENCODE_FAILED:
+            return "Path cannot be encoded as UTF-8";
         default:
             return get_comm_err_msg(errCode);
     };

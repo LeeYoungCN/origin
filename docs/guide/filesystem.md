@@ -53,13 +53,17 @@ struct FileInfo {
 
 ## 接口
 
+> 所有路径参数和返回的路径字符串统一为 UTF-8。`utf8_to_path`（UTF-8 → 原生路径）
+> 失败返回 `ERR_UTILS_PATH_UTF8_INVALID`；`path_to_utf8`（原生路径 → UTF-8）失败返回
+> `ERR_UTILS_PATH_ENCODE_FAILED`。各接口是否已接入这两个码，见对应接口说明。
+
 ### 路径处理（纯词法，不访问磁盘）
 
 | 接口 | 说明 |
 |---|---|
 | `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `NONEXISTENT`，转换失败或查询失败返回 `UNKNOWN`；符号链接返回链接本身 |
 | `get_entry_type_name(type)` | 枚举转字符串 |
-| `get_curr_working_dir(out)` | 当前工作目录 |
+| `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `join_paths(parts, out)` | 拼接路径；空列表返回 `ERR_UTILS_PATH_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
 | `to_absolute_path(relPath, baseDir, out)` | 拼到 `baseDir`（传空串表示 cwd）后转绝对路径 |
@@ -128,7 +132,7 @@ public:
 
 | 接口 | 失败时 |
 |---|---|
-| `std::string get_curr_working_dir()` | 空串 |
+| `std::string get_current_working_dir()` | 空串 |
 | `std::string join_paths(parts)` | 空串（空列表也返回空串） |
 | `std::string normalize_path(path)` | 空串 |
 | `std::string to_absolute_path(relPath, baseDir = "")` | 空串 |

@@ -102,7 +102,7 @@ TEST(FilesystemErrorCodeApi, ReadAndQuery)
     ASSERT_FALSE(cwd.empty());
 
     std::string dir;
-    ASSERT_EQ(to_absolute_path("origin_ec_test_dir", cwd, dir), ERR_COMM_SUCCESS);
+    ASSERT_EQ(make_absolute_path("origin_ec_test_dir", cwd, dir), ERR_COMM_SUCCESS);
     (void)delete_dir(dir, true);
     ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
 
@@ -164,7 +164,7 @@ TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
     ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
 
     std::string dir;
-    ASSERT_EQ(to_absolute_path("origin_ec_test_under_file", cwd, dir), ERR_COMM_SUCCESS);
+    ASSERT_EQ(make_absolute_path("origin_ec_test_under_file", cwd, dir), ERR_COMM_SUCCESS);
     (void)delete_dir(dir, true);
     ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
 
@@ -186,7 +186,7 @@ TEST(FilesystemErrorCodeApi, SymlinkAndSpecialFiles)
     ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
 
     std::string dir;
-    ASSERT_EQ(to_absolute_path("origin_ec_test_special_dir", cwd, dir), ERR_COMM_SUCCESS);
+    ASSERT_EQ(make_absolute_path("origin_ec_test_special_dir", cwd, dir), ERR_COMM_SUCCESS);
     (void)delete_dir(dir, true);
     ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
 

@@ -61,7 +61,7 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite) : _file()
         throw_file_writer_error(ERR_COMM_PARAM_EMPTY, file);
     }
 
-    _errcode = to_absolute_path(file, "", _file);
+    _errcode = make_absolute_path(file, _file);
     if (_errcode != ERR_COMM_SUCCESS) {
         throw_file_writer_error(_errcode, file);
     }

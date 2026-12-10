@@ -66,7 +66,8 @@ struct FileInfo {
 | `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `join_paths(parts, out)` | 拼接路径；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
-| `to_absolute_path(relPath, baseDir, out)` | 空 `relPath` 返回 `baseDir`（为空取 cwd）；绝对路径忽略 `baseDir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `baseDir / relPath` |
+| `make_absolute_path(relPath, baseDir, out)` | 空 `relPath` 返回 `baseDir`（为空取 cwd）；绝对路径忽略 `baseDir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `baseDir / relPath` |
+| `make_absolute_path(relPath, out)` | 等价于 `baseDir` 为空（使用 cwd）的三参数形式 |
 | `get_directory(path)` | 父目录；`a/b/` → `a` |
 | `get_filename(path)` | 文件名；`a/b/` → 空串 |
 | `get_filename_stem(path)` | 去掉最后一段扩展名；`a.tar.gz` → `a.tar` |
@@ -135,14 +136,13 @@ public:
 | `std::string get_current_working_dir()` | 空串 |
 | `std::string join_paths(parts)` | 空串（空列表也返回空串） |
 | `std::string normalize_path(path)` | 空串 |
-| `std::string to_absolute_path(relPath, baseDir = "")` | 空串 |
 | `std::string read_text_file(path)` | 空串 |
 | `std::vector<uint8_t> read_binary_file(path)` | 空容器 |
 | `FileSize get_file_size(path)` | `0` |
 | `TimestampMs get_file_modify_time(path)` | `0` |
 | `FileInfo get_file_info(path)` | `path`/`type` 有效，`size`/`modifyTime` 为 `0` |
 
-> 注意：路径辅助函数（`get_directory`、`join_paths`、`to_absolute_path` 等）已捕获
+> 注意：路径辅助函数（`get_directory`、`join_paths`、`make_absolute_path` 等）已捕获
 > `std::filesystem` 异常；值返回版本在非法 UTF-8 / 超长路径下返回空串或 `false`，
 > 但无法区分具体错误原因，需要错误详情时用 `ErrorCode` 版本（UTILS-007）。
 
@@ -174,7 +174,7 @@ if (rc != ERR_COMM_SUCCESS) {
 int main()
 {
     std::string dir;
-    if (origin::filesystem::to_absolute_path("logs", "", dir) != ERR_COMM_SUCCESS) {
+    if (origin::filesystem::make_absolute_path("logs", "", dir) != ERR_COMM_SUCCESS) {
         return 1;
     }
     if (const ErrorCode rc = origin::filesystem::create_dir(dir, true); rc != ERR_COMM_SUCCESS) {
@@ -209,9 +209,9 @@ int main()
 
 - 所有路径参数/返回值都是 UTF-8；Windows 内部转 UTF-16；
 - 输入 `\` 和 `/` 都接受，返回值使用平台原生分隔符；
-- `normalize_path`、`to_absolute_path` 都是纯词法操作，**不检查路径是否存在**，
+- `normalize_path`、`make_absolute_path` 都是纯词法操作，**不检查路径是否存在**，
   也不解析符号链接；
-- `to_absolute_path` 对 Windows 的 `\foo`、`C:foo` 不与 `baseDir` 拼接，分别按
+- `make_absolute_path` 对 Windows 的 `\foo`、`C:foo` 不与 `baseDir` 拼接，分别按
   当前盘根、该盘当前目录解析；`baseDir` 为相对路径时按 cwd 解析；
 - `create_dir` / `delete_dir` 的 `recursive` 默认为 `true`；
 - Windows 长路径（>260）需要系统启用长路径支持，`is_path_too_long` 只做预检。

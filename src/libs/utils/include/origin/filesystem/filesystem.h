@@ -93,7 +93,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 原始路径（UTF-8）
  * @param[out] out 规范化后的路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
- * @see to_absolute_path 需要绝对路径时使用
+ * @see make_absolute_path 需要绝对路径时使用
  */
 [[nodiscard]] UTILS_API ErrorCode normalize_path(std::string_view path, std::string& out);
 
@@ -118,9 +118,17 @@ inline const char* get_file_mode_str(bool overwrite)
  *         ERR_UTILS_PATH_ENCODE_FAILED；其余失败返回映射后的错误码
  * @see normalize_path 只做词法规范化、不转绝对路径
  */
-[[nodiscard]] UTILS_API ErrorCode to_absolute_path(std::string_view relPath,
-                                                   std::string_view baseDir,
-                                                   std::string& out);
+[[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view relPath,
+                                                     std::string_view baseDir,
+                                                     std::string& out);
+
+/**
+ * @brief 将路径转为绝对路径（基准目录为当前工作目录）
+ * @param relPath 相对路径（也允许传绝对路径）
+ * @param[out] out 绝对路径；失败时不被修改
+ * @return 与三参数重载一致
+ */
+[[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view relPath, std::string& out);
 
 /**
  * @brief 获取路径中的目录部分（父目录路径）
@@ -301,8 +309,6 @@ UTILS_API bool dir_exists(std::string_view path);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
-[[nodiscard]] UTILS_API std::string to_absolute_path(std::string_view relPath,
-                                                     std::string_view baseDir = "");
 [[nodiscard]] UTILS_API std::string read_text_file(std::string_view path);
 [[nodiscard]] UTILS_API std::vector<uint8_t> read_binary_file(std::string_view path);
 [[nodiscard]] UTILS_API FileSize get_file_size(std::string_view path);

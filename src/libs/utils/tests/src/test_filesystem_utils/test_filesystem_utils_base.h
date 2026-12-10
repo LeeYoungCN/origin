@@ -56,7 +56,7 @@ inline std::string fs_join(std::initializer_list<std::string> parts)
 inline std::string fs_abs(std::string_view relPath, std::string_view baseDir = "")
 {
     std::string out;
-    (void)to_absolute_path(relPath, baseDir, out);
+    (void)make_absolute_path(relPath, baseDir, out);
     return out;
 }
 inline std::string fs_normalize(std::string_view path)

@@ -79,24 +79,25 @@
   `ErrorCode` 表达“参数越界/未设置”。
 - `filesystem` 的读/路径接口改为 `ErrorCode` + 出参：`read_text_file`、
   `get_file_size`、`get_entry_type`、`get_current_working_dir`、`join_paths`、
-  `normalize_path`、`to_absolute_path`；兼容重载已删除。
+  `normalize_path`、`make_absolute_path`；兼容重载已删除。
 - 新增路径编码错误码：`ERR_UTILS_PATH_UTF8_INVALID`（输入路径不是合法 UTF-8）、
   `ERR_UTILS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_dir`
   在 `path_to_utf8` 失败时返回后者。
 - `join_paths` 空列表不再返回 `ERR_UTILS_PATH_INVALID`，改为成功并返回空串；空片段会被忽略；
   拼接过程改为先转 `fs::path`，失败返回 `ERR_UTILS_PATH_UTF8_INVALID` / `ERR_UTILS_PATH_ENCODE_FAILED`。
-- **BREAKING** `to_absolute_path` 统一绝对路径语义：空 `relPath` 返回 `baseDir`（为空取 cwd），
-  不再返回空串；绝对路径忽略 `baseDir`；Windows 的 `\foo`、`C:foo` 不再与 `baseDir` 拼接，
-  分别按当前盘根、该盘当前目录解析；`fs::absolute` 改用 error_code 重载，失败不再抛异常，
-  非法 UTF-8 日志也不再打印原始路径内容。
+- **BREAKING** `to_absolute_path` 更名为 `make_absolute_path`，并删除值返回重载：空 `relPath`
+  返回 `baseDir`（为空取 cwd），不再返回空串；绝对路径忽略 `baseDir`；Windows 的 `\foo`、
+  `C:foo` 不再与 `baseDir` 拼接，分别按当前盘根、该盘当前目录解析；`fs::absolute` 改用
+  error_code 重载，失败不再抛异常，非法 UTF-8 日志也不再打印原始路径内容。保留省略
+  `baseDir` 的二参 ErrorCode 重载（等价于以 cwd 为基准）。
 - `process` / `strings` 的可失败接口改为 `ErrorCode` + 出参：`get_proc_*`、
   `va_list_to_string`。
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充
   值返回便捷重载：直接返回结果，失败时返回空串 / `0` / `UNKNOWN`，不需要写
   `ErrorCode` + 出参；需要区分错误原因时仍用原接口。`thread` 名称接口已直接返回值。
   `date_time` 的值返回重载定义已从头文件移到 `.cpp`，头文件只保留声明。
-- `logging` 内部继续使用 utils 的值返回便捷接口（`format_time_string`、`join_paths`、
-  `to_absolute_path` 等），不引入 `ErrorCode` 出参；文件重试失败的日志只记录文件路径。
+- `logging` 内部继续使用 utils 的值返回便捷接口（`format_time_string`、`join_paths`
+  等），不引入 `ErrorCode` 出参；文件重试失败的日志只记录文件路径。
 - **BREAKING**：`filesystem` 的写操作（`create_file` / `delete_file` / `copy_file` /
   `rename_file` / `write_text_file` / `create_dir` / `delete_dir`）返回值由 `bool`
   改为 `ErrorCode`（成功为 `ERR_COMM_SUCCESS`）。

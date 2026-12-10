@@ -139,7 +139,7 @@ std::string normalize_path(std::string_view path)
     return out;
 }
 
-ErrorCode to_absolute_path(std::string_view relPath, std::string_view baseDir, std::string& out)
+ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir, std::string& out)
 {
     if (relPath.empty() && baseDir.empty()) {
         return get_current_working_dir(out);
@@ -194,11 +194,9 @@ ErrorCode to_absolute_path(std::string_view relPath, std::string_view baseDir, s
     return ERR_COMM_SUCCESS;
 }
 
-std::string to_absolute_path(std::string_view relPath, std::string_view baseDir)
+ErrorCode make_absolute_path(std::string_view relPath, std::string& out)
 {
-    std::string out;
-    (void)to_absolute_path(relPath, baseDir, out);
-    return out;
+    return make_absolute_path(relPath, "", out);
 }
 
 std::string get_directory(std::string_view path)

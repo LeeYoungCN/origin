@@ -410,6 +410,25 @@ TEST(FilesystemErrorCodeApi, PathLengthUsesPlatformNativeUnits)
 #endif
 }
 
+TEST(FilesystemErrorCodeApi, JoinPathsEmptyInputAndSegments)
+{
+    std::string joined = "dirty";
+    EXPECT_EQ(join_paths({}, joined), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(joined.empty());
+
+    std::string expected;
+    ASSERT_EQ(join_paths({"a", "b"}, expected), ERR_COMM_SUCCESS);
+
+    EXPECT_EQ(join_paths({"a", "", "b"}, joined), ERR_COMM_SUCCESS);
+    EXPECT_EQ(joined, expected);
+
+    EXPECT_EQ(join_paths({"", "a"}, joined), ERR_COMM_SUCCESS);
+    EXPECT_EQ(joined, "a");
+
+    EXPECT_EQ(join_paths({"", "", ""}, joined), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(joined.empty());
+}
+
 #if OS_WINDOWS
 TEST(FilesystemErrorCodeApi, InvalidUtf8PathReturnsPathInvalid)
 {

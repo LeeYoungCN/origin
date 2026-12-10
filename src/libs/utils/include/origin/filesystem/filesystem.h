@@ -64,18 +64,23 @@ inline const char* get_file_mode_str(bool overwrite)
  */
 [[nodiscard]] UTILS_API ErrorCode get_current_working_dir(std::string& out);
 
+[[nodiscard]] UTILS_API std::string get_current_working_dir();
+
 /**
  * @brief 拼接多个路径片段为完整路径
  * @param parts 路径片段列表
  * @param[out] out 拼接后的完整路径字符串；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；列表为空返回 ERR_UTILS_PATH_INVALID
+ * @return 成功返回 ERR_COMM_SUCCESS（列表为空时成功，out 为空串）；
+ *         片段不是合法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID
  * @note 自动处理不同平台的路径分隔符
+ * @note 空片段会被忽略；片段全部为空等价于空列表
  * @note 片段中若出现绝对路径，会替换掉前面已拼接的部分
  *       （std::filesystem::operator/= 语义）
  */
 [[nodiscard]] UTILS_API ErrorCode join_paths(const std::vector<std::string>& parts,
                                              std::string& out);
 
+[[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
 /**
  * @brief 纯词法规范化路径（不访问磁盘）
  *
@@ -293,8 +298,6 @@ UTILS_API bool dir_exists(std::string_view path);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
-[[nodiscard]] UTILS_API std::string get_current_working_dir();
-[[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
 [[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
 [[nodiscard]] UTILS_API std::string to_absolute_path(std::string_view relPath,
                                                      std::string_view baseDir = "");

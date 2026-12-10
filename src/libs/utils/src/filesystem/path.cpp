@@ -64,27 +64,31 @@ ErrorCode get_current_working_dir(std::string& out)
 ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
 {
     if (parts.empty()) {
-        ORIGIN_DEBUG_WARN("Join paths failed: empty list.");
-        return ERR_UTILS_PATH_INVALID;
-    }
-    try {
-        fs::path result(parts[0]);
-        for (size_t i = 1; i < parts.size(); ++i) {
-            result /= parts[i];  // std::filesystem 自动处理分隔符
-        }
-        out = result.string();
+        out.clear();
         return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR(
-            "Join paths failed. message: {}. ex: {}", get_utils_err_msg(code), e.what());
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR(
-            "Join paths failed. message: {}. ex: {}", get_utils_err_msg(code), e.what());
-        return code;
     }
+
+    fs::path combine;
+    for (size_t i = 0; i < parts.size(); ++i) {
+        if (parts[i].empty()) {
+            continue;
+        }
+        fs::path tmp;
+        if (!detail::utf8_to_path(parts[i], tmp)) {
+            ORIGIN_DEBUG_ERR("Join paths failed. {}. idx: {}, path: \"{}\".",
+                             get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID), i,
+                             parts[i]);
+            return ERR_UTILS_PATH_UTF8_INVALID;
+        }
+        combine /= tmp;
+    }
+    std::string result;
+    if (!detail::path_to_utf8(combine, result)) {
+        ORIGIN_DEBUG_ERR("Join paths failed. {}.", get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
+        return ERR_UTILS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode normalize_path(std::string_view path, std::string& out)

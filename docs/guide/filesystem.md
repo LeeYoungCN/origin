@@ -64,7 +64,7 @@ struct FileInfo {
 | `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `NONEXISTENT`，转换失败或查询失败返回 `UNKNOWN`；符号链接返回链接本身 |
 | `get_entry_type_name(type)` | 枚举转字符串 |
 | `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
-| `join_paths(parts, out)` | 拼接路径；空列表返回 `ERR_UTILS_PATH_INVALID` |
+| `join_paths(parts, out)` | 拼接路径；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
 | `to_absolute_path(relPath, baseDir, out)` | 拼到 `baseDir`（传空串表示 cwd）后转绝对路径 |
 | `get_directory(path)` | 父目录；`a/b/` → `a` |

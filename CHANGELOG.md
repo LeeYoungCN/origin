@@ -83,6 +83,8 @@
 - 新增路径编码错误码：`ERR_UTILS_PATH_UTF8_INVALID`（输入路径不是合法 UTF-8）、
   `ERR_UTILS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_dir`
   在 `path_to_utf8` 失败时返回后者。
+- `join_paths` 空列表不再返回 `ERR_UTILS_PATH_INVALID`，改为成功并返回空串；空片段会被忽略；
+  拼接过程改为先转 `fs::path`，失败返回 `ERR_UTILS_PATH_UTF8_INVALID` / `ERR_UTILS_PATH_ENCODE_FAILED`。
 - `process` / `strings` 的可失败接口改为 `ErrorCode` + 出参：`get_proc_*`、
   `va_list_to_string`。
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充

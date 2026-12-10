@@ -76,7 +76,8 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
         fs::path tmp;
         if (!detail::utf8_to_path(parts[i], tmp)) {
             ORIGIN_DEBUG_ERR("Join paths failed. {}. idx: {}, path: \"{}\".",
-                             get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID), i,
+                             get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                             i,
                              parts[i]);
             return ERR_UTILS_PATH_UTF8_INVALID;
         }
@@ -93,24 +94,28 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
 
 ErrorCode normalize_path(std::string_view path, std::string& out)
 {
-    try {
-        out = fs::path(path).lexically_normal().string();
+    if (path.empty()) {
+        out.clear();
         return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Normalize path failed. path: \"{}\", message: {}. ex: {}",
-                         path,
-                         get_utils_err_msg(code),
-                         e.what());
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Normalize path failed. path: \"{}\", message: {}. ex: {}",
-                         path,
-                         get_utils_err_msg(code),
-                         e.what());
-        return code;
     }
+
+    fs::path raw;
+    if (!detail::utf8_to_path(path, raw)) {
+        ORIGIN_DEBUG_ERR("Normalize path failed. {}. path: \"{}\".",
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path);
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    fs::path p = raw.lexically_normal();
+    std::string result;
+    if (!detail::path_to_utf8(p, result)) {
+        ORIGIN_DEBUG_ERR("Normalize path failed. {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
+        return ERR_UTILS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode to_absolute_path(std::string_view relPath, std::string_view baseDir, std::string& out)

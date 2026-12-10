@@ -97,6 +97,8 @@ inline const char* get_file_mode_str(bool overwrite)
  */
 [[nodiscard]] UTILS_API ErrorCode normalize_path(std::string_view path, std::string& out);
 
+[[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
+
 /**
  * @brief 将路径拼到基准目录后转为绝对路径
  *
@@ -298,7 +300,6 @@ UTILS_API bool dir_exists(std::string_view path);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
-[[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
 [[nodiscard]] UTILS_API std::string to_absolute_path(std::string_view relPath,
                                                      std::string_view baseDir = "");
 [[nodiscard]] UTILS_API std::string read_text_file(std::string_view path);

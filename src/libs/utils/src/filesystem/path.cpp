@@ -60,6 +60,13 @@ ErrorCode get_current_working_dir(std::string& out)
     return ERR_COMM_SUCCESS;
 }
 
+std::string get_current_working_dir()
+{
+    std::string out;
+    (void)get_current_working_dir(out);
+    return out;
+}
+
 // ------------------------------ 路径处理接口 ------------------------------
 ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
 {
@@ -75,10 +82,10 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
         }
         fs::path tmp;
         if (!detail::utf8_to_path(parts[i], tmp)) {
-            ORIGIN_DEBUG_ERR("Join paths failed. {}. idx: {}, path: \"{}\".",
+            ORIGIN_DEBUG_ERR("Join paths failed. {}. idx: {}, size: {}.",
                              get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
                              i,
-                             parts[i]);
+                             parts[i].size());
             return ERR_UTILS_PATH_UTF8_INVALID;
         }
         combine /= tmp;
@@ -92,6 +99,13 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
     return ERR_COMM_SUCCESS;
 }
 
+std::string join_paths(const std::vector<std::string>& parts)
+{
+    std::string out;
+    (void)join_paths(parts, out);
+    return out;
+}
+
 ErrorCode normalize_path(std::string_view path, std::string& out)
 {
     if (path.empty()) {
@@ -101,9 +115,9 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
 
     fs::path raw;
     if (!detail::utf8_to_path(path, raw)) {
-        ORIGIN_DEBUG_ERR("Normalize path failed. {}. path: \"{}\".",
+        ORIGIN_DEBUG_ERR("Normalize path failed. {}. size: {}.",
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
-                         path);
+                         path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
@@ -118,42 +132,73 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
     return ERR_COMM_SUCCESS;
 }
 
+std::string normalize_path(std::string_view path)
+{
+    std::string out;
+    (void)normalize_path(path, out);
+    return out;
+}
+
 ErrorCode to_absolute_path(std::string_view relPath, std::string_view baseDir, std::string& out)
 {
+    if (relPath.empty() && baseDir.empty()) {
+        return get_current_working_dir(out);
+    }
+
+    fs::path fs_rel;
+    fs::path fs_base;
+
+    if (!detail::utf8_to_path(relPath, fs_rel)) {
+        ORIGIN_DEBUG_ERR("To absolute path failed. {}. relPath size: {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         relPath.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    if (!detail::utf8_to_path(baseDir, fs_base)) {
+        ORIGIN_DEBUG_ERR("To absolute path failed. {}. baseDir size: {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         baseDir.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    std::error_code ec;
+    fs::path fs_result;
+
     if (relPath.empty()) {
-        out.clear();
-        return ERR_COMM_SUCCESS;
+        fs_result = fs::absolute(fs_base, ec);
+    } else if (fs_rel.is_absolute()) {
+        fs_result = fs_rel;
+    } else if (fs_rel.has_root_name() || fs_rel.has_root_directory()) {
+        fs_result = fs::absolute(fs_rel, ec);
+    } else {
+        fs_result = fs::absolute(fs_base / fs_rel, ec);
     }
 
-    try {
-        std::string base;
-        if (baseDir.empty()) {
-            const ErrorCode rc = get_current_working_dir(base);
-            if (rc != ERR_COMM_SUCCESS) {
-                return rc;
-            }
-        } else {
-            base.assign(baseDir);
-        }
-
-        fs::path const combined = fs::path(base) / fs::path(relPath);
-        out = fs::absolute(combined).lexically_normal().string();
-        return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Absolute path failed. path: \"{}\", message: {}. ex: {}",
-                         relPath,
-                         get_utils_err_msg(code),
-                         e.what());
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Absolute path failed. path: \"{}\", message: {}. ex: {}",
-                         relPath,
-                         get_utils_err_msg(code),
-                         e.what());
-        return code;
+    ErrorCode errCode = detail::to_error_code(ec);
+    if (errCode != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("To absolute path failed. {}. relPath size: {}, baseDir size: {}.",
+                         get_utils_err_msg(errCode),
+                         relPath.size(),
+                         baseDir.size());
+        return errCode;
     }
+
+    std::string result;
+    if (!detail::path_to_utf8(fs_result.lexically_normal(), result)) {
+        ORIGIN_DEBUG_ERR("To absolute path failed. {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
+        return ERR_UTILS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    return ERR_COMM_SUCCESS;
+}
+
+std::string to_absolute_path(std::string_view relPath, std::string_view baseDir)
+{
+    std::string out;
+    (void)to_absolute_path(relPath, baseDir, out);
+    return out;
 }
 
 std::string get_directory(std::string_view path)
@@ -219,35 +264,6 @@ bool is_path_too_long(std::string_view path)
 #else
     return path.length() > MAX_PATH_STD;
 #endif
-}
-
-// ------------------------------ 值返回便捷重载 ------------------------------
-std::string get_current_working_dir()
-{
-    std::string out;
-    (void)get_current_working_dir(out);
-    return out;
-}
-
-std::string join_paths(const std::vector<std::string>& parts)
-{
-    std::string out;
-    (void)join_paths(parts, out);
-    return out;
-}
-
-std::string normalize_path(std::string_view path)
-{
-    std::string out;
-    (void)normalize_path(path, out);
-    return out;
-}
-
-std::string to_absolute_path(std::string_view relPath, std::string_view baseDir)
-{
-    std::string out;
-    (void)to_absolute_path(relPath, baseDir, out);
-    return out;
 }
 
 }  // namespace origin::filesystem

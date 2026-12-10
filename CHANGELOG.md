@@ -85,6 +85,10 @@
   在 `path_to_utf8` 失败时返回后者。
 - `join_paths` 空列表不再返回 `ERR_UTILS_PATH_INVALID`，改为成功并返回空串；空片段会被忽略；
   拼接过程改为先转 `fs::path`，失败返回 `ERR_UTILS_PATH_UTF8_INVALID` / `ERR_UTILS_PATH_ENCODE_FAILED`。
+- **BREAKING** `to_absolute_path` 统一绝对路径语义：空 `relPath` 返回 `baseDir`（为空取 cwd），
+  不再返回空串；绝对路径忽略 `baseDir`；Windows 的 `\foo`、`C:foo` 不再与 `baseDir` 拼接，
+  分别按当前盘根、该盘当前目录解析；`fs::absolute` 改用 error_code 重载，失败不再抛异常，
+  非法 UTF-8 日志也不再打印原始路径内容。
 - `process` / `strings` 的可失败接口改为 `ErrorCode` + 出参：`get_proc_*`、
   `va_list_to_string`。
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充

@@ -66,7 +66,7 @@ struct FileInfo {
 | `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `join_paths(parts, out)` | 拼接路径；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
-| `to_absolute_path(relPath, baseDir, out)` | 拼到 `baseDir`（传空串表示 cwd）后转绝对路径 |
+| `to_absolute_path(relPath, baseDir, out)` | 空 `relPath` 返回 `baseDir`（为空取 cwd）；绝对路径忽略 `baseDir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `baseDir / relPath` |
 | `get_directory(path)` | 父目录；`a/b/` → `a` |
 | `get_filename(path)` | 文件名；`a/b/` → 空串 |
 | `get_filename_stem(path)` | 去掉最后一段扩展名；`a.tar.gz` → `a.tar` |
@@ -211,5 +211,7 @@ int main()
 - 输入 `\` 和 `/` 都接受，返回值使用平台原生分隔符；
 - `normalize_path`、`to_absolute_path` 都是纯词法操作，**不检查路径是否存在**，
   也不解析符号链接；
+- `to_absolute_path` 对 Windows 的 `\foo`、`C:foo` 不与 `baseDir` 拼接，分别按
+  当前盘根、该盘当前目录解析；`baseDir` 为相对路径时按 cwd 解析；
 - `create_dir` / `delete_dir` 的 `recursive` 默认为 `true`；
 - Windows 长路径（>260）需要系统启用长路径支持，`is_path_too_long` 只做预检。

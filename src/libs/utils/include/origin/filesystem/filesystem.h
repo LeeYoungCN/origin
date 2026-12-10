@@ -100,21 +100,22 @@ inline const char* get_file_mode_str(bool overwrite)
 [[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
 
 /**
- * @brief 将路径拼到基准目录后转为绝对路径
+ * @brief 将相对路径转为绝对路径
  *
- * 过程：base = baseDir（为空时取 get_current_working_dir()）→ base / relPath
- * → std::filesystem::absolute → lexically_normal。
- *
- * - relPath 为空时直接返回 ERR_COMM_SUCCESS，并将 out 置为空串；
- * - relPath 为绝对路径时忽略 base（operator/= 语义）；
- * - 不检查路径是否存在，不解析符号链接；
- * - baseDir 为相对路径时按当前工作目录解析；
- * - 结果中的 `.`、`..` 已按词法折叠。
+ * 规则：
+ * - relPath 为空时返回 baseDir；baseDir 也为空时返回当前工作目录；
+ * - relPath 为绝对路径时直接使用 relPath，忽略 baseDir；
+ * - Windows 的 `\foo`、`C:foo` 不是绝对路径，但也不与 baseDir 拼接，由
+ *   std::filesystem::absolute 按系统语义解析（当前盘根 / 该盘当前目录）；
+ * - 其余情况按 baseDir / relPath 拼接；baseDir 为空或为相对路径时按当前工作目录解析；
+ * - 不检查路径是否存在，不解析符号链接；结果中的 `.`、`..` 按词法折叠。
  *
  * @param relPath 相对路径（也允许传绝对路径）
  * @param baseDir 基准目录（传空串表示使用当前工作目录）
  * @param[out] out 绝对路径；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @return 成功返回 ERR_COMM_SUCCESS；relPath/baseDir 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；结果无法编码为 UTF-8 返回
+ *         ERR_UTILS_PATH_ENCODE_FAILED；其余失败返回映射后的错误码
  * @see normalize_path 只做词法规范化、不转绝对路径
  */
 [[nodiscard]] UTILS_API ErrorCode to_absolute_path(std::string_view relPath,

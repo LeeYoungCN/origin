@@ -2,7 +2,7 @@
  * @file test_date_time_utils_common.cpp
  * @brief test_date_time_utils_common 测试。
  */
-#include "test_date_time_utils_common.h"
+#include "test_date_time_common.h"
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/macros/compiler.h"

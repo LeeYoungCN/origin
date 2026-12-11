@@ -16,7 +16,7 @@
 
 #include "origin/date_time/date_time.h"
 
-#include "test_date_time_utils_common.h"
+#include "test_date_time_common.h"
 
 namespace {
 const std::vector<std::string_view> MONTH_TEST_FORMAT = {"Y-%y-%m-%d-%H:%M %B",

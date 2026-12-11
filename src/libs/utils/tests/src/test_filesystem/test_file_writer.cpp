@@ -18,7 +18,7 @@
 #include "origin/process/process.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "test_filesystem_utils_base.h"
+#include "test_filesystem_base.h"
 
 namespace utils_test::test_file_writer {
 using namespace origin::filesystem;

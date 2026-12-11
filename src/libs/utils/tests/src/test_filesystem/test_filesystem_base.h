@@ -1,5 +1,5 @@
 /**
- * @file test_filesystem_utils_base.h
+ * @file test_filesystem_base.h
  * @brief 文件系统测试夹具。
  */
 
@@ -66,7 +66,7 @@ inline std::string fs_normalize(std::string_view path)
     return out;
 }
 
-class TestFilesystemUtilsBase : public ::testing::Test {
+class TestFilesystemBase : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}

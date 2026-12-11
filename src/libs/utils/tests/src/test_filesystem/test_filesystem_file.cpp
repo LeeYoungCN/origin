@@ -33,7 +33,7 @@ protected:
 void TestFilesystemFile::SetUp()
 {
     TestFilesystemBase::SetUp();
-    m_testFile = fs_abs(m_testFilename, m_processDir);
+    m_testFile = fs_abs(m_testFilename, process_parent_);
 }
 
 void TestFilesystemFile::TearDown()
@@ -44,7 +44,7 @@ void TestFilesystemFile::TearDown()
 
 TEST_F(TestFilesystemFile, file_exists)
 {
-    EXPECT_TRUE(file_exists(m_process));
+    EXPECT_TRUE(file_exists(process_));
 }
 
 TEST_F(TestFilesystemFile, file_exists_nonexistent)
@@ -54,17 +54,17 @@ TEST_F(TestFilesystemFile, file_exists_nonexistent)
 
 TEST_F(TestFilesystemFile, file_exists_type_invalid)
 {
-    EXPECT_FALSE(file_exists(m_processDir));
+    EXPECT_FALSE(file_exists(process_parent_));
 }
 
 TEST_F(TestFilesystemFile, create_file_already_exists)
 {
-    EXPECT_EQ(create_file(m_process), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(process_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, create_file_type_invalid)
 {
-    EXPECT_NE(create_file(m_processDir), ERR_COMM_SUCCESS);
+    EXPECT_NE(create_file(process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, create_file_success)
@@ -74,19 +74,19 @@ TEST_F(TestFilesystemFile, create_file_success)
 
 TEST_F(TestFilesystemFile, create_file_dir_nonexistent)
 {
-    auto newFile = fs_abs(m_testFilename, m_processDir + "/nonexistent");
+    auto newFile = fs_abs(m_testFilename, process_parent_ + "/nonexistent");
     EXPECT_NE(create_file(newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, delete_file_dir_nonexistent)
 {
-    auto newFile = fs_abs(m_testFilename, m_processDir + "/nonexistent");
+    auto newFile = fs_abs(m_testFilename, process_parent_ + "/nonexistent");
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, delete_file_type_invalid)
 {
-    EXPECT_NE(delete_file(m_processDir), ERR_COMM_SUCCESS);
+    EXPECT_NE(delete_file(process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, delete_file_file_exist)
@@ -105,7 +105,7 @@ TEST_F(TestFilesystemFile, read_file_success)
 
 TEST_F(TestFilesystemFile, read_file_target_invalid)
 {
-    EXPECT_EQ(fs_read_text(m_processDir), "");
+    EXPECT_EQ(fs_read_text(process_parent_), "");
 }
 
 TEST_F(TestFilesystemFile, read_file_nonexistent)
@@ -165,12 +165,12 @@ TEST_F(TestFilesystemFile, write_text_file_nonexistent)
 
 TEST_F(TestFilesystemFile, write_text_file_target_invalid)
 {
-    EXPECT_NE(write_text_file(m_processDir, ""), ERR_COMM_SUCCESS);
+    EXPECT_NE(write_text_file(process_parent_, ""), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_success)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
 
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
@@ -185,7 +185,7 @@ TEST_F(TestFilesystemFile, copy_file_success)
 
 TEST_F(TestFilesystemFile, copy_file_over_write_success)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
@@ -202,25 +202,25 @@ TEST_F(TestFilesystemFile, copy_file_over_write_success)
 
 TEST_F(TestFilesystemFile, copy_file_src_nonexistent)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     EXPECT_NE(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_src_invalid)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
-    EXPECT_NE(copy_file(m_processDir, newFile), ERR_COMM_SUCCESS);
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    EXPECT_NE(copy_file(process_parent_, newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_dst_invalid)
 {
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_NE(copy_file(m_testFile, m_processDir), ERR_COMM_SUCCESS);
+    EXPECT_NE(copy_file(m_testFile, process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_dst_already_exist)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
@@ -236,7 +236,7 @@ TEST_F(TestFilesystemFile, copy_file_dst_already_exist)
 
 TEST_F(TestFilesystemFile, rename_file_success)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 
@@ -256,7 +256,7 @@ TEST_F(TestFilesystemFile, rename_file_success)
 
 TEST_F(TestFilesystemFile, rename_file_dest_already_exist)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 
@@ -280,7 +280,7 @@ TEST_F(TestFilesystemFile, rename_file_dest_already_exist)
 
 TEST_F(TestFilesystemFile, rename_file_overwrite)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 
@@ -305,27 +305,27 @@ TEST_F(TestFilesystemFile, rename_file_overwrite)
 
 TEST_F(TestFilesystemFile, rename_file_src_nonexistent)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
 
     EXPECT_NE(rename_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, rename_file_src_invalid)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
 
-    EXPECT_NE(rename_file(m_processDir, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(process_parent_, newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, rename_file_dest_invalid)
 {
-    std::string newFile = m_processDir + PATH_SEP + "file2";
+    std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
 
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
 
-    EXPECT_NE(rename_file(m_testFile, m_processDir), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(m_testFile, process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, get_file_modify_time_uses_last_write)

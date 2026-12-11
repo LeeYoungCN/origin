@@ -72,18 +72,18 @@ protected:
     static void TearDownTestSuite() {}
     void SetUp() override
     {
-        (void)get_executable_path(m_process);
-        m_processDir = get_directory(m_process);
-        m_workDir = fs_cwd();
-        m_pid = get_curr_proc_id();
+        process_ = get_executable_path();
+        process_parent_ = get_directory(process_);
+        cwd_ = fs_cwd();
+        pid_ = get_curr_proc_id();
     };
     void TearDown() override {};
 
 protected:
-    std::string m_process;
-    std::string m_processDir;
-    std::string m_workDir;
-    ProcessId m_pid = 0;
+    std::string process_;
+    std::string process_parent_;
+    std::string cwd_;
+    ProcessId pid_ = 0;
 };
 
 }  // namespace utils_test::filesystem_test

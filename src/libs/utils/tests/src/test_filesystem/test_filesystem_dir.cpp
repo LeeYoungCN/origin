@@ -30,8 +30,8 @@ void TestFilesystemDir::SetUp()
 {
     TestFilesystemBase::SetUp();
 
-    m_testDir1 = fs_abs("./test_dir1_" + std::to_string(m_pid), m_processDir);
-    m_testDir2 = fs_abs("./test_dir2_" + std::to_string(m_pid), m_testDir1);
+    m_testDir1 = fs_abs("./test_dir1_" + std::to_string(pid_), process_parent_);
+    m_testDir2 = fs_abs("./test_dir2_" + std::to_string(pid_), m_testDir1);
     EXPECT_EQ(delete_dir(m_testDir1, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(dir_exists(m_testDir1));
 }
@@ -43,7 +43,7 @@ void TestFilesystemDir::TearDown()
 
 TEST_F(TestFilesystemDir, DirExists_Exist)
 {
-    EXPECT_TRUE(dir_exists(m_processDir));
+    EXPECT_TRUE(dir_exists(process_parent_));
 }
 
 TEST_F(TestFilesystemDir, DirExists_NonExist)
@@ -53,28 +53,28 @@ TEST_F(TestFilesystemDir, DirExists_NonExist)
 
 TEST_F(TestFilesystemDir, DirExists_TargetInvalid)
 {
-    EXPECT_FALSE(dir_exists(m_process));
+    EXPECT_FALSE(dir_exists(process_));
 }
 
 TEST_F(TestFilesystemDir, DeleteDir_NotExist)
 {
     EXPECT_EQ(delete_dir(m_testDir1), ERR_COMM_SUCCESS);
-    EXPECT_EQ(delete_dir(m_process + "/nonexistent"), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_dir(process_ + "/nonexistent"), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemDir, DeleteDir_TypeInvalid)
 {
-    EXPECT_NE(delete_dir(m_process), ERR_COMM_SUCCESS);
+    EXPECT_NE(delete_dir(process_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemDir, CreateDir_TypeInvalid)
 {
-    EXPECT_NE(create_dir(m_process), ERR_COMM_SUCCESS);
+    EXPECT_NE(create_dir(process_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemDir, CreateDir_AlreadyExist)
 {
-    EXPECT_EQ(create_dir(m_processDir), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_dir(process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemDir, CreateDir_NotRecursiveSuccess)

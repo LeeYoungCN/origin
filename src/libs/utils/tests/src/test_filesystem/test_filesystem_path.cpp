@@ -24,110 +24,110 @@ class TestFilesystemPath : public TestFilesystemBase {};
 
 TEST_F(TestFilesystemPath, ProcessPath)
 {
-    EXPECT_FALSE(m_process.empty());
-    EXPECT_EQ(fs_type(m_process), EntryType::FILE);
+    EXPECT_FALSE(process_.empty());
+    EXPECT_EQ(fs_type(process_), EntryType::FILE);
 }
 
 TEST_F(TestFilesystemPath, ProcessDir)
 {
-    EXPECT_FALSE(m_processDir.empty());
-    EXPECT_EQ(fs_type(m_processDir), EntryType::DIRECTORY);
+    EXPECT_FALSE(process_parent_.empty());
+    EXPECT_EQ(fs_type(process_parent_), EntryType::DIRECTORY);
 }
 
 TEST_F(TestFilesystemPath, WorkingDirectory)
 {
-    EXPECT_FALSE(m_workDir.empty());
-    EXPECT_EQ(fs_type(m_workDir), EntryType::DIRECTORY);
+    EXPECT_FALSE(cwd_.empty());
+    EXPECT_EQ(fs_type(cwd_), EntryType::DIRECTORY);
 }
 
 TEST_F(TestFilesystemPath, AbsolutePath)
 {
-    EXPECT_TRUE(is_absolute_path(m_process));
-    EXPECT_TRUE(is_absolute_path(m_workDir));
-    EXPECT_TRUE(is_absolute_path(m_processDir));
+    EXPECT_TRUE(is_absolute_path(process_));
+    EXPECT_TRUE(is_absolute_path(cwd_));
+    EXPECT_TRUE(is_absolute_path(process_parent_));
 }
 
 TEST_F(TestFilesystemPath, ToAbsolute)
 {
-    auto baseName = get_filename(m_process);
+    auto baseName = get_filename(process_);
     std::string relPah = std::string(".") + PATH_SEP + baseName;
     EXPECT_FALSE(is_absolute_path(relPah));
-    auto absFile = fs_abs(relPah, m_processDir);
+    auto absFile = fs_abs(relPah, process_parent_);
     EXPECT_TRUE(is_absolute_path(absFile));
-    EXPECT_EQ(fs_type(m_process), EntryType::FILE);
+    EXPECT_EQ(fs_type(process_), EntryType::FILE);
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_EmptyPathUsesBaseDir)
 {
     std::string out;
-    ASSERT_EQ(make_absolute_path("", m_workDir, out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, m_workDir);
+    ASSERT_EQ(make_absolute_path("", cwd_, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, cwd_);
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_EmptyPathUsesCurrentWorkingDirectory)
 {
     std::string out;
     ASSERT_EQ(make_absolute_path("", "", out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, m_workDir);
+    EXPECT_EQ(out, cwd_);
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_EmptyPathWithRelativeBaseDir)
 {
     std::string out;
     ASSERT_EQ(make_absolute_path("", "sub", out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, fs_join({m_workDir, "sub"}));
+    EXPECT_EQ(out, fs_join({cwd_, "sub"}));
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_JoinsRelativePathWithBaseDir)
 {
     std::string out;
-    ASSERT_EQ(make_absolute_path("sub/a.txt", m_workDir, out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, fs_join({m_workDir, "sub", "a.txt"}));
+    ASSERT_EQ(make_absolute_path("sub/a.txt", cwd_, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({cwd_, "sub", "a.txt"}));
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_ResolvesRelativeBaseDirFromCwd)
 {
     std::string out;
     ASSERT_EQ(make_absolute_path("a.txt", "sub", out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, fs_join({m_workDir, "sub", "a.txt"}));
+    EXPECT_EQ(out, fs_join({cwd_, "sub", "a.txt"}));
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_AbsolutePathIgnoresBaseDir)
 {
     std::string out;
-    ASSERT_EQ(make_absolute_path(m_process, m_workDir, out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, m_process);
+    ASSERT_EQ(make_absolute_path(process_, cwd_, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, process_);
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_FoldsDotSegments)
 {
     std::string out;
-    ASSERT_EQ(make_absolute_path("a/./b/../c.txt", m_workDir, out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, fs_join({m_workDir, "a", "c.txt"}));
+    ASSERT_EQ(make_absolute_path("a/./b/../c.txt", cwd_, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, fs_join({cwd_, "a", "c.txt"}));
 }
 
 TEST_F(TestFilesystemPath, MakeAbsolutePath_TwoArgUsesCurrentWorkingDirectory)
 {
     std::string out;
     ASSERT_EQ(make_absolute_path("rel.txt", out), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, fs_join({m_workDir, "rel.txt"}));
+    EXPECT_EQ(out, fs_join({cwd_, "rel.txt"}));
 }
 
 TEST_F(TestFilesystemPath, BaseName)
 {
-    auto filename = get_filename_stem(m_process);
-    auto extention = get_extension(m_process);
+    auto filename = get_filename_stem(process_);
+    auto extention = get_extension(process_);
     std::string fileWithExt = filename + extention;
-    auto baseName = get_filename(m_process);
+    auto baseName = get_filename(process_);
     EXPECT_EQ(baseName, fileWithExt);
 }
 
 TEST_F(TestFilesystemPath, normalize_path)
 {
-    auto baseName = get_filename(m_process);
-    auto testPath = m_processDir + PATH_SEP + "." + PATH_SEP + baseName;
+    auto baseName = get_filename(process_);
+    auto testPath = process_parent_ + PATH_SEP + "." + PATH_SEP + baseName;
     auto rstPath = fs_normalize(testPath);
-    EXPECT_EQ(m_process, rstPath);
+    EXPECT_EQ(process_, rstPath);
     EXPECT_TRUE(is_absolute_path(rstPath));
 }
 

@@ -96,6 +96,7 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
         return ERR_UTILS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
+    ORIGIN_DEBUG_TRACE("Join paths success. path: \"{}\".", out);
     return ERR_COMM_SUCCESS;
 }
 
@@ -129,6 +130,7 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
         return ERR_UTILS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
+    ORIGIN_DEBUG_TRACE("Normalize path success. path: \"{}\".", out);
     return ERR_COMM_SUCCESS;
 }
 
@@ -149,14 +151,14 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
     fs::path fs_base;
 
     if (!detail::utf8_to_path(relPath, fs_rel)) {
-        ORIGIN_DEBUG_ERR("To absolute path failed. {}. relPath size: {}.",
+        ORIGIN_DEBUG_ERR("Make absolute path failed. {}. relPath size: {}.",
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
                          relPath.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
     if (!detail::utf8_to_path(baseDir, fs_base)) {
-        ORIGIN_DEBUG_ERR("To absolute path failed. {}. baseDir size: {}.",
+        ORIGIN_DEBUG_ERR("Make absolute path failed. {}. baseDir size: {}.",
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
                          baseDir.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
@@ -177,7 +179,7 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
 
     ErrorCode errCode = detail::to_error_code(ec);
     if (errCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("To absolute path failed. {}. relPath size: {}, baseDir size: {}.",
+        ORIGIN_DEBUG_ERR("Make absolute path failed. {}. relPath size: {}, baseDir size: {}.",
                          get_utils_err_msg(errCode),
                          relPath.size(),
                          baseDir.size());
@@ -191,6 +193,7 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
         return ERR_UTILS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
+    ORIGIN_DEBUG_TRACE("Make absolute path success. path: \"{}\".", out);
     return ERR_COMM_SUCCESS;
 }
 

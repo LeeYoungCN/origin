@@ -8,6 +8,7 @@ set(SRC_LIST
     # filesystem
     src/test_filesystem/test_filesystem_dir.cpp
     src/test_filesystem/test_filesystem_file.cpp
+    src/test_filesystem/test_make_absolute_path.cpp
     src/test_filesystem/test_filesystem_path.cpp
     src/test_filesystem/test_file_writer.cpp
     # thread

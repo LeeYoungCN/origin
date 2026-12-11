@@ -107,6 +107,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * - relPath 为绝对路径时直接使用 relPath，忽略 baseDir；
  * - Windows 的 `\foo`、`C:foo` 不是绝对路径，但也不与 baseDir 拼接，由
  *   std::filesystem::absolute 按系统语义解析（当前盘根 / 该盘当前目录）；
+ * - Windows 下 UNC 路径（`\\server\share` 或 `//server/share`）原样返回，不做词法折叠；
  * - 其余情况按 baseDir / relPath 拼接；baseDir 为空或为相对路径时按当前工作目录解析；
  * - 不检查路径是否存在，不解析符号链接；结果中的 `.`、`..` 按词法折叠。
  *

@@ -165,6 +165,14 @@ TEST_F(TestMakeAbsolutePath, AbsoluteRelPathFromOtherDriveIgnoresBase)
     ASSERT_EQ(make_absolute_path(rel_path, cwd_, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, rel_path);
 }
+
+TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
+{
+    const std::string rel_path = R"(\\server\share\dir\x.txt)";
+    std::string out;
+    ASSERT_EQ(make_absolute_path(rel_path, cwd_, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, rel_path);
+}
 #endif
 
 }  // namespace utils_test::filesystem_test

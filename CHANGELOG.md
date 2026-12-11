@@ -89,7 +89,9 @@
   返回 `baseDir`（为空取 cwd），不再返回空串；绝对路径忽略 `baseDir`；Windows 的 `\foo`、
   `C:foo` 不再与 `baseDir` 拼接，分别按当前盘根、该盘当前目录解析；`fs::absolute` 改用
   error_code 重载，失败不再抛异常，非法 UTF-8 日志也不再打印原始路径内容。保留省略
-  `baseDir` 的二参 ErrorCode 重载（等价于以 cwd 为基准）。
+  `baseDir` 的二参 ErrorCode 重载（等价于以 cwd 为基准）。Windows 下 UNC 路径
+  （`\\server\share` 或 `//server/share`）原样返回，避免 MSVC 与 MinGW 对 UNC 的
+  解析差异导致结果被拼到当前盘根目录。
 - `process` / `strings` 的可失败接口改为 `ErrorCode` + 出参：`get_proc_*`、
   `va_list_to_string`。
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充

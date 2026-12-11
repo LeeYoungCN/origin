@@ -164,6 +164,20 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
+#if OS_WINDOWS
+    // UNC 路径按系统语义原样返回：MSVC 与 MinGW 对它的解析不一致，
+    // 且 \\?\ 前缀经过 lexically_normal 可能被改写。
+    const auto is_unc_path = [](std::string_view path) {
+        return path.size() >= 3 && path[0] == path[1] && (path[0] == '\\' || path[0] == '/');
+    };
+
+    if (is_unc_path(relPath)) {
+        out.assign(relPath);
+        ORIGIN_DEBUG_TRACE("Make absolute path success. path: \"{}\".", out);
+        return ERR_COMM_SUCCESS;
+    }
+#endif
+
     std::error_code ec;
     fs::path fs_result;
 

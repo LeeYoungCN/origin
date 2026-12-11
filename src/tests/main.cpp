@@ -1,3 +1,13 @@
+
+#include "origin/common/macros/compiler.h"
+
+#if OS_WINDOWS
+#include <windows.h>
+
+#include <consoleapi2.h>
+#include <winnls.h>
+#endif
+
 #include "gtest/gtest.h"
 
 #include "origin/common/debug/debug_logger.h"
@@ -5,6 +15,9 @@
 
 int main(int argc, char* argv[])
 {
+#if OS_WINDOWS
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     origin_set_debug_logger_level(ORG_DBG_LVL_INFO);
     ORIGIN_DEBUG_INFO("Running main() from {}", __FILE__);
     ORIGIN_DEBUG_INFO("Origin {}", origin::version());

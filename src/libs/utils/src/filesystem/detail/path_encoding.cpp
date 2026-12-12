@@ -13,6 +13,8 @@
 #include "origin/common/debug/debug_logger.h"
 #include "origin/common/macros/compiler.h"
 
+#include "origin/utils/utils_error_code.h"
+
 #include "detail/utf8.hpp"
 
 namespace origin::filesystem::detail {
@@ -26,40 +28,48 @@ bool utf8_to_path(std::string_view utf8, std::filesystem::path& out)
         return true;
     }
 
+    bool converted = false;
 #if OS_WINDOWS
     std::wstring wide;
-    if (!utf8::utf8_to_wide(utf8, wide)) {
-        ORIGIN_DEBUG_ERR("Path from utf8 failed. size: {}.", utf8.size());
-        return false;
+    converted = utf8::utf8_to_wide(utf8, wide);
+    if (converted) {
+        out = fs::path(std::move(wide));
     }
-    out = fs::path(std::move(wide));
 #else
     // POSIX 上 fs::path 直接保存字节串，不需要 wide 转换。
-    if (!utf8::is_valid_utf8(utf8)) {
-        ORIGIN_DEBUG_ERR("Path from utf8 failed. size: {}.", utf8.size());
+    converted = utf8::is_valid_utf8(utf8);
+    if (converted) {
+        out = fs::path(std::string(utf8));
+    }
+#endif
+
+    if (!converted) {
+        ORIGIN_DEBUG_ERR("UTF8 to path failed. {}. utf8 size: {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         utf8.size());
         return false;
     }
-    out = fs::path(std::string(utf8));
-#endif
     return true;
 }
 
 bool path_to_utf8(const std::filesystem::path& path, std::string& out)
 {
     std::string result;
+    bool converted = false;
 #if OS_WINDOWS
-    if (!utf8::wide_to_utf8(path.native(), result)) {
-        ORIGIN_DEBUG_ERR("Path to utf8 failed. size: {}.", path.native().size());
-        return false;
-    }
+    converted = utf8::wide_to_utf8(path.native(), result);
 #else
     // POSIX 上返回原生字节串，不保证是合法 UTF-8。
     result = path.native();
-    if (!utf8::is_valid_utf8(result)) {
-        ORIGIN_DEBUG_ERR("Path to utf8 failed. size: {}.", path.native().size());
+    converted = utf8::is_valid_utf8(result);
+#endif
+
+    if (!converted) {
+        ORIGIN_DEBUG_ERR("Path to UTF8 failed. {}. native size: {}.",
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         path.native().size());
         return false;
     }
-#endif
     out = std::move(result);
     return true;
 }

@@ -46,8 +46,7 @@ bool is_valid_utf8(std::string_view utf8) noexcept
     size_t i = 0;
     while (i < utf8.size()) {
         const auto lead = static_cast<unsigned char>(utf8[i]);
-        if (lead < 0x80U) {
-            // ASCII：单字节，直接前进。
+        if (lead < 0x80U) {  // ASCII：单字节，直接前进。
             ++i;
             continue;
         }
@@ -66,11 +65,30 @@ bool is_valid_utf8(std::string_view utf8) noexcept
             codePoint = lead & 0x07U;
         } else {
             // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
+            if (lead >= 0x80U && lead <= 0xBFU) {
+                ORIGIN_DEBUG_ERR(
+                    "Invalid UTF-8. Isolated continuation byte. offset: {}, byte: 0x{:02X}, size: "
+                    "{}.",
+                    i,
+                    static_cast<unsigned>(lead),
+                    utf8.size());
+            } else {
+                ORIGIN_DEBUG_ERR(
+                    "Invalid UTF-8. Invalid lead byte. offset: {}, byte: 0x{:02X}, size: {}.",
+                    i,
+                    static_cast<unsigned>(lead),
+                    utf8.size());
+            }
             return false;
         }
 
         if (i + length > utf8.size()) {
             // 剩余字节数不够，序列被截断。
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
+                i,
+                utf8.size() - i,
+                utf8.size());
             return false;
         }
 
@@ -78,6 +96,12 @@ bool is_valid_utf8(std::string_view utf8) noexcept
         for (size_t k = 1; k < length; ++k) {
             const auto continuation = static_cast<unsigned char>(utf8[i + k]);
             if ((continuation & 0xC0U) != 0x80U) {
+                ORIGIN_DEBUG_ERR(
+                    "Invalid UTF-8. Invalid continuation byte. offset: {}, byte: 0x{:02X}, size: "
+                    "{}.",
+                    i + k,
+                    static_cast<unsigned>(continuation),
+                    utf8.size());
                 return false;
             }
             codePoint = (codePoint << 6) | (continuation & 0x3FU);
@@ -89,12 +113,32 @@ bool is_valid_utf8(std::string_view utf8) noexcept
                               (length == 3 && codePoint < 0x800U) ||
                               (length == 4 && codePoint < 0x10000U);
         if (overlong) {
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Overlong encoding. offset: {}, code point: U+{:04X}, size: {}.",
+                i,
+                static_cast<unsigned>(codePoint),
+                utf8.size());
             return false;
         }
 
-        // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中；
+        // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中。
+        if (codePoint >= 0xD800U && codePoint <= 0xDFFFU) {
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Surrogate code point. offset: {}, code point: U+{:04X}, size: {}.",
+                i,
+                static_cast<unsigned>(codePoint),
+                utf8.size());
+            return false;
+        }
+
         // U+10FFFF 是 Unicode 码点的上限。
-        if (codePoint > 0x10FFFFU || (codePoint >= 0xD800U && codePoint <= 0xDFFFU)) {
+        if (codePoint > 0x10FFFFU) {
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Code point out of range. offset: {}, code point: U+{:04X}, size: "
+                "{}.",
+                i,
+                static_cast<unsigned>(codePoint),
+                utf8.size());
             return false;
         }
 

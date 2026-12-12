@@ -22,12 +22,11 @@
 #include <winerror.h>
 #include <winnls.h>
 
+#include <cstdint>
 #include <limits>
-
 #endif
 
 #include <cstddef>
-#include <cstdint>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -104,8 +103,8 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
         value = (value << 6) | (continuation & 0x3FU);
     }
 
-    // overlong：用比实际需要更长的字节数编码同一个码点。
-    // 例如 C0 80 表示 U+0000，属于非法编码。
+    // minValue 是当前字节数能表示的最小码点。value 小于它，说明这个码点
+    // 本可以用更少的字节表示，例如 C0 80 把 U+0000 编成了 2 字节。
     if (value < minValue) {
         ORIGIN_DEBUG_ERR(
             "Invalid UTF-8. Overlong encoding. offset: {}, code point: U+{:04X}, size: {}.",
@@ -139,6 +138,28 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
     index += length;
     return true;
 }
+
+#if !OS_WINDOWS
+// 将一个 Unicode 码点编码为 UTF-8 并追加到 out。
+void append_utf8(char32_t codePoint, std::string& out)
+{
+    if (codePoint < 0x80U) {
+        out.push_back(static_cast<char>(codePoint));
+    } else if (codePoint < 0x800U) {
+        out.push_back(static_cast<char>(0xC0U | (codePoint >> 6)));
+        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    } else if (codePoint < 0x10000U) {
+        out.push_back(static_cast<char>(0xE0U | (codePoint >> 12)));
+        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    } else {
+        out.push_back(static_cast<char>(0xF0U | (codePoint >> 18)));
+        out.push_back(static_cast<char>(0x80U | ((codePoint >> 12) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    }
+}
+#endif
 }  // namespace
 
 namespace origin::utf8 {
@@ -252,29 +273,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
 
 #else   // !OS_WINDOWS
 
-static_assert(sizeof(wchar_t) >= 4, "POSIX 分支假设 wchar_t 为 UTF-32");
-
-namespace {
-// 将一个 Unicode 码点编码为 UTF-8 并追加到 out。
-void append_utf8(char32_t codePoint, std::string& out)
-{
-    if (codePoint < 0x80U) {
-        out.push_back(static_cast<char>(codePoint));
-    } else if (codePoint < 0x800U) {
-        out.push_back(static_cast<char>(0xC0U | (codePoint >> 6)));
-        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
-    } else if (codePoint < 0x10000U) {
-        out.push_back(static_cast<char>(0xE0U | (codePoint >> 12)));
-        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
-        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
-    } else {
-        out.push_back(static_cast<char>(0xF0U | (codePoint >> 18)));
-        out.push_back(static_cast<char>(0x80U | ((codePoint >> 12) & 0x3FU)));
-        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
-        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
-    }
-}
-}  // namespace
+static_assert(sizeof(wchar_t) == 4, "POSIX wchar_t must be UTF-32");
 
 bool utf8_to_wide(std::string_view utf8, std::wstring& out)
 {

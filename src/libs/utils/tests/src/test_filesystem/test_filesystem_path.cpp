@@ -12,6 +12,7 @@
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
+#include "origin/utils/utils_error_code.h"
 
 #include "test_filesystem_base.h"
 
@@ -93,6 +94,31 @@ TEST_F(TestFilesystemPath, JoinPaths_Success)
     auto size = snprintf(expect.data(), MAX_PATH_STD, "a%sb%sc", PATH_SEP, PATH_SEP);
     expect.resize(static_cast<size_t>(size));
     EXPECT_EQ(join_paths(test), expect);
+}
+
+TEST_F(TestFilesystemPath, GetFilename)
+{
+    std::string out = "sentinel";
+    EXPECT_EQ(get_filename("a/b/c.txt", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "c.txt");
+
+    EXPECT_EQ(get_filename("a/b/", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "");
+
+    EXPECT_EQ(get_filename("", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "");
+
+    EXPECT_EQ(get_filename("a/b/c.txt"), "c.txt");
+    EXPECT_EQ(get_filename(""), "");
+}
+
+TEST_F(TestFilesystemPath, GetFilenameInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    std::string out = "sentinel";
+    EXPECT_EQ(get_filename(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(out, "sentinel");
+    EXPECT_EQ(get_filename(invalid), "");
 }
 
 }  // namespace utils_test::filesystem_test

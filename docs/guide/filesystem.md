@@ -66,11 +66,13 @@ struct FileInfo {
 | `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `join_paths(parts, out)` | 拼接路径；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
-| `make_absolute_path(relPath, baseDir, out)` | 空 `relPath` 返回 `baseDir`（为空取 cwd）；绝对路径忽略 `baseDir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `baseDir / relPath` |
-| `make_absolute_path(relPath, out)` | 等价于 `baseDir` 为空（使用 cwd）的三参数形式 |
+| `make_absolute_path(rel_path, base_dir, out)` | 空 `rel_path` 返回 `base_dir`（为空取 cwd）；绝对路径忽略 `base_dir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `base_dir / rel_path` |
+| `make_absolute_path(rel_path, out)` | 等价于 `base_dir` 为空（使用 cwd）的三参数形式 |
+| `absolute_path(rel_path, base_dir = "")` | 值返回版本；失败返回空串；`base_dir` 为空时使用 cwd |
 | `get_parent_path(path, out)` | 父目录；`a/b/` → `a/b`；空路径返回空串（成功）；输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `get_parent_path(path)` | 父目录；失败或空路径返回空串 |
-| `get_filename(path)` | 文件名；`a/b/` → 空串 |
+| `get_filename(path, out)` | 文件名；`a/b/` → 空串；空路径返回空串（成功）；输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
+| `get_filename(path)` | 文件名；失败或空路径返回空串 |
 | `get_filename_stem(path)` | 去掉最后一段扩展名；`a.tar.gz` → `a.tar` |
 | `get_extension(path)` | 含点的扩展名；`.gitignore` → 空串 |
 | `is_absolute_path(path)` | 是否绝对路径 |
@@ -137,7 +139,9 @@ public:
 | `std::string get_current_working_dir()` | 空串 |
 | `std::string join_paths(parts)` | 空串（空列表也返回空串） |
 | `std::string normalize_path(path)` | 空串 |
+| `std::string absolute_path(rel_path, base_dir = "")` | 空串 |
 | `std::string get_parent_path(path)` | 空串 |
+| `std::string get_filename(path)` | 空串 |
 | `std::string read_text_file(path)` | 空串 |
 | `std::vector<uint8_t> read_binary_file(path)` | 空容器 |
 | `FileSize get_file_size(path)` | `0` |

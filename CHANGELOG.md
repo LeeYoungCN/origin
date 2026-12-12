@@ -30,6 +30,11 @@
   `TASK_POOL_MAX_THREAD_CNT`（64），越界抛 `std::out_of_range`，C ABI 返回 `NULL`；
   `capacity == 0` 的错误文本统一为 `Capacity must be greater than zero.`
   （此前实际由 `BlockingQueue` 抢先抛出，`TaskPool` 里的分支不可达）。
+- `utils`：新增 `absolute_path(rel_path, base_dir = "")` 值返回接口，失败返回空串；
+  需要错误原因时用 `make_absolute_path` 的 ErrorCode 重载。
+- `utils`：新增 `ErrorCode get_filename(std::string_view, std::string&)` 重载，
+  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，文件名无法编码返回
+  `ERR_UTILS_PATH_ENCODE_FAILED`；值返回重载失败或空路径返回空串。
 
 ### 变更
 

@@ -161,16 +161,17 @@ inline const char* get_file_mode_str(bool overwrite)
  * @note 与 ErrorCode 重载语义一致：`a/b/` 的父目录是 `a/b`，`a` 的父目录是空串；
  *       空路径也返回空串。
  */
-UTILS_API std::string get_parent_path(std::string_view path);
+[[nodiscard]] UTILS_API std::string get_parent_path(std::string_view path);
+
+[[nodiscard]] UTILS_API ErrorCode get_filename(std::string_view path, std::string& out);
 
 /**
- * @brief 获取路径中的文件名（含扩展名）
- * @param path 完整路径
- * @return 带扩展名的文件名
- * @note 与 std::filesystem::path::filename() 一致：以分隔符结尾的路径
- *       （如 `a/b/`）返回空串。
+ * @brief 获取路径中的文件名（含扩展名，忽略错误码）
+ * @param path 完整路径（UTF-8）
+ * @return 文件名；路径非法或无法编码时返回空串
+ * @note 与 ErrorCode 重载语义一致：`a/b/` 和空路径返回空串。
  */
-UTILS_API std::string get_filename(std::string_view path);
+[[nodiscard]] UTILS_API std::string get_filename(std::string_view path);
 
 /**
  * @brief 获取路径中的文件名（不含扩展名）

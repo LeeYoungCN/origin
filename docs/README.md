@@ -27,6 +27,7 @@
 - [日期时间](guide/date_time.md)：`origin::date_time`
 - [文件系统](guide/filesystem.md)：`origin::filesystem`
 - [错误码](guide/system_error_code.md)：`ErrorCode` 与 `std::error_category`
+- [UTF-8 入门](guide/utf8.md)：码点、编码单元、UTF-8 字节规则与 Origin 路径编码
 - [平台与编译器宏](guide/platform_macros.md)：Windows、Linux、macOS 和编译器判断
 - [Windows 沙箱完整性标签](guide/windows_sandbox_label.md)：工作区写权限问题
 

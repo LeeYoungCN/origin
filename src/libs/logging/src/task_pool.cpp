@@ -126,7 +126,7 @@ void TaskPool::shutdown()
     ORIGIN_DEBUG_TRACE("Task pool shutdown.");
 }
 
-void TaskPool::worker_loop(const uint32_t idx)
+void TaskPool::worker_loop([[maybe_unused]] const uint32_t idx)
 {
     ORIGIN_DEBUG_DBG("Log task pool worker loop start. [{}/{}]", idx, _threadCnt);
     bool isRunning = true;

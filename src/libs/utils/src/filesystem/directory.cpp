@@ -89,7 +89,7 @@ ErrorCode delete_dir(std::string_view path, bool recursive)
     }
 
     try {
-        bool result = false;
+        [[maybe_unused]] bool result = false;
         if (recursive) {
             result = fs::remove_all(path) > 0;
         } else {

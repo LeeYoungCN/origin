@@ -93,7 +93,7 @@ void TestConcurrentBlockingQueueMt::ConsumerLoopWait()
     ORIGIN_DEBUG_INFO("Consumer thread start. Curr total consume: {}, max: {}.",
                       _totalConsumeItemCnt.load(),
                       _totalProduceItemCnt);
-    uint32_t dequeueItemCnt = 0;
+    [[maybe_unused]] uint32_t dequeueItemCnt = 0;
     while (_totalConsumeItemCnt < _totalProduceItemCnt) {
         std::lock_guard lock(_mapMtx);
         TestEntry entry;
@@ -112,7 +112,7 @@ void TestConcurrentBlockingQueueMt::ConsumerLoopWaitFor()
     ORIGIN_DEBUG_INFO("Consumer thread start. curr total consume: {}, max: {}.",
                       _totalConsumeItemCnt.load(),
                       _totalProduceItemCnt);
-    uint32_t threadConsumeItemCnt = 0;
+    [[maybe_unused]] uint32_t threadConsumeItemCnt = 0;
     while (_isRunning) {
         std::lock_guard lock(_mapMtx);
         TestEntry entry;

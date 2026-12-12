@@ -49,7 +49,7 @@ TEST_F(TestFilesystemPath, AbsolutePath)
 
 TEST_F(TestFilesystemPath, BaseName)
 {
-    auto filename = get_filename_stem(process_);
+    auto filename = get_stem(process_);
     auto extention = get_extension(process_);
     std::string fileWithExt = filename + extention;
     auto baseName = get_filename(process_);
@@ -119,6 +119,34 @@ TEST_F(TestFilesystemPath, GetFilenameInvalidUtf8)
     EXPECT_EQ(get_filename(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(get_filename(invalid), "");
+}
+
+TEST_F(TestFilesystemPath, GetStem)
+{
+    std::string out = "sentinel";
+    EXPECT_EQ(get_stem("archive.tar.gz", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "archive.tar");
+
+    EXPECT_EQ(get_stem(".gitignore", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, ".gitignore");
+
+    EXPECT_EQ(get_stem("a/b/", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "");
+
+    EXPECT_EQ(get_stem("", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "");
+
+    EXPECT_EQ(get_stem("archive.tar.gz"), "archive.tar");
+    EXPECT_EQ(get_stem(""), "");
+}
+
+TEST_F(TestFilesystemPath, GetStemInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    std::string out = "sentinel";
+    EXPECT_EQ(get_stem(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(out, "sentinel");
+    EXPECT_EQ(get_stem(invalid), "");
 }
 
 }  // namespace utils_test::filesystem_test

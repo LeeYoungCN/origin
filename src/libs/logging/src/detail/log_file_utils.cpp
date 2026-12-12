@@ -32,7 +32,7 @@ ErrorCode get_default_log_file(const std::string_view suffix, std::string& out)
     }
 
     out = join_paths(
-        {get_parent_path(process), "logs", get_filename_stem(process) + "." + std::string(suffix)});
+        {get_parent_path(process), "logs", get_stem(process) + "." + std::string(suffix)});
     if (out.empty()) {
         ORIGIN_DEBUG_ERR("Get default log file failed. Process path: \"{}\".", process);
         return ERR_COMM_PARAM_EMPTY;

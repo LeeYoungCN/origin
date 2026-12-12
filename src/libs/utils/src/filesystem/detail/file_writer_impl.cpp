@@ -230,7 +230,7 @@ FileSize FileWriterImpl::size() const
 
 std::string FileWriterImpl::filename_stem() const
 {
-    return get_filename_stem(_file);
+    return get_stem(_file);
 }
 
 std::string FileWriterImpl::filename() const

@@ -174,12 +174,25 @@ inline const char* get_file_mode_str(bool overwrite)
 [[nodiscard]] UTILS_API std::string get_filename(std::string_view path);
 
 /**
- * @brief 获取路径中的文件名（不含扩展名）
- * @param path 完整路径
- * @return 不带扩展名的文件名
- * @note 只去掉最后一段扩展名：`archive.tar.gz` → `archive.tar`。
+ * @brief 获取文件名去掉最后一段扩展名后的部分
+ * @param path 完整路径（UTF-8）
+ * @param[out] out 成功时写入 stem；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；stem 无法编码为 UTF-8 返回
+ *         ERR_UTILS_PATH_ENCODE_FAILED
+ * @note 与 std::filesystem::path::stem() 的词法语义一致：`archive.tar.gz` →
+ *       `archive.tar`，`.gitignore` → `.gitignore`；空路径或以分隔符结尾的路径
+ *       返回空串，仍返回 ERR_COMM_SUCCESS。
  */
-UTILS_API std::string get_filename_stem(std::string_view path);
+[[nodiscard]] UTILS_API ErrorCode get_stem(std::string_view path, std::string& out);
+
+/**
+ * @brief 获取文件名去掉最后一段扩展名后的部分（忽略错误码）
+ * @param path 完整路径（UTF-8）
+ * @return stem；路径非法或无法编码时返回空串
+ * @note 与 ErrorCode 重载语义一致：空路径和 `a/b/` 返回空串。
+ */
+[[nodiscard]] UTILS_API std::string get_stem(std::string_view path);
 
 /**
  * @brief 获取文件的扩展名（含.）

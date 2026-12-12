@@ -50,8 +50,12 @@
   `ErrorCode get_parent_path(std::string_view, std::string&)` 重载；输入非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`，父目录无法编码返回
   `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
+- **BREAKING** `utils`：`get_filename_stem()` 重命名为 `get_stem()`，并新增
+  `ErrorCode get_stem(std::string_view, std::string&)` 重载；输入非法 UTF-8
+  返回 `ERR_UTILS_PATH_UTF8_INVALID`，stem 无法编码返回
+  `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
 - **BREAKING** `utils`：移除 `process::get_proc_filename_stem()` 的 ErrorCode 与值返回重载；
-  需要进程名时用 `get_filename_stem(get_executable_path())` 组合。
+  需要进程名时用 `get_stem(get_executable_path())` 组合。
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase
   （`Trace`/`Debug`/`Info`/`Warn`/`Error`/`Fatal`/`Off`），避免与 Windows SDK 的
   `ERROR` 等宏冲突；C ABI 的 `LOG_LEVEL_C_*` 和日志文本 `TRACE`/`ERROR` 等不变。
@@ -205,7 +209,7 @@
   `to_error_code` 转换（UTILS-004/005）。`copy_file` / `rename_file`
   不再忽略目标路径探测错误（UTILS-006）。
 - 路径辅助函数（`join_paths`、`to_absolute_path`、`get_parent_path`、`get_filename`、
-  `get_filename_stem`、`get_extension`、`is_absolute_path`）不再让 `std::filesystem`
+  `get_stem`、`get_extension`、`is_absolute_path`）不再让 `std::filesystem`
   异常穿出；值返回版本失败时返回空串或 `false`（UTILS-007）。
 - `filesystem` / `date_time` / `process` / `thread` / `file_writer` / `strings`
   的 `ErrorCode` 返回接口统一加 `[[nodiscard]]`（UTILS-008）；新增

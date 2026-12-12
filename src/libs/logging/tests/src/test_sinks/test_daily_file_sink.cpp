@@ -67,7 +67,7 @@ void TestDailyFileSink::TearDown()
 
 std::string TestDailyFileSink::calc_log_file(const std::string_view baseFile, TimestampMs time)
 {
-    std::string filenameStem = get_filename_stem(baseFile);
+    std::string filenameStem = get_stem(baseFile);
     std::string extension = get_extension(baseFile);
     std::string const filename =
         std::format("{}.{}{}", filenameStem, format_time_string(time, "%Y%m%d"), extension);

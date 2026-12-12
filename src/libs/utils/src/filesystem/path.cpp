@@ -233,6 +233,13 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string& out)
     return make_absolute_path(relPath, "", out);
 }
 
+std::string absolute_path(std::string_view relPath, std::string_view baseDir)
+{
+    std::string out;
+    (void)make_absolute_path(relPath, baseDir, out);
+    return out;
+}
+
 ErrorCode get_parent_path(std::string_view path, std::string& out)
 {
     if (path.empty()) {

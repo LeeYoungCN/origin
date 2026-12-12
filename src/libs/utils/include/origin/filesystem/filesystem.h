@@ -132,6 +132,15 @@ inline const char* get_file_mode_str(bool overwrite)
 [[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view relPath, std::string& out);
 
 /**
+ * @brief 将相对路径转为绝对路径
+ * @param relPath 相对路径（也允许传绝对路径）
+ * @param baseDir 基准目录；空串表示当前工作目录（默认空串）
+ * @return 绝对路径；失败返回空串
+ * @note 与 make_absolute_path 的 ErrorCode 重载语义一致；需要错误原因时用 ErrorCode 版本。
+ */
+[[nodiscard]] UTILS_API std::string absolute_path(std::string_view relPath, std::string_view baseDir = "");
+
+/**
  * @brief 获取路径中的父目录
  * @param path 完整路径（UTF-8）
  * @param[out] out 成功时写入父目录；失败时保持不变

@@ -34,6 +34,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesCwd)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // relPath 为空但给了 baseDir，返回 baseDir 的绝对形式。
@@ -45,6 +46,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesBase)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // relPath 为空、baseDir 是相对路径，先把 baseDir 按当前工作目录解析。
@@ -56,6 +58,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathWithRelativeBase)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 相对 relPath 拼到 baseDir；baseDir 为空时用当前工作目录。
@@ -69,6 +72,7 @@ TEST_F(TestMakeAbsolutePath, RelativeRelPathJoinedToBase)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 相对 baseDir 先解析成绝对路径，再和 relPath 拼接。
@@ -80,6 +84,7 @@ TEST_F(TestMakeAbsolutePath, RelativeBaseResolvedFromCwd)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 绝对 relPath 原样返回，baseDir 被忽略。
@@ -93,6 +98,7 @@ TEST_F(TestMakeAbsolutePath, AbsoluteRelPathIgnoresBase)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 路径里的 . 和 .. 按词法折叠。
@@ -106,6 +112,7 @@ TEST_F(TestMakeAbsolutePath, DotSegmentsFolded)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 以 .. 开头的相对路径从 baseDir 往上跳。
@@ -117,6 +124,7 @@ TEST_F(TestMakeAbsolutePath, DotDotSegmentsFolded)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 中文路径绝对化后保持 UTF-8。
@@ -128,6 +136,7 @@ TEST_F(TestMakeAbsolutePath, ChinesePathKeepsUtf8)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // 4 字节 UTF-8（emoji）路径绝对化后保持原字节。
@@ -141,6 +150,7 @@ TEST_F(TestMakeAbsolutePath, EmojiPathKeepsUtf8)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // U+10FFFF 边界码点路径保持原字节。
@@ -154,6 +164,7 @@ TEST_F(TestMakeAbsolutePath, MaxCodePointPathKeepsUtf8)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // relPath 不是合法 UTF-8 时返回错误，out 保持不变。
@@ -168,6 +179,7 @@ TEST_F(TestMakeAbsolutePath, OutUnchangedWhenRelPathInvalidUtf8)
 
     EXPECT_EQ(make_absolute_path(rel_path, out), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), "");
 }
 
 // baseDir 不是合法 UTF-8 时返回错误，out 保持不变。
@@ -179,6 +191,7 @@ TEST_F(TestMakeAbsolutePath, OutUnchangedWhenBaseDirInvalidUtf8)
     std::string out = expect;
     EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), "");
 }
 
 // relPath 末尾的分隔符会保留在结果里。
@@ -192,6 +205,7 @@ TEST_F(TestMakeAbsolutePath, TrailingSeparatorInRelPathPreserved)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // baseDir 末尾的分隔符不影响拼接结果。
@@ -203,6 +217,7 @@ TEST_F(TestMakeAbsolutePath, TrailingSeparatorInBaseDirIgnored)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // overlong、代理区、截断、越界等非法 UTF-8 都会被拒绝，out 保持不变。
@@ -222,6 +237,7 @@ TEST_F(TestMakeAbsolutePath, InvalidUtf8VariantsRejected)
         std::string out = expect;
         EXPECT_EQ(make_absolute_path(rel_path, out), ERR_UTILS_PATH_UTF8_INVALID);
         EXPECT_EQ(out, expect);
+        EXPECT_EQ(absolute_path(rel_path), "");
     }
 }
 
@@ -238,6 +254,7 @@ TEST_F(TestMakeAbsolutePath, RootRelativePathUsesCurrentDriveRoot)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // Windows 下，盘符相对路径按该盘当前目录解析。
@@ -252,6 +269,7 @@ TEST_F(TestMakeAbsolutePath, DriveRelativePathUsesDriveCwd)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // Windows 下，其他盘的绝对路径忽略 baseDir。
@@ -265,6 +283,7 @@ TEST_F(TestMakeAbsolutePath, AbsoluteRelPathFromOtherDriveIgnoresBase)
     EXPECT_EQ(out, expect);
     ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path), expect);
 }
 
 // Windows 下，反斜杠 UNC 路径原样返回。
@@ -276,6 +295,7 @@ TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
 // Windows 下，正斜杠 UNC 路径原样返回。
@@ -287,6 +307,7 @@ TEST_F(TestMakeAbsolutePath, ForwardSlashUncAbsolutePathIgnoresBase)
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
+    EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 #endif
 

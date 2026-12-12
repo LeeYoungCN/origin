@@ -36,6 +36,11 @@
 - **BREAKING** `utils`：`FileWriter` 改为构造即打开，失败抛异常；删除 `open()`，首次打开使用构造函数，
   `reopen()` 保留用于运行期重开；`BasicFileSinkImpl` 直接构造 `FileWriter(file, overwrite)`，
   不再先构造再调用 `open()`。
+- **BREAKING** `utils`：`FileWriter` 改为 binary 模式写入，`write_line` 固定追加 `\n`，
+  Windows 下不再把 `\n` 转成 `\r\n`；`size()` 按实际字节数记账。`write_text_file` 未改，
+  仍按文本模式在 Windows 写 CRLF。
+- `utils`：`FileWriter` 内部 `size()` / `get_file_size_it()` 补 `const`；`reopen()` / `close()`
+  保持非 const（二者会修改文件状态）。`LF_LENGTH` 保留原语义，仍表示平台文本模式换行长度。
 - **BREAKING** `utils`：移除 `process::get_proc_filename_stem()` 的 ErrorCode 与值返回重载；
   需要进程名时用 `get_filename_stem(get_executable_path())` 组合。
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase

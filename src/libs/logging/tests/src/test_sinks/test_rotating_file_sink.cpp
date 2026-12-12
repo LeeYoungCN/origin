@@ -10,8 +10,6 @@
 #include <string>
 #include <vector>
 
-#include "origin/common/constants/filesystem_constants.h"
-
 #include "origin/date_time/date_time.h"
 #include "origin/filesystem/filesystem.h"
 
@@ -35,7 +33,7 @@ protected:
     void TearDown() override;
 
     std::string logContent = std::string(100, 'a');
-    size_t logMsgSize = logContent.size() + LF_LENGTH;
+    size_t logMsgSize = logContent.size() + 1;
 
     static void InitLogFileList(std::vector<std::uint32_t>& existFileIdx,
                                 uint32_t startIdx,

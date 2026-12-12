@@ -10,7 +10,6 @@
 #include <string>
 
 #include "origin/common/common_error_code.h"
-#include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/file_writer.h"
@@ -103,7 +102,7 @@ TEST_F(TestFileWriter, append_line_size)
     FileSize expectSize = 0;
     for (uint32_t i = 0; i < 1024; i++) {
         std::string line = "line" + std::to_string(i);
-        expectSize += line.length() + origin::filesystem::LF_LENGTH;
+        expectSize += line.length() + 1;
         EXPECT_EQ(m_fileWriter->write_line(line), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->size(), expectSize);
         EXPECT_GE(m_fileWriter->size(), utils_test::filesystem_test::fs_size(m_testFile));
@@ -131,7 +130,7 @@ TEST_F(TestFileWriter, append_mode)
     FileSize expectSize = 0;
     for (uint32_t i = 0; i < 64; i++) {
         std::string line = "line" + std::to_string(i);
-        expectSize += line.length() + origin::filesystem::LF_LENGTH;
+        expectSize += line.length() + 1;
         EXPECT_EQ(m_fileWriter->write_line(line), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
         EXPECT_EQ(m_fileWriter->reopen(false), ERR_COMM_SUCCESS);

@@ -106,7 +106,7 @@ C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异
 ## 7. 平台差异入口
 
 - 文件系统封装对外 UTF-8，Windows 内部转 UTF-16；`process::get_executable_path` 在 Windows 用 `GetModuleFileNameW` 取路径，按需扩容并转 UTF-8，支持中文与长路径。
-- 文件读写走文本模式：Windows 写 `\n` 会变 CRLF；`read_binary_file` 目前也以文本模式打开，遇到 `0x1A` 可能提前 EOF。
+- 文件读写：`read_text_file` / `write_text_file` 仍走文本模式，Windows 写 `\n` 会变 CRLF；`read_binary_file` 目前也以文本模式打开，遇到 `0x1A` 可能提前 EOF；`FileWriter` 已改为 binary 模式，`write_line` 固定写 LF。
 - 时间转换只有本地时区版；`date_time_to_timestamp` 用 `mktime` 且 `tm_isdst=0`，跨 DST 可能偏 1 小时；`set_curr_thread_name` 只写 `thread_local`，不调用 OS。
 
 更多平台行为和错误映射见 [文件系统指南](guide/filesystem.md) 与 [错误码指南](guide/system_error_code.md)。

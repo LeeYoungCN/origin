@@ -7,8 +7,6 @@
  */
 #include "detail/utf8.hpp"
 
-#include <cinttypes>
-
 #include "origin/common/macros/compiler.h"
 
 #if OS_WINDOWS

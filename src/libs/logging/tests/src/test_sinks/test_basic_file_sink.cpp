@@ -9,7 +9,6 @@
 #include <string_view>
 
 #include "origin/common/common_error_code.h"
-#include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
@@ -99,7 +98,7 @@ TEST_F(TestBasicFileSink, sink_log_and_flush)
     constexpr std::string_view message = "Test log message.";
     const std::string logContent = "[2024-01-01 12:00:00.000][E]: " + std::string(message);
 
-    const FileSize messageSize = logContent.size() + LF_LENGTH;
+    const FileSize messageSize = logContent.size() + 1;
 
     const LogMsg logMsg = create_log_msg(LOG_SRC_LOCAL, "logger", LogLevel::Info, message);
 

@@ -4,7 +4,6 @@
  */
 #include "filesystem/detail/file_writer_impl.hpp"
 
-#include <algorithm>
 #include <cerrno>
 #include <fstream>
 #include <ios>
@@ -16,7 +15,6 @@
 #include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/debug/debug_logger.h"
-#include "origin/common/macros/compiler.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -29,15 +27,6 @@
 #define MODE_STR(mode) ((mode) ? "overwrite" : "append")
 
 namespace {
-FileSize text_size(std::string_view str)
-{
-    FileSize size = str.size();
-#if OS_WINDOWS
-    size += static_cast<FileSize>(std::count(str.begin(), str.end(), '\n'));
-#endif
-    return size;
-}
-
 [[noreturn]] void throw_file_writer_error(const ErrorCode errc, std::string_view file)
 {
     ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", msg: {}.", file, get_utils_err_msg(errc));
@@ -109,9 +98,9 @@ ErrorCode FileWriterImpl::close_it()
 ErrorCode FileWriterImpl::open_it(bool overwrite)
 {
     if (overwrite) {
-        _mode = (std::ios::out | std::ios::trunc);
+        _mode = (std::ios::binary | std::ios::out | std::ios::trunc);
     } else {
-        _mode = (std::ios::out | std::ios::app);
+        _mode = (std::ios::binary | std::ios::out | std::ios::app);
     }
 
     _stream = std::ofstream(_file, _mode);
@@ -141,7 +130,7 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
     return _errcode;
 }
 
-FileSize FileWriterImpl::get_file_size_it()
+FileSize FileWriterImpl::get_file_size_it() const
 {
     return get_file_size(_file);
 }
@@ -178,7 +167,7 @@ ErrorCode FileWriterImpl::write_it(std::string_view str)
     }
 
     _errcode = ERR_COMM_SUCCESS;
-    _currSize += text_size(str);
+    _currSize += str.size();
     return _errcode;
 }
 
@@ -203,7 +192,7 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
     }
 
     _errcode = ERR_COMM_SUCCESS;
-    _currSize += origin::filesystem::LF_LENGTH;
+    _currSize++;
     return _errcode;
 }
 
@@ -229,7 +218,7 @@ ErrorCode FileWriterImpl::flush()
     return _errcode;
 }
 
-FileSize FileWriterImpl::size()
+FileSize FileWriterImpl::size() const
 {
     if (_stream.is_open()) {
         return _currSize;

@@ -86,7 +86,7 @@ struct FileInfo {
 | `rename_file(src, dest, overwrite = false)` | 移动/重命名 |
 | `read_text_file(path, out)` | 读文本到 `out` |
 | `read_binary_file(path, out)` | 读二进制到 `out`；当前实现以文本模式打开，遇 `0x1A` 可能提前 EOF（已知缺陷，见 `docs/status.md`） |
-| `write_text_file(path, content, overwrite = false)` | 写文本；**要求目标文件已存在**（不会创建文件或父目录）；`overwrite=false` 为追加；Windows 文本模式写 CRLF |
+| `write_text_file(path, content, overwrite = false)` | 写文本；**要求目标文件已存在**（不会创建文件或父目录）；`overwrite=false` 为追加；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
 | `get_file_size(path, out)` | 出参为字节数 |
 | `get_file_modify_time(path, out)` | 出参为最后修改时间戳（毫秒） |
 | `get_file_info(path, out)` | 出参为 `FileInfo` |
@@ -122,7 +122,7 @@ public:
 - `reopen()` 只重新打开文件，**不会**创建父目录；先 best-effort 关闭当前句柄，close 失败只记录并强制丢弃旧流，仍会尝试打开新文件，返回值由打开结果决定；旧文件 close 失败可能丢失最后一段数据；
 - 构造/重开成功后会固定 `sleep_ms(10)` 等待文件系统就绪（Windows 上更明显）；
 - `write` / `write_line` / `flush` / `close` 直接返回 `ErrorCode`，调用方应检查；不再提供隐藏状态的 `get_last_error()`；
-- `write` / `write_line` 会按平台计算换行转换（Windows 文本模式下 `\n` 变 `\r\n`，`LF_LENGTH=2`），`size()` 与磁盘实际大小一致；`flush()` 后仍会用实际文件大小校准；
+- `write` / `write_line` 以 binary 模式写入，不做平台换行转换：`write_line` 固定追加 1 个 `\n`，Windows 下也是 LF；`size()` 按字节数记账，与磁盘实际大小一致，`flush()` 后仍会用实际文件大小校准；
 - `flush()` 只刷新写缓冲，文件保持打开；失败时数据未落盘，但文件仍可用，可以重试；
 - `close()` 只负责释放句柄，不显式 flush；需要判断缓冲是否落盘时先调用 `flush()` 并检查返回值，再调用 `close()`。`close()` 返回错误表示关闭过程不干净或数据可能未落盘，对象不应继续写入；需要继续写时用 `reopen()`；
 - `close()` 可重复调用；关闭后 `size()` 回退到磁盘查询。

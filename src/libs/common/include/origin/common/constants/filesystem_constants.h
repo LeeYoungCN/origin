@@ -42,6 +42,8 @@ namespace origin::filesystem {
 [[maybe_unused]] constexpr const char* ALT_PATH_SEP = "";  ///< 无替代分隔符
 #endif
 
+// 平台文本模式下的换行长度（Windows CRLF=2，其他 LF=1）。
+// 注意：FileWriter 以 binary 模式写入，换行恒为 1 字节，不适用此常量。
 #if OS_WINDOWS
 [[maybe_unused]] constexpr size_t LF_LENGTH = 2;
 #else

@@ -50,6 +50,11 @@ public:
      */
     [[nodiscard]] ErrorCode close();
     [[nodiscard]] ErrorCode write(std::string_view str);
+    /**
+     * @brief 写入一行，追加一个 '\n'。
+     *
+     * 文件以 binary 模式打开，不做平台换行转换；Windows 下写入的同样是 LF。
+     */
     [[nodiscard]] ErrorCode write_line(std::string_view str);
     /**
      * @brief 刷新写缓冲，文件保持打开。

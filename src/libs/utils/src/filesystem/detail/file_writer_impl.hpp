@@ -27,7 +27,7 @@ public:
     ErrorCode write_line(std::string_view str);
     ErrorCode flush();
 
-    [[nodiscard]] FileSize size();
+    [[nodiscard]] FileSize size() const;
     [[nodiscard]] std::string filename_stem() const;
     [[nodiscard]] std::string filename() const;
     [[nodiscard]] std::string directory() const;
@@ -37,13 +37,13 @@ public:
 private:
     ErrorCode open_it(bool overwrite);
     ErrorCode close_it();
-    [[nodiscard]] FileSize get_file_size_it();
+    [[nodiscard]] FileSize get_file_size_it() const;
     ErrorCode write_it(std::string_view str);
 
 private:
     std::string _file;
     std::ofstream _stream;
-    std::ios::openmode _mode{(std::ios::out | std::ios::trunc)};
+    std::ios::openmode _mode{(std::ios::binary | std::ios::out | std::ios::trunc)};
     ErrorCode _errcode{ERR_COMM_SUCCESS};
     FileSize _currSize{0};
 };

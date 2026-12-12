@@ -35,6 +35,10 @@ bool utf8_to_path(std::string_view utf8, std::filesystem::path& out)
     out = fs::path(std::move(wide));
 #else
     // POSIX 上 fs::path 直接保存字节串，不需要 wide 转换。
+    if (!utf8::is_valid_utf8(utf8)) {
+        ORIGIN_DEBUG_ERR("Path from utf8 failed. size: {}.", utf8.size());
+        return false;
+    }
     out = fs::path(std::string(utf8));
 #endif
     return true;
@@ -51,6 +55,10 @@ bool path_to_utf8(const std::filesystem::path& path, std::string& out)
 #else
     // POSIX 上返回原生字节串，不保证是合法 UTF-8。
     result = path.native();
+    if (!utf8::is_valid_utf8(result)) {
+        ORIGIN_DEBUG_ERR("Path to utf8 failed. size: {}.", path.native().size());
+        return false;
+    }
 #endif
     out = std::move(result);
     return true;

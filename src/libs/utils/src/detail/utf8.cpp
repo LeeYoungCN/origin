@@ -1,8 +1,9 @@
 /**
  * @file utf8.cpp
- * @brief UTF-8 与宽字符串转换的实现。
- * @details Windows 使用 MultiByteToWideChar / WideCharToMultiByte（CP_UTF8 + 严格错误模式）；
- *          POSIX 不需要 wide 转换，保留占位实现以保证接口在各平台都存在。
+ * @brief UTF-8 校验与宽字符串转换的实现。
+ * @details is_valid_utf8 按严格 UTF-8 校验；Windows 使用 MultiByteToWideChar /
+ *          WideCharToMultiByte（CP_UTF8 + 严格错误模式）；POSIX 不需要 wide 转换，
+ *          保留占位实现以保证接口在各平台都存在。
  */
 #include "detail/utf8.hpp"
 
@@ -11,7 +12,7 @@
 #if OS_WINDOWS
 // 先引入 windows.h：SDK 的 minwinbase.h 等头依赖它带进来的 PCONTEXT 等基础类型，
 // 单独包含上面的细分头会编译失败。include-cleaner 看不到这种传递依赖关系。
-#include <windows.h> // NOLINT(misc-include-cleaner)
+#include <windows.h>  // NOLINT(misc-include-cleaner)
 
 #include <errhandlingapi.h>
 #include <minwindef.h>
@@ -19,12 +20,12 @@
 #include <winerror.h>
 #include <winnls.h>
 
-#include <cstddef>
 #include <limits>
 #include <utility>
 
 #endif
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -32,6 +33,76 @@
 #include "origin/common/debug/debug_logger.h"
 
 namespace origin::utf8 {
+
+// 严格校验 UTF-8。UTF-8 的字节形状：
+//   1 字节：0xxxxxxx                            U+0000..U+007F
+//   2 字节：110xxxxx 10xxxxxx                   U+0080..U+07FF
+//   3 字节：1110xxxx 10xxxxxx 10xxxxxx          U+0800..U+FFFF
+//   4 字节：11110xxx 10xxxxxx 10xxxxxx 10xxxxxx U+10000..U+10FFFF
+// 除了形状，还要拒绝 overlong、UTF-16 代理区和超出 U+10FFFF 的码点。
+// 本函数只校验编码，不检查 NUL、路径长度或平台限制。
+bool is_valid_utf8(std::string_view utf8) noexcept
+{
+    size_t i = 0;
+    while (i < utf8.size()) {
+        const auto lead = static_cast<unsigned char>(utf8[i]);
+        if (lead < 0x80U) {
+            // ASCII：单字节，直接前进。
+            ++i;
+            continue;
+        }
+
+        // 由 lead 的高位确定序列长度，并取出低位的初始码点。
+        size_t length = 0;
+        uint32_t codePoint = 0;
+        if ((lead & 0xE0U) == 0xC0U) {  // 110xxxxx：2 字节
+            length = 2;
+            codePoint = lead & 0x1FU;
+        } else if ((lead & 0xF0U) == 0xE0U) {  // 1110xxxx：3 字节
+            length = 3;
+            codePoint = lead & 0x0FU;
+        } else if ((lead & 0xF8U) == 0xF0U) {  // 11110xxx：4 字节
+            length = 4;
+            codePoint = lead & 0x07U;
+        } else {
+            // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
+            return false;
+        }
+
+        if (i + length > utf8.size()) {
+            // 剩余字节数不够，序列被截断。
+            return false;
+        }
+
+        // 续字节必须是 10xxxxxx，低 6 位依次拼进码点。
+        for (size_t k = 1; k < length; ++k) {
+            const auto continuation = static_cast<unsigned char>(utf8[i + k]);
+            if ((continuation & 0xC0U) != 0x80U) {
+                return false;
+            }
+            codePoint = (codePoint << 6) | (continuation & 0x3FU);
+        }
+
+        // overlong：用比实际需要更长的字节数编码同一个码点。
+        // 例如 C0 80 表示 U+0000，属于非法编码。
+        const bool overlong = (length == 2 && codePoint < 0x80U) ||
+                              (length == 3 && codePoint < 0x800U) ||
+                              (length == 4 && codePoint < 0x10000U);
+        if (overlong) {
+            return false;
+        }
+
+        // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中；
+        // U+10FFFF 是 Unicode 码点的上限。
+        if (codePoint > 0x10FFFFU || (codePoint >= 0xD800U && codePoint <= 0xDFFFU)) {
+            return false;
+        }
+
+        i += length;
+    }
+    return true;
+}
+
 #if OS_WINDOWS
 
 bool utf8_to_wide(std::string_view utf8, std::wstring& out)

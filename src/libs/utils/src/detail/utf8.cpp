@@ -2,10 +2,12 @@
  * @file utf8.cpp
  * @brief UTF-8 校验与宽字符串转换的实现。
  * @details is_valid_utf8 按严格 UTF-8 校验；Windows 使用 MultiByteToWideChar /
- *          WideCharToMultiByte（CP_UTF8 + 严格错误模式）；POSIX 不需要 wide 转换，
- *          保留占位实现以保证接口在各平台都存在。
+ *          WideCharToMultiByte（CP_UTF8 + 严格错误模式）；POSIX 按 UTF-32 手写
+ *          UTF-8 与 wide 的互转。
  */
 #include "detail/utf8.hpp"
+
+#include <cinttypes>
 
 #include "origin/common/macros/compiler.h"
 
@@ -21,7 +23,6 @@
 #include <winnls.h>
 
 #include <limits>
-#include <utility>
 
 #endif
 
@@ -29,8 +30,116 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "origin/common/debug/debug_logger.h"
+
+namespace {
+// 从 index 解码一个 UTF-8 码点。成功时 index 前进；失败时 index 不变，并记录原因。
+bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
+{
+    const auto lead = static_cast<unsigned char>(utf8[index]);
+    if (lead < 0x80U) {  // ASCII：单字节，直接前进。
+        codePoint = lead;
+        ++index;
+        return true;
+    }
+
+    // 由 lead 的高位确定序列长度，并取出低位的初始码点。
+    size_t length = 0;
+    char32_t value = 0;
+    char32_t minValue = 0;
+    if ((lead & 0xE0U) == 0xC0U) {
+        length = 2;
+        value = lead & 0x1FU;
+        minValue = 0x80U;
+    } else if ((lead & 0xF0U) == 0xE0U) {
+        length = 3;
+        value = lead & 0x0FU;
+        minValue = 0x800U;
+    } else if ((lead & 0xF8U) == 0xF0U) {
+        length = 4;
+        value = lead & 0x07U;
+        minValue = 0x10000U;
+    } else {
+        // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
+        if (lead >= 0x80U && lead <= 0xBFU) {
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Isolated continuation byte. offset: {}, byte: 0x{:02X}, size: "
+                "{}.",
+                index,
+                static_cast<unsigned>(lead),
+                utf8.size());
+        } else {
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Invalid lead byte. offset: {}, byte: 0x{:02X}, size: {}.",
+                index,
+                static_cast<unsigned>(lead),
+                utf8.size());
+        }
+        return false;
+    }
+
+    if (index + length > utf8.size()) {
+        // 剩余字节数不够，序列被截断。
+        ORIGIN_DEBUG_ERR("Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
+                         index,
+                         utf8.size() - index,
+                         utf8.size());
+        return false;
+    }
+
+    // 续字节必须是 10xxxxxx，低 6 位依次拼进码点。
+    for (size_t k = 1; k < length; ++k) {
+        const auto continuation = static_cast<unsigned char>(utf8[index + k]);
+        if ((continuation & 0xC0U) != 0x80U) {
+            ORIGIN_DEBUG_ERR(
+                "Invalid UTF-8. Invalid continuation byte. offset: {}, byte: 0x{:02X}, size: "
+                "{}.",
+                index + k,
+                static_cast<unsigned>(continuation),
+                utf8.size());
+            return false;
+        }
+        value = (value << 6) | (continuation & 0x3FU);
+    }
+
+    // overlong：用比实际需要更长的字节数编码同一个码点。
+    // 例如 C0 80 表示 U+0000，属于非法编码。
+    if (value < minValue) {
+        ORIGIN_DEBUG_ERR(
+            "Invalid UTF-8. Overlong encoding. offset: {}, code point: U+{:04X}, size: {}.",
+            index,
+            static_cast<unsigned>(value),
+            utf8.size());
+        return false;
+    }
+
+    // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中。
+    if (value >= 0xD800U && value <= 0xDFFFU) {
+        ORIGIN_DEBUG_ERR(
+            "Invalid UTF-8. Surrogate code point. offset: {}, code point: U+{:04X}, size: {}.",
+            index,
+            static_cast<unsigned>(value),
+            utf8.size());
+        return false;
+    }
+
+    // U+10FFFF 是 Unicode 码点的上限。
+    if (value > 0x10FFFFU) {
+        ORIGIN_DEBUG_ERR(
+            "Invalid UTF-8. Code point out of range. offset: {}, code point: U+{:04X}, size: "
+            "{}.",
+            index,
+            static_cast<unsigned>(value),
+            utf8.size());
+        return false;
+    }
+    codePoint = value;
+    index += length;
+    return true;
+}
+}  // namespace
 
 namespace origin::utf8 {
 
@@ -45,104 +154,10 @@ bool is_valid_utf8(std::string_view utf8) noexcept
 {
     size_t i = 0;
     while (i < utf8.size()) {
-        const auto lead = static_cast<unsigned char>(utf8[i]);
-        if (lead < 0x80U) {  // ASCII：单字节，直接前进。
-            ++i;
-            continue;
-        }
-
-        // 由 lead 的高位确定序列长度，并取出低位的初始码点。
-        size_t length = 0;
-        uint32_t codePoint = 0;
-        if ((lead & 0xE0U) == 0xC0U) {  // 110xxxxx：2 字节
-            length = 2;
-            codePoint = lead & 0x1FU;
-        } else if ((lead & 0xF0U) == 0xE0U) {  // 1110xxxx：3 字节
-            length = 3;
-            codePoint = lead & 0x0FU;
-        } else if ((lead & 0xF8U) == 0xF0U) {  // 11110xxx：4 字节
-            length = 4;
-            codePoint = lead & 0x07U;
-        } else {
-            // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
-            if (lead >= 0x80U && lead <= 0xBFU) {
-                ORIGIN_DEBUG_ERR(
-                    "Invalid UTF-8. Isolated continuation byte. offset: {}, byte: 0x{:02X}, size: "
-                    "{}.",
-                    i,
-                    static_cast<unsigned>(lead),
-                    utf8.size());
-            } else {
-                ORIGIN_DEBUG_ERR(
-                    "Invalid UTF-8. Invalid lead byte. offset: {}, byte: 0x{:02X}, size: {}.",
-                    i,
-                    static_cast<unsigned>(lead),
-                    utf8.size());
-            }
+        char32_t codePoint = 0;
+        if (!decode_one(utf8, i, codePoint)) {
             return false;
         }
-
-        if (i + length > utf8.size()) {
-            // 剩余字节数不够，序列被截断。
-            ORIGIN_DEBUG_ERR(
-                "Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
-                i,
-                utf8.size() - i,
-                utf8.size());
-            return false;
-        }
-
-        // 续字节必须是 10xxxxxx，低 6 位依次拼进码点。
-        for (size_t k = 1; k < length; ++k) {
-            const auto continuation = static_cast<unsigned char>(utf8[i + k]);
-            if ((continuation & 0xC0U) != 0x80U) {
-                ORIGIN_DEBUG_ERR(
-                    "Invalid UTF-8. Invalid continuation byte. offset: {}, byte: 0x{:02X}, size: "
-                    "{}.",
-                    i + k,
-                    static_cast<unsigned>(continuation),
-                    utf8.size());
-                return false;
-            }
-            codePoint = (codePoint << 6) | (continuation & 0x3FU);
-        }
-
-        // overlong：用比实际需要更长的字节数编码同一个码点。
-        // 例如 C0 80 表示 U+0000，属于非法编码。
-        const bool overlong = (length == 2 && codePoint < 0x80U) ||
-                              (length == 3 && codePoint < 0x800U) ||
-                              (length == 4 && codePoint < 0x10000U);
-        if (overlong) {
-            ORIGIN_DEBUG_ERR(
-                "Invalid UTF-8. Overlong encoding. offset: {}, code point: U+{:04X}, size: {}.",
-                i,
-                static_cast<unsigned>(codePoint),
-                utf8.size());
-            return false;
-        }
-
-        // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中。
-        if (codePoint >= 0xD800U && codePoint <= 0xDFFFU) {
-            ORIGIN_DEBUG_ERR(
-                "Invalid UTF-8. Surrogate code point. offset: {}, code point: U+{:04X}, size: {}.",
-                i,
-                static_cast<unsigned>(codePoint),
-                utf8.size());
-            return false;
-        }
-
-        // U+10FFFF 是 Unicode 码点的上限。
-        if (codePoint > 0x10FFFFU) {
-            ORIGIN_DEBUG_ERR(
-                "Invalid UTF-8. Code point out of range. offset: {}, code point: U+{:04X}, size: "
-                "{}.",
-                i,
-                static_cast<unsigned>(codePoint),
-                utf8.size());
-            return false;
-        }
-
-        i += length;
     }
     return true;
 }
@@ -235,24 +250,89 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     return false;
 }
 
-#else
+#else   // !OS_WINDOWS
+
+static_assert(sizeof(wchar_t) >= 4, "POSIX 分支假设 wchar_t 为 UTF-32");
+
+namespace {
+// 将一个 Unicode 码点编码为 UTF-8 并追加到 out。
+void append_utf8(char32_t codePoint, std::string& out)
+{
+    if (codePoint < 0x80U) {
+        out.push_back(static_cast<char>(codePoint));
+    } else if (codePoint < 0x800U) {
+        out.push_back(static_cast<char>(0xC0U | (codePoint >> 6)));
+        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    } else if (codePoint < 0x10000U) {
+        out.push_back(static_cast<char>(0xE0U | (codePoint >> 12)));
+        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    } else {
+        out.push_back(static_cast<char>(0xF0U | (codePoint >> 18)));
+        out.push_back(static_cast<char>(0x80U | ((codePoint >> 12) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    }
+}
+}  // namespace
 
 bool utf8_to_wide(std::string_view utf8, std::wstring& out)
 {
-    // POSIX 的 fs::path 直接使用字节序列，不需要 wide 转换；
-    // 保留占位实现，保证接口在各平台都存在。
-    (void)utf8;
-    (void)out;
-    return false;
+    if (utf8.empty()) {
+        out.clear();
+        return true;
+    }
+
+    // POSIX 的 wchar_t 是 UTF-32，逐码点解码即可。
+    std::wstring result;
+    result.reserve(utf8.size());
+    size_t i = 0;
+    while (i < utf8.size()) {
+        char32_t codePoint = 0;
+        if (!decode_one(utf8, i, codePoint)) {
+            return false;
+        }
+        result.push_back(static_cast<wchar_t>(codePoint));
+    }
+    out = std::move(result);
+    return true;
 }
 
 bool wide_to_utf8(std::wstring_view wide, std::string& out)
 {
-    // POSIX 的 fs::path 直接使用字节序列，不需要 wide 转换；
-    // 保留占位实现，保证接口在各平台都存在。
-    (void)wide;
-    (void)out;
-    return false;
+    if (wide.empty()) {
+        out.clear();
+        return true;
+    }
+
+    // POSIX 的 wchar_t 是 UTF-32，每个 wchar_t 就是一个码点。
+    std::string result;
+    result.reserve(wide.size());
+    for (size_t i = 0; i < wide.size(); ++i) {
+        const auto codePoint = static_cast<char32_t>(wide[i]);
+
+        if (codePoint >= 0xD800U && codePoint <= 0xDFFFU) {
+            ORIGIN_DEBUG_ERR(
+                "Wide to utf8 failed. Surrogate code point. offset: {}, U+{:04X}, size: {}.",
+                i,
+                static_cast<unsigned>(codePoint),
+                wide.size());
+            return false;
+        }
+
+        if (codePoint > 0x10FFFFU) {
+            ORIGIN_DEBUG_ERR(
+                "Wide to utf8 failed. Code point out of range. offset: {}, U+{:04X}, size: {}.",
+                i,
+                static_cast<unsigned>(codePoint),
+                wide.size());
+            return false;
+        }
+
+        append_utf8(codePoint, result);
+    }
+    out = std::move(result);
+    return true;
 }
 #endif  // OS_WINDOWS
 }  // namespace origin::utf8

@@ -54,6 +54,9 @@
   `ErrorCode get_stem(std::string_view, std::string&)` 重载；输入非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`，stem 无法编码返回
   `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
+- `utils`：新增 `ErrorCode get_extension(std::string_view, std::string&)` 重载；
+  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，扩展名无法编码返回
+  `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
 - **BREAKING** `utils`：移除 `process::get_proc_filename_stem()` 的 ErrorCode 与值返回重载；
   需要进程名时用 `get_stem(get_executable_path())` 组合。
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase

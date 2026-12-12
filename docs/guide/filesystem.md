@@ -75,7 +75,8 @@ struct FileInfo {
 | `get_filename(path)` | 文件名；失败或空路径返回空串 |
 | `get_stem(path, out)` | 去掉最后一段扩展名；`archive.tar.gz` → `archive.tar`，`.gitignore` → `.gitignore`；空路径或末尾分隔符返回空串（成功）；输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `get_stem(path)` | 去掉最后一段扩展名；失败或空路径返回空串 |
-| `get_extension(path)` | 含点的扩展名；`.gitignore` → 空串 |
+| `get_extension(path, out)` | 含点的扩展名；`archive.tar.gz` → `.gz`，`.gitignore` → 空串；空路径或末尾分隔符返回空串（成功）；输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
+| `get_extension(path)` | 含点的扩展名；失败或空路径返回空串 |
 | `is_absolute_path(path)` | 是否绝对路径 |
 | `is_path_too_long(path)` | 按平台原生长度预检：Windows 用 UTF-16 码元，POSIX 用字节 |
 
@@ -144,6 +145,7 @@ public:
 | `std::string get_parent_path(path)` | 空串 |
 | `std::string get_filename(path)` | 空串 |
 | `std::string get_stem(path)` | 空串 |
+| `std::string get_extension(path)` | 空串 |
 | `std::string read_text_file(path)` | 空串 |
 | `std::vector<uint8_t> read_binary_file(path)` | 空容器 |
 | `FileSize get_file_size(path)` | `0` |

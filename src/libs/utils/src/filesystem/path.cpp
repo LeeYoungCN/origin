@@ -358,14 +358,43 @@ std::string get_stem(std::string_view path)
     return out;
 }
 
+ErrorCode get_extension(std::string_view path, std::string& out)
+{
+    if (path.empty()) {
+        out.clear();
+        return ERR_COMM_SUCCESS;
+    }
+
+    std::string_view action = "Get extension";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    fs::path fs_result = fs_path.extension();
+    std::string result;
+    if (!detail::path_to_utf8(fs_result, result)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         path.size(),
+                         fs_result.native().size());
+        return ERR_UTILS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", action, out);
+    return ERR_COMM_SUCCESS;
+}
+
 std::string get_extension(std::string_view path)
 {
-    try {
-        fs::path const p(path);
-        return p.extension().string();
-    } catch (...) {
-        return {};
-    }
+    std::string out;
+    (void)get_extension(path, out);
+    return out;
 }
 
 bool is_absolute_path(std::string_view path)

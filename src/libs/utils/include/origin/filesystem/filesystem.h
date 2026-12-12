@@ -196,11 +196,22 @@ inline const char* get_file_mode_str(bool overwrite)
 
 /**
  * @brief 获取文件的扩展名（含.）
- * @param path 完整路径或文件名
- * @return 文件扩展名（如".txt"），无扩展名则返回空字符串
- * @note 含前导点；以点开头的文件名（如 `.gitignore`）没有扩展名，返回空串。
+ * @param path 完整路径或文件名（UTF-8）
+ * @param[out] out 成功时写入扩展名；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；扩展名无法编码为 UTF-8 返回
+ *         ERR_UTILS_PATH_ENCODE_FAILED
+ * @note 含前导点；以点开头的文件名（如 `.gitignore`）没有扩展名，返回空串；
+ *       空路径或以分隔符结尾的路径返回空串，仍返回 ERR_COMM_SUCCESS。
  */
-UTILS_API std::string get_extension(std::string_view path);
+[[nodiscard]] UTILS_API ErrorCode get_extension(std::string_view path, std::string& out);
+
+/**
+ * @brief 获取文件的扩展名（含.，忽略错误码）
+ * @param path 完整路径或文件名（UTF-8）
+ * @return 文件扩展名（如".txt"），无扩展名、路径非法或无法编码时返回空字符串
+ */
+[[nodiscard]] UTILS_API std::string get_extension(std::string_view path);
 
 /**
  * @brief 判断路径是否为绝对路径

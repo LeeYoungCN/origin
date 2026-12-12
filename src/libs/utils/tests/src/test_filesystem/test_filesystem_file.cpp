@@ -33,7 +33,7 @@ protected:
 void TestFilesystemFile::SetUp()
 {
     TestFilesystemBase::SetUp();
-    m_testFile = fs_abs(m_testFilename, process_parent_);
+    EXPECT_EQ(make_absolute_path(m_testFilename, process_parent_, m_testFile), ERR_COMM_SUCCESS);
 }
 
 void TestFilesystemFile::TearDown()
@@ -74,13 +74,17 @@ TEST_F(TestFilesystemFile, create_file_success)
 
 TEST_F(TestFilesystemFile, create_file_dir_nonexistent)
 {
-    auto newFile = fs_abs(m_testFilename, process_parent_ + "/nonexistent");
+    std::string newFile;
+    EXPECT_EQ(make_absolute_path(m_testFilename, process_parent_ + "/nonexistent", newFile),
+              ERR_COMM_SUCCESS);
     EXPECT_NE(create_file(newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, delete_file_dir_nonexistent)
 {
-    auto newFile = fs_abs(m_testFilename, process_parent_ + "/nonexistent");
+    std::string newFile;
+    EXPECT_EQ(make_absolute_path(m_testFilename, process_parent_ + "/nonexistent", newFile),
+              ERR_COMM_SUCCESS);
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
 
@@ -99,18 +103,18 @@ TEST_F(TestFilesystemFile, delete_file_file_exist)
 TEST_F(TestFilesystemFile, read_file_success)
 {
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), "");
-    EXPECT_EQ(fs_size(m_testFile), 0);
+    EXPECT_EQ(read_text_file(m_testFile), "");
+    EXPECT_EQ(get_file_size(m_testFile), 0);
 }
 
 TEST_F(TestFilesystemFile, read_file_target_invalid)
 {
-    EXPECT_EQ(fs_read_text(process_parent_), "");
+    EXPECT_EQ(read_text_file(process_parent_), "");
 }
 
 TEST_F(TestFilesystemFile, read_file_nonexistent)
 {
-    EXPECT_EQ(fs_read_text(m_testFile), "");
+    EXPECT_EQ(read_text_file(m_testFile), "");
 }
 
 TEST_F(TestFilesystemFile, write_text_file_success)
@@ -118,8 +122,8 @@ TEST_F(TestFilesystemFile, write_text_file_success)
     std::string text = "1234";
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), text);
-    EXPECT_EQ(fs_size(m_testFile), text.size());
+    EXPECT_EQ(read_text_file(m_testFile), text);
+    EXPECT_EQ(get_file_size(m_testFile), text.size());
 }
 
 TEST_F(TestFilesystemFile, write_text_file_overwrite_success)
@@ -128,12 +132,12 @@ TEST_F(TestFilesystemFile, write_text_file_overwrite_success)
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(write_text_file(m_testFile, text, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), text);
-    EXPECT_EQ(fs_size(m_testFile), text.size());
+    EXPECT_EQ(read_text_file(m_testFile), text);
+    EXPECT_EQ(get_file_size(m_testFile), text.size());
 
     EXPECT_EQ(write_text_file(m_testFile, text, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), text);
-    EXPECT_EQ(fs_size(m_testFile), text.size());
+    EXPECT_EQ(read_text_file(m_testFile), text);
+    EXPECT_EQ(get_file_size(m_testFile), text.size());
 }
 
 TEST_F(TestFilesystemFile, write_text_file_append_success)
@@ -142,19 +146,19 @@ TEST_F(TestFilesystemFile, write_text_file_append_success)
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(write_text_file(m_testFile, text, false), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), text);
+    EXPECT_EQ(read_text_file(m_testFile), text);
 #if OS_WINDOWS
-    EXPECT_EQ(fs_size(m_testFile), text.length() + 1);
+    EXPECT_EQ(get_file_size(m_testFile), text.length() + 1);
 #else
-    EXPECT_EQ(fs_size(m_testFile), text.length());
+    EXPECT_EQ(get_file_size(m_testFile), text.length());
 #endif
 
     EXPECT_EQ(write_text_file(m_testFile, text, false), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), text + text);
+    EXPECT_EQ(read_text_file(m_testFile), text + text);
 #if OS_WINDOWS
-    EXPECT_EQ(fs_size(m_testFile), 2 * (text.length() + 1));
+    EXPECT_EQ(get_file_size(m_testFile), 2 * (text.length() + 1));
 #else
-    EXPECT_EQ(fs_size(m_testFile), 2 * (text.length()));
+    EXPECT_EQ(get_file_size(m_testFile), 2 * (text.length()));
 #endif
 }
 
@@ -177,8 +181,8 @@ TEST_F(TestFilesystemFile, copy_file_success)
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(fs_read_text(m_testFile), fs_read_text(newFile));
-    EXPECT_EQ(fs_size(m_testFile), fs_size(newFile));
+    EXPECT_EQ(read_text_file(m_testFile), read_text_file(newFile));
+    EXPECT_EQ(get_file_size(m_testFile), get_file_size(newFile));
 
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
@@ -189,14 +193,14 @@ TEST_F(TestFilesystemFile, copy_file_over_write_success)
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(fs_read_text(newFile), "");
-    EXPECT_EQ(fs_size(newFile), 0);
+    EXPECT_EQ(read_text_file(newFile), "");
+    EXPECT_EQ(get_file_size(newFile), 0);
 
     std::string text = "12345";
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(m_testFile, newFile, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(fs_read_text(m_testFile), fs_read_text(newFile));
-    EXPECT_EQ(fs_size(m_testFile), fs_size(newFile));
+    EXPECT_EQ(read_text_file(m_testFile), read_text_file(newFile));
+    EXPECT_EQ(get_file_size(m_testFile), get_file_size(newFile));
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
 
@@ -224,13 +228,13 @@ TEST_F(TestFilesystemFile, copy_file_dst_already_exist)
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(fs_read_text(newFile), "");
-    EXPECT_EQ(fs_size(newFile), 0);
+    EXPECT_EQ(read_text_file(newFile), "");
+    EXPECT_EQ(get_file_size(newFile), 0);
     std::string text = "1234";
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
     EXPECT_NE(copy_file(m_testFile, newFile, false), ERR_COMM_SUCCESS);
-    EXPECT_NE(fs_read_text(m_testFile), fs_read_text(newFile));
-    EXPECT_NE(fs_size(m_testFile), fs_size(newFile));
+    EXPECT_NE(read_text_file(m_testFile), read_text_file(newFile));
+    EXPECT_NE(get_file_size(m_testFile), get_file_size(newFile));
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
 
@@ -248,8 +252,8 @@ TEST_F(TestFilesystemFile, rename_file_success)
     EXPECT_FALSE(file_exists(m_testFile));
     EXPECT_TRUE(file_exists(newFile));
 
-    EXPECT_EQ(fs_read_text(newFile), text);
-    EXPECT_EQ(fs_size(newFile), text.size());
+    EXPECT_EQ(read_text_file(newFile), text);
+    EXPECT_EQ(get_file_size(newFile), text.size());
 
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
@@ -272,8 +276,8 @@ TEST_F(TestFilesystemFile, rename_file_dest_already_exist)
 
     EXPECT_TRUE(file_exists(m_testFile));
 
-    EXPECT_EQ(fs_read_text(newFile), "");
-    EXPECT_EQ(fs_size(newFile), 0);
+    EXPECT_EQ(read_text_file(newFile), "");
+    EXPECT_EQ(get_file_size(newFile), 0);
 
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
@@ -297,8 +301,8 @@ TEST_F(TestFilesystemFile, rename_file_overwrite)
     EXPECT_FALSE(file_exists(m_testFile));
     EXPECT_TRUE(file_exists(newFile));
 
-    EXPECT_EQ(fs_read_text(newFile), text);
-    EXPECT_EQ(fs_size(newFile), text.size());
+    EXPECT_EQ(read_text_file(newFile), text);
+    EXPECT_EQ(get_file_size(newFile), text.size());
 
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }

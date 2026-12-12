@@ -30,8 +30,11 @@ void TestFilesystemDir::SetUp()
 {
     TestFilesystemBase::SetUp();
 
-    m_testDir1 = fs_abs("./test_dir1_" + std::to_string(pid_), process_parent_);
-    m_testDir2 = fs_abs("./test_dir2_" + std::to_string(pid_), m_testDir1);
+    EXPECT_EQ(
+        make_absolute_path("./test_dir1_" + std::to_string(pid_), process_parent_, m_testDir1),
+        ERR_COMM_SUCCESS);
+    EXPECT_EQ(make_absolute_path("./test_dir2_" + std::to_string(pid_), m_testDir1, m_testDir2),
+              ERR_COMM_SUCCESS);
     EXPECT_EQ(delete_dir(m_testDir1, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(dir_exists(m_testDir1));
 }

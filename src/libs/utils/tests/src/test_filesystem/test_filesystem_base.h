@@ -5,12 +5,8 @@
 
 #include "gtest/gtest.h"
 
-#include <initializer_list>
 #include <string>
-#include <string_view>
-#include <vector>
 
-#include "origin/common/types/filesystem_types.h"
 #include "origin/common/types/process_types.h"
 
 #include "origin/filesystem/filesystem.h"
@@ -20,52 +16,6 @@ namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 using namespace origin::process;
 
-// 测试辅助：返回旧哨兵值，失败时与兼容重载语义一致
-inline std::string fs_cwd()
-{
-    std::string out;
-    (void)get_current_working_dir(out);
-    return out;
-}
-inline std::string fs_read_text(std::string_view path)
-{
-    std::string out;
-    (void)read_text_file(path, out);
-    return out;
-}
-inline FileSize fs_size(std::string_view path)
-{
-    FileSize out = 0;
-    (void)get_file_size(path, out);
-    return out;
-}
-inline EntryType fs_type(std::string_view path)
-{
-    return get_entry_type(path);
-}
-inline std::string fs_join(const std::vector<std::string>& parts)
-{
-    std::string out;
-    (void)join_paths(parts, out);
-    return out;
-}
-inline std::string fs_join(std::initializer_list<std::string> parts)
-{
-    return fs_join(std::vector<std::string>(parts));
-}
-inline std::string fs_abs(std::string_view relPath, std::string_view baseDir = "")
-{
-    std::string out;
-    (void)make_absolute_path(relPath, baseDir, out);
-    return out;
-}
-inline std::string fs_normalize(std::string_view path)
-{
-    std::string out;
-    (void)normalize_path(path, out);
-    return out;
-}
-
 class TestFilesystemBase : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
@@ -74,7 +24,7 @@ protected:
     {
         process_ = get_executable_path();
         process_parent_ = get_parent_path(process_);
-        cwd_ = fs_cwd();
+        cwd_ = get_current_working_dir();
         pid_ = get_curr_proc_id();
     };
     void TearDown() override {};

@@ -7,6 +7,7 @@
 #include <string>
 
 #include "origin/common/common_error_code.h"
+#include "origin/common/constants/filesystem_constants.h"
 
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
@@ -121,19 +122,24 @@ TEST_F(TestMakeAbsolutePath, ChinesePathKeepsUtf8)
 TEST_F(TestMakeAbsolutePath, OutUnchangedWhenRelPathInvalidUtf8)
 {
     const std::string rel_path(1, static_cast<char>(0xFF));
-    const std::string base_dir = cwd_;
+    const std::string base_dir;
+    const std::string expect = "sentinel";
     std::string out = "sentinel";
     EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_UTILS_PATH_UTF8_INVALID);
-    EXPECT_EQ(out, "sentinel");
+    EXPECT_EQ(out, expect);
+
+    EXPECT_EQ(make_absolute_path(rel_path, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(out, expect);
 }
 
 TEST_F(TestMakeAbsolutePath, OutUnchangedWhenBaseDirInvalidUtf8)
 {
     const std::string rel_path = "a.txt";
     const std::string base_dir(1, static_cast<char>(0xFF));
+    const std::string expect = "sentinel";
     std::string out = "sentinel";
     EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_UTILS_PATH_UTF8_INVALID);
-    EXPECT_EQ(out, "sentinel");
+    EXPECT_EQ(out, expect);
 }
 
 TEST_F(TestMakeAbsolutePath, RootRelativePathUsesCurrentDriveRoot)
@@ -174,5 +180,27 @@ TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
     EXPECT_EQ(out, rel_path);
 }
 #endif
+
+TEST_F(TestMakeAbsolutePath, TrailingSeparatorInRelPathPreserved)
+{
+    const std::string rel_path = std::string("sub") + PATH_SEP;
+    const std::string base_dir = cwd_;
+    const std::string expect = join_paths({cwd_, "sub"}) + PATH_SEP;
+    std::string out;
+    ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+    ASSERT_EQ(make_absolute_path(rel_path, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+}
+
+TEST_F(TestMakeAbsolutePath, TrailingSeparatorInBaseDirIgnored)
+{
+    const std::string rel_path = "a.txt";
+    const std::string base_dir = join_paths({cwd_, "sub"}) + PATH_SEP;
+    const std::string expect = join_paths({cwd_, "sub", "a.txt"});
+    std::string out;
+    ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+}
 
 }  // namespace utils_test::filesystem_test

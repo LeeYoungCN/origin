@@ -151,28 +151,28 @@ std::string normalize_path(std::string_view path)
     return out;
 }
 
-ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir, std::string& out)
+ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_dir, std::string& out)
 {
-    if (relPath.empty() && baseDir.empty()) {
+    if (rel_path.empty() && base_dir.empty()) {
         return get_current_working_dir(out);
     }
     std::string_view action = "Make absolute path";
     fs::path fs_rel;
     fs::path fs_base;
 
-    if (!detail::utf8_to_path(relPath, fs_rel)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. relPath size: {}.",
+    if (!detail::utf8_to_path(rel_path, fs_rel)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. rel_path size: {}.",
                          action,
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
-                         relPath.size());
+                         rel_path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    if (!detail::utf8_to_path(baseDir, fs_base)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. baseDir size: {}.",
+    if (!detail::utf8_to_path(base_dir, fs_base)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. base_dir size: {}.",
                          action,
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
-                         baseDir.size());
+                         base_dir.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
@@ -183,8 +183,8 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
         return path.size() >= 3 && path[0] == path[1] && (path[0] == '\\' || path[0] == '/');
     };
 
-    if (is_unc_path(relPath)) {
-        out.assign(relPath);
+    if (is_unc_path(rel_path)) {
+        out.assign(rel_path);
         ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", action, out);
         return ERR_COMM_SUCCESS;
     }
@@ -193,7 +193,7 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
     std::error_code ec;
     fs::path fs_combined;
 
-    if (relPath.empty()) {
+    if (rel_path.empty()) {
         fs_combined = fs::absolute(fs_base, ec);
     } else if (fs_rel.is_absolute()) {
         fs_combined = fs_rel;
@@ -203,24 +203,25 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
         fs_combined = fs::absolute(fs_base / fs_rel, ec);
     }
 
-    ErrorCode errCode = detail::to_error_code(ec);
-    if (errCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. relPath size: {}, baseDir size: {}.",
+    ErrorCode err_code = detail::to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. rel_path size: {}, base_dir size: {}.",
                          action,
-                         get_utils_err_msg(errCode),
-                         relPath.size(),
-                         baseDir.size());
-        return errCode;
+                         get_utils_err_msg(err_code),
+                         rel_path.size(),
+                         base_dir.size());
+        return err_code;
     }
     const auto fs_result = fs_combined.lexically_normal();
     std::string result;
     if (!detail::path_to_utf8(fs_result, result)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. relPath size: {}, baseDir size: {}, native path size: {}.",
-                         action,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
-                         relPath.size(),
-                         baseDir.size(),
-                         fs_result.native().size());
+        ORIGIN_DEBUG_ERR(
+            "{} failed. {}. rel_path size: {}, base_dir size: {}, native path size: {}.",
+            action,
+            get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+            rel_path.size(),
+            base_dir.size(),
+            fs_result.native().size());
         return ERR_UTILS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
@@ -228,15 +229,15 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string_view baseDir,
     return ERR_COMM_SUCCESS;
 }
 
-ErrorCode make_absolute_path(std::string_view relPath, std::string& out)
+ErrorCode make_absolute_path(std::string_view rel_path, std::string& out)
 {
-    return make_absolute_path(relPath, "", out);
+    return make_absolute_path(rel_path, "", out);
 }
 
-std::string absolute_path(std::string_view relPath, std::string_view baseDir)
+std::string absolute_path(std::string_view rel_path, std::string_view base_dir)
 {
     std::string out;
-    (void)make_absolute_path(relPath, baseDir, out);
+    (void)make_absolute_path(rel_path, base_dir, out);
     return out;
 }
 
@@ -257,14 +258,14 @@ ErrorCode get_parent_path(std::string_view path, std::string& out)
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    fs::path parent = fs_path.parent_path();
+    fs::path fs_result = fs_path.parent_path();
     std::string result;
-    if (!detail::path_to_utf8(parent, result)) {
+    if (!detail::path_to_utf8(fs_result, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
                          action,
                          get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
                          path.size(),
-                         parent.native().size());
+                         fs_result.native().size());
         return ERR_UTILS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);

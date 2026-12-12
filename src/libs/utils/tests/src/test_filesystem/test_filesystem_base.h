@@ -73,7 +73,7 @@ protected:
     void SetUp() override
     {
         process_ = get_executable_path();
-        process_parent_ = get_directory(process_);
+        process_parent_ = get_parent_path(process_);
         cwd_ = fs_cwd();
         pid_ = get_curr_proc_id();
     };

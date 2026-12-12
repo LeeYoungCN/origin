@@ -53,7 +53,7 @@ BasicFileSinkImpl::BasicFileSinkImpl(const std::string_view file,
 {
     _file = _fileWriter.full_path();
 
-    _directory = get_directory(_file);
+    _directory = get_parent_path(_file);
     _filename = get_filename(_file);
     _filenameStem = get_filename_stem(_file);
     _extension = get_extension(_file);

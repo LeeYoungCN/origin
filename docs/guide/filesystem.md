@@ -68,7 +68,8 @@ struct FileInfo {
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
 | `make_absolute_path(relPath, baseDir, out)` | 空 `relPath` 返回 `baseDir`（为空取 cwd）；绝对路径忽略 `baseDir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `baseDir / relPath` |
 | `make_absolute_path(relPath, out)` | 等价于 `baseDir` 为空（使用 cwd）的三参数形式 |
-| `get_directory(path)` | 父目录；`a/b/` → `a` |
+| `get_parent_path(path, out)` | 父目录；`a/b/` → `a/b`；空路径返回空串（成功）；输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
+| `get_parent_path(path)` | 父目录；失败或空路径返回空串 |
 | `get_filename(path)` | 文件名；`a/b/` → 空串 |
 | `get_filename_stem(path)` | 去掉最后一段扩展名；`a.tar.gz` → `a.tar` |
 | `get_extension(path)` | 含点的扩展名；`.gitignore` → 空串 |
@@ -136,15 +137,16 @@ public:
 | `std::string get_current_working_dir()` | 空串 |
 | `std::string join_paths(parts)` | 空串（空列表也返回空串） |
 | `std::string normalize_path(path)` | 空串 |
+| `std::string get_parent_path(path)` | 空串 |
 | `std::string read_text_file(path)` | 空串 |
 | `std::vector<uint8_t> read_binary_file(path)` | 空容器 |
 | `FileSize get_file_size(path)` | `0` |
 | `TimestampMs get_file_modify_time(path)` | `0` |
 | `FileInfo get_file_info(path)` | `path`/`type` 有效，`size`/`modifyTime` 为 `0` |
 
-> 注意：路径辅助函数（`get_directory`、`join_paths`、`make_absolute_path` 等）已捕获
-> `std::filesystem` 异常；值返回版本在非法 UTF-8 / 超长路径下返回空串或 `false`，
-> 但无法区分具体错误原因，需要错误详情时用 `ErrorCode` 版本（UTILS-007）。
+> 注意：路径辅助函数的 ErrorCode 版本会返回错误码；值返回版本在非法 UTF-8 /
+> 无法编码时返回空串或 `false`，无法区分具体错误原因，需要错误详情时用
+> `ErrorCode` 版本（UTILS-007）。
 
 ## 错误处理
 

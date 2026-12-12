@@ -122,7 +122,7 @@ ErrorCode get_executable_directory(std::string& out)
     if (rc != ERR_COMM_SUCCESS) {
         return rc;
     }
-    out = get_directory(path);
+    out = get_parent_path(path);
     return ERR_COMM_SUCCESS;
 }
 

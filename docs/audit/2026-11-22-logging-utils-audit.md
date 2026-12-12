@@ -168,7 +168,7 @@
 | UTILS-004 | open | `filesystem_utils.cpp:29` | `fs::exists(path)` 是抛异常重载；断链 symlink 被误判为不存在 | 先 `symlink_status(path, ec)`，按 `ec` 映射；不要用 `exists` 短路 |
 | UTILS-005 | open | `filesystem_utils.cpp:39`、`:57` | 系统错误统一压成 `ERR_COMM_SYSTEM_ERROR`；`fifo` 映射成 `SOCKET`，`socket` 分支缺失 | 统一 `ConvertSysEcToErrorCode`；补 FIFO/SOCKET 映射 |
 | UTILS-006 | open | `filesystem_utils_file.cpp:173`、`:207` | `copy_file`/`rename_file` 忽略目标路径探测错误，权限错误被压成 NOT_FILE | 保留 `typeCode` 并原样返回 |
-| UTILS-007 | open | `filesystem_utils_path.cpp:62`、`:105-107`、`:126-165` | `join_paths`/`to_absolute_path` 的 path 构造在 try 外；`get_directory` 等值返回函数可能抛异常 | path 构造移入 try；值返回接口明确失败语义，或新增 ErrorCode 版本 |
+| UTILS-007 | open | `filesystem_utils_path.cpp:62`、`:105-107`、`:126-165` | `join_paths`/`to_absolute_path` 的 path 构造在 try 外；`get_parent_path` 等值返回函数可能抛异常 | path 构造移入 try；值返回接口明确失败语义，或新增 ErrorCode 版本 |
 | LOGGING-004 | open | `logging_c.cpp:48`、`:61`、`:85`、`:98`、`:169`、`:258`、`:263` | 非法 `LogLevelC` 经 `c_to_cpp_log_level` 抛异常，可能穿过 C ABI | C 入口先校验范围，非法值返回默认/void，不抛 |
 | LOGGING-005 | partial | `sink_impl_base.cpp:20-60` | sink 异常通过 `ORIGIN_DEBUG_ERR` 输出，但运行时可被 OFF 抑制；`FileWriter` 写失败仍被吞 | 先修 UTILS-003，再让 sink 检查写入结果 |
 | UTILS-008 | open | `filesystem.h`、`date_time.h`、`process.h`、`thread.h` | 所有 `ErrorCode` 返回都没有 `[[nodiscard]]`，调用方可静默忽略 | 统一加 `[[nodiscard]]`，修调用点 |

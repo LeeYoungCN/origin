@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -233,14 +234,43 @@ ErrorCode make_absolute_path(std::string_view relPath, std::string& out)
     return make_absolute_path(relPath, "", out);
 }
 
-std::string get_directory(std::string_view path)
+ErrorCode get_parent_path(std::string_view path, std::string& out)
 {
-    try {
-        fs::path const proc(path);
-        return proc.parent_path().string();
-    } catch (...) {
-        return {};
+    if (path.empty()) {
+        out.clear();
+        return ERR_COMM_SUCCESS;
     }
+
+    std::string_view action = "Get parent path";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    fs::path parent = fs_path.parent_path();
+    std::string result;
+    if (!detail::path_to_utf8(parent, result)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         path.size(),
+                         parent.native().size());
+        return ERR_UTILS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", action, out);
+    return ERR_COMM_SUCCESS;
+}
+
+std::string get_parent_path(std::string_view path)
+{
+    std::string out;
+    (void)get_parent_path(path, out);
+    return out;
 }
 
 std::string get_filename(std::string_view path)

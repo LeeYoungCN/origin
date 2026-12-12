@@ -159,9 +159,9 @@ Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系�
 - `system_category` 到 Origin 错误码的映射仍有限：Windows 覆盖常见 Win32 错误；
   POSIX 的 `system_category` 复用 `generic_category` 的 errno 映射，未命中时回退
   `ERR_COMM_SYSTEM_ERROR`。不要指望从 `ErrorCode` 反推出精确的 `errno`（见 UTILS-005）。
-- **值返回重载不能表达错误原因**：`get_directory`、`get_filename` 等路径辅助函数已
-  捕获 `std::filesystem` 异常，非法 UTF-8 / 超长路径下返回空串，`is_absolute_path`
-  返回 `false`（见 UTILS-007）；需要区分错误时用 `ErrorCode` 版。
+- **值返回重载不能表达错误原因**：`get_parent_path` 在非法 UTF-8 / 无法编码时返回空串，
+  `get_filename` 等函数在转换异常时返回空串，`is_absolute_path` 返回 `false`
+  （见 UTILS-007）；需要区分错误时用 `ErrorCode` 版。
 - C ABI 入口已统一捕获异常（CROSS-001、COMMON-010、LOGGING-004）：失败时返回
   `nullptr` / `false` / `OFF`，`void` 入口静默返回。C 侧不会收到异常，但也拿不到
   详细错误码，不能把“返回安全值”当成“成功”。

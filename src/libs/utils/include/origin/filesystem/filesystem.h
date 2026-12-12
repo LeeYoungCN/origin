@@ -132,13 +132,25 @@ inline const char* get_file_mode_str(bool overwrite)
 [[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view relPath, std::string& out);
 
 /**
- * @brief 获取路径中的目录部分（父目录路径）
- * @param path 完整路径
- * @return 父目录路径
- * @note 与 std::filesystem::path::parent_path() 一致：`a/b/` 的父目录是 `a`，
- *       根目录的父目录为空串。
+ * @brief 获取路径中的父目录
+ * @param path 完整路径（UTF-8）
+ * @param[out] out 成功时写入父目录；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；父目录无法编码为 UTF-8 返回
+ *         ERR_UTILS_PATH_ENCODE_FAILED
+ * @note 与 std::filesystem::path::parent_path() 的词法语义一致，不访问文件系统；
+ *       空路径返回空串，仍返回 ERR_COMM_SUCCESS。
  */
-UTILS_API std::string get_directory(std::string_view path);
+[[nodiscard]] UTILS_API ErrorCode get_parent_path(std::string_view path, std::string& out);
+
+/**
+ * @brief 获取路径中的父目录（忽略错误码）
+ * @param path 完整路径（UTF-8）
+ * @return 父目录；路径非法或无法编码时返回空串
+ * @note 与 ErrorCode 重载语义一致：`a/b/` 的父目录是 `a/b`，`a` 的父目录是空串；
+ *       空路径也返回空串。
+ */
+UTILS_API std::string get_parent_path(std::string_view path);
 
 /**
  * @brief 获取路径中的文件名（含扩展名）

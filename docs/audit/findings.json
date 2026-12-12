@@ -289,7 +289,7 @@
           ]
         }
       ],
-      "impact": "join_paths 的 .string()、to_absolute_path 的 path 构造在 try 外；get_directory 等值返回接口可能抛。",
+      "impact": "join_paths 的 .string()、to_absolute_path 的 path 构造在 try 外；get_parent_path 等值返回接口可能抛。",
       "recommendation": "path 构造移入 try；值返回接口明确失败语义或新增 ErrorCode 版本。",
       "verification": "join_paths/to_absolute_path/path 辅助 try/catch；值返回失败空串/false。",
       "fixed_in": "b5e02e0"

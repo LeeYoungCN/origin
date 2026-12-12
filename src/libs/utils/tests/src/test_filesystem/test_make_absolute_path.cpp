@@ -41,7 +41,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesBase)
 {
     const std::string rel_path;
     const std::string base_dir = join_paths({cwd_, "test.log"});
-    const std::string expect = base_dir;
+    const std::string& expect = base_dir;
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
@@ -259,7 +259,7 @@ TEST_F(TestMakeAbsolutePath, AbsoluteRelPathFromOtherDriveIgnoresBase)
 {
     const std::string rel_path = "D:\\data\\x.txt";
     const std::string base_dir = cwd_;
-    const std::string expect = rel_path;
+    const std::string& expect = rel_path;
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
@@ -272,7 +272,7 @@ TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
 {
     const std::string rel_path = R"(\\server\share\dir\x.txt)";
     const std::string base_dir = cwd_;
-    const std::string expect = rel_path;
+    const std::string& expect = rel_path;
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
@@ -283,7 +283,7 @@ TEST_F(TestMakeAbsolutePath, ForwardSlashUncAbsolutePathIgnoresBase)
 {
     const std::string rel_path = "//server/share/dir/x.txt";
     const std::string base_dir = cwd_;
-    const std::string expect = rel_path;
+    const std::string& expect = rel_path;
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);

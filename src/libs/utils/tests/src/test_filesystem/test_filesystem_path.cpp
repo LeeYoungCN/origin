@@ -8,7 +8,6 @@
 #include <cstdio>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/types/filesystem_types.h"
 

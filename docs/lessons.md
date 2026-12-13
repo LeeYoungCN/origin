@@ -21,6 +21,15 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-12-13 Windows UNC 路径不能只依赖 std::filesystem::is_absolute
+
+- 现象：`\\server\share\dir` 在部分标准库实现下 `std::filesystem::path::is_absolute()` 返回 `false`，导致同一输入在 MSVC/MinGW 下结果不一致。
+- 根因：libstdc++ 对 Windows UNC 的 `is_absolute()` 实现有已知缺陷（GCC Bug 99333），MSVC 与 MinGW 对 UNC、`\\?\`、`\\.\` 的解析也不完全一致；只调用标准库无法得到稳定契约。
+- 修复/规避：`is_absolute_path` 在 Windows 下显式识别 `\\server\share`、`\\?\`、`\\.\` 前缀；`make_absolute_path` 继续把双分隔符开头的路径按系统语义原样返回，不交给 `lexically_normal`。
+- 验证：`git diff --check`、`clang-format --dry-run --Werror` 通过；尚未构建/测试。
+- 适用范围：Windows + MSVC/MinGW；POSIX 不涉及 UNC 特判。不要用 POSIX 的 `is_absolute()` 语义推断 Windows UNC。
+- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/src/test_filesystem/test_filesystem_path.cpp`。
+
 ### 2026-12-04 MinGW 测试进程 127 / 0xC0000135 是运行时 DLL 不在 PATH
 
 - 现象：MinGW 用 bash 直接跑 `test_origin` 退出 127；把 `mingw64\bin` 移出 PATH 后 exe / ctest 报 `Exit code 0xc0000135`。

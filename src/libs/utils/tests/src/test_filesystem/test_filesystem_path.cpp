@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "origin/common/constants/filesystem_constants.h"
+#include "origin/common/macros/compiler.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
@@ -46,6 +47,45 @@ TEST_F(TestFilesystemPath, AbsolutePath)
     EXPECT_TRUE(is_absolute_path(cwd_));
     EXPECT_TRUE(is_absolute_path(process_parent_));
 }
+
+TEST_F(TestFilesystemPath, IsAbsolutePath)
+{
+    bool out = true;
+    EXPECT_EQ(is_absolute_path("", out), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(out);
+
+    out = true;
+    EXPECT_EQ(is_absolute_path("a/b", out), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(out);
+
+    EXPECT_FALSE(is_absolute_path(""));
+    EXPECT_FALSE(is_absolute_path("a/b"));
+}
+
+TEST_F(TestFilesystemPath, IsAbsolutePathInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    bool out = true;
+    EXPECT_EQ(is_absolute_path(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_TRUE(out);
+    EXPECT_FALSE(is_absolute_path(invalid));
+}
+
+#if OS_WINDOWS
+TEST_F(TestFilesystemPath, IsAbsolutePathWindows)
+{
+    bool out = false;
+    EXPECT_EQ(is_absolute_path(R"(\\server\share\dir)", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+    EXPECT_TRUE(is_absolute_path("//server/share/dir"));
+    EXPECT_TRUE(is_absolute_path(R"(\\?\C:\dir)"));
+    EXPECT_TRUE(is_absolute_path(R"(\\.\COM1)"));
+    EXPECT_FALSE(is_absolute_path("///"));
+    EXPECT_FALSE(is_absolute_path(R"(\\server)"));
+    const std::string extended_prefix = "\\\\?\\";
+    EXPECT_FALSE(is_absolute_path(extended_prefix));
+}
+#endif
 
 TEST_F(TestFilesystemPath, BaseName)
 {

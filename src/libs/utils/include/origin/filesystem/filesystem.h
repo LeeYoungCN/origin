@@ -215,10 +215,22 @@ inline const char* get_file_mode_str(bool overwrite)
 
 /**
  * @brief 判断路径是否为绝对路径
- * @param path 待判断的路径
- * @return 是绝对路径返回true，否则返回false
+ * @param path 待判断的路径（UTF-8）
+ * @param[out] out 成功时写入判断结果；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID
+ * @note 纯词法判断，不访问文件系统；空路径返回 false，仍返回 ERR_COMM_SUCCESS。
+ *       Windows 下 UNC、\\?\ 扩展长度路径和 \\.\ 设备路径按绝对路径处理。
  */
-UTILS_API bool is_absolute_path(std::string_view path);
+[[nodiscard]] UTILS_API ErrorCode is_absolute_path(std::string_view path, bool& out);
+
+/**
+ * @brief 判断路径是否为绝对路径（忽略错误码）
+ * @param path 待判断的路径（UTF-8）
+ * @return 是绝对路径返回true，否则返回false；路径非法时返回false
+ * @note 纯词法判断；Windows 下 UNC、扩展长度路径和设备路径按绝对路径处理。
+ */
+[[nodiscard]] UTILS_API bool is_absolute_path(std::string_view path);
 
 /**
  * @brief 判断路径长度是否超过系统限制

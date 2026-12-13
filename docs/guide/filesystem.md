@@ -77,7 +77,8 @@ struct FileInfo {
 | `get_stem(path)` | 去掉最后一段扩展名；失败或空路径返回空串 |
 | `get_extension(path, out)` | 含点的扩展名；`archive.tar.gz` → `.gz`，`.gitignore` → 空串；空路径或末尾分隔符返回空串（成功）；输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `get_extension(path)` | 含点的扩展名；失败或空路径返回空串 |
-| `is_absolute_path(path)` | 是否绝对路径 |
+| `is_absolute_path(path, out)` | 纯词法判断是否绝对路径；Windows 下 UNC、`\\?\` 扩展长度路径和 `\\.\` 设备路径按绝对路径处理；非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
+| `is_absolute_path(path)` | 是否绝对路径；Windows 特判同上；非法 UTF-8 返回 `false` |
 | `is_path_too_long(path)` | 按平台原生长度预检：Windows 用 UTF-16 码元，POSIX 用字节 |
 
 ### 文件操作

@@ -35,6 +35,10 @@
 - `utils`：新增 `ErrorCode get_filename(std::string_view, std::string&)` 重载，
   输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，文件名无法编码返回
   `ERR_UTILS_PATH_ENCODE_FAILED`；值返回重载失败或空路径返回空串。
+- `utils`：新增 `ErrorCode is_absolute_path(std::string_view, bool&)` 重载，
+  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
+  Windows 下 `is_absolute_path` 将 UNC、`\\?\` 扩展长度路径和 `\\.\` 设备路径
+  视为绝对路径。
 
 ### 变更
 

@@ -9,6 +9,9 @@
 // NOLINTNEXTLINE(misc-include-cleaner)
 #include <windows.h>  // IWYU pragma: keep
 
+#include <errhandlingapi.h>
+#include <fileapi.h>
+#include <minwindef.h>
 #include <stringapiset.h>
 #include <winnls.h>
 #endif
@@ -36,69 +39,47 @@ namespace origin::filesystem {
 namespace fs = std::filesystem;
 
 namespace {
-#if OS_WINDOWS
-// 判断是否以两个连续且相同的分隔符开头，例如 "\\server\share"、
-// "//server/share"、"\\?\C:\dir"、"\\.\COM1"。这里只做字符串分流，
-// 不表示一定是 UNC 或绝对路径，也会命中 "///"、"//server" 等不完整形式。
-bool is_windows_double_separator_path(std::string_view path)
+bool is_unc(const std::filesystem::path& path)
 {
-    // 长度至少 3，排除只有两个分隔符的 "\\" 和 "//"；
-    // path[0] == path[1] 排除 "\//"、"/\\" 这种混用。
-    return path.size() >= 3 && path[0] == path[1] && (path[0] == '\\' || path[0] == '/');
+#if OS_WINDOWS
+    const std::wstring& str = path.native();
+    return (str.size() >= 2 && (str[0] == str[1]) && (str[0] == '\\' || str[0] == '/'));
+#else
+    (void)path;
+    return false;
+#endif
 }
 
-// 判断双分隔符开头的路径是否构成 Windows 绝对路径。
-// 返回 true 的路径：
-// - UNC：\\server\share、\\server\share\dir、//server/share/dir；
-// - 扩展长度路径：\\?\C:\dir、\\?\UNC\server\share；
-// - 设备路径：\\.\COM1、\\.\PhysicalDrive0。
-// 返回 false 的路径：
-// - 不完整 UNC：\\server、\\server\；
-// - server/share 为空：\\\share、\\server\\dir；
-// - 仅重复分隔符：///；
-// - 单独的 \\?\ 或 \\.\。
-bool is_windows_absolute_path(std::string_view path)
+#if OS_WINDOWS
+// 用 GetFullPathNameW 做绝对化：MSVC 的 std::filesystem::absolute 也走这个 API，
+// MinGW/libstdc++ 的实现则会给 UNC 路径拼上 cwd，这里统一按 Win32 规则。
+ErrorCode windows_get_full_path(const fs::path& path, fs::path& out)
 {
-    if (path.size() < 5) {
-        // 长度不足以同时容纳 "\\"、非空 server、分隔符、非空 share，
-        // 也无法容纳带内容的 "\\?\" / "\\.\" 前缀；例如 "\\a"、"\\?\"、"//a"。
-        return false;
+    const std::wstring& native = path.native();
+    DWORD size = ::GetFullPathNameW(native.c_str(), 0, nullptr, nullptr);
+    if (size == 0) {
+        const std::error_code ec(static_cast<int>(::GetLastError()), std::system_category());
+        return detail::to_error_code(ec);
     }
 
-    const char sep = path[0];
-    if ((sep != '\\' && sep != '/') || path[1] != sep) {
-        // 不是双分隔符开头，例如 "C:\foo"、"\foo"、"/foo"、"\\/server"。
-        return false;
+    for (;;) {
+        std::wstring buffer(size, L'\0');
+        const DWORD written = ::GetFullPathNameW(native.c_str(), size, buffer.data(), nullptr);
+        if (written == 0) {
+            const std::error_code ec(static_cast<int>(::GetLastError()), std::system_category());
+            return detail::to_error_code(ec);
+        }
+        if (written < size) {
+            buffer.resize(written);
+            out = fs::path(std::move(buffer));
+            return ERR_COMM_SUCCESS;
+        }
+        // 缓冲区仍不够时 written 是需要的大小（含结尾 NUL），按它重试。
+        size = written;
     }
-
-    if ((path[2] == '?' || path[2] == '.') && (path[3] == '\\' || path[3] == '/')) {
-        // 扩展长度路径或设备路径：\\?\C:\dir、\\?\UNC\server\share、\\.\COM1。
-        return true;
-    }
-
-    const size_t serverEnd = path.find_first_of("\\/", 2);
-    if (serverEnd == std::string_view::npos || serverEnd == 2) {
-        // 找不到 server 结束分隔符，或 server 为空：
-        // \\server（不完整）、\\\share、//server。
-        return false;
-    }
-
-    const size_t shareBegin = serverEnd + 1;
-    if (shareBegin >= path.size()) {
-        // 只有 server 和结尾分隔符，没有 share：\\server\、//server/。
-        return false;
-    }
-
-    const size_t shareEnd = path.find_first_of("\\/", shareBegin);
-    if (shareEnd == shareBegin) {
-        // share 为空：\\server\\dir、//server//dir。
-        return false;
-    }
-
-    // server 和 share 都非空：\\server\share、//server/share/dir。
-    return true;
 }
 #endif
+
 }  // namespace
 
 // ------------------------------ 系统路径接口 ------------------------------
@@ -239,28 +220,25 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-#if OS_WINDOWS
-    if (is_windows_double_separator_path(rel_path)) {
-        out.assign(rel_path);
-        ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", action, out);
-        return ERR_COMM_SUCCESS;
-    }
-#endif
-
-    std::error_code ec;
     fs::path fs_combined;
 
     if (rel_path.empty()) {
-        fs_combined = fs::absolute(fs_base, ec);
-    } else if (fs_rel.is_absolute()) {
+        fs_combined = fs_base;
+    } else if (fs_rel.is_absolute() || is_unc(fs_rel) || fs_rel.has_root_name() ||
+               fs_rel.has_root_directory()) {
         fs_combined = fs_rel;
-    } else if (fs_rel.has_root_name() || fs_rel.has_root_directory()) {
-        fs_combined = fs::absolute(fs_rel, ec);
     } else {
-        fs_combined = fs::absolute(fs_base / fs_rel, ec);
+        fs_combined = fs_base / fs_rel;
     }
 
-    ErrorCode err_code = detail::to_error_code(ec);
+    fs::path fs_result;
+#if OS_WINDOWS
+    const ErrorCode err_code = windows_get_full_path(fs_combined, fs_result);
+#else
+    std::error_code ec;
+    fs_result = fs::absolute(fs_combined, ec);
+    const ErrorCode err_code = detail::to_error_code(ec);
+#endif
     if (err_code != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("{} failed. {}. rel_path size: {}, base_dir size: {}.",
                          action,
@@ -269,7 +247,10 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
                          base_dir.size());
         return err_code;
     }
-    const auto fs_result = fs_combined.lexically_normal();
+#if !OS_WINDOWS
+    // Windows 下 GetFullPathNameW 已完成规范化；MinGW 的 lexically_normal 会把 UNC 的 "\\\\server" 折叠成 "\\server"。
+    fs_result = fs_result.lexically_normal();
+#endif
     std::string result;
     if (!detail::path_to_utf8(fs_result, result)) {
         ORIGIN_DEBUG_ERR(
@@ -465,13 +446,8 @@ ErrorCode is_absolute_path(std::string_view path, bool& out)
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
-#if OS_WINDOWS
-    if (is_windows_double_separator_path(path)) {
-        out = is_windows_absolute_path(path);
-        return ERR_COMM_SUCCESS;
-    }
-#endif
-    out = fs_path.is_absolute();
+
+    out = (fs_path.is_absolute() || is_unc(fs_path));
     return ERR_COMM_SUCCESS;
 }
 

@@ -298,12 +298,12 @@ TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
     EXPECT_EQ(absolute_path(rel_path, base_dir), expect);
 }
 
-// Windows 下，正斜杠 UNC 路径原样返回。
+// Windows 下，正斜杠 UNC 路径按 Win32 规则规范为反斜杠，并忽略 baseDir。
 TEST_F(TestMakeAbsolutePath, ForwardSlashUncAbsolutePathIgnoresBase)
 {
     const std::string rel_path = "//server/share/dir/x.txt";
     const std::string base_dir = cwd_;
-    const std::string& expect = rel_path;
+    const std::string expect = R"(\\server\share\dir\x.txt)";
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);

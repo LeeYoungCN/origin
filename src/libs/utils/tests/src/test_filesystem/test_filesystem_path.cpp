@@ -6,8 +6,10 @@
 
 #include <cstddef>
 #include <cstdio>
+#include <string>
 #include <vector>
 
+#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/macros/compiler.h"
 #include "origin/common/types/filesystem_types.h"
@@ -80,10 +82,12 @@ TEST_F(TestFilesystemPath, IsAbsolutePathWindows)
     EXPECT_TRUE(is_absolute_path("//server/share/dir"));
     EXPECT_TRUE(is_absolute_path(R"(\\?\C:\dir)"));
     EXPECT_TRUE(is_absolute_path(R"(\\.\COM1)"));
-    EXPECT_FALSE(is_absolute_path("///"));
-    EXPECT_FALSE(is_absolute_path(R"(\\server)"));
-    const std::string extended_prefix = "\\\\?\\";
-    EXPECT_FALSE(is_absolute_path(extended_prefix));
+    // 双分隔符前缀一律视为绝对，不校验 UNC 完整性。
+    EXPECT_TRUE(is_absolute_path("///"));
+    EXPECT_TRUE(is_absolute_path("//"));
+    EXPECT_TRUE(is_absolute_path(R"(\\server)"));
+    const std::string extended_prefix = R"(\\?\)";
+    EXPECT_TRUE(is_absolute_path(extended_prefix));
 }
 #endif
 

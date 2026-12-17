@@ -9,7 +9,9 @@ set(SRC_LIST
     src/test_filesystem/test_filesystem_dir.cpp
     src/test_filesystem/test_filesystem_file.cpp
     src/test_filesystem/test_make_absolute_path.cpp
+    src/test_filesystem/test_filesystem_entry_type.cpp
     src/test_filesystem/test_filesystem_path.cpp
+    src/test_filesystem/test_filesystem_filename.cpp
     src/test_filesystem/test_file_writer.cpp
     # thread
     src/test_thread/test_thread.cpp

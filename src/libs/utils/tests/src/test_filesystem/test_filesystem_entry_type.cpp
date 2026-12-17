@@ -1,0 +1,135 @@
+/**
+ * @file test_filesystem_entry_type.cpp
+ * @brief get_entry_type 测试。
+ */
+#include "origin/common/macros/compiler.h"
+#include "gtest/gtest.h"
+
+#include <filesystem>
+#include <string>
+#include <system_error>
+
+#ifndef _WIN32
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
+#include <unistd.h>
+#endif
+
+#include "origin/common/common_error_code.h"
+#include "origin/common/macros/compiler.h"
+#include "origin/common/types/filesystem_types.h"
+
+#include "origin/filesystem/filesystem.h"
+
+#include "test_filesystem_base.h"
+
+namespace utils_test::filesystem_test {
+
+using namespace origin::filesystem;
+
+class TestFilesystemEntryType : public TestFilesystemBase {};
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeProcessFile)
+{
+    EXPECT_FALSE(process_.empty());
+    EXPECT_EQ(get_entry_type(process_), EntryType::FILE);
+}
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeProcessDirectory)
+{
+    EXPECT_FALSE(process_parent_.empty());
+    EXPECT_EQ(get_entry_type(process_parent_), EntryType::DIRECTORY);
+}
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeWorkingDirectory)
+{
+    EXPECT_FALSE(cwd_.empty());
+    EXPECT_EQ(get_entry_type(cwd_), EntryType::DIRECTORY);
+}
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeDirectory)
+{
+    const std::string dir = join_paths({cwd_, "origin_entry_type_test_dir"});
+    ASSERT_FALSE(dir.empty());
+    (void)delete_dir(dir, true);
+    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(get_entry_type(dir), EntryType::DIRECTORY);
+    EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPath)
+{
+    EXPECT_EQ(get_entry_type("origin_ec_test_missing_file"), EntryType::NONEXISTENT);
+}
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPathUnderFileComponent)
+{
+    const std::string dir = join_paths({cwd_, "origin_ec_test_under_file"});
+    (void)delete_dir(dir, true);
+    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+
+    const std::string file = join_paths({dir, "file.txt"});
+    ASSERT_EQ(create_file(file), ERR_COMM_SUCCESS);
+
+    // 路径中间一段是普通文件，任何子项都不可能存在；应与 ENOENT 一样按不存在处理。
+    EXPECT_EQ(get_entry_type(file + "/missing"), EntryType::NONEXISTENT);
+
+    EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
+{
+    const std::string dir = join_paths({cwd_, "origin_ec_test_special_dir"});
+    (void)delete_dir(dir, true);
+    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+
+    const std::string target = join_paths({dir, "target.txt"});
+    ASSERT_EQ(create_file(target), ERR_COMM_SUCCESS);
+
+    const std::string link = join_paths({dir, "link"});
+    std::error_code ec;
+    std::filesystem::create_symlink(target, link, ec);
+    if (!ec) {
+        EXPECT_EQ(get_entry_type(link), EntryType::SYMBOL_LINK);
+    }
+
+#ifndef _WIN32
+    const std::string fifo = join_paths({dir, "fifo"});
+    if (mkfifo(fifo.c_str(), 0600) == 0) {
+        EXPECT_EQ(get_entry_type(fifo), EntryType::FIFO);
+    } else {
+        // 某些文件系统（如 WSL 的 /mnt 挂载）不支持 FIFO；不影响后续 socket 检查。
+        GTEST_LOG_(INFO) << "mkfifo not supported at " << fifo << ", skipping FIFO assertion";
+    }
+
+    const int fd = socket(AF_UNIX, SOCK_STREAM, 0);
+    ASSERT_GE(fd, 0);
+    // UNIX socket 的 sun_path 只有约 108 字节，不能复用构建目录下的长路径；
+    // 放到系统临时目录并带 pid，避免并行测试互相覆盖。
+    const std::string socketPath =
+        (std::filesystem::temp_directory_path() /
+         ("origin_ec_sock_" + std::to_string(static_cast<long long>(getpid()))))
+            .string();
+    sockaddr_un address{};
+    address.sun_family = AF_UNIX;
+    ASSERT_LT(socketPath.size(), sizeof(address.sun_path));
+    std::memcpy(address.sun_path, socketPath.c_str(), socketPath.size() + 1);
+    ASSERT_EQ(bind(fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)), 0);
+    close(fd);
+
+    EXPECT_EQ(get_entry_type(socketPath), EntryType::SOCKET);
+    (void)unlink(socketPath.c_str());
+#endif
+
+    (void)delete_dir(dir, true);
+}
+
+#if OS_WINDOWS
+TEST_F(TestFilesystemEntryType, GetEntryTypeInvalidUtf8)
+{
+    EXPECT_EQ(get_entry_type(std::string(1, static_cast<char>(0xFF))), EntryType::UNKNOWN);
+}
+#endif
+
+}  // namespace utils_test::filesystem_test

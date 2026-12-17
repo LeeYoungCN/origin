@@ -28,7 +28,7 @@
 - 修复/规避：`is_absolute_path` 在 Windows 下显式识别 `\\server\share`、`\\?\`、`\\.\` 前缀；`make_absolute_path` 继续把双分隔符开头的路径按系统语义原样返回，不交给 `lexically_normal`。
 - 验证：`git diff --check`、`clang-format --dry-run --Werror` 通过；尚未构建/测试。
 - 适用范围：Windows + MSVC/MinGW；POSIX 不涉及 UNC 特判。不要用 POSIX 的 `is_absolute()` 语义推断 Windows UNC。
-- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/src/test_filesystem/test_filesystem_path.cpp`。
+- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/src/test_filesystem/test_filesystem_path.cpp`、`src/libs/utils/tests/src/test_filesystem/test_make_absolute_path.cpp`。
 
 ### 2026-12-04 MinGW 测试进程 127 / 0xC0000135 是运行时 DLL 不在 PATH
 

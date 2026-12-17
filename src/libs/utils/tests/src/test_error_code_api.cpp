@@ -13,19 +13,9 @@
 #include <cstdarg>
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
-#include <filesystem>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <vector>
-
-#ifndef _WIN32
-#include <sys/socket.h>
-#include <sys/stat.h>
-#include <sys/un.h>
-#include <unistd.h>
-#endif
 
 #include "origin/common/constants/date_time_constants.h"
 #include "origin/common/constants/filesystem_constants.h"
@@ -134,8 +124,6 @@ TEST(FilesystemErrorCodeApi, ReadAndQuery)
     ASSERT_EQ(binary.size(), 5u);
     EXPECT_EQ(binary[0], static_cast<uint8_t>('h'));
 
-    EXPECT_EQ(get_entry_type(dir), EntryType::DIRECTORY);
-
     std::string normalized;
     ASSERT_EQ(normalize_path("a/./b/../c", normalized), ERR_COMM_SUCCESS);
     std::string expectedJoined;
@@ -154,8 +142,6 @@ TEST(FilesystemErrorCodeApi, MissingPath)
 
     FileSize size = 0;
     EXPECT_EQ(get_file_size(missing, size), ERR_UTILS_NOT_FOUND);
-
-    EXPECT_EQ(get_entry_type(missing), EntryType::NONEXISTENT);
 }
 
 TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
@@ -174,64 +160,9 @@ TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
 
     // 路径中间一段是普通文件，任何子项都不可能存在；应与 ENOENT 一样按不存在处理。
     const std::string missing = file + "/missing";
-    EXPECT_EQ(get_entry_type(missing), EntryType::NONEXISTENT);
     EXPECT_EQ(delete_dir(missing), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
-}
-
-TEST(FilesystemErrorCodeApi, SymlinkAndSpecialFiles)
-{
-    std::string cwd;
-    ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
-
-    std::string dir;
-    ASSERT_EQ(make_absolute_path("origin_ec_test_special_dir", cwd, dir), ERR_COMM_SUCCESS);
-    (void)delete_dir(dir, true);
-    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
-
-    std::string target;
-    ASSERT_EQ(join_paths({dir, "target.txt"}, target), ERR_COMM_SUCCESS);
-    ASSERT_EQ(create_file(target), ERR_COMM_SUCCESS);
-
-    std::string link;
-    ASSERT_EQ(join_paths({dir, "link"}, link), ERR_COMM_SUCCESS);
-    std::error_code ec;
-    std::filesystem::create_symlink(target, link, ec);
-    if (!ec) {
-        EXPECT_EQ(get_entry_type(link), EntryType::SYMBOL_LINK);
-    }
-
-#ifndef _WIN32
-    std::string fifo;
-    ASSERT_EQ(join_paths({dir, "fifo"}, fifo), ERR_COMM_SUCCESS);
-    if (mkfifo(fifo.c_str(), 0600) == 0) {
-        EXPECT_EQ(get_entry_type(fifo), EntryType::FIFO);
-    } else {
-        // 某些文件系统（如 WSL 的 /mnt 挂载）不支持 FIFO；不影响后续 socket 检查。
-        GTEST_LOG_(INFO) << "mkfifo not supported at " << fifo << ", skipping FIFO assertion";
-    }
-
-    const int fd = socket(AF_UNIX, SOCK_STREAM, 0);
-    ASSERT_GE(fd, 0);
-    // UNIX socket 的 sun_path 只有约 108 字节，不能复用构建目录下的长路径；
-    // 放到系统临时目录并带 pid，避免并行测试互相覆盖。
-    const std::string socketPath =
-        (std::filesystem::temp_directory_path() /
-         ("origin_ec_sock_" + std::to_string(static_cast<long long>(getpid()))))
-            .string();
-    sockaddr_un address{};
-    address.sun_family = AF_UNIX;
-    ASSERT_LT(socketPath.size(), sizeof(address.sun_path));
-    std::memcpy(address.sun_path, socketPath.c_str(), socketPath.size() + 1);
-    ASSERT_EQ(bind(fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)), 0);
-    close(fd);
-
-    EXPECT_EQ(get_entry_type(socketPath), EntryType::SOCKET);
-    (void)unlink(socketPath.c_str());
-#endif
-
-    (void)delete_dir(dir, true);
 }
 
 TEST(DateTimeErrorCodeApi, GetNowDateTime)
@@ -369,8 +300,6 @@ TEST(FilesystemErrorCodeApi, InvalidUtf8PathReturnsPathInvalid)
     TimestampMs timestamp = 0;
     EXPECT_EQ(get_file_modify_time(std::string(1, static_cast<char>(0xFF)), timestamp),
               ERR_UTILS_PATH_INVALID);
-
-    EXPECT_EQ(get_entry_type(std::string(1, static_cast<char>(0xFF))), EntryType::UNKNOWN);
 }
 #endif
 

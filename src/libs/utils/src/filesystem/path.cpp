@@ -78,6 +78,34 @@ ErrorCode windows_get_full_path(const fs::path& path, fs::path& out)
         size = written;
     }
 }
+
+// MinGW 的 lexically_normal 会把 UNC 根 \\server\share 折成 \server\share，
+// 这里先摘出根、只规范化剩余部分再拼回，保证与 MSVC 行为一致。
+std::wstring normalize_windows_native(const std::wstring& native)
+{
+    const std::wstring_view view(native);
+    if (view.size() < 2 || view[0] != view[1] || (view[0] != '\\' && view[0] != '/')) {
+        return fs::path(native).lexically_normal().native();
+    }
+
+    const size_t server_end = view.find_first_of(L"\\/", 2);
+    if (server_end == std::wstring_view::npos) {
+        return native;
+    }
+    const size_t share_end = view.find_first_of(L"\\/", server_end + 1);
+    const size_t root_end = (share_end == std::wstring_view::npos) ? view.size() : share_end;
+    std::wstring root(native.substr(0, root_end));
+    for (wchar_t& ch : root) {
+        if (ch == L'/') {
+            ch = L'\\';
+        }
+    }
+    if (share_end == std::wstring_view::npos) {
+        return root;
+    }
+    const fs::path rest(native.substr(share_end));
+    return root + rest.lexically_normal().native();
+}
 #endif
 
 }  // namespace
@@ -173,7 +201,11 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    fs::path p = raw.lexically_normal();
+#if OS_WINDOWS
+    const fs::path p(normalize_windows_native(raw.native()));
+#else
+    const fs::path p = raw.lexically_normal();
+#endif
     std::string result;
     if (!detail::path_to_utf8(p, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",

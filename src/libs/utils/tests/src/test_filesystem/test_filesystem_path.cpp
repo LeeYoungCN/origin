@@ -26,9 +26,17 @@ class TestFilesystemPath : public TestFilesystemBase {};
 
 TEST_F(TestFilesystemPath, IsAbsolutePathFixturePaths)
 {
-    EXPECT_TRUE(is_absolute_path(process_));
-    EXPECT_TRUE(is_absolute_path(cwd_));
-    EXPECT_TRUE(is_absolute_path(process_parent_));
+    bool out = false;
+    EXPECT_EQ(is_absolute_path(process_, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+
+    out = false;
+    EXPECT_EQ(is_absolute_path(cwd_, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+
+    out = false;
+    EXPECT_EQ(is_absolute_path(process_parent_, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
 }
 
 TEST_F(TestFilesystemPath, IsAbsolutePathEmptyAndRelative)
@@ -60,15 +68,55 @@ TEST_F(TestFilesystemPath, IsAbsolutePathWindows)
     bool out = false;
     EXPECT_EQ(is_absolute_path(R"(\\server\share\dir)", out), ERR_COMM_SUCCESS);
     EXPECT_TRUE(out);
-    EXPECT_TRUE(is_absolute_path("//server/share/dir"));
-    EXPECT_TRUE(is_absolute_path(R"(\\?\C:\dir)"));
-    EXPECT_TRUE(is_absolute_path(R"(\\.\COM1)"));
+    EXPECT_EQ(is_absolute_path("//server/share/dir", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+    EXPECT_EQ(is_absolute_path(R"(\\?\C:\dir)", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+    EXPECT_EQ(is_absolute_path(R"(\\.\COM1)", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
     // 双分隔符前缀一律视为绝对，不校验 UNC 完整性。
-    EXPECT_TRUE(is_absolute_path("///"));
-    EXPECT_TRUE(is_absolute_path("//"));
-    EXPECT_TRUE(is_absolute_path(R"(\\server)"));
+    EXPECT_EQ(is_absolute_path("///", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+    EXPECT_EQ(is_absolute_path("//", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+    EXPECT_EQ(is_absolute_path(R"(\\server)", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
     const std::string extended_prefix = R"(\\?\)";
-    EXPECT_TRUE(is_absolute_path(extended_prefix));
+    EXPECT_EQ(is_absolute_path(extended_prefix, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+}
+
+TEST_F(TestFilesystemPath, NormalizePathUnc)
+{
+    std::string out = "dirty";
+    EXPECT_EQ(normalize_path(R"(\\server\share\dir\.\sub\..)", out), ERR_COMM_SUCCESS);
+    // 以 .. 结尾时 lexically_normal 保留尾分隔符。
+    EXPECT_EQ(out, R"(\\server\share\dir\)");
+
+    EXPECT_EQ(normalize_path(R"(\\server\share\dir)", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\dir)");
+
+    EXPECT_EQ(normalize_path("//server/share/dir", out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\dir)");
+}
+
+TEST_F(TestFilesystemPath, JoinPathsUnc)
+{
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths({R"(\\server\share)", "dir"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\dir)");
+
+    EXPECT_EQ(join_paths({R"(\\server\share\base)", "sub", "file.txt"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\base\sub\file.txt)");
+
+    EXPECT_EQ(join_paths({"a", R"(\\server\share\dir)"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\dir)");
+
+    EXPECT_EQ(join_paths({"a", R"(\\server\share)", "dir"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\dir)");
+
+    EXPECT_EQ(join_paths({"a", "b", R"(\\server\share)", "sub", "file.txt"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(\\server\share\sub\file.txt)");
 }
 #endif
 
@@ -76,9 +124,10 @@ TEST_F(TestFilesystemPath, NormalizePathAbsolute)
 {
     const std::string base_name = get_filename(process_);
     const std::string test_path = process_parent_ + PATH_SEP + "." + PATH_SEP + base_name;
-    const std::string result = normalize_path(test_path);
-    EXPECT_EQ(process_, result);
-    EXPECT_TRUE(is_absolute_path(result));
+    std::string out;
+    EXPECT_EQ(normalize_path(test_path, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, process_);
+    EXPECT_TRUE(is_absolute_path(out));
 }
 
 TEST_F(TestFilesystemPath, NormalizePathWithDots)
@@ -87,16 +136,35 @@ TEST_F(TestFilesystemPath, NormalizePathWithDots)
     std::string expect(MAX_PATH_STD, '\0');
     const auto len = snprintf(expect.data(), MAX_PATH_STD, "a%sc%sd", PATH_SEP, PATH_SEP);
     expect.resize(static_cast<size_t>(len));
-    EXPECT_EQ(normalize_path(test), expect);
+    std::string out = "dirty";
+    EXPECT_EQ(normalize_path(test, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
 }
 
 TEST_F(TestFilesystemPath, NormalizePathEmpty)
 {
+    std::string out = "dirty";
+    EXPECT_EQ(normalize_path("", out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out.empty());
+
     EXPECT_EQ(normalize_path(""), "");
+}
+
+TEST_F(TestFilesystemPath, NormalizePathInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    std::string out = "sentinel";
+    EXPECT_EQ(normalize_path(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(out, "sentinel");
+    EXPECT_EQ(normalize_path(invalid), "");
 }
 
 TEST_F(TestFilesystemPath, JoinPathsEmptyList)
 {
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths({}, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out.empty());
+
     EXPECT_EQ(join_paths({}), "");
 }
 
@@ -106,7 +174,70 @@ TEST_F(TestFilesystemPath, JoinPathsSegments)
     std::string expect(MAX_PATH_STD, '\0');
     const auto len = snprintf(expect.data(), MAX_PATH_STD, "a%sb%sc", PATH_SEP, PATH_SEP);
     expect.resize(static_cast<size_t>(len));
+
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths(parts, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+
     EXPECT_EQ(join_paths(parts), expect);
+}
+
+TEST_F(TestFilesystemPath, JoinPathsAbsoluteSegmentReplacesPrevious)
+{
+#if OS_WINDOWS
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths({"a", R"(C:\x)"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(C:\x)");
+
+    out = "dirty";
+    EXPECT_EQ(join_paths({R"(C:\base)", R"(D:\other)"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(D:\other)");
+
+    out = "dirty";
+    EXPECT_EQ(join_paths({R"(C:\base)", R"(\foo)"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, R"(C:\foo)");
+
+    out = "dirty";
+    EXPECT_EQ(join_paths({"a", "C:foo"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "C:foo");
+#else
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths({"a", "/abs"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "/abs");
+
+    out = "dirty";
+    EXPECT_EQ(join_paths({"a", "b", "/c/d"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, "/c/d");
+#endif
+}
+
+TEST_F(TestFilesystemPath, JoinPathsEmptySegments)
+{
+    std::string expect(MAX_PATH_STD, '\0');
+    const auto len = snprintf(expect.data(), MAX_PATH_STD, "a%sb", PATH_SEP);
+    expect.resize(static_cast<size_t>(len));
+
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths({"a", "", "b"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+
+    out = "dirty";
+    EXPECT_EQ(join_paths({"", "a", "", "b", ""}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+
+    EXPECT_EQ(join_paths({"", "", ""}, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out.empty());
+
+    EXPECT_EQ(join_paths({"a", "", "b"}), expect);
+}
+
+TEST_F(TestFilesystemPath, JoinPathsInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    std::string out = "sentinel";
+    EXPECT_EQ(join_paths({"a", invalid}, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(out, "sentinel");
+    EXPECT_EQ(join_paths({invalid}), "");
 }
 
 }  // namespace utils_test::filesystem_test

@@ -9,7 +9,7 @@
 #include <string>
 #include <system_error>
 
-#ifndef _WIN32
+#if !OS_WINDOWS
 #include <cstring>
 
 #include <sys/socket.h>
@@ -95,7 +95,7 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
         EXPECT_EQ(get_entry_type(link), EntryType::SYMBOL_LINK);
     }
 
-#ifndef _WIN32
+#if !OS_WINDOWS
     const std::string fifo = join_paths({dir, "fifo"});
     if (mkfifo(fifo.c_str(), 0600) == 0) {
         EXPECT_EQ(get_entry_type(fifo), EntryType::FIFO);

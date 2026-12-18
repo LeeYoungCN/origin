@@ -125,20 +125,20 @@ jobs:
           echo "pkg-version=${base_version}-dev+g${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
         fi
 
-    - name: Update MinGW via MSYS2 (Windows GCC only)
+    - name: Update UCRT64 MinGW via MSYS2 (Windows GCC only)
       if: matrix.os == 'windows-latest' && matrix.compiler == 'mingw'
       run: |
         # 1. 启动 MSYS2 终端并更新包数据库（仅更新必要的索引）
         C:\msys64\usr\bin\bash -lc "pacman -Sy --noconfirm"
         
-        # 2. 升级 MinGW 64位 GCC 工具链（包含 g++、标准库等）
-        C:\msys64\usr\bin\bash -lc "pacman -S --noconfirm mingw-w64-x86_64-gcc"
+        # 2. 升级 UCRT64 MinGW-w64 GCC 工具链（包含 g++、标准库等）
+        C:\msys64\usr\bin\bash -lc "pacman -S --noconfirm mingw-w64-ucrt-x86_64-gcc"
         
         # 3. （可选）升级配套工具（如 make、gdb，按需添加）
-        C:\msys64\usr\bin\bash -lc "pacman -S --noconfirm mingw-w64-x86_64-make mingw-w64-x86_64-gdb"
+        C:\msys64\usr\bin\bash -lc "pacman -S --noconfirm mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-gdb"
         
-        # 4. 将 MinGW 路径添加到环境变量（确保优先使用）
-        echo "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+        # 4. 将 UCRT64 路径添加到环境变量（确保优先使用）
+        echo "C:\msys64\ucrt64\bin" >> $env:GITHUB_PATH
 
     - name: Install LLVM 22 for clang-cl (Windows only)
       # windows-2025-vs2026 镜像自带 LLVM 20，而 VS 18 的 MSVC STL 14.52 要求
@@ -198,14 +198,14 @@ jobs:
           fi
           # 兜底：GitHub Windows runner 的 MSYS2 固定在 C:\msys64
           if [ ! -f "${runtime_dir}/libstdc++-6.dll" ]; then
-            runtime_dir="/c/msys64/mingw64/bin"
+            runtime_dir="/c/msys64/ucrt64/bin"
           fi
           if [ ! -f "${runtime_dir}/libstdc++-6.dll" ]; then
-            echo "::error::MinGW runtime dir not found (g++: ${gxx_path:-<missing>})"
+            echo "::error::UCRT64 MinGW runtime dir not found (g++: ${gxx_path:-<missing>})"
             exit 1
           fi
           export PATH="${runtime_dir}:${PATH}"
-          echo "MinGW runtime dir: ${runtime_dir}"
+          echo "UCRT64 MinGW runtime dir: ${runtime_dir}"
           objdump -p "out/build/${{ matrix.preset }}/bin/test_origin.exe" | grep -i "DLL Name"
         fi
         ctest --preset=${{ matrix.preset }}_ctest

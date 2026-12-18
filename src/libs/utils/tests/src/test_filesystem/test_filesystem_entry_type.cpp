@@ -5,6 +5,7 @@
 #include "origin/common/macros/compiler.h"
 #include "gtest/gtest.h"
 
+#include <cstring>
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -17,7 +18,6 @@
 #endif
 
 #include "origin/common/common_error_code.h"
-#include "origin/common/macros/compiler.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"

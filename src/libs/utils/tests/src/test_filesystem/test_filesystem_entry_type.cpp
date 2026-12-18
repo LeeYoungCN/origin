@@ -5,12 +5,13 @@
 #include "origin/common/macros/compiler.h"
 #include "gtest/gtest.h"
 
-#include <cstring>
 #include <filesystem>
 #include <string>
 #include <system_error>
 
 #ifndef _WIN32
+#include <cstring>
+
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>

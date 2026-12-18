@@ -17,19 +17,19 @@
 #include <minwindef.h>
 #include <stringapiset.h>
 #include <winnls.h>
-#endif
+
+#include <utility>
+#endif  // OS_WINDOWS
 
 #include <cstddef>
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <utility>
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/types/error_code_types.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "filesystem/detail/error_code_conversion.hpp"
 
@@ -134,7 +134,7 @@ ErrorCode absolute_native(const fs::path& path, fs::path& out)
 fs::path normalize_native(const fs::path& path)
 {
 #if OS_WINDOWS
-    return fs::path(normalize_windows_native(path.native()));
+    return normalize_windows_native(path.native());
 #else
     return path.lexically_normal();
 #endif

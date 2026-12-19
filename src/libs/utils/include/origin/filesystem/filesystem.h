@@ -356,7 +356,8 @@ UTILS_API bool dir_exists(std::string_view path);
  * @brief 创建目录
  * @param path 要创建的目录路径
  * @param recursive 是否递归创建父目录（默认为true）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；Windows 上 path 不是合法 UTF-8
+ *         返回 ERR_UTILS_PATH_UTF8_INVALID（POSIX 按原生字节串处理）
  */
 [[nodiscard]] UTILS_API ErrorCode create_dir(std::string_view path, bool recursive = true);
 
@@ -364,7 +365,8 @@ UTILS_API bool dir_exists(std::string_view path);
  * @brief 删除目录
  * @param path 要删除的目录路径
  * @param recursive 是否递归删除非空目录（默认为true）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；Windows 上 path 不是合法 UTF-8
+ *         返回 ERR_UTILS_PATH_UTF8_INVALID（POSIX 按原生字节串处理）
  */
 [[nodiscard]] UTILS_API ErrorCode delete_dir(std::string_view path, bool recursive = true);
 

@@ -3,7 +3,11 @@
  * @brief 文件系统入口实现。
  */
 
+#include "filesystem/detail/entry_type.hpp"
+
 #include <filesystem>
+#include <format>
+#include <string>
 #include <string_view>
 #include <system_error>
 
@@ -16,21 +20,26 @@
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
-namespace origin::filesystem {
 namespace fs = std::filesystem;
-
-EntryType get_entry_type(std::string_view path)
+namespace origin::filesystem::detail {
+namespace {
+std::string path_log_text(const fs::path& path)
 {
-    fs::path p;
-
-    if (!detail::utf8_to_path(path, p)) {
-        ORIGIN_DEBUG_ERR("Get entry type failed. Path invalid.");
-        return EntryType::UNKNOWN;
+    std::string text;
+    if (!path_to_utf8(path, text)) {
+        return "<invalid UTF-8>";
     }
+    return text;
+}
+}  // namespace
 
+EntryType get_entry_type(const std::filesystem::path& path, std::string_view display_path)
+{
+    std::string param =
+        std::format("path: \"{}\"", (display_path.empty() ? path_log_text(path) : display_path));
     // symlink_status 不跟随链接，可保留“链接本身”的类型；用 error_code 重载避免抛异常。
     std::error_code ec;
-    fs::file_status const status = fs::symlink_status(p, ec);
+    fs::file_status const status = fs::symlink_status(path, ec);
     if (ec) {
         // 路径中间某段不是目录时（如 "<file>/missing"），symlink_status 返回
         // ENOTDIR/ERROR_DIRECTORY；该路径不可能对应任何目录项，应按“不存在”处理，
@@ -39,10 +48,7 @@ EntryType get_entry_type(std::string_view path)
             return EntryType::NONEXISTENT;
         }
         const auto errCode = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR("Get entry type failed. path: \"{}\", msg: {}, error: {}.",
-                         path,
-                         get_utils_err_msg(errCode),
-                         ec.value());
+        ORIGIN_DEBUG_ERR("Get entry type failed. {}. {}.", get_utils_err_msg(errCode), param);
         return EntryType::UNKNOWN;
     }
 
@@ -64,13 +70,28 @@ EntryType get_entry_type(std::string_view path)
         case fs::file_type::socket:
             return EntryType::SOCKET;
         case fs::file_type::none:
-            ORIGIN_DEBUG_ERR("Get entry failed. Invalid file status. path: \"{}\".", path);
+            ORIGIN_DEBUG_ERR("Get entry failed. Invalid file status. {}.", param);
             return EntryType::UNKNOWN;
         case fs::file_type::unknown:
         default:
-            ORIGIN_DEBUG_WARN("Get entry failed. Unknown entry type. path: \"{}\".", path);
+            ORIGIN_DEBUG_WARN("Get entry failed. Unknown entry type. {}.", param);
             return EntryType::UNKNOWN;
     }
+}
+}  // namespace origin::filesystem::detail
+
+namespace origin::filesystem {
+
+EntryType get_entry_type(std::string_view path)
+{
+    fs::path p;
+
+    if (!detail::utf8_to_path(path, p)) {
+        ORIGIN_DEBUG_ERR("Get entry type failed. Path invalid.");
+        return EntryType::UNKNOWN;
+    }
+
+    return detail::get_entry_type(p, path);
 }
 
 }  // namespace origin::filesystem

@@ -102,8 +102,8 @@ struct FileInfo {
 | 接口 | 说明 |
 |---|---|
 | `dir_exists(path)` | 存在且为目录 |
-| `create_dir(path, recursive = true)` | 创建目录 |
-| `delete_dir(path, recursive = true)` | 删除目录 |
+| `create_dir(path, recursive = true)` | 创建目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`（仅 Windows 校验） |
+| `delete_dir(path, recursive = true)` | 删除目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`（仅 Windows 校验） |
 
 ### FileWriter
 

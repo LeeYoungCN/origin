@@ -2,10 +2,11 @@
  * @file directory.cpp
  * @brief 目录操作实现。
  */
-
-#include <exception>
 #include <filesystem>
+#include <format>
+#include <string>
 #include <string_view>
+#include <system_error>
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/debug/debug_logger.h"
@@ -15,10 +16,11 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
+#include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/path_encoding.hpp"
 
 namespace origin::filesystem {
-
 namespace fs = std::filesystem;
 
 namespace {
@@ -30,6 +32,8 @@ const char* recursive_mode_str(bool recursive)
 
 }  // namespace
 
+// ------------------------------ 目录操作接口 ------------------------------
+
 bool dir_exists(std::string_view path)
 {
     return get_entry_type(path) == EntryType::DIRECTORY;
@@ -37,84 +41,87 @@ bool dir_exists(std::string_view path)
 
 ErrorCode create_dir(std::string_view path, bool recursive)
 {
-    const EntryType type = get_entry_type(path);
+    std::string_view action = "Create dir";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+    const std::string param =
+        std::format("dir: \"{}\", mode: {}", path, recursive_mode_str(recursive));
+
+    const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::DIRECTORY) {
-        ORIGIN_DEBUG_TRACE("Create dir success. dir: \"{}\", mode: {}. message: \"already exist\".",
-                           path,
-                           recursive_mode_str(recursive));
+        ORIGIN_DEBUG_TRACE("{} success. Already exist. {}", action, param);
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::NONEXISTENT) {
-        ORIGIN_DEBUG_ERR("Create dir failed. dir: \"{}\", mode: {}. message: \"Target type {}\".",
-                         path,
-                         recursive_mode_str(recursive),
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_NOT_DIRECTORY),
+                         param,
                          get_entry_type_name(type));
         return ERR_UTILS_NOT_DIRECTORY;
     }
 
-    try {
-        if (recursive) {
-            fs::create_directories(path);
-        } else {
-            fs::create_directory(path);
-        }
-        ORIGIN_DEBUG_TRACE(
-            "Create dir {} success. dir: \"{}\".", recursive_mode_str(recursive), path);
-        return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Create dir {} failed. dir: \"{}\". msg: \"{}\".",
-                         recursive_mode_str(recursive),
-                         path,
-                         get_utils_err_msg(code));
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Create dir {} failed. dir: \"{}\". msg: \"{}\".",
-                         recursive_mode_str(recursive),
-                         path,
-                         get_utils_err_msg(code));
-        return code;
+    std::error_code ec;
+    if (recursive) {
+        (void)fs::create_directories(fs_path, ec);
+    } else {
+        (void)fs::create_directory(fs_path, ec);
     }
+    const ErrorCode err_code = detail::to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+    ORIGIN_DEBUG_TRACE("{} success. {}.", action, param);
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode delete_dir(std::string_view path, bool recursive)
 {
-    const EntryType type = get_entry_type(path);
+    std::string_view action = "Delete dir";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+    const std::string param =
+        std::format("dir: \"{}\", mode: {}", path, recursive_mode_str(recursive));
+
+    const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::NONEXISTENT) {
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::DIRECTORY) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_NOT_DIRECTORY),
+                         param,
+                         get_entry_type_name(type));
         return ERR_UTILS_NOT_DIRECTORY;
     }
 
-    try {
-        [[maybe_unused]] bool result = false;
-        if (recursive) {
-            result = fs::remove_all(path) > 0;
-        } else {
-            result = fs::remove(path);  // 非递归删除，目录必须为空
-        }
-        ORIGIN_DEBUG_TRACE("Delete dir {} success. dir: \"{}\". result: {}.",
-                           recursive ? "recursive" : "not recursive",
-                           path,
-                           result);
-        return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Delete dir {} failed. dir: \"{}\". msg: \"{}\".",
-                         recursive ? "recursive" : "not recursive",
-                         path,
-                         get_utils_err_msg(code));
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Delete dir {} failed. dir: \"{}\". msg: \"{}\".",
-                         recursive ? "recursive" : "not recursive",
-                         path,
-                         get_utils_err_msg(code));
-        return code;
+    std::error_code ec;
+    if (recursive) {
+        (void)fs::remove_all(fs_path, ec);
+    } else {
+        (void)fs::remove(fs_path, ec);  // 非递归删除，目录必须为空
     }
+    const ErrorCode err_code = detail::to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+    ORIGIN_DEBUG_TRACE("{} success. {}.", action, param);
+    return ERR_COMM_SUCCESS;
 }
 
 }  // namespace origin::filesystem

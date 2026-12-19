@@ -10,6 +10,7 @@
 #include "origin/common/macros/compiler.h"
 
 #include "origin/filesystem/filesystem.h"
+#include "origin/utils/utils_error_code.h"
 
 #include "test_filesystem_base.h"
 
@@ -73,6 +74,27 @@ TEST_F(TestFilesystemDir, DeleteDir_TypeInvalid)
 TEST_F(TestFilesystemDir, CreateDir_TypeInvalid)
 {
     EXPECT_NE(create_dir(process_), ERR_COMM_SUCCESS);
+}
+
+#if OS_WINDOWS
+TEST_F(TestFilesystemDir, InvalidUtf8PathReturnsUtf8Invalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_EQ(create_dir(invalid), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(create_dir(invalid, false), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(delete_dir(invalid), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(delete_dir(invalid, false), ERR_UTILS_PATH_UTF8_INVALID);
+}
+#endif
+
+TEST_F(TestFilesystemDir, CreateDelete_UnicodePath)
+{
+    const std::string dir = join_paths({m_testDir1, "目录_测试"});
+    ASSERT_FALSE(dir.empty());
+    EXPECT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(dir_exists(dir));
+    EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(dir_exists(dir));
 }
 
 TEST_F(TestFilesystemDir, CreateDir_AlreadyExist)

@@ -25,9 +25,12 @@
 
 #include "filesystem/detail/error_code_conversion.hpp"
 
-#define MODE_STR(mode) ((mode) ? "overwrite" : "append")
-
 namespace {
+constexpr const char* mode_to_string(bool overwrite) noexcept
+{
+    return overwrite ? "overwrite" : "append";
+}
+
 [[noreturn]] void throw_file_writer_error(const ErrorCode errc, std::string_view file)
 {
     ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", msg: {}.", file, get_utils_err_msg(errc));
@@ -45,219 +48,205 @@ namespace {
 
 namespace origin::filesystem::detail {
 
-FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite) : _file()
+FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
 {
     if (file.empty()) {
         throw_file_writer_error(ERR_COMM_PARAM_EMPTY, file);
     }
 
-    _errcode = make_absolute_path(file, _file);
-    if (_errcode != ERR_COMM_SUCCESS) {
-        throw_file_writer_error(_errcode, file);
+    if (const ErrorCode errc = make_absolute_path(file, file_); errc != ERR_COMM_SUCCESS) {
+        throw_file_writer_error(errc, file);
     }
 
-    const EntryType type = get_entry_type(_file);
+    const EntryType type = get_entry_type(file_);
     if (type != EntryType::FILE && type != EntryType::NONEXISTENT) {
-        _errcode = ERR_UTILS_NOT_FILE;
-        throw_file_writer_error(_errcode, _file);
+        throw_file_writer_error(ERR_UTILS_NOT_FILE, file_);
     }
 
-    _errcode = create_directory(get_parent_path(_file));
-    if (_errcode != ERR_COMM_SUCCESS) {
-        throw_file_writer_error(_errcode, _file);
+    if (const ErrorCode errc = create_directory(get_parent_path(file_));
+        errc != ERR_COMM_SUCCESS) {
+        throw_file_writer_error(errc, file_);
     }
 
-    _errcode = open_it(overwrite);
-    if (_errcode != ERR_COMM_SUCCESS) {
-        throw_file_writer_error(_errcode, _file);
+    if (const ErrorCode errc = open_it(overwrite); errc != ERR_COMM_SUCCESS) {
+        throw_file_writer_error(errc, file_);
     }
 }
 
 ErrorCode FileWriterImpl::close_it()
 {
-    _errcode = ERR_COMM_SUCCESS;
-    if (!_stream.is_open()) {
-        return _errcode;
+    if (!stream_.is_open()) {
+        return ERR_COMM_SUCCESS;
     }
 
-    _stream.close();
-    if (!_stream.is_open()) {
-        _currSize = 0;
+    stream_.close();
+    if (!stream_.is_open()) {
+        curr_size_ = 0;
     }
-    if (_stream.fail()) {
-        _errcode = ERR_UTILS_IO_ERROR;
-        ORIGIN_DEBUG_ERR("Close file failed. file: \"{}\", msg: {}.",
-                         _file.c_str(),
-                         get_utils_err_msg(_errcode));
-        return _errcode;
+    if (stream_.fail()) {
+        const ErrorCode errc = ERR_UTILS_IO_ERROR;
+        ORIGIN_DEBUG_ERR(
+            "Close file failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+        return errc;
     }
 
-    ORIGIN_DEBUG_TRACE("Close file success. file: \"{}\".", _file.data());
-    return _errcode;
+    ORIGIN_DEBUG_TRACE("Close file success. file: \"{}\".", file_.data());
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode FileWriterImpl::open_it(bool overwrite)
 {
-    if (overwrite) {
-        _mode = (std::ios::binary | std::ios::out | std::ios::trunc);
-    } else {
-        _mode = (std::ios::binary | std::ios::out | std::ios::app);
-    }
-
-    _stream = std::ofstream(_file, _mode);
+    const std::ios::openmode mode = std::ios::binary | std::ios::out |
+                                    (overwrite ? std::ios::trunc : std::ios::app);
+    stream_ = std::ofstream(file_, mode);
 
     date_time::sleep_ms(origin::filesystem::FILE_OPEN_INTERVAL_MS);
 
-    if (!_stream.is_open()) {
+    if (!stream_.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        _errcode = to_error_code(ec);
+        const ErrorCode errc = to_error_code(ec);
         ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", mode: {}, msg: {}",
-                         _file.data(),
-                         MODE_STR(overwrite),
-                         get_utils_err_msg(_errcode));
-        return _errcode;
+                         file_.data(),
+                         mode_to_string(overwrite),
+                         get_utils_err_msg(errc));
+        return errc;
     }
 
     FileSize size = 0;
-    _errcode = get_file_size(_file, size);
-    if (_errcode != ERR_COMM_SUCCESS) {
-        return _errcode;
+    if (const ErrorCode errc = get_file_size(file_, size); errc != ERR_COMM_SUCCESS) {
+        return errc;
     }
-    _currSize = size;
+    curr_size_ = size;
 
     ORIGIN_DEBUG_TRACE(
-        "Open file success. file: \"{}\", mode: {}.", _file.data(), MODE_STR(overwrite));
-    _errcode = ERR_COMM_SUCCESS;
-    return _errcode;
+        "Open file success. file: \"{}\", mode: {}.", file_.data(), mode_to_string(overwrite));
+    return ERR_COMM_SUCCESS;
 }
 
 FileSize FileWriterImpl::get_file_size_it() const
 {
-    return get_file_size(_file);
+    return get_file_size(file_);
 }
 
 ErrorCode FileWriterImpl::reopen(bool overwrite)
 {
-    std::lock_guard lock(_mtx);
+    std::lock_guard lock(mtx_);
     (void)close_it();
 
     // close 失败时旧流状态不可信，丢弃后强制重新关联；close 错误只记录，不阻断恢复。
-    _stream = std::ofstream{};
+    stream_ = std::ofstream{};
     return open_it(overwrite);
 }
 
 ErrorCode FileWriterImpl::close()
 {
-    std::lock_guard lock(_mtx);
+    std::lock_guard lock(mtx_);
     return close_it();
 }
 
 ErrorCode FileWriterImpl::write_it(std::string_view str)
 {
-    if (!_stream.is_open()) {
-        _errcode = ERR_UTILS_FILE_NOT_OPEN;
+    if (!stream_.is_open()) {
+        const ErrorCode errc = ERR_UTILS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERR(
-            "Write failed. file: \"{}\", msg: {}.", _file.c_str(), get_utils_err_msg(_errcode));
-        return _errcode;
+            "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+        return errc;
     }
 
-    _stream.write(str.data(), static_cast<std::streamsize>(str.size()));
-    if (_stream.fail()) {
-        _errcode = ERR_UTILS_IO_ERROR;
+    stream_.write(str.data(), static_cast<std::streamsize>(str.size()));
+    if (stream_.fail()) {
+        const ErrorCode errc = ERR_UTILS_IO_ERROR;
         ORIGIN_DEBUG_ERR(
-            "Write failed. file: \"{}\", msg: {}.", _file.c_str(), get_utils_err_msg(_errcode));
-        return _errcode;
+            "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+        return errc;
     }
 
-    _errcode = ERR_COMM_SUCCESS;
-    _currSize += str.size();
-    return _errcode;
+    curr_size_ += str.size();
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode FileWriterImpl::write(std::string_view str)
 {
-    std::lock_guard lock(_mtx);
+    std::lock_guard lock(mtx_);
     return write_it(str);
 }
 
 ErrorCode FileWriterImpl::write_line(std::string_view str)
 {
-    std::lock_guard lock(_mtx);
-    if (write_it(str) != ERR_COMM_SUCCESS) {
-        return _errcode;
+    std::lock_guard lock(mtx_);
+    if (const ErrorCode errc = write_it(str); errc != ERR_COMM_SUCCESS) {
+        return errc;
     }
 
-    _stream.put('\n');
-    if (_stream.fail()) {
-        _errcode = ERR_UTILS_IO_ERROR;
+    stream_.put('\n');
+    if (stream_.fail()) {
+        const ErrorCode errc = ERR_UTILS_IO_ERROR;
         ORIGIN_DEBUG_ERR("Write line failed. file: \"{}\", msg: {}.",
-                         _file.c_str(),
-                         get_utils_err_msg(_errcode));
-        return _errcode;
+                         file_.c_str(),
+                         get_utils_err_msg(errc));
+        return errc;
     }
 
-    _errcode = ERR_COMM_SUCCESS;
-    _currSize++;
-    return _errcode;
+    curr_size_++;
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode FileWriterImpl::flush()
 {
-    std::lock_guard lock(_mtx);
-    if (!_stream.is_open()) {
-        _errcode = ERR_UTILS_FILE_NOT_OPEN;
+    std::lock_guard lock(mtx_);
+    if (!stream_.is_open()) {
+        const ErrorCode errc = ERR_UTILS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERR(
-            "Flush failed. file: \"{}\", msg: {}.", _file.c_str(), get_utils_err_msg(_errcode));
-        return _errcode;
+            "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+        return errc;
     }
 
-    _stream.flush();
-    if (_stream.fail()) {
-        _errcode = ERR_UTILS_IO_ERROR;
+    stream_.flush();
+    if (stream_.fail()) {
+        const ErrorCode errc = ERR_UTILS_IO_ERROR;
         ORIGIN_DEBUG_ERR(
-            "Flush failed. file: \"{}\", msg: {}.", _file.c_str(), get_utils_err_msg(_errcode));
-        return _errcode;
+            "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+        return errc;
     }
 
-    _errcode = ERR_COMM_SUCCESS;
-    _currSize = get_file_size_it();
-    return _errcode;
+    curr_size_ = get_file_size_it();
+    return ERR_COMM_SUCCESS;
 }
 
 FileSize FileWriterImpl::size() const
 {
-    std::lock_guard lock(_mtx);
-    if (_stream.is_open()) {
-        return _currSize;
+    std::lock_guard lock(mtx_);
+    if (stream_.is_open()) {
+        return curr_size_;
     }
     FileSize size = 0;
-    (void)get_file_size(_file, size);
+    (void)get_file_size(file_, size);
     return size;
 }
 
 std::string FileWriterImpl::filename_stem() const
 {
-    return get_stem(_file);
+    return get_stem(file_);
 }
 
 std::string FileWriterImpl::filename() const
 {
-    return get_filename(_file);
+    return get_filename(file_);
 }
 
 std::string FileWriterImpl::directory() const
 {
-    return get_parent_path(_file);
+    return get_parent_path(file_);
 }
 
 std::string FileWriterImpl::full_path() const
 {
-    return _file;
+    return file_;
 }
 
 std::string FileWriterImpl::extension() const
 {
-    return get_extension(_file);
+    return get_extension(file_);
 }
 
 }  // namespace origin::filesystem::detail

@@ -5,12 +5,10 @@
 #ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #define ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #include <fstream>
-#include <ios>
 #include <mutex>
 #include <string>
 #include <string_view>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -42,12 +40,10 @@ private:
     ErrorCode write_it(std::string_view str);
 
 private:
-    std::string _file;
-    std::ofstream _stream;
-    std::ios::openmode _mode{(std::ios::binary | std::ios::out | std::ios::trunc)};
-    ErrorCode _errcode{ERR_COMM_SUCCESS};
-    FileSize _currSize{0};
-    mutable std::mutex _mtx;
+    std::string file_;
+    std::ofstream stream_;
+    FileSize curr_size_{0};
+    mutable std::mutex mtx_;
 };
 }  // namespace origin::filesystem::detail
 #endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H

@@ -5,6 +5,7 @@
 #include "filesystem/detail/file_writer_impl.hpp"
 
 #include <cerrno>
+#include <filesystem>
 #include <fstream>
 #include <ios>
 #include <mutex>
@@ -24,6 +25,7 @@
 #include "origin/utils/utils_error_code.h"
 
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/path_encoding.hpp"
 
 namespace {
 constexpr const char* mode_to_string(bool overwrite) noexcept
@@ -39,7 +41,7 @@ constexpr const char* mode_to_string(bool overwrite) noexcept
     message.append(file).append("\", msg: ").append(get_utils_err_msg(errc));
 
     if (errc == ERR_COMM_PARAM_EMPTY || errc == ERR_COMM_PARAM_INVALID ||
-        errc == ERR_UTILS_PATH_INVALID) {
+        errc == ERR_UTILS_PATH_INVALID || errc == ERR_UTILS_PATH_UTF8_INVALID) {
         throw std::invalid_argument(message);
     }
     throw std::runtime_error(message);
@@ -56,6 +58,11 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
 
     if (const ErrorCode errc = make_absolute_path(file, file_); errc != ERR_COMM_SUCCESS) {
         throw_file_writer_error(errc, file);
+    }
+
+    // make_absolute_path 已完成 UTF-8 校验与绝对化，这里只转换为打开流所需的原生路径。
+    if (!utf8_to_path(file_, fs_file_)) {
+        throw_file_writer_error(ERR_UTILS_PATH_UTF8_INVALID, file_);
     }
 
     const EntryType type = get_entry_type(file_);
@@ -98,7 +105,7 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
 {
     const std::ios::openmode mode = std::ios::binary | std::ios::out |
                                     (overwrite ? std::ios::trunc : std::ios::app);
-    stream_ = std::ofstream(file_, mode);
+    stream_ = std::ofstream(fs_file_, mode);
 
     date_time::sleep_ms(origin::filesystem::FILE_OPEN_INTERVAL_MS);
 
@@ -106,7 +113,7 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
         std::error_code const ec(errno, std::generic_category());
         const ErrorCode errc = to_error_code(ec);
         ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", mode: {}, msg: {}",
-                         file_.data(),
+                         file_,
                          mode_to_string(overwrite),
                          get_utils_err_msg(errc));
         return errc;

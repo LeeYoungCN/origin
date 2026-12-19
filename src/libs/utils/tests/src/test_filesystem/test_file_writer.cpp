@@ -158,4 +158,29 @@ TEST_F(TestFileWriter, write_after_close_reports_not_open)
     EXPECT_EQ(m_fileWriter->flush(), ERR_UTILS_FILE_NOT_OPEN);
 }
 
+TEST_F(TestFileWriter, unicode_path_open_and_write)
+{
+    const std::string dir = join_paths({m_directory, "目录_测试"});
+    const std::string file = join_paths({dir, "文件_写入.log"});
+    ASSERT_FALSE(file.empty());
+
+    m_fileWriter = std::make_shared<FileWriter>(file);
+    ASSERT_TRUE(is_file(file));
+    ASSERT_EQ(m_fileWriter->write("hello"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(m_fileWriter->flush(), ERR_COMM_SUCCESS);
+
+    ASSERT_EQ(m_fileWriter->reopen(false), ERR_COMM_SUCCESS);
+    ASSERT_EQ(m_fileWriter->write_line("world"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(m_fileWriter->flush(), ERR_COMM_SUCCESS);
+    EXPECT_EQ(m_fileWriter->size(), 11U);
+    EXPECT_EQ(read_text_file(file), "helloworld\n");
+    EXPECT_EQ(m_fileWriter->close(), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFileWriter, invalid_utf8_path_throws_invalid_argument)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_THROW(FileWriter(invalid), std::invalid_argument);
+}
+
 }  // namespace utils_test::test_file_writer

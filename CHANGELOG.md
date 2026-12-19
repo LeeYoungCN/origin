@@ -204,6 +204,7 @@
 
 ### 修复
 
+- `utils`：`FileWriter` 通过 `utf8_to_path` 将规范化后的绝对路径转换为本机 `std::filesystem::path` 再打开文件，修复 Windows 下非 ASCII 路径打开失败的问题。
 - 修复 `to_error_code` 使用 `std::throw_with_nested` 导致静态类型切片、
   `filesystem_error` / `system_error` 的具体错误码永远丢失的问题；未知 `error_category`
   不再在 Debug 下 `abort`；POSIX `system_category` 复用 errno 映射；异常携带空

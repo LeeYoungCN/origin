@@ -25,10 +25,11 @@ public:
     FileWriter() = delete;
     /**
      * @brief 构造并打开文件。
-     * @param file UTF-8 路径。
+     * @param file UTF-8 路径；相对路径按当前工作目录解析为绝对路径。
      * @param overwrite true 截断，false 追加。
-     * @throws std::invalid_argument 路径为空或非法。
-     * @throws std::runtime_error 创建目录或打开文件失败。
+     * @throws std::invalid_argument 路径为空或非法 UTF-8。
+     * @throws std::runtime_error 创建父目录或打开文件失败。
+     * @details 构造时先校验并规范化为绝对路径，再转换为本机路径用于打开文件；之后 reopen() 使用该固定路径。
      */
     explicit FileWriter(std::string_view file, bool overwrite = true);
     ~FileWriter();
@@ -66,6 +67,9 @@ public:
     [[nodiscard]] std::string filename_stem() const;
     [[nodiscard]] std::string filename() const;
     [[nodiscard]] std::string directory() const;
+    /**
+     * @brief 返回构造时规范化后的绝对路径（UTF-8）。
+     */
     [[nodiscard]] std::string full_path() const;
     [[nodiscard]] std::string extension() const;
 

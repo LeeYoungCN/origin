@@ -198,6 +198,8 @@ Windows 上有两个容易踩的坑：
 - `std::filesystem::u8path`（C++20 已废弃）；
 - `path.u8string()` 直接当 `std::string`（返回 `std::u8string`，且可能抛异常）。
 
+需要 `std::filesystem::path` 的实现必须先调用 `utf8_to_path`，不能把 UTF-8 `std::string` 直接传给 `std::filesystem::path` 构造函数。即使路径已经通过校验并保存为 UTF-8 字符串，传给 `std::filesystem::path` 或流打开接口前仍需要转换；例如 `FileWriter` 打开 `std::ofstream` 时使用转换后的原生路径。
+
 POSIX 上路径本来就是字节串；Linux 文件名不保证是合法 UTF-8。Origin 的路径转换层
 （`utf8_to_path` / `path_to_utf8`）现在选择严格校验：输入不是合法 UTF-8 就返回
 `ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码成 UTF-8 就返回

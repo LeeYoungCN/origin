@@ -127,7 +127,8 @@ public:
 
 行为细节：
 
-- 构造函数打开文件并自动创建父目录；失败抛异常：路径非法为 `std::invalid_argument`，创建目录/打开失败为 `std::runtime_error`；
+- 构造函数打开文件并自动创建父目录；失败抛异常：路径为空或不是合法 UTF-8 为 `std::invalid_argument`，创建父目录/打开失败为 `std::runtime_error`；
+- 路径参数按 UTF-8 解释；构造时校验 UTF-8 并按当前工作目录规范化为绝对路径，再转换为本机路径后打开文件（Windows 下非 ASCII 路径经 UTF-8 → UTF-16 转换，不按 ACP 解析）；`reopen()` 沿用同一绝对路径，不受之后工作目录变化影响；
 - `reopen()` 只重新打开文件，**不会**创建父目录；先 best-effort 关闭当前句柄，close 失败只记录并强制丢弃旧流，仍会尝试打开新文件，返回值由打开结果决定；旧文件 close 失败可能丢失最后一段数据；
 - 构造/重开成功后会固定 `sleep_ms(10)` 等待文件系统就绪（Windows 上更明显）；
 - `write` / `write_line` / `flush` / `close` 直接返回 `ErrorCode`，调用方应检查；不再提供隐藏状态的 `get_last_error()`；
@@ -139,7 +140,7 @@ public:
 线程安全：
 
 - 同一实例上的 `write` / `write_line` / `flush` / `reopen` / `close` / `size` 由内部互斥锁串行化，可多线程并发调用；`write_line` 的内容写入与换行追加、`reopen` 的关闭与重新打开都在单次持锁期间完成；调用顺序由锁和线程调度决定；
-- `filename_stem()` / `filename()` / `directory()` / `full_path()` / `extension()` 只读取构造后不再变化的路径信息，不参与加锁；
+- `filename_stem()` / `filename()` / `directory()` / `full_path()` / `extension()` 只读取构造后不再变化的路径信息（`full_path()` 为规范化后的绝对路径），不参与加锁；
 - 锁只保护单个 `FileWriter` 实例；多个实例并发操作同一文件时的写入交错、截断等仍需调用方自行同步；对象销毁时也需由调用方保证没有其他线程正在访问该实例。
 
 ### 值返回便捷重载（忽略错误码）

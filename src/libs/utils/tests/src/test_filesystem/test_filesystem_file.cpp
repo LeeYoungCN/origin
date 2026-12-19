@@ -35,7 +35,7 @@ namespace {
 std::filesystem::path to_filesystem_path(const std::string& utf8_path)
 {
     const auto* data = reinterpret_cast<const char8_t*>(utf8_path.data());
-    return std::filesystem::path(std::u8string(data, utf8_path.size()));
+    return std::u8string(data, utf8_path.size());
 }
 
 bool write_file_bytes(const std::string& utf8_path, std::string_view content)

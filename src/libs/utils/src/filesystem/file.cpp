@@ -24,12 +24,12 @@
 #include "origin/common/constants/date_time_constants.h"
 #else
 #include <chrono>
+#include <exception>
 #endif
 
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
-#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <ios>
@@ -491,8 +491,10 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
     }
 
     if (raw_size > static_cast<std::uintmax_t>(std::numeric_limits<FileSize>::max())) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. file size out of range. {}.", operation,
-                         get_utils_err_msg(ERR_UTILS_IO_ERROR), param);
+        ORIGIN_DEBUG_ERR("{} failed. {}. file size out of range. {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_IO_ERROR),
+                         param);
         return ERR_UTILS_IO_ERROR;
     }
 
@@ -610,8 +612,6 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
 }
 
 // ------------------------------ 值返回便捷重载 ------------------------------
-
-
 
 TimestampMs get_file_modify_time(std::string_view path)
 {

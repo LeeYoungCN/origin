@@ -6,6 +6,7 @@
 #define ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #include <fstream>
 #include <ios>
+#include <mutex>
 #include <string>
 #include <string_view>
 
@@ -46,6 +47,7 @@ private:
     std::ios::openmode _mode{(std::ios::binary | std::ios::out | std::ios::trunc)};
     ErrorCode _errcode{ERR_COMM_SUCCESS};
     FileSize _currSize{0};
+    mutable std::mutex _mtx;
 };
 }  // namespace origin::filesystem::detail
 #endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H

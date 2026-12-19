@@ -7,6 +7,7 @@
 #include <cerrno>
 #include <fstream>
 #include <ios>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -137,6 +138,7 @@ FileSize FileWriterImpl::get_file_size_it() const
 
 ErrorCode FileWriterImpl::reopen(bool overwrite)
 {
+    std::lock_guard lock(_mtx);
     (void)close_it();
 
     // close 失败时旧流状态不可信，丢弃后强制重新关联；close 错误只记录，不阻断恢复。
@@ -146,6 +148,7 @@ ErrorCode FileWriterImpl::reopen(bool overwrite)
 
 ErrorCode FileWriterImpl::close()
 {
+    std::lock_guard lock(_mtx);
     return close_it();
 }
 
@@ -173,11 +176,13 @@ ErrorCode FileWriterImpl::write_it(std::string_view str)
 
 ErrorCode FileWriterImpl::write(std::string_view str)
 {
+    std::lock_guard lock(_mtx);
     return write_it(str);
 }
 
 ErrorCode FileWriterImpl::write_line(std::string_view str)
 {
+    std::lock_guard lock(_mtx);
     if (write_it(str) != ERR_COMM_SUCCESS) {
         return _errcode;
     }
@@ -198,6 +203,7 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
 
 ErrorCode FileWriterImpl::flush()
 {
+    std::lock_guard lock(_mtx);
     if (!_stream.is_open()) {
         _errcode = ERR_UTILS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERR(
@@ -220,6 +226,7 @@ ErrorCode FileWriterImpl::flush()
 
 FileSize FileWriterImpl::size() const
 {
+    std::lock_guard lock(_mtx);
     if (_stream.is_open()) {
         return _currSize;
     }

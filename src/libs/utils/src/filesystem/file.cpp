@@ -75,6 +75,47 @@ ErrorCode check_is_file(std::string_view path)
     return type == EntryType::FILE ? ERR_COMM_SUCCESS : ERR_UTILS_NOT_FILE;
 }
 
+ErrorCode check_existing_file(const std::filesystem::path& path,
+                              std::string_view operation,
+                              std::string_view param)
+{
+    ErrorCode err_code = ERR_COMM_SUCCESS;
+    const EntryType type = detail::get_entry_type(path);
+    if (type == EntryType::NONEXISTENT) {
+        err_code = ERR_UTILS_NOT_FOUND;
+    } else if (type != EntryType::FILE) {
+        err_code = ERR_UTILS_NOT_FILE;
+    }
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR(
+            "{} failed. src invalid. type: {}, {}.", operation, get_entry_type_name(type), param);
+    }
+    return err_code;
+}
+
+ErrorCode check_destination_file(const std::filesystem::path& path,
+                                 bool overwrite,
+                                 std::string_view operation,
+                                 std::string_view param)
+{
+    const EntryType type = detail::get_entry_type(path);
+
+    if (type == EntryType::NONEXISTENT) {
+        return ERR_COMM_SUCCESS;
+    }
+
+    if (type != EntryType::FILE) {
+        ORIGIN_DEBUG_ERR(
+            "{} failed. dest invalid. type: {}, {}.", operation, get_entry_type_name(type), param);
+        return ERR_UTILS_NOT_FILE;
+    }
+    if (!overwrite) {
+        ORIGIN_DEBUG_ERR("{} failed. dest already exist. {}.", operation, param);
+        return ERR_UTILS_ALREADY_EXISTS;
+    }
+
+    return ERR_COMM_SUCCESS;
+}
 }  // namespace
 
 namespace origin::filesystem {
@@ -115,7 +156,7 @@ ErrorCode create_file(std::string_view path)
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
-    std::string param = std::format("file: \"{}\"", path);
+    std::string param = std::format(R"(file: "{}")", path);
     const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::FILE) {
         ORIGIN_DEBUG_TRACE("{} success. File already exist. {}.", operation, param);
@@ -153,7 +194,7 @@ ErrorCode delete_file(std::string_view path)
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    std::string param = std::format("file: \"{}\"", path);
+    std::string param = std::format(R"(file: "{}")", path);
     const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::NONEXISTENT) {
         // 删除不存在的文件视为成功（幂等）。
@@ -180,35 +221,43 @@ ErrorCode delete_file(std::string_view path)
 
 ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
 {
-    const ErrorCode srcCode = check_is_file(src);
-    if (srcCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR(
-            "Copy file failed. file: {}. msg: \"{}\".", src, get_utils_err_msg(srcCode));
-        return srcCode;
+    std::string_view operation = "Copy file";
+
+    fs::path fs_src;
+    fs::path fs_dest;
+    if (!detail::utf8_to_path(src, fs_src) || !detail::utf8_to_path(dest, fs_dest)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. src size: {}, dest size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         src.size(),
+                         dest.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    const EntryType destType = get_entry_type(dest);
-    if (destType != EntryType::FILE && destType != EntryType::NONEXISTENT) {
-        ORIGIN_DEBUG_ERR("Copy file failed. file: {}, dest invalid: {}, type: {}",
-                         src,
-                         dest,
-                         get_entry_type_name(destType));
-        return ERR_UTILS_NOT_FILE;
+    std::string param =
+        std::format(R"(src: "{}", dest: "{}", overwrite: {})", src, dest, overwrite);
+
+    ErrorCode err_code = check_existing_file(fs_src, operation, param);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    err_code = check_destination_file(fs_dest, overwrite, operation, param);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
     }
     fs::copy_options const option =
         (overwrite ? fs::copy_options::overwrite_existing : fs::copy_options::none);
-    try {
-        fs::copy_file(src, dest, option);
-        return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Copy file failed. file: {}, msg: \"{}\".", src, e.what());
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Copy file failed. file: {}, msg: \"{}\".", src, e.what());
-        return code;
+
+    std::error_code ec;
+    fs::copy_file(fs_src, fs_dest, option, ec);
+    err_code = detail::to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
     }
+    ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrite)

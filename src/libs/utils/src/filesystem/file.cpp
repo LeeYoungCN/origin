@@ -3,11 +3,7 @@
  * @brief 文件操作实现。
  */
 
-#include <format>
-
 #include "origin/common/macros/compiler.h"
-
-#include "filesystem/detail/path_encoding.hpp"
 
 #if OS_WINDOWS
 // NOLINTNEXTLINE(misc-include-cleaner): SDK 窄头文件的平台宏由 windows.h 建立
@@ -31,6 +27,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <ios>
 #include <limits>
@@ -51,6 +48,7 @@
 
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/path_encoding.hpp"
 
 // std::ios::out：默认模式，创建文件（若存在则截断）。
 // std::ios::app：追加模式（文件存在时在末尾添加内容，不截断）。

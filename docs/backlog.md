@@ -14,7 +14,9 @@
 | 优先级 | 任务 | Issue | 说明 |
 | --- | --- | --- | --- |
 | P1 | 修复 Windows CI 失败 | [#1](https://github.com/LeeYoungCN/origin/issues/1) | Windows 平台所有构建任务均失败，Linux 和 macOS 通过；需要定位失败步骤并修复。 |
-| P1 | 为 `FileWriter` 增加并发保护 | [#2](https://github.com/LeeYoungCN/origin/issues/2) | 写入、`flush`、`reopen`、`close` 之间缺少同步，存在数据竞争和内容损坏风险；需要实现并发保护。 |
+| P2 | 补充 `FileWriter` 并发回归测试 | [#7](https://github.com/LeeYoungCN/origin/issues/7) | #2 的锁修复暂无多线程用例，需覆盖 `write` / `write_line` / `flush` / `size` / `close` / `reopen` 的并发调用。 |
+| P2 | 同步 `FileWriter` 线程安全文档 | [#8](https://github.com/LeeYoungCN/origin/issues/8) | `docs/guide/filesystem.md` 尚未说明 FileWriter 的加锁范围和不可变访问器是否无需加锁。 |
+| P3 | 清理 `FileWriterImpl` 风格 | [#9](https://github.com/LeeYoungCN/origin/issues/9) | 评估将跨调用共享的 `_errcode` 改为局部返回值、将 `MODE_STR` 宏改为辅助函数，并统一成员命名与初始化顺序。 |
 | P2 | 修复 `get_entry_type` 将查询失败误报为 `ERR_UTILS_NOT_FILE` 的问题 | [#3](https://github.com/LeeYoungCN/origin/issues/3) | `UNKNOWN` 应保留原始错误码；是否新增内部 `get_entry_type` 重载另行评估。 |
 | P2 | 迁移 `test_error_code_api.cpp` 中的遗留用例 | [#4](https://github.com/LeeYoungCN/origin/issues/4) | 将有效用例迁移到对应组件的测试文件，完成后删除该文件；迁移期间不新增用例。 |
 | P2 | 适配 `path_to_utf8` / `utf8_to_path` | [#6](https://github.com/LeeYoungCN/origin/issues/6) | Logging 的 rotating/daily sink 仍使用 `entry.path().string()` / `filename().string()`，测试中也有 `.string()`；需先确定 Logging 的调用方式，再替换并补充非 ASCII 路径测试。 |

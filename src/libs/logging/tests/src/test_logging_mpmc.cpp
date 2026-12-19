@@ -74,7 +74,7 @@ protected:
 void TestLoggingMPMC::SetUp()
 {
     (void)delete_dir(_dir);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
     _sink->set_level(LogLevel::Trace);
     _sink->enable_debug_info(false);
 }
@@ -84,7 +84,7 @@ void TestLoggingMPMC::TearDown()
     _logger.reset();
     _taskPool.reset();
     (void)delete_dir(_dir);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 std::string TestLoggingMPMC::format_log_msg(uint32_t producerIdx, uint32_t msgIdx)

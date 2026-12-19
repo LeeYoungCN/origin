@@ -49,13 +49,13 @@ void TestSinkStApi::InitSink(const testing::TestInfo* test_info_)
     _logger = origin_create_sync_logger(_name.c_str(), &_sink, 1);
     origin_logger_set_level(_logger, LOG_LEVEL_C_TRACE);
     origin_sink_set_level(_sink, LOG_LEVEL_C_TRACE);
-    EXPECT_TRUE(file_exists(_file));
+    EXPECT_TRUE(is_file(_file));
 }
 
 void TestSinkStApi::SetUp()
 {
     EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 void TestSinkStApi::TearDown()
@@ -64,7 +64,7 @@ void TestSinkStApi::TearDown()
     origin_destroy_sink(_sink);
     destroy_mock_sink_st(_nullSink);
     EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 TEST_F(TestSinkStApi, set_pattern)

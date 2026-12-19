@@ -56,13 +56,13 @@ protected:
 void TestDailyFileSink::SetUp()
 {
     (void)delete_dir(_dir);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 void TestDailyFileSink::TearDown()
 {
     (void)delete_dir(_dir);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 std::string TestDailyFileSink::calc_log_file(const std::string_view baseFile, TimestampMs time)
@@ -110,7 +110,7 @@ void TestDailyFileSink::TestRotate(const testing::TestInfo* testInfo,
     EXPECT_EQ(files.size(), expectFiles.size());
     for (uint32_t i = 0; i < rotationDays; ++i) {
         EXPECT_EQ(files[i], expectFiles[i]);
-        EXPECT_TRUE(file_exists(files[i]));
+        EXPECT_TRUE(is_file(files[i]));
     }
 }
 
@@ -152,10 +152,10 @@ void TestDailyFileSink::TestRotateAndDelete(const testing::TestInfo* testInfo,
     for (uint32_t i = 0, j = 0; i < allFilesList.size(); ++i) {
         const auto& file = allFilesList[i];
         if (i < allFilesList.size() - maxFiles) {
-            EXPECT_FALSE(file_exists(file));
+            EXPECT_FALSE(is_file(file));
         } else {
             EXPECT_EQ(currFiles[j++], file);
-            EXPECT_TRUE(file_exists(file));
+            EXPECT_TRUE(is_file(file));
         }
     }
 }
@@ -164,7 +164,7 @@ TEST_F(TestDailyFileSink, create_normal)
 {
     std::string const logFile = join_paths({_dir, get_logger_name(test_info_) + ".log"});
     DailyFileSink const sink(logFile);
-    EXPECT_TRUE(file_exists(sink.file()));
+    EXPECT_TRUE(is_file(sink.file()));
     EXPECT_EQ(sink.file(), logFile);
 }
 
@@ -185,7 +185,7 @@ TEST_F(TestDailyFileSink, create_when_param_invalid)
 TEST_F(TestDailyFileSink, init_with_existing_files)
 {
     (void)create_dir(_dir);
-    EXPECT_TRUE(dir_exists(_dir));
+    EXPECT_TRUE(is_dir(_dir));
 
     const std::string filenameStem = get_logger_name(test_info_);
     const std::string baseFile = join_paths({_dir, filenameStem + ".log"});

@@ -70,14 +70,14 @@ TEST_F(TestFileWriter, file_name_process)
 TEST_F(TestFileWriter, open_success)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
-    EXPECT_TRUE(file_exists(m_testFile));
+    EXPECT_TRUE(is_file(m_testFile));
 }
 
 TEST_F(TestFileWriter, append_size)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
     EXPECT_EQ(m_fileWriter->size(), 0);
-    EXPECT_TRUE(file_exists(m_testFile));
+    EXPECT_TRUE(is_file(m_testFile));
 
     FileSize expectSize = 0;
     for (uint32_t i = 0; i < 1024; i++) {
@@ -96,7 +96,7 @@ TEST_F(TestFileWriter, append_line_size)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
     EXPECT_EQ(m_fileWriter->size(), 0);
-    EXPECT_TRUE(file_exists(m_testFile));
+    EXPECT_TRUE(is_file(m_testFile));
 
     FileSize expectSize = 0;
     for (uint32_t i = 0; i < 1024; i++) {
@@ -124,7 +124,7 @@ TEST_F(TestFileWriter, append_mode)
 {
     m_fileWriter = std::make_shared<FileWriter>(m_testFile);
     EXPECT_EQ(m_fileWriter->size(), 0);
-    EXPECT_TRUE(file_exists(m_testFile));
+    EXPECT_TRUE(is_file(m_testFile));
 
     FileSize expectSize = 0;
     for (uint32_t i = 0; i < 64; i++) {

@@ -42,19 +42,19 @@ void TestFilesystemFile::TearDown()
     EXPECT_EQ(delete_file(m_testFile), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFile, file_exists)
+TEST_F(TestFilesystemFile, is_file)
 {
-    EXPECT_TRUE(file_exists(process_));
+    EXPECT_TRUE(is_file(process_));
 }
 
 TEST_F(TestFilesystemFile, file_exists_nonexistent)
 {
-    EXPECT_FALSE(file_exists(m_testFile));
+    EXPECT_FALSE(is_file(m_testFile));
 }
 
 TEST_F(TestFilesystemFile, file_exists_type_invalid)
 {
-    EXPECT_FALSE(file_exists(process_parent_));
+    EXPECT_FALSE(is_file(process_parent_));
 }
 
 TEST_F(TestFilesystemFile, create_file_already_exists)
@@ -249,8 +249,8 @@ TEST_F(TestFilesystemFile, rename_file_success)
 
     EXPECT_EQ(rename_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_FALSE(file_exists(m_testFile));
-    EXPECT_TRUE(file_exists(newFile));
+    EXPECT_FALSE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(newFile));
 
     EXPECT_EQ(read_text_file(newFile), text);
     EXPECT_EQ(get_file_size(newFile), text.size());
@@ -267,14 +267,14 @@ TEST_F(TestFilesystemFile, rename_file_dest_already_exist)
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(create_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_TRUE(file_exists(m_testFile));
-    EXPECT_TRUE(file_exists(newFile));
+    EXPECT_TRUE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(newFile));
 
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
 
     EXPECT_NE(rename_file(m_testFile, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_TRUE(file_exists(m_testFile));
+    EXPECT_TRUE(is_file(m_testFile));
 
     EXPECT_EQ(read_text_file(newFile), "");
     EXPECT_EQ(get_file_size(newFile), 0);
@@ -291,15 +291,15 @@ TEST_F(TestFilesystemFile, rename_file_overwrite)
     EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_EQ(create_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_TRUE(file_exists(m_testFile));
-    EXPECT_TRUE(file_exists(newFile));
+    EXPECT_TRUE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(newFile));
 
     EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(rename_file(m_testFile, newFile, true), ERR_COMM_SUCCESS);
 
-    EXPECT_FALSE(file_exists(m_testFile));
-    EXPECT_TRUE(file_exists(newFile));
+    EXPECT_FALSE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(newFile));
 
     EXPECT_EQ(read_text_file(newFile), text);
     EXPECT_EQ(get_file_size(newFile), text.size());

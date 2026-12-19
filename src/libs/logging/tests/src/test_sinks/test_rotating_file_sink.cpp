@@ -62,13 +62,13 @@ protected:
 void TestRotatingFileSink::SetUp()
 {
     (void)delete_dir(_dir);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 void TestRotatingFileSink::TearDown()
 {
     (void)delete_dir(_dir);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 std::string TestRotatingFileSink::calc_log_file(const std::string& str)
@@ -136,7 +136,7 @@ void TestRotatingFileSink::TestRotate(const testing::TestInfo* test_info,
                                       const uint32_t rotateCount)
 {
     (void)create_dir(_dir);
-    EXPECT_TRUE(dir_exists(_dir));
+    EXPECT_TRUE(is_dir(_dir));
     _fileNameStem = get_logger_name(test_info);
     const std::string logFile = join_paths({_dir, _fileNameStem + _extension});
     std::vector<uint32_t> existFileIdx;
@@ -151,7 +151,7 @@ void TestRotatingFileSink::TestRotate(const testing::TestInfo* test_info,
     InsertLogMsg(sink, maxFileSize, rotateCount);
     AppendLogFileList(existFileIdx, rotateCount);
 
-    EXPECT_TRUE(file_exists(logFile));
+    EXPECT_TRUE(is_file(logFile));
     EXPECT_LT(get_file_size(logFile), maxFileSize);
 
     const uint32_t totalFileCount = existFileCount + rotateCount;
@@ -162,7 +162,7 @@ void TestRotatingFileSink::TestRotate(const testing::TestInfo* test_info,
 
         std::string const nextLogFile = calc_log_file(nextIdx);
 
-        EXPECT_TRUE(file_exists(nextLogFile)) << nextLogFile;
+        EXPECT_TRUE(is_file(nextLogFile)) << nextLogFile;
         if (i >= existFileCount) {
             EXPECT_LT(get_file_size(nextLogFile), maxFileSize);
             EXPECT_GT(get_file_size(nextLogFile), maxFileSize - logMsgSize);
@@ -177,7 +177,7 @@ void TestRotatingFileSink::TestRotateAndDelete(const testing::TestInfo* test_inf
                                                const uint32_t rotateCount)
 {
     (void)create_dir(_dir);
-    EXPECT_TRUE(dir_exists(_dir));
+    EXPECT_TRUE(is_dir(_dir));
     _fileNameStem = get_logger_name(test_info);
     const std::string logFile = join_paths({_dir, _fileNameStem + _extension});
     constexpr uint32_t maxFileSize = 1024;
@@ -200,9 +200,9 @@ void TestRotatingFileSink::TestRotateAndDelete(const testing::TestInfo* test_inf
         const uint32_t idx = existFileIdx[i];
         std::string const file = calc_log_file(idx);
         if (i < existFileIdx.size() - maxFiles) {
-            EXPECT_FALSE(file_exists(file)) << file;
+            EXPECT_FALSE(is_file(file)) << file;
         } else {
-            EXPECT_TRUE(file_exists(file)) << file;
+            EXPECT_TRUE(is_file(file)) << file;
             EXPECT_LT(get_file_size(file), maxFileSize);
             EXPECT_GT(get_file_size(file), maxFileSize - logMsgSize);
         }
@@ -224,7 +224,7 @@ TEST_F(TestRotatingFileSink, invalid_param)
 TEST_F(TestRotatingFileSink, init_with_existing_files)
 {
     (void)create_dir(_dir);
-    EXPECT_TRUE(dir_exists(_dir));
+    EXPECT_TRUE(is_dir(_dir));
     _fileNameStem = get_logger_name(test_info_);
     const std::string logFile = join_paths({_dir, _fileNameStem + _extension});
 

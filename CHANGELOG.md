@@ -54,6 +54,8 @@
   `ErrorCode get_parent_path(std::string_view, std::string&)` 重载；输入非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`，父目录无法编码返回
   `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
+- **BREAKING** `utils`：`file_exists()` / `dir_exists()` 重命名为 `is_file()` / `is_dir()`，
+  分别判断路径是否为普通文件、是否为目录，语义不变。
 - **BREAKING** `utils`：`get_filename_stem()` 重命名为 `get_stem()`，并新增
   `ErrorCode get_stem(std::string_view, std::string&)` 重载；输入非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`，stem 无法编码返回

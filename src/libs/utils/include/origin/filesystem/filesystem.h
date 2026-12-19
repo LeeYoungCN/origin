@@ -242,13 +242,13 @@ inline const char* get_file_mode_str(bool overwrite)
 UTILS_API bool is_path_too_long(std::string_view path);
 
 /**
- * @brief 判断文件是否存在且为普通文件
+ * @brief 判断路径是否为普通文件
  * @param path 文件路径
- * @return 存在且为文件返回true，否则返回false
+ * @return 是普通文件返回true，否则返回false
  * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false，
  *       不区分“不存在”和“无法访问”。
  */
-UTILS_API bool file_exists(std::string_view path);
+UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 创建空文件
@@ -344,13 +344,13 @@ UTILS_API bool file_exists(std::string_view path);
 [[nodiscard]] UTILS_API ErrorCode get_file_info(std::string_view path, FileInfo& out);
 
 /**
- * @brief 判断目录是否存在且为目录
+ * @brief 判断路径是否为目录
  * @param path 目录路径
- * @return 存在且为目录返回true，否则返回false
+ * @return 是目录返回true，否则返回false
  * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false，
  *       不区分“不存在”和“无法访问”。
  */
-UTILS_API bool dir_exists(std::string_view path);
+UTILS_API bool is_dir(std::string_view path);
 
 /**
  * @brief 创建目录

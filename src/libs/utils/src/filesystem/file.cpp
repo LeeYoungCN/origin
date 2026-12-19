@@ -97,7 +97,7 @@ namespace origin::filesystem {
 
 namespace fs = std::filesystem;
 
-bool file_exists(std::string_view path)
+bool is_file(std::string_view path)
 {
     return get_entry_type(path) == EntryType::FILE;
 }

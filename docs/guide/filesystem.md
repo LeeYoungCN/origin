@@ -85,7 +85,7 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `file_exists(path)` | 存在且为普通文件 |
+| `is_file(path)` | 路径是否为普通文件 |
 | `create_file(path)` | 创建空文件；已存在且为普通文件时直接返回成功（**不截断**） |
 | `delete_file(path)` | 删除文件；不存在视为成功 |
 | `copy_file(src, dest, overwrite = false)` | 复制文件 |
@@ -101,7 +101,7 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `dir_exists(path)` | 存在且为目录 |
+| `is_dir(path)` | 路径是否为目录 |
 | `create_dir(path, recursive = true)` | 创建目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`（仅 Windows 校验） |
 | `delete_dir(path, recursive = true)` | 删除目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`（仅 Windows 校验） |
 

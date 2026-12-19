@@ -38,13 +38,13 @@ protected:
 void TestBasicFileSink::SetUp()
 {
     EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 void TestBasicFileSink::TearDown()
 {
     EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 TEST_F(TestBasicFileSink, create_file_empty)
@@ -62,14 +62,14 @@ TEST_F(TestBasicFileSink, create_file_success)
 {
     const std::string logFile = join_paths({_dir, get_logger_name(test_info_) + ".log"});
     const BasicFileSink sink(logFile);
-    EXPECT_TRUE(file_exists(logFile));
+    EXPECT_TRUE(is_file(logFile));
 }
 
 TEST_F(TestBasicFileSink, sink_log_level)
 {
     const std::string logFile = join_paths({_dir, get_logger_name(test_info_) + ".log"});
     BasicFileSink sink(logFile);
-    EXPECT_TRUE(file_exists(logFile));
+    EXPECT_TRUE(is_file(logFile));
 
     for (const LogLevel level : LOG_LEVELS) {
         sink.set_level(level);
@@ -90,7 +90,7 @@ TEST_F(TestBasicFileSink, sink_log_and_flush)
 {
     const std::string logFile = join_paths({_dir, get_logger_name(test_info_) + ".log"});
     BasicFileSink sink(logFile);
-    EXPECT_TRUE(file_exists(logFile));
+    EXPECT_TRUE(is_file(logFile));
     auto fileSizeBefore = get_file_size(logFile);
 
     sink.set_pattern("[%d][%l]: %v");

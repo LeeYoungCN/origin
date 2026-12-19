@@ -73,13 +73,13 @@ void TestSinkApi::InitSink(const testing::TestInfo* test_info_)
     _file = join_paths({_dir, _name + ".log"});
     _sink = std::make_shared<BasicFileSink>(_file, true);
     _sink->set_level(LogLevel::Trace);
-    EXPECT_TRUE(file_exists(_file));
+    EXPECT_TRUE(is_file(_file));
 }
 
 void TestSinkApi::SetUp()
 {
     EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 void TestSinkApi::TearDown()
@@ -88,7 +88,7 @@ void TestSinkApi::TearDown()
     origin_set_debug_logger_level(_level);
     _sink.reset();
     EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(_dir));
+    EXPECT_FALSE(is_dir(_dir));
 }
 
 TEST_F(TestSinkApi, param_string)

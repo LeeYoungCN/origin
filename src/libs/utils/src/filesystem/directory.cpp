@@ -35,7 +35,7 @@ const char* recursive_mode_str(bool recursive)
 
 // ------------------------------ 目录操作接口 ------------------------------
 
-bool dir_exists(std::string_view path)
+bool is_dir(std::string_view path)
 {
     return get_entry_type(path) == EntryType::DIRECTORY;
 }

@@ -10,12 +10,18 @@
 // NOLINTNEXTLINE(misc-include-cleaner): SDK 窄头文件的平台宏由 windows.h 建立
 #include <windows.h>
 
+#include <minwindef.h>
+#include <winbase.h>
 #include <winerror.h>
+#include <winnt.h>
+
+#include "detail/utf8.hpp"
 #endif
 
 #include <exception>
 #include <filesystem>
 #include <new>
+#include <string>
 #include <system_error>
 #include <unordered_map>
 
@@ -62,6 +68,51 @@ ErrorCode map_system_error(const std::error_code& ec)
     auto it = ERR_MAP.find(ec.value());
     return (it != ERR_MAP.end() ? it->second : ERR_COMM_SYSTEM_ERROR);
 }
+
+std::string format_win32_message(DWORD code)
+{
+    LPWSTR buffer = nullptr;
+    const DWORD length = ::FormatMessageW(
+        FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        nullptr,
+        code,
+        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        reinterpret_cast<LPWSTR>(&buffer),
+        0,
+        nullptr);
+    if (length == 0 || buffer == nullptr) {
+        return {};
+    }
+
+    std::wstring wide(buffer, length);
+    (void)::LocalFree(buffer);
+    while (!wide.empty() && (wide.back() == L'\r' || wide.back() == L'\n')) {
+        wide.pop_back();
+    }
+
+    std::string utf8;
+    if (!origin::utf8::wide_to_utf8(wide, utf8)) {
+        return {};
+    }
+    return utf8;
+}
+
+std::string error_message_utf8(const std::error_code& ec)
+{
+    if (ec.category() == std::system_category()) {
+        std::string message = format_win32_message(static_cast<DWORD>(ec.value()));
+        if (!message.empty()) {
+            return message;
+        }
+        return "<invalid message>";
+    }
+    return ec.message();
+}
+#else
+std::string error_message_utf8(const std::error_code& ec)
+{
+    return ec.message();
+}
 #endif
 }  // namespace
 
@@ -98,7 +149,7 @@ ErrorCode to_error_code(const std::error_code& ec)
     // 转换失败时输出 WARN，便于默认 INFO 级别下观察映射线索；调用方仍会自行上报，
     // Debug 下可能出现重复日志。
     ORIGIN_DEBUG_WARN("Convert error: {} (category: {}, value: {})",
-                      ec.message(),
+                      error_message_utf8(ec),
                       ec.category().name(),
                       ec.value());
 

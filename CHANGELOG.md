@@ -50,6 +50,8 @@
 - **BREAKING** `utils`：`FileWriter` 改为 binary 模式写入，`write_line` 固定追加 `\n`，
   Windows 下不再把 `\n` 转成 `\r\n`；`size()` 按实际字节数记账。`write_text_file` 未改，
   仍按文本模式在 Windows 写 CRLF。
+- `utils`：`write_text_file` 目标文件不存在时创建文件，不再返回 `ERR_UTILS_NOT_FOUND`；
+  不会创建父目录，目标存在但不是普通文件时返回 `ERR_UTILS_NOT_FILE`。
 - `utils`：`FileWriter` 内部 `size()` / `get_file_size_it()` 补 `const`；`reopen()` / `close()`
   保持非 const（二者会修改文件状态）。`LF_LENGTH` 保留原语义，仍表示平台文本模式换行长度。
 - **BREAKING** `utils`：`get_directory()` 重命名为 `get_parent_path()`，并新增

@@ -294,10 +294,18 @@ TEST_F(TestFilesystemFile, WriteTextFileAppendSuccess)
 #endif
 }
 
-TEST_F(TestFilesystemFile, WriteTextFileNonexistent)
+TEST_F(TestFilesystemFile, WriteTextFileCreatesFile)
 {
-    EXPECT_EQ(write_text_file(test_file_, ""), ERR_UTILS_NOT_FOUND);
-    EXPECT_FALSE(is_file(test_file_));
+    ASSERT_FALSE(is_file(test_file_));
+    EXPECT_EQ(write_text_file(test_file_, "text"), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), "text");
+}
+
+TEST_F(TestFilesystemFile, WriteTextFileCreatesFileWithOverwrite)
+{
+    ASSERT_FALSE(is_file(test_file_));
+    EXPECT_EQ(write_text_file(test_file_, "text", true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), "text");
 }
 
 TEST_F(TestFilesystemFile, WriteTextFileTargetInvalid)

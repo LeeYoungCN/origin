@@ -418,9 +418,11 @@ ErrorCode write_text_file(std::string_view path, std::string_view content, bool 
     }
 
     std::string param = std::format(R"(file: "{}", overwrite: {})", path, overwrite);
-    if (const ErrorCode code = check_existing_file(fs_path, path, operation, param);
-        code != ERR_COMM_SUCCESS) {
-        return code;
+    const EntryType type = detail::get_entry_type(fs_path, path);
+    if (type != EntryType::NONEXISTENT && type != EntryType::FILE) {
+        ORIGIN_DEBUG_ERR(
+            "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
+        return ERR_UTILS_NOT_FILE;
     }
 
     std::ios::openmode mode = std::ios::out;

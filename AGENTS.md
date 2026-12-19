@@ -24,7 +24,7 @@ Origin 是 C++20 跨平台基础库，四个组件：
 
 - `ctest` **不跑**聚合进程 `test_origin`，只跑 `test_Container` / `test_Utils` / `test_Logging`；
 - `BlockingQueue` 本身不是线程安全的；并发场景用 `ConcurrentBlockingQueue`，并先看其 open 缺陷；
-- `write_text_file` 要求目标文件已存在，不会创建文件或父目录；
+- `write_text_file` 目标不存在时会创建文件，但不会创建父目录；
 - `create_logger` 不注册、不继承全局格式；root logger 在 Registry 构造时已注册，且可被 `remove_all` 删除；
 - C ABI 的异常边界尚未完全统一（见 CROSS-001），C 侧不能假设失败一定返回错误码。
 

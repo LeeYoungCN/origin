@@ -261,6 +261,9 @@
   UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`（UTILS-012/013/015）。
 - `to_error_code` 的非成功转换日志由 `TRACE` 提升为 `WARN`，默认 `INFO` 级别下可见；
   调用方仍保留错误上报，Debug 下可能出现重复（与 LOGGING-011 的降噪取舍相反）。
+- `copy_file` / `rename_file` 通过 `utf8_to_path` 转换源/目标路径，并分别使用带
+  `std::error_code` 的 `fs::copy_file` / `fs::rename` 重载，修复 Windows 下非 ASCII 路径
+  按 ACP 处理的问题；源/目标非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`。
 
 ### 新增
 

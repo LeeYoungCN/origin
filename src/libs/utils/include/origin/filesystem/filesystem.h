@@ -282,10 +282,14 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 复制文件
- * @param src 源文件路径
- * @param dest 目标文件路径
- * @param overwrite 若目标已存在，是否覆盖（默认为false）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @param src 源文件路径（UTF-8）
+ * @param dest 目标文件路径（UTF-8）
+ * @param overwrite 若目标已存在，是否覆盖（默认为 false）
+ * @return 成功返回 ERR_COMM_SUCCESS；源或目标路径非法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；源文件不存在返回 ERR_UTILS_NOT_FOUND；
+ *         源文件不是普通文件，或目标存在但不是普通文件，返回 ERR_UTILS_NOT_FILE；
+ *         目标已存在且 overwrite 为 false 返回 ERR_UTILS_ALREADY_EXISTS；
+ *         其他失败返回对应错误码
  */
 [[nodiscard]] UTILS_API ErrorCode copy_file(std::string_view src,
                                             std::string_view dest,
@@ -293,10 +297,14 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 移动文件
- * @param src 源文件路径
- * @param dest 目标文件路径
- * @param overwrite 若目标已存在，是否覆盖（默认为false）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @param src 源文件路径（UTF-8）
+ * @param dest 目标文件路径（UTF-8）
+ * @param overwrite 若目标已存在，是否覆盖（默认为 false）
+ * @return 成功返回 ERR_COMM_SUCCESS；源或目标路径非法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；源文件不存在返回 ERR_UTILS_NOT_FOUND；
+ *         源文件不是普通文件，或目标存在但不是普通文件，返回 ERR_UTILS_NOT_FILE；
+ *         目标已存在且 overwrite 为 false 返回 ERR_UTILS_ALREADY_EXISTS；
+ *         其他失败返回对应错误码
  */
 [[nodiscard]] UTILS_API ErrorCode rename_file(std::string_view src,
                                               std::string_view dest,

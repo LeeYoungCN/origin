@@ -98,7 +98,7 @@ ErrorCode to_error_code(const std::error_code& ec)
     // 转换失败时输出 WARN，便于默认 INFO 级别下观察映射线索；调用方仍会自行上报，
     // Debug 下可能出现重复日志。
     ORIGIN_DEBUG_WARN("Convert error: {} (category: {}, value: {})",
-                      ec.message().c_str(),
+                      ec.message(),
                       ec.category().name(),
                       ec.value());
 

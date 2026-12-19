@@ -23,8 +23,8 @@ protected:
     void TearDown() override;
 
 protected:
-    std::string m_testDir1;
-    std::string m_testDir2;
+    std::string test_dir1_;
+    std::string test_dir2_;
 };
 
 void TestFilesystemDir::SetUp()
@@ -32,64 +32,99 @@ void TestFilesystemDir::SetUp()
     TestFilesystemBase::SetUp();
 
     EXPECT_EQ(
-        make_absolute_path("./test_dir1_" + std::to_string(pid_), process_parent_, m_testDir1),
+        make_absolute_path("./test_dir1_" + std::to_string(pid_), process_parent_, test_dir1_),
         ERR_COMM_SUCCESS);
-    EXPECT_EQ(make_absolute_path("./test_dir2_" + std::to_string(pid_), m_testDir1, m_testDir2),
+    EXPECT_EQ(make_absolute_path("./test_dir2_" + std::to_string(pid_), test_dir1_, test_dir2_),
               ERR_COMM_SUCCESS);
-    EXPECT_EQ(delete_dir(m_testDir1, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(m_testDir1));
+    EXPECT_EQ(delete_dir(test_dir1_, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(dir_exists(test_dir1_));
 }
 
 void TestFilesystemDir::TearDown()
 {
-    EXPECT_EQ(delete_dir(m_testDir1, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_dir(test_dir1_, true), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemDir, DirExists_Exist)
+TEST_F(TestFilesystemDir, DirExistsExistingDirectory)
 {
     EXPECT_TRUE(dir_exists(process_parent_));
 }
 
-TEST_F(TestFilesystemDir, DirExists_NonExist)
+TEST_F(TestFilesystemDir, DirExistsMissingPath)
 {
-    EXPECT_FALSE(dir_exists(m_testDir1));
+    EXPECT_FALSE(dir_exists(test_dir1_));
 }
 
-TEST_F(TestFilesystemDir, DirExists_TargetInvalid)
+TEST_F(TestFilesystemDir, DirExistsNonDirectory)
 {
     EXPECT_FALSE(dir_exists(process_));
 }
 
-TEST_F(TestFilesystemDir, DeleteDir_NotExist)
+TEST_F(TestFilesystemDir, CreateDirExistingDirectory)
 {
-    EXPECT_EQ(delete_dir(m_testDir1), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_dir(process_parent_), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemDir, CreateDirNonDirectory)
+{
+    EXPECT_EQ(create_dir(process_), ERR_UTILS_NOT_DIRECTORY);
+}
+
+TEST_F(TestFilesystemDir, CreateDirNonRecursiveExistingParent)
+{
+    EXPECT_EQ(create_dir(test_dir1_, false), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(dir_exists(test_dir2_));
+    EXPECT_EQ(create_dir(test_dir2_, false), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(dir_exists(test_dir2_));
+}
+
+TEST_F(TestFilesystemDir, CreateDirNonRecursiveMissingParent)
+{
+    EXPECT_EQ(create_dir(test_dir2_, false), ERR_UTILS_NOT_FOUND);
+    EXPECT_FALSE(dir_exists(test_dir2_));
+}
+
+TEST_F(TestFilesystemDir, CreateDirRecursiveCreatesParents)
+{
+    EXPECT_FALSE(dir_exists(test_dir1_));
+    EXPECT_EQ(create_dir(test_dir2_, true), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(dir_exists(test_dir2_));
+}
+
+TEST_F(TestFilesystemDir, DeleteDirMissingPath)
+{
+    EXPECT_EQ(delete_dir(test_dir1_), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemDir, DeleteDirPathUnderFile)
+{
     EXPECT_EQ(delete_dir(process_ + "/nonexistent"), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemDir, DeleteDir_TypeInvalid)
+TEST_F(TestFilesystemDir, DeleteDirNonDirectory)
 {
-    EXPECT_NE(delete_dir(process_), ERR_COMM_SUCCESS);
-}
-
-TEST_F(TestFilesystemDir, CreateDir_TypeInvalid)
-{
-    EXPECT_NE(create_dir(process_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_dir(process_), ERR_UTILS_NOT_DIRECTORY);
 }
 
 #if OS_WINDOWS
-TEST_F(TestFilesystemDir, InvalidUtf8PathReturnsUtf8Invalid)
+TEST_F(TestFilesystemDir, CreateDirInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_EQ(create_dir(invalid), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_EQ(create_dir(invalid, false), ERR_UTILS_PATH_UTF8_INVALID);
+}
+
+TEST_F(TestFilesystemDir, DeleteDirInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_EQ(delete_dir(invalid), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_EQ(delete_dir(invalid, false), ERR_UTILS_PATH_UTF8_INVALID);
 }
 #endif
 
-TEST_F(TestFilesystemDir, CreateDelete_UnicodePath)
+TEST_F(TestFilesystemDir, CreateAndDeleteUnicodePath)
 {
-    const std::string dir = join_paths({m_testDir1, "目录_测试"});
+    const std::string dir = join_paths({test_dir1_, "目录_测试"});
     ASSERT_FALSE(dir.empty());
     EXPECT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
     EXPECT_TRUE(dir_exists(dir));
@@ -97,63 +132,35 @@ TEST_F(TestFilesystemDir, CreateDelete_UnicodePath)
     EXPECT_FALSE(dir_exists(dir));
 }
 
-TEST_F(TestFilesystemDir, CreateDir_AlreadyExist)
+TEST_F(TestFilesystemDir, DeleteDirNonRecursiveNonEmptyFails)
 {
-    EXPECT_EQ(create_dir(process_parent_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_dir(test_dir2_, true), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(dir_exists(test_dir2_));
+
+    EXPECT_EQ(delete_dir(test_dir1_, false), ERR_UTILS_DIR_NOT_EMPTY);
+
+    EXPECT_TRUE(dir_exists(test_dir1_));
 }
 
-TEST_F(TestFilesystemDir, CreateDir_NotRecursiveSuccess)
+TEST_F(TestFilesystemDir, DeleteDirNonRecursiveEmptyDirectories)
 {
-    EXPECT_EQ(create_dir(m_testDir1, false), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(m_testDir2));
-    EXPECT_EQ(create_dir(m_testDir2, false), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(dir_exists(m_testDir2));
+    EXPECT_EQ(create_dir(test_dir2_, true), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(dir_exists(test_dir2_));
+
+    EXPECT_EQ(delete_dir(test_dir2_, false), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(dir_exists(test_dir2_));
+
+    EXPECT_EQ(delete_dir(test_dir1_, false), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(dir_exists(test_dir1_));
 }
 
-TEST_F(TestFilesystemDir, CreateDir_NotRecursiveFalse)
+TEST_F(TestFilesystemDir, DeleteDirRecursiveNonEmptyDirectory)
 {
-    EXPECT_NE(create_dir(m_testDir2, false), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(m_testDir2));
-}
+    EXPECT_EQ(create_dir(test_dir2_, true), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(dir_exists(test_dir2_));
 
-TEST_F(TestFilesystemDir, CreateDir_RecursiveSuccess)
-{
-    EXPECT_FALSE(dir_exists(m_testDir1));
-    EXPECT_EQ(create_dir(m_testDir2, true), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(dir_exists(m_testDir2));
-}
-
-TEST_F(TestFilesystemDir, DeleteDir_NotRecursiveFalse)
-{
-    EXPECT_EQ(create_dir(m_testDir2, true), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(dir_exists(m_testDir2));
-
-    EXPECT_NE(delete_dir(m_testDir1, false), ERR_COMM_SUCCESS);
-#if COMPILER_MINGW
-#else
-#endif
-    EXPECT_TRUE(dir_exists(m_testDir1));
-}
-
-TEST_F(TestFilesystemDir, DeleteDir_NotRecursiveSuccess)
-{
-    EXPECT_EQ(create_dir(m_testDir2, true), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(dir_exists(m_testDir2));
-
-    EXPECT_EQ(delete_dir(m_testDir2, false), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(m_testDir2));
-
-    EXPECT_EQ(delete_dir(m_testDir1, false), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(m_testDir1));
-}
-
-TEST_F(TestFilesystemDir, DeleteDir_RecursiveSuccess)
-{
-    EXPECT_EQ(create_dir(m_testDir2, true), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(dir_exists(m_testDir2));
-
-    EXPECT_EQ(delete_dir(m_testDir2, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(dir_exists(m_testDir2));
+    EXPECT_EQ(delete_dir(test_dir2_, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(dir_exists(test_dir2_));
 }
 
 }  // namespace utils_test::filesystem_test

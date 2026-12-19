@@ -19,6 +19,7 @@
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/path_encoding.hpp"
+#include "filesystem/detail/path_platform.hpp"
 
 namespace origin::filesystem {
 namespace fs = std::filesystem;
@@ -110,12 +111,13 @@ ErrorCode delete_dir(std::string_view path, bool recursive)
     }
 
     std::error_code ec;
+    ErrorCode err_code = ERR_COMM_SUCCESS;
     if (recursive) {
         (void)fs::remove_all(fs_path, ec);
+        err_code = detail::to_error_code(ec);
     } else {
-        (void)fs::remove(fs_path, ec);  // 非递归删除，目录必须为空
+        err_code = detail::remove_directory_native(fs_path);
     }
-    const ErrorCode err_code = detail::to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(err_code), param);
         return err_code;

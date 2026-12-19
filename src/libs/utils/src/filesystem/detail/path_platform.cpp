@@ -140,6 +140,21 @@ fs::path normalize_native(const fs::path& path)
 #endif
 }
 
+ErrorCode remove_directory_native(const fs::path& path)
+{
+#if OS_WINDOWS
+    if (!::RemoveDirectoryW(path.native().c_str())) {
+        const std::error_code ec(static_cast<int>(::GetLastError()), std::system_category());
+        return to_error_code(ec);
+    }
+    return ERR_COMM_SUCCESS;
+#else
+    std::error_code ec;
+    (void)fs::remove(path, ec);
+    return to_error_code(ec);
+#endif
+}
+
 bool is_path_too_long_utf8(std::string_view path)
 {
 #if OS_WINDOWS

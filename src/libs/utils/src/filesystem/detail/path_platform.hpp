@@ -42,6 +42,13 @@ namespace origin::filesystem::detail {
 [[nodiscard]] std::filesystem::path normalize_native(const std::filesystem::path& path);
 
 /**
+ * @brief 删除空目录（非递归）。
+ * @details Windows 使用 RemoveDirectoryW，避免 MinGW 的 std::filesystem::remove
+ *          把非空目录误报为 access denied；POSIX 使用 std::filesystem::remove。
+ */
+[[nodiscard]] ErrorCode remove_directory_native(const std::filesystem::path& path);
+
+/**
  * @brief 判断 UTF-8 路径是否超过平台路径长度限制。
  * @details Windows 按 UTF-16 码元数计算，POSIX 按字节数计算。
  */

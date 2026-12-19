@@ -5,8 +5,12 @@
 #include "gtest/gtest.h"
 
 #include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <string>
+#include <string_view>
 #include <thread>
+#include <vector>
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
@@ -20,6 +24,29 @@
 
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
+
+namespace {
+
+// 测试写入也用 UTF-8 路径，避免 Windows 下 std::ofstream(std::string) 按 ACP 解释。
+std::filesystem::path to_filesystem_path(const std::string& utf8_path)
+{
+    const auto* data = reinterpret_cast<const char8_t*>(utf8_path.data());
+    return std::filesystem::path(std::u8string(data, utf8_path.size()));
+}
+
+bool write_file_bytes(const std::string& utf8_path, std::string_view content)
+{
+    std::ofstream file(to_filesystem_path(utf8_path), std::ios::binary | std::ios::trunc);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    file.write(content.data(), static_cast<std::streamsize>(content.size()));
+    file.close();
+    return !file.fail();
+}
+
+}  // namespace
 
 class TestFilesystemFile : public TestFilesystemBase {
 protected:
@@ -155,6 +182,69 @@ TEST_F(TestFilesystemFile, ReadFileTargetInvalid)
 TEST_F(TestFilesystemFile, ReadFileNonexistent)
 {
     EXPECT_EQ(read_text_file(test_file_), "");
+}
+
+TEST_F(TestFilesystemFile, ReadTextFileFailurePreservesOutput)
+{
+    std::string content = "unchanged";
+    EXPECT_EQ(read_text_file(test_file_, content), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(content, "unchanged");
+}
+
+TEST_F(TestFilesystemFile, ReadTextFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    std::string content;
+
+    EXPECT_EQ(read_text_file(invalid, content), ERR_UTILS_PATH_UTF8_INVALID);
+}
+
+TEST_F(TestFilesystemFile, ReadBinaryFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    std::vector<uint8_t> content;
+
+    EXPECT_EQ(read_binary_file(invalid, content), ERR_UTILS_PATH_UTF8_INVALID);
+}
+
+TEST_F(TestFilesystemFile, ReadTextFileUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_读取文本"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    ASSERT_TRUE(write_file_bytes(file, "text"));
+
+    std::string content;
+    ASSERT_EQ(read_text_file(file, content), ERR_COMM_SUCCESS);
+    EXPECT_EQ(content, "text");
+
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFile, ReadBinaryFileUnicodePath)
+{
+    const std::string raw("\x1A\r\n\x00", 4);
+    const std::string file = join_paths({process_parent_, "文件_读取二进制"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    ASSERT_TRUE(write_file_bytes(file, raw));
+
+    std::vector<uint8_t> content;
+    ASSERT_EQ(read_binary_file(file, content), ERR_COMM_SUCCESS);
+    EXPECT_EQ(content, std::vector<uint8_t>(raw.begin(), raw.end()));
+
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFile, ReadBinaryFilePreservesBinaryContent)
+{
+    const std::string raw("\x1A\r\n\x00", 4);
+    ASSERT_TRUE(write_file_bytes(test_file_, raw));
+
+    std::vector<uint8_t> content;
+    ASSERT_EQ(read_binary_file(test_file_, content), ERR_COMM_SUCCESS);
+    ASSERT_EQ(content.size(), raw.size());
+    EXPECT_EQ(content, std::vector<uint8_t>(raw.begin(), raw.end()));
 }
 
 TEST_F(TestFilesystemFile, WriteTextFileSuccess)

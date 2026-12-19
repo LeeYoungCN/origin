@@ -264,6 +264,10 @@
 - `copy_file` / `rename_file` 通过 `utf8_to_path` 转换源/目标路径，并分别使用带
   `std::error_code` 的 `fs::copy_file` / `fs::rename` 重载，修复 Windows 下非 ASCII 路径
   按 ACP 处理的问题；源/目标非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`。
+- `read_text_file` / `read_binary_file` 通过 `utf8_to_path` 转换路径并使用 `fs::path`
+  打开，修复 Windows 下非 ASCII 路径按 ACP 处理的问题；路径非法 UTF-8 返回
+  `ERR_UTILS_PATH_UTF8_INVALID`；`read_binary_file` 改为二进制模式读取；
+  `read_text_file` 分块读取并检查流状态，读取流错误返回 `ERR_UTILS_IO_ERROR` 且不修改出参。
 
 ### 新增
 

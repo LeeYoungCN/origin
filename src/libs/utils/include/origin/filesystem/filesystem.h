@@ -312,19 +312,23 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 读取文本文件内容
- * @param path 文本文件路径
+ * @details 按文本模式读取；读取失败时不修改 out。
+ * @param path 文本文件路径（UTF-8）
  * @param[out] out 文件内容；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_UTILS_NOT_FOUND，
- *         存在但不是文件返回 ERR_UTILS_NOT_FILE
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         文件不存在返回 ERR_UTILS_NOT_FOUND，存在但不是文件返回 ERR_UTILS_NOT_FILE；
+ *         读取流错误返回 ERR_UTILS_IO_ERROR
  */
 [[nodiscard]] UTILS_API ErrorCode read_text_file(std::string_view path, std::string& out);
 
 /**
  * @brief 读取二进制文件内容
- * @param path 二进制文件路径
+ * @details 按二进制模式读取；读取失败时不修改 out。
+ * @param path 二进制文件路径（UTF-8）
  * @param[out] out 文件内容；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_UTILS_NOT_FOUND，
- *         存在但不是文件返回 ERR_UTILS_NOT_FILE
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         文件不存在返回 ERR_UTILS_NOT_FOUND，存在但不是文件返回 ERR_UTILS_NOT_FILE；
+ *         读取流错误返回 ERR_UTILS_IO_ERROR
  */
 [[nodiscard]] UTILS_API ErrorCode read_binary_file(std::string_view path,
                                                    std::vector<uint8_t>& out);

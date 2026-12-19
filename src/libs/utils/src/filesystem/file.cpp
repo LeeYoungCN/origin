@@ -33,7 +33,6 @@
 #include <filesystem>
 #include <fstream>
 #include <ios>
-#include <iterator>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -83,13 +82,13 @@ ErrorCode check_existing_file(const std::filesystem::path& path,
     ErrorCode err_code = ERR_COMM_SUCCESS;
     const EntryType type = detail::get_entry_type(path, path_str);
     if (type == EntryType::NONEXISTENT) {
-        ORIGIN_DEBUG_ERR("{} failed. src not found. {}.", operation, param);
+        ORIGIN_DEBUG_ERR("{} failed. file not found. {}.", operation, param);
         return ERR_UTILS_NOT_FOUND;
     }
 
     if (type != EntryType::FILE) {
         ORIGIN_DEBUG_ERR(
-            "{} failed. src invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
+            "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
         return ERR_UTILS_NOT_FILE;
     }
 
@@ -305,62 +304,93 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
 
 ErrorCode read_text_file(std::string_view path, std::string& out)
 {
-    const ErrorCode fileCode = check_is_file(path);
-    if (fileCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR(
-            "Read file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(fileCode));
-        return fileCode;
+    std::string_view operation = "Read text file";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    std::ifstream file(std::string(path), std::ios::in);
+    std::string param = std::format(R"(file: "{}")", path);
+    ErrorCode err_code = ERR_COMM_SUCCESS;
+    if (err_code = check_existing_file(fs_path, path, operation, param);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    std::ifstream file(fs_path, std::ios::in);
     if (!file.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        const ErrorCode code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR(
-            "Read file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
-        return code;
+        err_code = detail::to_error_code(ec);
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
     }
 
-    std::string content{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    // 分块读取，结束后检查流状态；成功后才写入 out，失败时保持原值。
+    std::string content;
+    char buffer[4096];
+    while (file) {
+        file.read(buffer, sizeof(buffer));
+        const auto count = file.gcount();
+        if (count > 0) {
+            content.append(buffer, static_cast<std::size_t>(count));
+        }
+    }
+    // 正常读到 EOF 时 eofbit 会与 failbit 同时置位；badbit 或未到 EOF 才表示失败。
+    if (file.bad() || !file.eof()) {
+        err_code = ERR_UTILS_IO_ERROR;
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+
     out = std::move(content);
     return ERR_COMM_SUCCESS;
 }
 
 ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
 {
-    const ErrorCode fileCode = check_is_file(path);
-    if (fileCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("Read binary file failed. file: \"{}\". msg: \"{}\".",
-                         path,
-                         get_utils_err_msg(fileCode));
-        return fileCode;
+    std::string_view operation = "Read binary file";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    std::ifstream file(std::string(path), std::ios::in);
+    std::string param = std::format(R"(file: "{}")", path);
+    ErrorCode err_code = ERR_COMM_SUCCESS;
+    if (err_code = check_existing_file(fs_path, path, operation, param);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    // 二进制模式读取，避免 Windows 文本模式处理 0x1A 与 CRLF。
+    std::ifstream file(fs_path, std::ios::in | std::ios::binary);
+    std::error_code ec;
     if (!file.is_open()) {
         std::error_code const ec(errno, std::generic_category());
-        const ErrorCode code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR(
-            "Read binary file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
-        return code;
+        err_code = detail::to_error_code(ec);
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
     }
 
-    std::error_code ec;
-    const FileSize fileSize = fs::file_size(path, ec);
-    if (ec) {
-        const ErrorCode code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR(
-            "Read binary file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
-        return code;
+    const FileSize fileSize = fs::file_size(fs_path, ec);
+    if (err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
     }
 
     std::vector<uint8_t> buffer(fileSize);
     file.read(reinterpret_cast<char*>(buffer.data()), static_cast<int64_t>(fileSize));
     if (static_cast<size_t>(file.gcount()) != fileSize) {
-        ORIGIN_DEBUG_ERR("Read binary file failed. file: \"{}\". msg: \"{}\".",
-                         path,
-                         get_utils_err_msg(ERR_UTILS_IO_ERROR));
-        return ERR_UTILS_IO_ERROR;
+        err_code = ERR_UTILS_IO_ERROR;
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
     }
 
     out = std::move(buffer);

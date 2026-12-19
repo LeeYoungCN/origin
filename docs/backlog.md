@@ -1,0 +1,33 @@
+# Origin 待办任务
+
+> 记录尚未开始的工程任务和优先级，不替代 [审计记录](audit/README.md) 或 GitHub issue。
+> 最后更新：2026-12-19。
+
+## 优先级定义
+
+- **P1**：阻断性问题，包括并发正确性、构建或 CI 失败，可能造成数据竞争、内容损坏或阻断验证。
+- **P2**：接口行为、错误语义、跨平台路径处理或测试组织需要处理的问题。
+- **P3**：可维护性整理。
+
+## 当前待办
+
+| 优先级 | 任务 | Issue | 说明 |
+| --- | --- | --- | --- |
+| P1 | 修复 Windows CI 失败 | [#1](https://github.com/LeeYoungCN/origin/issues/1) | Windows 平台所有构建任务均失败，Linux 和 macOS 通过；需要定位失败步骤并修复。 |
+| P1 | 为 `FileWriter` 增加并发保护 | [#2](https://github.com/LeeYoungCN/origin/issues/2) | 写入、`flush`、`reopen`、`close` 之间缺少同步，存在数据竞争和内容损坏风险；需要实现并发保护。 |
+| P2 | 修复 `get_entry_type` 将查询失败误报为 `ERR_UTILS_NOT_FILE` 的问题 | [#3](https://github.com/LeeYoungCN/origin/issues/3) | `UNKNOWN` 应保留原始错误码；是否新增内部 `get_entry_type` 重载另行评估。 |
+| P2 | 迁移 `test_error_code_api.cpp` 中的遗留用例 | [#4](https://github.com/LeeYoungCN/origin/issues/4) | 将有效用例迁移到对应组件的测试文件，完成后删除该文件；迁移期间不新增用例。 |
+| P2 | 适配 `path_to_utf8` / `utf8_to_path` | [#6](https://github.com/LeeYoungCN/origin/issues/6) | Logging 的 rotating/daily sink 仍使用 `entry.path().string()` / `filename().string()`，测试中也有 `.string()`；需先确定 Logging 的调用方式，再替换并补充非 ASCII 路径测试。 |
+| P3 | 按接口拆分 `test_filesystem_file.cpp` | [#5](https://github.com/LeeYoungCN/origin/issues/5) | 按文件信息、读写、复制、重命名等接口分组，保持测试覆盖不变。 |
+
+## 相关文件
+
+- `src/libs/utils/include/origin/filesystem/file_writer.h`
+- `src/libs/utils/src/filesystem/detail/file_writer_impl.cpp`
+- `src/libs/utils/src/filesystem/file.cpp`
+- `src/libs/utils/src/filesystem/detail/path_encoding.hpp`
+- `src/libs/logging/src/sinks/detail/rotating_file_sink_impl.cpp`
+- `src/libs/logging/src/sinks/detail/daily_file_sink_impl.cpp`
+- `src/libs/utils/tests/src/test_filesystem/test_filesystem_file.cpp`
+- `src/libs/utils/tests/src/test_filesystem/test_filesystem_entry_type.cpp`
+- `src/libs/utils/tests/src/test_error_code_api.cpp`

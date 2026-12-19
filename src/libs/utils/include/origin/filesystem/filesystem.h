@@ -335,10 +335,14 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 写入文本内容到文件
- * @param path 目标文件路径
+ * @details 要求目标文件已存在；overwrite=false 时追加，true 时覆盖；Windows 下按文本模式写入，
+ *          换行符会转换为 CRLF。
+ * @param path 目标文件路径（UTF-8）
  * @param content 要写入的文本内容
  * @param overwrite 是否以覆盖模式写入（默认为false，追加模式）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         文件不存在返回 ERR_UTILS_NOT_FOUND，存在但不是文件返回 ERR_UTILS_NOT_FILE；
+ *         打开、写入或关闭失败返回按 errno 映射的错误码，errno 为 0 时返回 ERR_UTILS_IO_ERROR
  */
 [[nodiscard]] UTILS_API ErrorCode write_text_file(std::string_view path,
                                                   std::string_view content,

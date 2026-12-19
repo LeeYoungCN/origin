@@ -119,6 +119,14 @@ ErrorCode check_destination_file(const std::filesystem::path& path,
 
     return ERR_COMM_SUCCESS;
 }
+
+ErrorCode map_io_errno(int err)
+{
+    const std::error_code ec(err, std::generic_category());
+    const ErrorCode code = detail::to_error_code(ec);
+    // to_error_code 对 errno == 0 返回成功；流失败不能据此返回成功。
+    return code == ERR_COMM_SUCCESS ? ERR_UTILS_IO_ERROR : code;
+}
 }  // namespace
 
 namespace origin::filesystem {
@@ -399,12 +407,20 @@ ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
 
 ErrorCode write_text_file(std::string_view path, std::string_view content, bool overwrite)
 {
-    const ErrorCode fileCode = check_is_file(path);
-    if (fileCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("Write to text file failed. file: \"{}\". msg: \"{}\".",
-                         path,
-                         get_utils_err_msg(fileCode));
-        return fileCode;
+    std::string_view const operation = "Write text file";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    std::string param = std::format(R"(file: "{}", overwrite: {})", path, overwrite);
+    if (const ErrorCode code = check_existing_file(fs_path, path, operation, param);
+        code != ERR_COMM_SUCCESS) {
+        return code;
     }
 
     std::ios::openmode mode = std::ios::out;
@@ -413,34 +429,36 @@ ErrorCode write_text_file(std::string_view path, std::string_view content, bool 
     } else {
         mode = (std::ios::out | std::ios::app);
     }
-    std::ofstream file(std::string(path), mode);
+    errno = 0;
+    std::ofstream file(fs_path, mode);
+    const int open_errno = errno;
     if (!file.is_open()) {
-        std::error_code const ec(errno, std::generic_category());
-        const ErrorCode code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR(
-            "Write to text file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
+        const ErrorCode code = map_io_errno(open_errno);
+        ORIGIN_DEBUG_ERR("{} failed to open. {}. {}.", operation, get_utils_err_msg(code), param);
         return code;
     }
 
-    if (file << content) {
-        file.close();
-        if (file.fail()) {
-            ORIGIN_DEBUG_ERR("Write to text file failed while closing. file: \"{}\".", path);
-            return ERR_UTILS_IO_ERROR;
-        }
-        ORIGIN_DEBUG_TRACE("Write to text file succeeded. file: \"{}\", mode: {}.",
-                           path,
-                           get_file_mode_str(overwrite));
-        return ERR_COMM_SUCCESS;
+    errno = 0;
+    file.write(content.data(), static_cast<std::streamsize>(content.size()));
+    const int write_errno = errno;
+    if (file.fail()) {
+        const ErrorCode code = map_io_errno(write_errno);
+        ORIGIN_DEBUG_ERR(
+            "{} failed while writing. {}. {}.", operation, get_utils_err_msg(code), param);
+        return code;
     }
 
-    std::error_code const ec(errno, std::generic_category());
-    const ErrorCode code = detail::to_error_code(ec);
-    ORIGIN_DEBUG_ERR("Write text failed. file \"{}\", mode: {}. msg: \"{}\".",
-                     path,
-                     get_file_mode_str(overwrite),
-                     get_utils_err_msg(code));
-    return code;
+    errno = 0;
+    file.close();
+    const int close_errno = errno;
+    if (file.fail()) {
+        const ErrorCode code = map_io_errno(close_errno);
+        ORIGIN_DEBUG_ERR(
+            "{} failed while closing. {}. {}.", operation, get_utils_err_msg(code), param);
+        return code;
+    }
+
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode get_file_size(std::string_view path, FileSize& out)

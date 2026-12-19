@@ -235,8 +235,9 @@
   （CONTAINER-006）；sink 的 `log/flush` 增加 `catch (...)`，非 `std::exception`
   异常也会被上报（LOGGING-013）。
 - `FileWriter` 的写入、刷新、关闭错误直接随返回值返回；`close()` 也返回 `ErrorCode`，
-  不再使用 `get_last_error()`（UTILS-010/011）。`write_text_file` 写失败统一使用 `generic_category()` + errno，
-  并检查 close（UTILS-014）；`file_exists` / `dir_exists` 文档说明权限错误也返回
+  不再使用 `get_last_error()`（UTILS-010/011）。`write_text_file` 打开、写入、关闭失败统一使用
+  `generic_category()` + errno，errno 为 0 时回退 `ERR_UTILS_IO_ERROR`，并记录失败日志
+  （UTILS-014）；`file_exists` / `dir_exists` 文档说明权限错误也返回
   `false`（UTILS-016）。
 - 旋转文件 sink 在 `reopen` 失败时上报并抛 `runtime_error`（LOGGING-008）；新增
   `ErrorCode get_default_log_file(std::string_view, std::string&)`，默认日志路径失败

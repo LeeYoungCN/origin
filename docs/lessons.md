@@ -21,6 +21,15 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-12-19 fstream 失败时 errno 可能为 0，不能直接映射为成功
+
+- 现象：`write_text_file` 在打开、写入或关闭失败后，用 `errno` 构造 `std::error_code` 再交给 `to_error_code`；若 `errno` 为 0，映射结果为 `ERR_COMM_SUCCESS`，失败被误报为成功。
+- 根因：`std::ofstream` 通过流状态位报告失败，标准不保证失败时设置 `errno`；`to_error_code` 按约定把空错误码（value 0）视为成功。流失败与 `errno` 是两套错误来源。
+- 修复/规避：用 `file.fail()` 判断流失败；打开、写入、关闭前清 `errno`，失败后立即捕获并映射，映射结果仍为成功时回退 `ERR_UTILS_IO_ERROR`；文档明确无法取得 `errno` 时的返回码。
+- 验证：`git diff --check` 通过；新增非法 UTF-8 与 Unicode 路径用例，并将不存在/非文件路径断言收紧为具体错误码；未构建、未测试。
+- 适用范围：`std::fstream` / `std::ofstream` 的失败路径，Windows 与 POSIX 均适用；使用底层 `open/write/close` 并直接检查系统错误码的路径不适用。`errno` 只能作为诊断/映射输入，不能作为唯一失败依据。
+- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/src/test_filesystem/test_filesystem_file.cpp`、UTILS-014。
+
 ### 2026-12-13 Windows UNC 路径不能只依赖 std::filesystem::is_absolute
 
 - 现象：`\\server\share\dir` 在部分标准库实现下 `std::filesystem::path::is_absolute()` 返回 `false`，导致同一输入在 MSVC/MinGW 下结果不一致。

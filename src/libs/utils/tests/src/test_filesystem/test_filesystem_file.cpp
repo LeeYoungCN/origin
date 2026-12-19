@@ -5,8 +5,10 @@
 #include "gtest/gtest.h"
 
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <ios>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -294,12 +296,32 @@ TEST_F(TestFilesystemFile, WriteTextFileAppendSuccess)
 
 TEST_F(TestFilesystemFile, WriteTextFileNonexistent)
 {
-    EXPECT_NE(write_text_file(test_file_, ""), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, ""), ERR_UTILS_NOT_FOUND);
+    EXPECT_FALSE(is_file(test_file_));
 }
 
 TEST_F(TestFilesystemFile, WriteTextFileTargetInvalid)
 {
-    EXPECT_NE(write_text_file(process_parent_, ""), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(process_parent_, ""), ERR_UTILS_NOT_FILE);
+}
+
+TEST_F(TestFilesystemFile, WriteTextFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_EQ(write_text_file(invalid, ""), ERR_UTILS_PATH_UTF8_INVALID);
+}
+
+TEST_F(TestFilesystemFile, WriteTextFileUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_写入文本"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    ASSERT_EQ(create_file(file), ERR_COMM_SUCCESS);
+
+    ASSERT_EQ(write_text_file(file, "text"), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(file), "text");
+
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, CopyFileSuccess)

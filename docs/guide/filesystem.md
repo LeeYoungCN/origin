@@ -93,7 +93,7 @@ struct FileInfo {
 | `rename_file(src, dest, overwrite = false)` | 移动/重命名；源文件必须存在且为普通文件；目标不存在或为普通文件；目标已存在且 `overwrite=false` 返回 `ERR_UTILS_ALREADY_EXISTS`；源/目标非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `read_text_file(path, out)` | 按文本模式读文本到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，**读取流错误**返回 `ERR_UTILS_IO_ERROR` |
 | `read_binary_file(path, out)` | 以二进制模式读文件到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，**读取流错误**返回 `ERR_UTILS_IO_ERROR` |
-| `write_text_file(path, content, overwrite = false)` | 写文本；**要求目标文件已存在**（不会创建文件或父目录）；`overwrite=false` 为追加；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
+| `write_text_file(path, content, overwrite = false)` | 写文本；**要求目标文件已存在**（不会创建文件或父目录）；`overwrite=false` 为追加，`true` 为覆盖；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，文件不存在/不是普通文件返回 `ERR_UTILS_NOT_FOUND` / `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败返回按 `errno` 映射的错误码，`errno` 为 0 时返回 `ERR_UTILS_IO_ERROR`；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
 | `get_file_size(path, out)` | 出参为字节数 |
 | `get_file_modify_time(path, out)` | 出参为最后修改时间戳（毫秒） |
 | `get_file_info(path, out)` | 出参为 `FileInfo` |

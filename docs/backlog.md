@@ -21,6 +21,7 @@
 | P2 | 优化文件读写接口命名与错误码颗粒度 | [#11](https://github.com/LeeYoungCN/origin/issues/11) | 评估 `write_text_file` / `write_binary_file` / `read_binary_file` / `read_text_file` 的命名与默认参数一致性；读取失败当前固定为 `ERR_UTILS_IO_ERROR`，需与写路径统一按 `errno` 映射，并明确公共 API 兼容策略。 |
 | P3 | 按接口拆分 `test_filesystem_file.cpp` | [#5](https://github.com/LeeYoungCN/origin/issues/5) | 按文件信息、读写、复制、重命名等接口分组，保持测试覆盖不变。 |
 | P3 | 评估拆分文件读写实现 | [#12](https://github.com/LeeYoungCN/origin/issues/12) | `file.cpp` 中的 `write_file_impl`、`read_file_impl` 及四个公开读写入口较集中；评估是否拆到独立 `.cpp`，先看复杂度与收益，避免无必要拆分。 |
+| P3 | 清理 `FileWriterImpl` 的 `throw_file_writer_error` | 待建 | 匿名命名空间辅助函数固定日志/消息为 “Open file failed”，却被路径非法、目标非文件、创建目录失败等场景复用；错误分类、日志和异常消息拼接集中在一个函数。建议改为传入操作上下文/错误类别，统一消息和异常映射，保持现有对外异常类型与约定文本。 |
 
 ## 相关文件
 

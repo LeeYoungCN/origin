@@ -37,11 +37,11 @@ const char* recursive_mode_str(bool recursive)
 
 ErrorCode is_directory(std::string_view path, bool& out)
 {
-    std::string_view action = "Is directory";
+    std::string_view operation = "Is directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
-                         action,
+                         operation,
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
@@ -59,11 +59,11 @@ bool is_directory(std::string_view path)
 
 ErrorCode create_directory(std::string_view path, bool recursive)
 {
-    std::string_view action = "Create directory";
+    std::string_view operation = "Create directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
-                         action,
+                         operation,
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
@@ -73,12 +73,12 @@ ErrorCode create_directory(std::string_view path, bool recursive)
 
     const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::DIRECTORY) {
-        ORIGIN_DEBUG_TRACE("{} success. Already exist. {}", action, param);
+        ORIGIN_DEBUG_TRACE("{} success. Already exist. {}", operation, param);
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::NONEXISTENT) {
         ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
-                         action,
+                         operation,
                          get_utils_err_msg(ERR_UTILS_NOT_DIRECTORY),
                          param,
                          get_entry_type_name(type));
@@ -93,20 +93,20 @@ ErrorCode create_directory(std::string_view path, bool recursive)
     }
     const ErrorCode err_code = detail::to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(err_code), param);
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
         return err_code;
     }
-    ORIGIN_DEBUG_TRACE("{} success. {}.", action, param);
+    ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
     return ERR_COMM_SUCCESS;
 }
 
 ErrorCode delete_directory(std::string_view path, bool recursive)
 {
-    std::string_view action = "Delete directory";
+    std::string_view operation = "Delete directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
-                         action,
+                         operation,
                          get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
@@ -120,7 +120,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
     }
     if (type != EntryType::DIRECTORY) {
         ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
-                         action,
+                         operation,
                          get_utils_err_msg(ERR_UTILS_NOT_DIRECTORY),
                          param,
                          get_entry_type_name(type));
@@ -136,10 +136,10 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
         err_code = detail::remove_directory_native(fs_path);
     }
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(err_code), param);
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
         return err_code;
     }
-    ORIGIN_DEBUG_TRACE("{} success. {}.", action, param);
+    ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
     return ERR_COMM_SUCCESS;
 }
 

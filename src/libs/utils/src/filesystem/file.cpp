@@ -33,6 +33,7 @@
 #include <filesystem>
 #include <fstream>
 #include <ios>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -62,17 +63,6 @@ using namespace origin::filesystem;
 #if OS_WINDOWS
 using namespace origin::date_time;
 #endif  // OS_WINDOWS
-
-// 确认 path 为普通文件：不存在返回 ERR_UTILS_NOT_FOUND，存在但不是普通文件
-// 返回 ERR_UTILS_NOT_FILE；查询失败时类型为 UNKNOWN，同样按非普通文件处理。
-ErrorCode check_is_file(std::string_view path)
-{
-    const EntryType type = get_entry_type(path);
-    if (type == EntryType::NONEXISTENT) {
-        return ERR_UTILS_NOT_FOUND;
-    }
-    return type == EntryType::FILE ? ERR_COMM_SUCCESS : ERR_UTILS_NOT_FILE;
-}
 
 ErrorCode check_existing_file(const std::filesystem::path& path,
                               std::string_view path_str,
@@ -444,10 +434,24 @@ ErrorCode read_text_file(std::string_view path, std::string& out)
     return read_file_impl(path, out, std::ios::in, "Read text file");
 }
 
+std::string read_text_file(std::string_view path)
+{
+    std::string out;
+    (void)read_text_file(path, out);
+    return out;
+}
+
 ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
 {
     // 二进制模式读取，避免 Windows 文本模式处理 0x1A 与 CRLF。
     return read_file_impl(path, out, std::ios::in | std::ios::binary, "Read binary file");
+}
+
+std::vector<uint8_t> read_binary_file(std::string_view path)
+{
+    std::vector<uint8_t> out;
+    (void)read_binary_file(path, out);
+    return out;
 }
 
 ErrorCode write_text_file(std::string_view path, std::string_view content, bool overwrite)
@@ -462,24 +466,45 @@ ErrorCode write_binary_file(std::string_view path, std::string_view content, boo
 
 ErrorCode get_file_size(std::string_view path, FileSize& out)
 {
-    const ErrorCode fileCode = check_is_file(path);
-    if (fileCode != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR(
-            "Get file size failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(fileCode));
-        return fileCode;
+    const std::string_view operation = "Get file size";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    std::string param = std::format(R"(file: "{}")", path);
+    const ErrorCode file_code = check_existing_file(fs_path, path, operation, param);
+    if (file_code != ERR_COMM_SUCCESS) {
+        return file_code;
     }
 
     std::error_code ec;
-    const FileSize size = static_cast<FileSize>(fs::file_size(path, ec));
+    const std::uintmax_t raw_size = fs::file_size(fs_path, ec);
     if (ec) {
         const ErrorCode code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR(
-            "Get file size failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(code), param);
         return code;
     }
 
-    out = size;
+    if (raw_size > static_cast<std::uintmax_t>(std::numeric_limits<FileSize>::max())) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. file size out of range. {}.", operation,
+                         get_utils_err_msg(ERR_UTILS_IO_ERROR), param);
+        return ERR_UTILS_IO_ERROR;
+    }
+
+    out = static_cast<FileSize>(raw_size);
     return ERR_COMM_SUCCESS;
+}
+
+FileSize get_file_size(std::string_view path)
+{
+    FileSize out = 0;
+    (void)get_file_size(path, out);
+    return out;
 }
 
 ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
@@ -586,26 +611,7 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
 
 // ------------------------------ 值返回便捷重载 ------------------------------
 
-std::string read_text_file(std::string_view path)
-{
-    std::string out;
-    (void)read_text_file(path, out);
-    return out;
-}
 
-std::vector<uint8_t> read_binary_file(std::string_view path)
-{
-    std::vector<uint8_t> out;
-    (void)read_binary_file(path, out);
-    return out;
-}
-
-FileSize get_file_size(std::string_view path)
-{
-    FileSize out = 0;
-    (void)get_file_size(path, out);
-    return out;
-}
 
 TimestampMs get_file_modify_time(std::string_view path)
 {

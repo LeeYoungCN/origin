@@ -19,6 +19,7 @@
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/macros/compiler.h"
 #include "origin/common/types/date_time_types.h"
+#include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
@@ -113,6 +114,41 @@ TEST_F(TestFilesystemFile, IsFileInvalidUtf8ReturnsPathInvalid)
     bool out = true;
     EXPECT_EQ(is_file(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_TRUE(out);
+}
+
+TEST_F(TestFilesystemFile, GetFileSizeSuccess)
+{
+    const std::string text = "1234";
+    ASSERT_FALSE(is_file(test_file_));
+    ASSERT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
+
+    FileSize size = 0;
+    EXPECT_EQ(get_file_size(test_file_, size), ERR_COMM_SUCCESS);
+    EXPECT_EQ(size, text.size());
+}
+
+TEST_F(TestFilesystemFile, GetFileSizeMissing)
+{
+    ASSERT_FALSE(is_file(test_file_));
+
+    FileSize size = 42;
+    EXPECT_EQ(get_file_size(test_file_, size), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(size, 42);
+}
+
+TEST_F(TestFilesystemFile, GetFileSizeDirectory)
+{
+    FileSize size = 42;
+    EXPECT_EQ(get_file_size(process_parent_, size), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(size, 42);
+}
+
+TEST_F(TestFilesystemFile, GetFileSizeInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    FileSize size = 42;
+    EXPECT_EQ(get_file_size(invalid, size), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(size, 42);
 }
 
 TEST_F(TestFilesystemFile, CreateFileAlreadyExists)

@@ -18,12 +18,12 @@
 #include <stringapiset.h>
 #include <winnls.h>
 
+#include <cstddef>
+#include <string>
 #include <utility>
 #endif  // OS_WINDOWS
 
-#include <cstddef>
 #include <filesystem>
-#include <string>
 #include <string_view>
 #include <system_error>
 

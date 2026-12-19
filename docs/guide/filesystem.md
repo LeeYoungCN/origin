@@ -101,9 +101,10 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `is_dir(path)` | 路径是否为目录 |
-| `create_dir(path, recursive = true)` | 创建目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`（仅 Windows 校验） |
-| `delete_dir(path, recursive = true)` | 删除目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`（仅 Windows 校验） |
+| `is_directory(path, out)` | 路径是否为目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，其余情况成功并以 `out` 表示结果 |
+| `is_directory(path)` | 路径是否为目录 |
+| `create_directory(path, recursive = true)` | 创建目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
+| `delete_directory(path, recursive = true)` | 删除目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 
 ### FileWriter
 
@@ -168,9 +169,9 @@ public:
 #include <origin/filesystem/filesystem.h>
 #include <origin/utils/utils_error_code.h>
 
-const ErrorCode rc = origin::filesystem::create_dir("logs/app");
+const ErrorCode rc = origin::filesystem::create_directory("logs/app");
 if (rc != ERR_COMM_SUCCESS) {
-    std::printf("create_dir failed: %s\n", get_utils_err_msg(rc));
+    std::printf("create_directory failed: %s\n", get_utils_err_msg(rc));
 }
 ```
 
@@ -188,8 +189,9 @@ int main()
     if (origin::filesystem::make_absolute_path("logs", "", dir) != ERR_COMM_SUCCESS) {
         return 1;
     }
-    if (const ErrorCode rc = origin::filesystem::create_dir(dir, true); rc != ERR_COMM_SUCCESS) {
-        std::printf("create_dir failed: %s\n", get_utils_err_msg(rc));
+    if (const ErrorCode rc = origin::filesystem::create_directory(dir, true);
+        rc != ERR_COMM_SUCCESS) {
+        std::printf("create_directory failed: %s\n", get_utils_err_msg(rc));
         return 1;
     }
 
@@ -224,5 +226,5 @@ int main()
   也不解析符号链接；
 - `make_absolute_path` 对 Windows 的 `\foo`、`C:foo` 不与 `baseDir` 拼接，分别按
   当前盘根、该盘当前目录解析；`baseDir` 为相对路径时按 cwd 解析；
-- `create_dir` / `delete_dir` 的 `recursive` 默认为 `true`；
+- `create_directory` / `delete_directory` 的 `recursive` 默认为 `true`；
 - Windows 长路径（>260）需要系统启用长路径支持，`is_path_too_long` 只做预检。

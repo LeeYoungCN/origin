@@ -37,14 +37,14 @@ protected:
 
 void TestBasicFileSink::SetUp()
 {
-    EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(is_dir(_dir));
+    EXPECT_EQ(delete_directory(_dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 void TestBasicFileSink::TearDown()
 {
-    EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(is_dir(_dir));
+    EXPECT_EQ(delete_directory(_dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 TEST_F(TestBasicFileSink, create_file_empty)
@@ -54,7 +54,7 @@ TEST_F(TestBasicFileSink, create_file_empty)
 
 TEST_F(TestBasicFileSink, create_file_invalid_path)
 {
-    (void)create_dir(_dir);
+    (void)create_directory(_dir);
     EXPECT_THROW(const BasicFileSink sink(_dir), std::runtime_error);
 }
 

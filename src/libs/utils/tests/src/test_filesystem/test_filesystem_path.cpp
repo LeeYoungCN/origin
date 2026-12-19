@@ -115,7 +115,8 @@ TEST_F(TestFilesystemPath, JoinPathsUnc)
     EXPECT_EQ(join_paths({"a", R"(\\server\share)", "dir"}, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, R"(\\server\share\dir)");
 
-    EXPECT_EQ(join_paths({"a", "b", R"(\\server\share)", "sub", "file.txt"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(join_paths({"a", "b", R"(\\server\share)", "sub", "file.txt"}, out),
+              ERR_COMM_SUCCESS);
     EXPECT_EQ(out, R"(\\server\share\sub\file.txt)");
 }
 #endif

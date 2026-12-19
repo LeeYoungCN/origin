@@ -51,7 +51,7 @@ void TestFileWriter::TearDown()
     if (m_fileWriter) {
         (void)m_fileWriter->close();
     }
-    (void)delete_dir(m_directory);
+    (void)delete_directory(m_directory);
 }
 
 TEST_F(TestFileWriter, file_name_empty)
@@ -144,7 +144,7 @@ TEST_F(TestFileWriter, append_mode)
 
 TEST_F(TestFileWriter, constructor_reports_open_failure)
 {
-    ASSERT_EQ(create_dir(m_directory, true), ERR_COMM_SUCCESS);
+    ASSERT_EQ(create_directory(m_directory, true), ERR_COMM_SUCCESS);
     ASSERT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
     EXPECT_THROW(FileWriter(m_testFile + "/child"), std::runtime_error);
 }

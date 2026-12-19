@@ -54,8 +54,8 @@ void TestSinkStApi::InitSink(const testing::TestInfo* test_info_)
 
 void TestSinkStApi::SetUp()
 {
-    EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(is_dir(_dir));
+    EXPECT_EQ(delete_directory(_dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 void TestSinkStApi::TearDown()
@@ -63,8 +63,8 @@ void TestSinkStApi::TearDown()
     origin_destroy_logger(_logger);
     origin_destroy_sink(_sink);
     destroy_mock_sink_st(_nullSink);
-    EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(is_dir(_dir));
+    EXPECT_EQ(delete_directory(_dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 TEST_F(TestSinkStApi, set_pattern)

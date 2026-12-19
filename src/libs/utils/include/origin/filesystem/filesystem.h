@@ -345,30 +345,40 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 判断路径是否为目录
+ * @param path 待判断的路径（UTF-8）
+ * @param[out] out 成功时写入判断结果；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID
+ * @note 路径不存在、不是目录或无法访问时 out 为 false，仍返回 ERR_COMM_SUCCESS。
+ */
+[[nodiscard]] UTILS_API ErrorCode is_directory(std::string_view path, bool& out);
+
+/**
+ * @brief 判断路径是否为目录
  * @param path 目录路径
  * @return 是目录返回true，否则返回false
  * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false，
  *       不区分“不存在”和“无法访问”。
  */
-UTILS_API bool is_dir(std::string_view path);
+[[nodiscard]] UTILS_API bool is_directory(std::string_view path);
 
 /**
  * @brief 创建目录
  * @param path 要创建的目录路径
  * @param recursive 是否递归创建父目录（默认为true）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；Windows 上 path 不是合法 UTF-8
- *         返回 ERR_UTILS_PATH_UTF8_INVALID（POSIX 按原生字节串处理）
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 不是合法 UTF-8
+ *         返回 ERR_UTILS_PATH_UTF8_INVALID
  */
-[[nodiscard]] UTILS_API ErrorCode create_dir(std::string_view path, bool recursive = true);
+[[nodiscard]] UTILS_API ErrorCode create_directory(std::string_view path, bool recursive = true);
 
 /**
  * @brief 删除目录
  * @param path 要删除的目录路径
  * @param recursive 是否递归删除非空目录（默认为true）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；Windows 上 path 不是合法 UTF-8
- *         返回 ERR_UTILS_PATH_UTF8_INVALID（POSIX 按原生字节串处理）
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 不是合法 UTF-8
+ *         返回 ERR_UTILS_PATH_UTF8_INVALID
  */
-[[nodiscard]] UTILS_API ErrorCode delete_dir(std::string_view path, bool recursive = true);
+[[nodiscard]] UTILS_API ErrorCode delete_directory(std::string_view path, bool recursive = true);
 
 // ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
 // 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。

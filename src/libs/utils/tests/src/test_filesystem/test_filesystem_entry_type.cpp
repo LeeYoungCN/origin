@@ -2,21 +2,22 @@
  * @file test_filesystem_entry_type.cpp
  * @brief get_entry_type 测试。
  */
+
 #include "origin/common/macros/compiler.h"
+
+#if !OS_WINDOWS
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
+#include <unistd.h>
+
+#include <cstring>
+#endif
 #include "gtest/gtest.h"
 
 #include <filesystem>
 #include <string>
 #include <system_error>
-
-#if !OS_WINDOWS
-#include <cstring>
-
-#include <sys/socket.h>
-#include <sys/stat.h>
-#include <sys/un.h>
-#include <unistd.h>
-#endif
 
 #include "origin/common/common_error_code.h"
 #include "origin/common/types/filesystem_types.h"
@@ -53,10 +54,10 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeDirectory)
 {
     const std::string dir = join_paths({cwd_, "origin_entry_type_test_dir"});
     ASSERT_FALSE(dir.empty());
-    (void)delete_dir(dir, true);
-    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
     EXPECT_EQ(get_entry_type(dir), EntryType::DIRECTORY);
-    EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPath)
@@ -67,8 +68,8 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPath)
 TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPathUnderFileComponent)
 {
     const std::string dir = join_paths({cwd_, "origin_ec_test_under_file"});
-    (void)delete_dir(dir, true);
-    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
 
     const std::string file = join_paths({dir, "file.txt"});
     ASSERT_EQ(create_file(file), ERR_COMM_SUCCESS);
@@ -76,14 +77,14 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPathUnderFileComponent)
     // 路径中间一段是普通文件，任何子项都不可能存在；应与 ENOENT 一样按不存在处理。
     EXPECT_EQ(get_entry_type(file + "/missing"), EntryType::NONEXISTENT);
 
-    EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
 {
     const std::string dir = join_paths({cwd_, "origin_ec_test_special_dir"});
-    (void)delete_dir(dir, true);
-    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
 
     const std::string target = join_paths({dir, "target.txt"});
     ASSERT_EQ(create_file(target), ERR_COMM_SUCCESS);
@@ -123,7 +124,7 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
     (void)unlink(socketPath.c_str());
 #endif
 
-    (void)delete_dir(dir, true);
+    (void)delete_directory(dir, true);
 }
 
 #if OS_WINDOWS

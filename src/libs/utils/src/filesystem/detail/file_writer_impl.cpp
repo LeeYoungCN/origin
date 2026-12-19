@@ -61,7 +61,7 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite) : _file()
         throw_file_writer_error(_errcode, _file);
     }
 
-    _errcode = create_dir(get_parent_path(_file));
+    _errcode = create_directory(get_parent_path(_file));
     if (_errcode != ERR_COMM_SUCCESS) {
         throw_file_writer_error(_errcode, _file);
     }

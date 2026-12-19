@@ -55,14 +55,14 @@ protected:
 
 void TestDailyFileSink::SetUp()
 {
-    (void)delete_dir(_dir);
-    EXPECT_FALSE(is_dir(_dir));
+    (void)delete_directory(_dir);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 void TestDailyFileSink::TearDown()
 {
-    (void)delete_dir(_dir);
-    EXPECT_FALSE(is_dir(_dir));
+    (void)delete_directory(_dir);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 std::string TestDailyFileSink::calc_log_file(const std::string_view baseFile, TimestampMs time)
@@ -184,8 +184,8 @@ TEST_F(TestDailyFileSink, create_when_param_invalid)
 
 TEST_F(TestDailyFileSink, init_with_existing_files)
 {
-    (void)create_dir(_dir);
-    EXPECT_TRUE(is_dir(_dir));
+    (void)create_directory(_dir);
+    EXPECT_TRUE(is_directory(_dir));
 
     const std::string filenameStem = get_logger_name(test_info_);
     const std::string baseFile = join_paths({_dir, filenameStem + ".log"});

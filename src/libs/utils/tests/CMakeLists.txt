@@ -6,7 +6,7 @@ set(SRC_LIST
     src/test_date_time/test_date_time_string_date_time.cpp
     src/test_date_time/test_date_time_string_timestamp.cpp
     # filesystem
-    src/test_filesystem/test_filesystem_dir.cpp
+    src/test_filesystem/test_filesystem_directory.cpp
     src/test_filesystem/test_filesystem_file.cpp
     src/test_filesystem/test_make_absolute_path.cpp
     src/test_filesystem/test_filesystem_entry_type.cpp

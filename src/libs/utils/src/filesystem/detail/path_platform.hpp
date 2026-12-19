@@ -32,7 +32,8 @@ namespace origin::filesystem::detail {
  * @details Windows 调用 GetFullPathNameW；POSIX 调用 std::filesystem::absolute
  *          并做词法规范化。失败时 out 的内容未定义。
  */
-[[nodiscard]] ErrorCode absolute_native(const std::filesystem::path& path, std::filesystem::path& out);
+[[nodiscard]] ErrorCode absolute_native(const std::filesystem::path& path,
+                                        std::filesystem::path& out);
 
 /**
  * @brief 按平台规则做词法规范化。

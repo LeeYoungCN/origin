@@ -35,14 +35,31 @@ const char* recursive_mode_str(bool recursive)
 
 // ------------------------------ 目录操作接口 ------------------------------
 
-bool is_dir(std::string_view path)
+ErrorCode is_directory(std::string_view path, bool& out)
 {
-    return get_entry_type(path) == EntryType::DIRECTORY;
+    std::string_view action = "Is directory";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+    out = detail::get_entry_type(fs_path, path) == EntryType::DIRECTORY;
+    return ERR_COMM_SUCCESS;
 }
 
-ErrorCode create_dir(std::string_view path, bool recursive)
+bool is_directory(std::string_view path)
 {
-    std::string_view action = "Create dir";
+    bool out = false;
+    (void)is_directory(path, out);
+    return out;
+}
+
+ErrorCode create_directory(std::string_view path, bool recursive)
+{
+    std::string_view action = "Create directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
@@ -83,9 +100,9 @@ ErrorCode create_dir(std::string_view path, bool recursive)
     return ERR_COMM_SUCCESS;
 }
 
-ErrorCode delete_dir(std::string_view path, bool recursive)
+ErrorCode delete_directory(std::string_view path, bool recursive)
 {
-    std::string_view action = "Delete dir";
+    std::string_view action = "Delete directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",

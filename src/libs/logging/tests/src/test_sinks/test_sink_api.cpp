@@ -78,8 +78,8 @@ void TestSinkApi::InitSink(const testing::TestInfo* test_info_)
 
 void TestSinkApi::SetUp()
 {
-    EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(is_dir(_dir));
+    EXPECT_EQ(delete_directory(_dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 void TestSinkApi::TearDown()
@@ -87,8 +87,8 @@ void TestSinkApi::TearDown()
     // 用例只临时调整级别，结束时恢复到进入测试前的值。
     origin_set_debug_logger_level(_level);
     _sink.reset();
-    EXPECT_EQ(delete_dir(_dir, true), ERR_COMM_SUCCESS);
-    EXPECT_FALSE(is_dir(_dir));
+    EXPECT_EQ(delete_directory(_dir, true), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_directory(_dir));
 }
 
 TEST_F(TestSinkApi, param_string)

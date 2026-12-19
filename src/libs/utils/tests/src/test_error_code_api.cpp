@@ -93,8 +93,8 @@ TEST(FilesystemErrorCodeApi, ReadAndQuery)
 
     std::string dir;
     ASSERT_EQ(make_absolute_path("origin_ec_test_dir", cwd, dir), ERR_COMM_SUCCESS);
-    (void)delete_dir(dir, true);
-    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
 
     std::string file;
     ASSERT_EQ(join_paths({dir, "a.txt"}, file), ERR_COMM_SUCCESS);
@@ -130,7 +130,7 @@ TEST(FilesystemErrorCodeApi, ReadAndQuery)
     ASSERT_EQ(join_paths({"a", "c"}, expectedJoined), ERR_COMM_SUCCESS);
     EXPECT_EQ(normalized, expectedJoined);
 
-    ASSERT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+    ASSERT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
 TEST(FilesystemErrorCodeApi, MissingPath)
@@ -151,8 +151,8 @@ TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
 
     std::string dir;
     ASSERT_EQ(make_absolute_path("origin_ec_test_under_file", cwd, dir), ERR_COMM_SUCCESS);
-    (void)delete_dir(dir, true);
-    ASSERT_EQ(create_dir(dir, true), ERR_COMM_SUCCESS);
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
 
     std::string file;
     ASSERT_EQ(join_paths({dir, "file.txt"}, file), ERR_COMM_SUCCESS);
@@ -160,9 +160,9 @@ TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
 
     // 路径中间一段是普通文件，任何子项都不可能存在；应与 ENOENT 一样按不存在处理。
     const std::string missing = file + "/missing";
-    EXPECT_EQ(delete_dir(missing), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_directory(missing), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(delete_dir(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
 TEST(DateTimeErrorCodeApi, GetNowDateTime)

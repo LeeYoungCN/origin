@@ -78,7 +78,7 @@ utils 的可失败接口统一返回 `ErrorCode`，错误文本用纯函数获�
 #include <origin/filesystem/filesystem.h>
 #include <origin/utils/utils_error_code.h>
 
-const ErrorCode rc = origin::filesystem::create_dir("logs/app");
+const ErrorCode rc = origin::filesystem::create_directory("logs/app");
 if (rc != ERR_COMM_SUCCESS) {
     std::printf("failed: %s (code=0x%llx)\n",
                 get_utils_err_msg(rc),

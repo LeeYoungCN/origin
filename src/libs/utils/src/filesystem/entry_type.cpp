@@ -43,7 +43,7 @@ EntryType get_entry_type(const std::filesystem::path& path, std::string_view dis
     if (ec) {
         // 路径中间某段不是目录时（如 "<file>/missing"），symlink_status 返回
         // ENOTDIR/ERROR_DIRECTORY；该路径不可能对应任何目录项，应按“不存在”处理，
-        // 与 std::filesystem::exists 的语义及 remove/delete_dir 的幂等行为保持一致。
+        // 与 std::filesystem::exists 的语义及 remove/delete_directory 的幂等行为保持一致。
         if (ec == std::errc::no_such_file_or_directory || ec == std::errc::not_a_directory) {
             return EntryType::NONEXISTENT;
         }

@@ -239,29 +239,44 @@ inline const char* get_file_mode_str(bool overwrite)
  * @note 按 UTF-8 字符串字节数估算（Windows 用 MAX_PATH_LONG，其它平台用
  *       MAX_PATH_STD），不是精确的 UTF-16 码元长度；仅作快速预检。
  */
-UTILS_API bool is_path_too_long(std::string_view path);
+[[nodiscard]] UTILS_API bool is_path_too_long(std::string_view path);
+
+/**
+ * @brief 判断路径是否为普通文件
+ * @param path 待判断的路径（UTF-8）
+ * @param[out] out 成功时写入判断结果；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID
+ * @note 路径不存在、不是普通文件或无法访问时 out 为 false，仍返回 ERR_COMM_SUCCESS。
+ */
+[[nodiscard]] UTILS_API ErrorCode is_file(std::string_view path, bool& out);
 
 /**
  * @brief 判断路径是否为普通文件
  * @param path 文件路径
  * @return 是普通文件返回true，否则返回false
- * @note 该接口只返回布尔值：权限不足、路径过长等错误也会返回false，
+ * @note 该接口只返回布尔值：路径非法、权限不足、路径过长等错误也会返回false，
  *       不区分“不存在”和“无法访问”。
  */
 UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 创建空文件
- * @param path 要创建的文件路径
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @param path 要创建的文件路径（UTF-8）
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；文件路径为目录等非普通文件返回
+ *         ERR_UTILS_NOT_FILE；其他失败返回对应错误码
  * @note 若文件已存在，直接返回成功，不会截断或修改内容。
  */
 [[nodiscard]] UTILS_API ErrorCode create_file(std::string_view path);
 
 /**
  * @brief 删除文件
- * @param path 要删除的文件路径
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @param path 要删除的文件路径（UTF-8）
+ * @return 成功返回 ERR_COMM_SUCCESS；文件不存在也返回成功；路径非法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；路径存在但不是普通文件返回
+ *         ERR_UTILS_NOT_FILE；其他失败返回对应错误码
+ * @note 删除不存在的文件视为成功，保持幂等。
  */
 [[nodiscard]] UTILS_API ErrorCode delete_file(std::string_view path);
 

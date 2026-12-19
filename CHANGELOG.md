@@ -39,6 +39,8 @@
   输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
   Windows 下 `is_absolute_path` 将 UNC、`\\?\` 扩展长度路径和 `\\.\` 设备路径
   视为绝对路径。
+- `utils`：新增 `ErrorCode is_file(std::string_view, bool&)` 重载，
+  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
 
 ### 变更
 
@@ -60,6 +62,8 @@
   `create_directory()` / `delete_directory()`，语义不变。
 - `utils`：新增 `ErrorCode is_directory(std::string_view, bool&)` 重载；路径非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`。
+- `utils`：`create_file` / `delete_file` 校验输入路径 UTF-8，非法路径返回
+  `ERR_UTILS_PATH_UTF8_INVALID`。
 - **BREAKING** `utils`：`get_filename_stem()` 重命名为 `get_stem()`，并新增
   `ErrorCode get_stem(std::string_view, std::string&)` 重载；输入非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`，stem 无法编码返回

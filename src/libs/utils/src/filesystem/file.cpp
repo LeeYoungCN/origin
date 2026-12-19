@@ -3,7 +3,11 @@
  * @brief 文件操作实现。
  */
 
+#include <format>
+
 #include "origin/common/macros/compiler.h"
+
+#include "filesystem/detail/path_encoding.hpp"
 
 #if OS_WINDOWS
 // NOLINTNEXTLINE(misc-include-cleaner): SDK 窄头文件的平台宏由 windows.h 建立
@@ -45,6 +49,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
+#include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 
 // std::ios::out：默认模式，创建文件（若存在则截断）。
@@ -70,78 +75,107 @@ ErrorCode check_is_file(std::string_view path)
     return type == EntryType::FILE ? ERR_COMM_SUCCESS : ERR_UTILS_NOT_FILE;
 }
 
-ErrorCode delete_file_it(std::string_view path)
-{
-    try {
-        if (!fs::remove(path)) {
-            ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\". msg: \"{}\".",
-                             path,
-                             get_utils_err_msg(ERR_UTILS_NOT_FOUND));
-            return ERR_UTILS_NOT_FOUND;
-        }
-        ORIGIN_DEBUG_TRACE("Delete file success. file: \"{}\".", path);
-        return ERR_COMM_SUCCESS;
-    } catch (const fs::filesystem_error& e) {
-        const ErrorCode code = detail::to_error_code(e.code());
-        ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\". msg: \"{}\".", path, e.what());
-        return code;
-    } catch (const std::exception& e) {
-        const ErrorCode code = detail::to_error_code(e);
-        ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\". msg: \"{}\".", path, e.what());
-        return code;
-    }
-}
 }  // namespace
 
 namespace origin::filesystem {
 
 namespace fs = std::filesystem;
 
+ErrorCode is_file(std::string_view path, bool& out)
+{
+    std::string_view action = "Is file";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+    out = detail::get_entry_type(fs_path, path) == EntryType::FILE;
+    return ERR_COMM_SUCCESS;
+}
+
 bool is_file(std::string_view path)
 {
-    return get_entry_type(path) == EntryType::FILE;
+    bool out = false;
+    (void)is_file(path, out);
+    return out;
 }
 
 ErrorCode create_file(std::string_view path)
 {
-    const EntryType type = get_entry_type(path);
+    std::string_view action = "Create file";
+
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+    std::string param = std::format("file: \"{}\"", path);
+    const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::FILE) {
-        ORIGIN_DEBUG_TRACE("File already exist: {}", path);
+        ORIGIN_DEBUG_TRACE("{} success. File already exist. {}.", action, param);
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::NONEXISTENT) {
-        ORIGIN_DEBUG_ERR("Create file failed. file: \"{}\". msg: \"{}\".",
-                         path,
-                         get_utils_err_msg(ERR_UTILS_NOT_FILE));
+        ORIGIN_DEBUG_ERR("{} failed. {}. type: {}, {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_NOT_FILE),
+                         get_entry_type_name(type),
+                         param);
         return ERR_UTILS_NOT_FILE;
     }
 
-    std::ofstream file(std::string(path), std::ios::app | std::ios::binary);
+    std::ofstream file(fs_path, std::ios::app | std::ios::binary);
     if (file.is_open()) {
         return ERR_COMM_SUCCESS;
     }
     std::error_code const ec(errno, std::generic_category());
     const ErrorCode code = detail::to_error_code(ec);
-    ORIGIN_DEBUG_ERR(
-        "Create file failed. file: \"{}\". msg: \"{}\".", path, get_utils_err_msg(code));
+    ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(code), param);
     return code;
 }
 
 ErrorCode delete_file(std::string_view path)
 {
-    const EntryType type = get_entry_type(path);
+    std::string_view action = "Delete file";
+
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         action,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    std::string param = std::format("file: \"{}\"", path);
+    const EntryType type = detail::get_entry_type(fs_path, path);
     if (type == EntryType::NONEXISTENT) {
         // 删除不存在的文件视为成功（幂等）。
-        ORIGIN_DEBUG_TRACE("Delete file success. file: \"{}\".", path);
+        ORIGIN_DEBUG_TRACE("{} success. {}.", action, param);
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::FILE) {
-        ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\". msg: \"{}\".",
-                         path,
-                         get_utils_err_msg(ERR_UTILS_NOT_FILE));
+        ORIGIN_DEBUG_ERR(
+            "{} failed. {}. {}.", action, get_utils_err_msg(ERR_UTILS_NOT_FILE), param);
         return ERR_UTILS_NOT_FILE;
     }
-    return delete_file_it(path);
+
+    std::error_code ec;
+    fs::remove(fs_path, ec);
+
+    if (ErrorCode err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", action, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+    ORIGIN_DEBUG_TRACE("{} success. {}", action, param);
+
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)

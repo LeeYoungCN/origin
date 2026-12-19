@@ -14,6 +14,7 @@
 #include "origin/common/types/date_time_types.h"
 
 #include "origin/filesystem/filesystem.h"
+#include "origin/utils/utils_error_code.h"
 
 #include "test_filesystem_base.h"
 
@@ -26,20 +27,20 @@ protected:
     void TearDown() override;
 
 protected:
-    std::string m_testFile;
-    std::string m_testFilename{"test_file"};
+    std::string test_file_;
+    std::string test_filename_{"test_file"};
 };
 
 void TestFilesystemFile::SetUp()
 {
     TestFilesystemBase::SetUp();
-    EXPECT_EQ(make_absolute_path(m_testFilename, process_parent_, m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_, test_file_), ERR_COMM_SUCCESS);
 }
 
 void TestFilesystemFile::TearDown()
 {
     TestFilesystemBase::TearDown();
-    EXPECT_EQ(delete_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, is_file)
@@ -49,12 +50,39 @@ TEST_F(TestFilesystemFile, is_file)
 
 TEST_F(TestFilesystemFile, file_exists_nonexistent)
 {
-    EXPECT_FALSE(is_file(m_testFile));
+    EXPECT_FALSE(is_file(test_file_));
 }
 
 TEST_F(TestFilesystemFile, file_exists_type_invalid)
 {
     EXPECT_FALSE(is_file(process_parent_));
+}
+
+TEST_F(TestFilesystemFile, IsFileErrorCode)
+{
+    bool out = false;
+    EXPECT_EQ(is_file(process_, out), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(out);
+
+    out = true;
+    EXPECT_EQ(is_file(process_parent_, out), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(out);
+
+    out = true;
+    EXPECT_EQ(is_file(test_file_, out), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(out);
+
+    out = true;
+    EXPECT_EQ(is_file(process_ + "/nonexistent", out), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(out);
+}
+
+TEST_F(TestFilesystemFile, IsFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    bool out = true;
+    EXPECT_EQ(is_file(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_TRUE(out);
 }
 
 TEST_F(TestFilesystemFile, create_file_already_exists)
@@ -69,21 +97,27 @@ TEST_F(TestFilesystemFile, create_file_type_invalid)
 
 TEST_F(TestFilesystemFile, create_file_success)
 {
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, create_file_dir_nonexistent)
 {
     std::string newFile;
-    EXPECT_EQ(make_absolute_path(m_testFilename, process_parent_ + "/nonexistent", newFile),
+    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", newFile),
               ERR_COMM_SUCCESS);
     EXPECT_NE(create_file(newFile), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFile, CreateFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_EQ(create_file(invalid), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
 TEST_F(TestFilesystemFile, delete_file_dir_nonexistent)
 {
     std::string newFile;
-    EXPECT_EQ(make_absolute_path(m_testFilename, process_parent_ + "/nonexistent", newFile),
+    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", newFile),
               ERR_COMM_SUCCESS);
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
@@ -93,18 +127,24 @@ TEST_F(TestFilesystemFile, delete_file_type_invalid)
     EXPECT_NE(delete_file(process_parent_), ERR_COMM_SUCCESS);
 }
 
+TEST_F(TestFilesystemFile, DeleteFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_EQ(delete_file(invalid), ERR_UTILS_PATH_UTF8_INVALID);
+}
+
 TEST_F(TestFilesystemFile, delete_file_file_exist)
 {
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(delete_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(delete_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, read_file_success)
 {
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), "");
-    EXPECT_EQ(get_file_size(m_testFile), 0);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), "");
+    EXPECT_EQ(get_file_size(test_file_), 0);
 }
 
 TEST_F(TestFilesystemFile, read_file_target_invalid)
@@ -114,57 +154,57 @@ TEST_F(TestFilesystemFile, read_file_target_invalid)
 
 TEST_F(TestFilesystemFile, read_file_nonexistent)
 {
-    EXPECT_EQ(read_text_file(m_testFile), "");
+    EXPECT_EQ(read_text_file(test_file_), "");
 }
 
 TEST_F(TestFilesystemFile, write_text_file_success)
 {
     std::string text = "1234";
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), text);
-    EXPECT_EQ(get_file_size(m_testFile), text.size());
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), text);
+    EXPECT_EQ(get_file_size(test_file_), text.size());
 }
 
 TEST_F(TestFilesystemFile, write_text_file_overwrite_success)
 {
     std::string text = "1234";
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(write_text_file(m_testFile, text, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), text);
-    EXPECT_EQ(get_file_size(m_testFile), text.size());
+    EXPECT_EQ(write_text_file(test_file_, text, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), text);
+    EXPECT_EQ(get_file_size(test_file_), text.size());
 
-    EXPECT_EQ(write_text_file(m_testFile, text, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), text);
-    EXPECT_EQ(get_file_size(m_testFile), text.size());
+    EXPECT_EQ(write_text_file(test_file_, text, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), text);
+    EXPECT_EQ(get_file_size(test_file_), text.size());
 }
 
 TEST_F(TestFilesystemFile, write_text_file_append_success)
 {
     std::string text = "1234\n";
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(write_text_file(m_testFile, text, false), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), text);
+    EXPECT_EQ(write_text_file(test_file_, text, false), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), text);
 #if OS_WINDOWS
-    EXPECT_EQ(get_file_size(m_testFile), text.length() + 1);
+    EXPECT_EQ(get_file_size(test_file_), text.length() + 1);
 #else
-    EXPECT_EQ(get_file_size(m_testFile), text.length());
+    EXPECT_EQ(get_file_size(test_file_), text.length());
 #endif
 
-    EXPECT_EQ(write_text_file(m_testFile, text, false), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), text + text);
+    EXPECT_EQ(write_text_file(test_file_, text, false), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), text + text);
 #if OS_WINDOWS
-    EXPECT_EQ(get_file_size(m_testFile), 2 * (text.length() + 1));
+    EXPECT_EQ(get_file_size(test_file_), 2 * (text.length() + 1));
 #else
-    EXPECT_EQ(get_file_size(m_testFile), 2 * (text.length()));
+    EXPECT_EQ(get_file_size(test_file_), 2 * (text.length()));
 #endif
 }
 
 TEST_F(TestFilesystemFile, write_text_file_nonexistent)
 {
-    EXPECT_NE(write_text_file(m_testFile, ""), ERR_COMM_SUCCESS);
+    EXPECT_NE(write_text_file(test_file_, ""), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, write_text_file_target_invalid)
@@ -177,12 +217,12 @@ TEST_F(TestFilesystemFile, copy_file_success)
     std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
 
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(read_text_file(m_testFile), read_text_file(newFile));
-    EXPECT_EQ(get_file_size(m_testFile), get_file_size(newFile));
+    EXPECT_EQ(read_text_file(test_file_), read_text_file(newFile));
+    EXPECT_EQ(get_file_size(test_file_), get_file_size(newFile));
 
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
@@ -190,24 +230,24 @@ TEST_F(TestFilesystemFile, copy_file_success)
 TEST_F(TestFilesystemFile, copy_file_over_write_success)
 {
     std::string newFile = process_parent_ + PATH_SEP + "file2";
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(read_text_file(newFile), "");
     EXPECT_EQ(get_file_size(newFile), 0);
 
     std::string text = "12345";
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(m_testFile, newFile, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(m_testFile), read_text_file(newFile));
-    EXPECT_EQ(get_file_size(m_testFile), get_file_size(newFile));
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, newFile, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), read_text_file(newFile));
+    EXPECT_EQ(get_file_size(test_file_), get_file_size(newFile));
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_src_nonexistent)
 {
     std::string newFile = process_parent_ + PATH_SEP + "file2";
-    EXPECT_NE(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_src_invalid)
@@ -218,23 +258,23 @@ TEST_F(TestFilesystemFile, copy_file_src_invalid)
 
 TEST_F(TestFilesystemFile, copy_file_dst_invalid)
 {
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_NE(copy_file(m_testFile, process_parent_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_NE(copy_file(test_file_, process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, copy_file_dst_already_exist)
 {
     std::string newFile = process_parent_ + PATH_SEP + "file2";
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(read_text_file(newFile), "");
     EXPECT_EQ(get_file_size(newFile), 0);
     std::string text = "1234";
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
-    EXPECT_NE(copy_file(m_testFile, newFile, false), ERR_COMM_SUCCESS);
-    EXPECT_NE(read_text_file(m_testFile), read_text_file(newFile));
-    EXPECT_NE(get_file_size(m_testFile), get_file_size(newFile));
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
+    EXPECT_NE(copy_file(test_file_, newFile, false), ERR_COMM_SUCCESS);
+    EXPECT_NE(read_text_file(test_file_), read_text_file(newFile));
+    EXPECT_NE(get_file_size(test_file_), get_file_size(newFile));
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 }
 
@@ -244,12 +284,12 @@ TEST_F(TestFilesystemFile, rename_file_success)
     std::string text = "12345";
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(rename_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(rename_file(test_file_, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_FALSE(is_file(m_testFile));
+    EXPECT_FALSE(is_file(test_file_));
     EXPECT_TRUE(is_file(newFile));
 
     EXPECT_EQ(read_text_file(newFile), text);
@@ -264,17 +304,17 @@ TEST_F(TestFilesystemFile, rename_file_dest_already_exist)
     std::string text = "12345";
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(create_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_TRUE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(test_file_));
     EXPECT_TRUE(is_file(newFile));
 
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_NE(rename_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(test_file_, newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_TRUE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(test_file_));
 
     EXPECT_EQ(read_text_file(newFile), "");
     EXPECT_EQ(get_file_size(newFile), 0);
@@ -288,17 +328,17 @@ TEST_F(TestFilesystemFile, rename_file_overwrite)
     std::string text = "12345";
     EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(create_file(newFile), ERR_COMM_SUCCESS);
 
-    EXPECT_TRUE(is_file(m_testFile));
+    EXPECT_TRUE(is_file(test_file_));
     EXPECT_TRUE(is_file(newFile));
 
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(rename_file(m_testFile, newFile, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(rename_file(test_file_, newFile, true), ERR_COMM_SUCCESS);
 
-    EXPECT_FALSE(is_file(m_testFile));
+    EXPECT_FALSE(is_file(test_file_));
     EXPECT_TRUE(is_file(newFile));
 
     EXPECT_EQ(read_text_file(newFile), text);
@@ -311,7 +351,7 @@ TEST_F(TestFilesystemFile, rename_file_src_nonexistent)
 {
     std::string newFile = process_parent_ + PATH_SEP + "file2";
 
-    EXPECT_NE(rename_file(m_testFile, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(test_file_, newFile), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, rename_file_src_invalid)
@@ -326,40 +366,50 @@ TEST_F(TestFilesystemFile, rename_file_dest_invalid)
     std::string newFile = process_parent_ + PATH_SEP + "file2";
     std::string text = "12345";
 
-    EXPECT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    EXPECT_EQ(write_text_file(m_testFile, text), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_NE(rename_file(m_testFile, process_parent_), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(test_file_, process_parent_), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFile, get_file_modify_time_uses_last_write)
 {
-    ASSERT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    ASSERT_EQ(write_text_file(m_testFile, "a"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(test_file_, "a"), ERR_COMM_SUCCESS);
 
     TimestampMs first = 0;
-    ASSERT_EQ(get_file_modify_time(m_testFile, first), ERR_COMM_SUCCESS);
+    ASSERT_EQ(get_file_modify_time(test_file_, first), ERR_COMM_SUCCESS);
 
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    ASSERT_EQ(write_text_file(m_testFile, "b", false), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(test_file_, "b", false), ERR_COMM_SUCCESS);
 
     TimestampMs second = 0;
-    ASSERT_EQ(get_file_modify_time(m_testFile, second), ERR_COMM_SUCCESS);
+    ASSERT_EQ(get_file_modify_time(test_file_, second), ERR_COMM_SUCCESS);
 
     EXPECT_GT(second, first);
 }
 
 TEST_F(TestFilesystemFile, read_text_file_accepts_non_terminated_view)
 {
-    ASSERT_EQ(create_file(m_testFile), ERR_COMM_SUCCESS);
-    ASSERT_EQ(write_text_file(m_testFile, "abc"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(test_file_, "abc"), ERR_COMM_SUCCESS);
 
-    std::string backed = m_testFile + "GARBAGE";
-    std::string_view const path(backed.data(), m_testFile.size());
+    std::string backed = test_file_ + "GARBAGE";
+    std::string_view const path(backed.data(), test_file_.size());
 
     std::string content;
     ASSERT_EQ(read_text_file(path, content), ERR_COMM_SUCCESS);
     EXPECT_EQ(content, "abc");
+}
+
+TEST_F(TestFilesystemFile, CreateAndDeleteFileUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_测试"});
+    ASSERT_FALSE(file.empty());
+    EXPECT_EQ(create_file(file), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(is_file(file));
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_file(file));
 }
 
 }  // namespace utils_test::filesystem_test

@@ -85,9 +85,10 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `is_file(path)` | 路径是否为普通文件 |
-| `create_file(path)` | 创建空文件；已存在且为普通文件时直接返回成功（**不截断**） |
-| `delete_file(path)` | 删除文件；不存在视为成功 |
+| `is_file(path, out)` | 路径是否为普通文件；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，其余情况成功并以 `out` 表示结果 |
+| `is_file(path)` | 路径是否为普通文件；失败返回 `false` |
+| `create_file(path)` | 创建空文件；已存在且为普通文件时直接返回成功（**不截断**）；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
+| `delete_file(path)` | 删除文件；不存在视为成功；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `copy_file(src, dest, overwrite = false)` | 复制文件 |
 | `rename_file(src, dest, overwrite = false)` | 移动/重命名 |
 | `read_text_file(path, out)` | 读文本到 `out` |

@@ -32,6 +32,8 @@
   （此前实际由 `BlockingQueue` 抢先抛出，`TaskPool` 里的分支不可达）。
 - `utils`：新增 `absolute_path(rel_path, base_dir = "")` 值返回接口，失败返回空串；
   需要错误原因时用 `make_absolute_path` 的 ErrorCode 重载。
+- `utils`：新增 `write_binary_file(path, content, overwrite = true)`，以二进制模式写入原始字节；
+  默认覆盖，`overwrite=false` 为追加；目标不存在时创建，不创建父目录。
 - `utils`：新增 `ErrorCode get_filename(std::string_view, std::string&)` 重载，
   输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，文件名无法编码返回
   `ERR_UTILS_PATH_ENCODE_FAILED`；值返回重载失败或空路径返回空串。
@@ -52,6 +54,9 @@
   仍按文本模式在 Windows 写 CRLF。
 - `utils`：`write_text_file` 目标文件不存在时创建文件，不再返回 `ERR_UTILS_NOT_FOUND`；
   不会创建父目录，目标存在但不是普通文件时返回 `ERR_UTILS_NOT_FILE`。
+- `utils`：`read_text_file` / `read_binary_file` 共用分块读取与流状态检查；读取流错误返回
+  `ERR_UTILS_IO_ERROR` 且不修改出参；打开失败且 `errno` 为 0 时也返回 `ERR_UTILS_IO_ERROR`，
+  不再返回成功。
 - `utils`：`FileWriter` 内部 `size()` / `get_file_size_it()` 补 `const`；`reopen()` / `close()`
   保持非 const（二者会修改文件状态）。`LF_LENGTH` 保留原语义，仍表示平台文本模式换行长度。
 - **BREAKING** `utils`：`get_directory()` 重命名为 `get_parent_path()`，并新增

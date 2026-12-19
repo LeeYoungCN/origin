@@ -5,6 +5,7 @@
 #include "gtest/gtest.h"
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -249,6 +250,30 @@ TEST_F(TestFilesystemFile, ReadBinaryFilePreservesBinaryContent)
     EXPECT_EQ(content, std::vector<uint8_t>(raw.begin(), raw.end()));
 }
 
+TEST_F(TestFilesystemFile, ReadTextFileLargeContent)
+{
+    const std::string expected(10000, 'x');
+    ASSERT_TRUE(write_file_bytes(test_file_, expected));
+
+    std::string content;
+    ASSERT_EQ(read_text_file(test_file_, content), ERR_COMM_SUCCESS);
+    EXPECT_EQ(content, expected);
+}
+
+TEST_F(TestFilesystemFile, ReadBinaryFileLargeContent)
+{
+    std::string raw;
+    raw.reserve(10000);
+    for (std::size_t i = 0; i < 10000; ++i) {
+        raw.push_back(static_cast<char>(i % 256));
+    }
+    ASSERT_TRUE(write_file_bytes(test_file_, raw));
+
+    std::vector<uint8_t> content;
+    ASSERT_EQ(read_binary_file(test_file_, content), ERR_COMM_SUCCESS);
+    EXPECT_EQ(content, std::vector<uint8_t>(raw.begin(), raw.end()));
+}
+
 TEST_F(TestFilesystemFile, WriteTextFileSuccess)
 {
     std::string text = "1234";
@@ -330,6 +355,80 @@ TEST_F(TestFilesystemFile, WriteTextFileUnicodePath)
     EXPECT_EQ(read_text_file(file), "text");
 
     EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileCreatesFile)
+{
+    ASSERT_FALSE(is_file(test_file_));
+    const std::string raw("\x1A\r\n\x00\xFF", 5);
+    EXPECT_EQ(write_binary_file(test_file_, raw), ERR_COMM_SUCCESS);
+    EXPECT_EQ(get_file_size(test_file_), raw.size());
+    EXPECT_EQ(read_binary_file(test_file_), std::vector<uint8_t>(raw.begin(), raw.end()));
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileOverwriteSuccess)
+{
+    ASSERT_TRUE(write_file_bytes(test_file_, "old"));
+    const std::string expected = "new";
+    EXPECT_EQ(write_binary_file(test_file_, expected), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_binary_file(test_file_), std::vector<uint8_t>(expected.begin(), expected.end()));
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileAppendSuccess)
+{
+    ASSERT_TRUE(write_file_bytes(test_file_, "old"));
+    EXPECT_EQ(write_binary_file(test_file_, "new", false), ERR_COMM_SUCCESS);
+    const std::string expected = "oldnew";
+    EXPECT_EQ(read_binary_file(test_file_), std::vector<uint8_t>(expected.begin(), expected.end()));
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileAppendCreatesFile)
+{
+    ASSERT_FALSE(is_file(test_file_));
+    const std::string expected = "data";
+    EXPECT_EQ(write_binary_file(test_file_, expected, false), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_binary_file(test_file_), std::vector<uint8_t>(expected.begin(), expected.end()));
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileEmptyContent)
+{
+    ASSERT_FALSE(is_file(test_file_));
+    EXPECT_EQ(write_binary_file(test_file_, ""), ERR_COMM_SUCCESS);
+    EXPECT_EQ(get_file_size(test_file_), 0);
+    EXPECT_EQ(read_binary_file(test_file_), std::vector<uint8_t>{});
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileTargetInvalid)
+{
+    EXPECT_EQ(write_binary_file(process_parent_, ""), ERR_UTILS_NOT_FILE);
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_EQ(write_binary_file(invalid, ""), ERR_UTILS_PATH_UTF8_INVALID);
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_写入二进制"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    const std::string expected = "data";
+    ASSERT_EQ(write_binary_file(file, expected), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_binary_file(file), std::vector<uint8_t>(expected.begin(), expected.end()));
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFile, WriteBinaryFileMissingParentFails)
+{
+    const std::string dir = join_paths({process_parent_, "missing_binary_dir"});
+    ASSERT_FALSE(dir.empty());
+    ASSERT_EQ(delete_directory(dir), ERR_COMM_SUCCESS);
+    const std::string file = join_paths({dir, "file"});
+    ASSERT_FALSE(file.empty());
+    EXPECT_NE(write_binary_file(file, "data"), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_file(file));
 }
 
 TEST_F(TestFilesystemFile, CopyFileSuccess)

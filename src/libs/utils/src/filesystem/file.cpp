@@ -127,6 +127,135 @@ ErrorCode map_io_errno(int err)
     // to_error_code 对 errno == 0 返回成功；流失败不能据此返回成功。
     return code == ERR_COMM_SUCCESS ? ERR_UTILS_IO_ERROR : code;
 }
+
+// write_text_file 与 write_binary_file 的公共流程。
+ErrorCode write_file_impl(std::string_view path,
+                          std::string_view content,
+                          bool overwrite,
+                          bool binary)
+{
+    const std::string_view operation = binary ? "Write binary file" : "Write text file";
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    std::string param = std::format(R"(file: "{}", overwrite: {})", path, overwrite);
+    const EntryType type = detail::get_entry_type(fs_path, path);
+    if (type != EntryType::NONEXISTENT && type != EntryType::FILE) {
+        ORIGIN_DEBUG_ERR(
+            "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
+        return ERR_UTILS_NOT_FILE;
+    }
+
+    std::ios::openmode mode = std::ios::out;
+    if (binary) {
+        mode |= std::ios::binary;
+    }
+    if (overwrite) {
+        mode |= std::ios::trunc;
+    } else {
+        mode |= std::ios::app;
+    }
+    errno = 0;
+    std::ofstream file(fs_path, mode);
+    const int open_errno = errno;
+    if (!file.is_open()) {
+        const ErrorCode code = map_io_errno(open_errno);
+        ORIGIN_DEBUG_ERR("{} failed to open. {}. {}.", operation, get_utils_err_msg(code), param);
+        return code;
+    }
+
+    if (!content.empty()) {
+        errno = 0;
+        file.write(content.data(), static_cast<std::streamsize>(content.size()));
+        const int write_errno = errno;
+        if (file.fail()) {
+            const ErrorCode code = map_io_errno(write_errno);
+            ORIGIN_DEBUG_ERR(
+                "{} failed while writing. {}. {}.", operation, get_utils_err_msg(code), param);
+            return code;
+        }
+    }
+
+    errno = 0;
+    file.close();
+    const int close_errno = errno;
+    if (file.fail()) {
+        const ErrorCode code = map_io_errno(close_errno);
+        ORIGIN_DEBUG_ERR(
+            "{} failed while closing. {}. {}.", operation, get_utils_err_msg(code), param);
+        return code;
+    }
+
+    return ERR_COMM_SUCCESS;
+}
+
+void append_read_data(std::string& content, const char* data, std::size_t count)
+{
+    content.append(data, count);
+}
+
+void append_read_data(std::vector<uint8_t>& content, const char* data, std::size_t count)
+{
+    const auto* begin = reinterpret_cast<const uint8_t*>(data);
+    content.insert(content.end(), begin, begin + count);
+}
+
+// read_text_file 与 read_binary_file 的公共流程。
+template <typename Container>
+ErrorCode read_file_impl(std::string_view path,
+                         Container& out,
+                         std::ios::openmode mode,
+                         std::string_view operation)
+{
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    std::string param = std::format(R"(file: "{}")", path);
+    ErrorCode err_code = check_existing_file(fs_path, path, operation, param);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    errno = 0;
+    std::ifstream file(fs_path, mode);
+    const int open_errno = errno;
+    if (!file.is_open()) {
+        const ErrorCode code = map_io_errno(open_errno);
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(code), param);
+        return code;
+    }
+
+    // 分块读取，结束后检查流状态；成功后才写入 out，失败时保持原值。
+    Container content;
+    char buffer[4096];
+    while (file) {
+        file.read(buffer, sizeof(buffer));
+        const auto count = file.gcount();
+        if (count > 0) {
+            append_read_data(content, buffer, static_cast<std::size_t>(count));
+        }
+    }
+    if (file.bad() || !file.eof()) {
+        err_code = ERR_UTILS_IO_ERROR;
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+
+    out = std::move(content);
+    return ERR_COMM_SUCCESS;
+}
 }  // namespace
 
 namespace origin::filesystem {
@@ -312,155 +441,23 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
 
 ErrorCode read_text_file(std::string_view path, std::string& out)
 {
-    std::string_view operation = "Read text file";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
-                         path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
-    }
-
-    std::string param = std::format(R"(file: "{}")", path);
-    ErrorCode err_code = ERR_COMM_SUCCESS;
-    if (err_code = check_existing_file(fs_path, path, operation, param);
-        err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-
-    std::ifstream file(fs_path, std::ios::in);
-    if (!file.is_open()) {
-        std::error_code const ec(errno, std::generic_category());
-        err_code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
-        return err_code;
-    }
-
-    // 分块读取，结束后检查流状态；成功后才写入 out，失败时保持原值。
-    std::string content;
-    char buffer[4096];
-    while (file) {
-        file.read(buffer, sizeof(buffer));
-        const auto count = file.gcount();
-        if (count > 0) {
-            content.append(buffer, static_cast<std::size_t>(count));
-        }
-    }
-    // 正常读到 EOF 时 eofbit 会与 failbit 同时置位；badbit 或未到 EOF 才表示失败。
-    if (file.bad() || !file.eof()) {
-        err_code = ERR_UTILS_IO_ERROR;
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
-        return err_code;
-    }
-
-    out = std::move(content);
-    return ERR_COMM_SUCCESS;
+    return read_file_impl(path, out, std::ios::in, "Read text file");
 }
 
 ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
 {
-    std::string_view operation = "Read binary file";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
-                         path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
-    }
-
-    std::string param = std::format(R"(file: "{}")", path);
-    ErrorCode err_code = ERR_COMM_SUCCESS;
-    if (err_code = check_existing_file(fs_path, path, operation, param);
-        err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-
     // 二进制模式读取，避免 Windows 文本模式处理 0x1A 与 CRLF。
-    std::ifstream file(fs_path, std::ios::in | std::ios::binary);
-    std::error_code ec;
-    if (!file.is_open()) {
-        std::error_code const ec(errno, std::generic_category());
-        err_code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
-        return err_code;
-    }
-
-    const FileSize fileSize = fs::file_size(fs_path, ec);
-    if (err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
-        return err_code;
-    }
-
-    std::vector<uint8_t> buffer(fileSize);
-    file.read(reinterpret_cast<char*>(buffer.data()), static_cast<int64_t>(fileSize));
-    if (static_cast<size_t>(file.gcount()) != fileSize) {
-        err_code = ERR_UTILS_IO_ERROR;
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
-        return err_code;
-    }
-
-    out = std::move(buffer);
-    return ERR_COMM_SUCCESS;
+    return read_file_impl(path, out, std::ios::in | std::ios::binary, "Read binary file");
 }
 
 ErrorCode write_text_file(std::string_view path, std::string_view content, bool overwrite)
 {
-    std::string_view const operation = "Write text file";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
-                         path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
-    }
+    return write_file_impl(path, content, overwrite, false);
+}
 
-    std::string param = std::format(R"(file: "{}", overwrite: {})", path, overwrite);
-    const EntryType type = detail::get_entry_type(fs_path, path);
-    if (type != EntryType::NONEXISTENT && type != EntryType::FILE) {
-        ORIGIN_DEBUG_ERR(
-            "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
-        return ERR_UTILS_NOT_FILE;
-    }
-
-    std::ios::openmode mode = std::ios::out;
-    if (overwrite) {
-        mode = (std::ios::out | std::ios::trunc);
-    } else {
-        mode = (std::ios::out | std::ios::app);
-    }
-    errno = 0;
-    std::ofstream file(fs_path, mode);
-    const int open_errno = errno;
-    if (!file.is_open()) {
-        const ErrorCode code = map_io_errno(open_errno);
-        ORIGIN_DEBUG_ERR("{} failed to open. {}. {}.", operation, get_utils_err_msg(code), param);
-        return code;
-    }
-
-    errno = 0;
-    file.write(content.data(), static_cast<std::streamsize>(content.size()));
-    const int write_errno = errno;
-    if (file.fail()) {
-        const ErrorCode code = map_io_errno(write_errno);
-        ORIGIN_DEBUG_ERR(
-            "{} failed while writing. {}. {}.", operation, get_utils_err_msg(code), param);
-        return code;
-    }
-
-    errno = 0;
-    file.close();
-    const int close_errno = errno;
-    if (file.fail()) {
-        const ErrorCode code = map_io_errno(close_errno);
-        ORIGIN_DEBUG_ERR(
-            "{} failed while closing. {}. {}.", operation, get_utils_err_msg(code), param);
-        return code;
-    }
-
-    return ERR_COMM_SUCCESS;
+ErrorCode write_binary_file(std::string_view path, std::string_view content, bool overwrite)
+{
+    return write_file_impl(path, content, overwrite, true);
 }
 
 ErrorCode get_file_size(std::string_view path, FileSize& out)

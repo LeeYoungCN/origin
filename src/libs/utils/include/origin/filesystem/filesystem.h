@@ -349,6 +349,21 @@ UTILS_API bool is_file(std::string_view path);
                                                   bool overwrite = false);
 
 /**
+ * @brief 写入二进制内容到文件
+ * @details 目标不存在时创建文件；overwrite=true 时截断覆盖（默认），false 时追加；
+ *          始终按二进制模式写入，不做换行或控制字符转换；不会创建父目录。
+ * @param path 目标文件路径（UTF-8）
+ * @param content 要写入的二进制内容，允许包含 NUL 字节
+ * @param overwrite 是否覆盖已有内容（默认为 true，false 为追加）
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         目标存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
+ *         打开、写入或关闭失败返回按 errno 映射的错误码，errno 为 0 时返回 ERR_UTILS_IO_ERROR
+ */
+[[nodiscard]] UTILS_API ErrorCode write_binary_file(std::string_view path,
+                                                    std::string_view content,
+                                                    bool overwrite = true);
+
+/**
  * @brief 获取文件大小（字节数）
  * @param path 文件路径
  * @param[out] out 文件大小（字节）；失败时不被修改

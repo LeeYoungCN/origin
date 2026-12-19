@@ -94,6 +94,7 @@ struct FileInfo {
 | `read_text_file(path, out)` | 按文本模式读文本到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，**读取流错误**返回 `ERR_UTILS_IO_ERROR` |
 | `read_binary_file(path, out)` | 以二进制模式读文件到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，**读取流错误**返回 `ERR_UTILS_IO_ERROR` |
 | `write_text_file(path, content, overwrite = false)` | 写文本；目标不存在时创建（不会创建父目录）；`overwrite=false` 为追加，`true` 为覆盖；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，目标存在但不是普通文件返回 `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败返回按 `errno` 映射的错误码，`errno` 为 0 时返回 `ERR_UTILS_IO_ERROR`；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
+| `write_binary_file(path, content, overwrite = true)` | 写原始字节；目标不存在时创建（不会创建父目录）；`overwrite=true` 为覆盖（默认），`false` 为追加；始终二进制模式，不转换换行或控制字符；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，目标存在但不是普通文件返回 `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败返回按 `errno` 映射的错误码，`errno` 为 0 时返回 `ERR_UTILS_IO_ERROR` |
 | `get_file_size(path, out)` | 出参为字节数 |
 | `get_file_modify_time(path, out)` | 出参为最后修改时间戳（毫秒） |
 | `get_file_info(path, out)` | 出参为 `FileInfo` |

@@ -215,6 +215,10 @@
   POSIX 改用 `fs::last_write_time` 的 `std::error_code` 重载并去除 try/catch。
   非法 UTF-8 统一返回 `ERR_UTILS_PATH_UTF8_INVALID`（原 Windows 分支为
   `ERR_UTILS_PATH_INVALID`），前置文件类型校验失败透传原始错误码（#6 部分）。
+- `utils`：`get_file_info` 统一通过 `utf8_to_path` 转换路径，复用内部
+  `get_file_size_impl` / `get_file_modify_time_impl`，一次调用不再重复做路径转换；
+  非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，路径不存在返回 `ERR_UTILS_NOT_FOUND`，
+  非普通文件返回 `ERR_UTILS_NOT_FILE`，失败不修改 `out`（#6 部分）。
 - `utils`：`FileWriter` 通过 `utf8_to_path` 将规范化后的绝对路径转换为本机 `std::filesystem::path` 再打开文件，修复 Windows 下非 ASCII 路径打开失败的问题。
 - 修复 `to_error_code` 使用 `std::throw_with_nested` 导致静态类型切片、
   `filesystem_error` / `system_error` 的具体错误码永远丢失的问题；未知 `error_category`

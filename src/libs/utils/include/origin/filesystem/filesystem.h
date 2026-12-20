@@ -1,5 +1,5 @@
 /**
- * @file filesystem_utils.h
+ * @file filesystem.h
  * @brief 文件系统封装（std::filesystem 的薄封装层）
  *
  *
@@ -280,10 +280,11 @@ inline const char* get_file_mode_str(bool overwrite)
 
 /**
  * @brief 判断路径长度是否超过系统限制
- * @param path 待检查的路径
+ * @param path 待检查的路径（UTF-8）
  * @return 超过限制返回true，否则返回false
- * @note 按 UTF-8 字符串字节数估算（Windows 用 MAX_PATH_LONG，其它平台用
- *       MAX_PATH_STD），不是精确的 UTF-16 码元长度；仅作快速预检。
+ * @note 按平台原生单位计算：Windows 先转为 UTF-16，比较码元数与 MAX_PATH_LONG
+ *       （无法转换的非法 UTF-8 按过长处理）；POSIX 直接比较 UTF-8 字节数与
+ *       MAX_PATH_STD。仅作快速预检。
  */
 [[nodiscard]] UTILS_API bool is_path_too_long(std::string_view path);
 
@@ -450,10 +451,13 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 获取文件大小（字节数）
- * @param path 文件路径
+ * @details 路径按 UTF-8 解释，内部统一经 utf8_to_path 转换为本机路径。
+ * @param path 文件路径（UTF-8）
  * @param[out] out 文件大小（字节）；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_UTILS_NOT_FOUND，
- *         存在但不是文件返回 ERR_UTILS_NOT_FILE
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         路径查询失败（如权限不足）返回映射后的原始错误码；文件不存在返回
+ *         ERR_UTILS_NOT_FOUND，存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
+ *         读取大小失败返回映射后的错误码，大小超出 FileSize 范围返回 ERR_UTILS_IO_ERROR
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_size(std::string_view path, FileSize& out);
 
@@ -461,7 +465,7 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 获取文件大小（值返回便捷重载）
  * @details 等价于调用上方 get_file_size(path, out) 并忽略其错误码；不抛异常。
  *          需要区分错误原因时改用 ErrorCode 版本。
- * @param path 文件路径
+ * @param path 文件路径（UTF-8）
  * @return 成功返回文件大小（字节）；失败返回 0
  */
 [[nodiscard]] UTILS_API FileSize get_file_size(std::string_view path);
@@ -491,10 +495,14 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 获取文件的详细信息
- * @param path 文件路径
- * @param[out] out 文件信息（路径/类型/大小/修改时间）；失败时 path 与 type
- *                 仍会写入，size 与 modifyTime 保持默认值
- * @return 成功返回 ERR_COMM_SUCCESS；路径不存在返回 ERR_UTILS_NOT_FOUND
+ * @details 路径按 UTF-8 解释，内部统一经 utf8_to_path 转换为本机路径；大小与最后修改时间
+ *          复用内部实现，一次调用只做一次路径转换。
+ * @param path 文件路径（UTF-8）
+ * @param[out] out 文件信息（路径/类型/大小/修改时间）；失败时不被修改
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         路径查询失败（如权限不足）返回映射后的原始错误码；路径不存在返回
+ *         ERR_UTILS_NOT_FOUND，存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
+ *         读取大小或最后修改时间失败返回映射后的错误码
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_info(std::string_view path, FileInfo& out);
 
@@ -502,8 +510,9 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 获取文件的详细信息（值返回便捷重载）
  * @details 等价于调用上方 get_file_info(path, out) 并忽略其错误码；不抛异常。
  *          需要区分错误原因时改用 ErrorCode 版本。
- * @param path 文件路径
- * @return 成功返回文件信息；失败时仍可能带上 path 与 type，size 与 modifyTime 为 0
+ * @param path 文件路径（UTF-8）
+ * @return 成功返回文件信息；失败返回默认构造的 FileInfo（path 为空、type 为
+ *         NONEXISTENT、size 与 modifyTime 为 0）
  */
 [[nodiscard]] UTILS_API FileInfo get_file_info(std::string_view path);
 

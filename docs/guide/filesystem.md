@@ -34,10 +34,10 @@ enum class FileAttribute { None = 0, Hidden = 1 << 0, Readonly = 1 << 1, System 
 using FileSize = size_t;
 
 struct FileInfo {
-    std::string path;      // 完整路径
+    std::string path;      // 传入的路径（与 get_file_info 的 path 参数一致）
     FileSize size;         // 文件大小（字节）
     EntryType type;        // 条目类型
-    TimestampMs modifyTime;// 最后修改时间戳（毫秒）
+    TimestampMs modifyTime;// 最后修改时间戳（Unix 纪元基准，毫秒）
 };
 ```
 
@@ -82,7 +82,7 @@ struct FileInfo {
 | `get_extension(path)` | 含点的扩展名；失败或空路径返回空串 |
 | `is_absolute_path(path, out)` | 纯词法判断是否绝对路径；Windows 下 UNC、`\\?\` 扩展长度路径和 `\\.\` 设备路径按绝对路径处理；非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `is_absolute_path(path)` | 是否绝对路径；Windows 特判同上；非法 UTF-8 返回 `false` |
-| `is_path_too_long(path)` | 按平台原生长度预检：Windows 用 UTF-16 码元，POSIX 用字节 |
+| `is_path_too_long(path)` | 按平台原生单位预检：Windows 转 UTF-16 后比较码元数与 `MAX_PATH_LONG`（非法 UTF-8 按过长处理），POSIX 比较 UTF-8 字节数与 `MAX_PATH_STD` |
 
 ### 文件操作
 
@@ -98,9 +98,9 @@ struct FileInfo {
 | `read_binary_file(path, out)` | 以二进制模式读文件到 `out`；失败时不修改 `out`；错误码同 `read_text_file` |
 | `write_text_file(path, content, overwrite = false)` | 写文本；目标不存在时创建（不会创建父目录）；`overwrite=false` 为追加（**默认**），`true` 为覆盖；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，目标存在但不是普通文件返回 `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败按 `errno` 映射，取不到 `errno` 时回退 `ERR_UTILS_IO_ERROR`；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
 | `write_binary_file(path, content, overwrite = true)` | 写原始字节；目标不存在时创建（不会创建父目录）；`overwrite=true` 为覆盖（**默认**），`false` 为追加；始终二进制模式，不转换换行或控制字符；错误码同 `write_text_file` |
-| `get_file_size(path, out)` | 出参为字节数 |
+| `get_file_size(path, out)` | 出参为字节数；路径按 UTF-8 解释并统一经 `utf8_to_path` 转换；非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，路径不存在返回 `ERR_UTILS_NOT_FOUND`，非普通文件返回 `ERR_UTILS_NOT_FILE`，查询/读取失败返回映射后的原始错误码，大小超出 `FileSize` 范围返回 `ERR_UTILS_IO_ERROR`；失败不修改 `out` |
 | `get_file_modify_time(path, out)` | 出参为最后修改时间戳（毫秒，Unix 纪元基准）；路径按 UTF-8 解释并统一经 `utf8_to_path` 转换（Windows 用 `GetFileAttributesExW` 读 `ftLastWriteTime`，POSIX 用 `fs::last_write_time` 的 `error_code` 重载）；非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，文件不存在返回 `ERR_UTILS_NOT_FOUND`，非普通文件返回 `ERR_UTILS_NOT_FILE`，查询/读取失败返回映射后的原始错误码；失败不修改 `out` |
-| `get_file_info(path, out)` | 出参为 `FileInfo` |
+| `get_file_info(path, out)` | 出参为 `FileInfo`；路径按 UTF-8 解释并统一经 `utf8_to_path` 转换（大小与修改时间复用内部实现，一次调用只做一次路径转换）；非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，路径不存在返回 `ERR_UTILS_NOT_FOUND`，非普通文件返回 `ERR_UTILS_NOT_FILE`，查询/读取失败返回映射后的原始错误码；失败不修改 `out` |
 
 #### 文件读写约定
 
@@ -174,7 +174,7 @@ public:
 | `std::vector<uint8_t> read_binary_file(path)` | 空容器 |
 | `FileSize get_file_size(path)` | `0` |
 | `TimestampMs get_file_modify_time(path)` | `0` |
-| `FileInfo get_file_info(path)` | `path`/`type` 有效，`size`/`modifyTime` 为 `0` |
+| `FileInfo get_file_info(path)` | 默认构造的 `FileInfo`（`path` 为空、`type` 为 `NONEXISTENT`、`size`/`modifyTime` 为 `0`） |
 
 > 注意：路径辅助函数的 ErrorCode 版本会返回错误码；值返回版本在非法 UTF-8 /
 > 无法编码时返回空串或 `false`，无法区分具体错误原因，需要错误详情时用

@@ -206,9 +206,72 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoSuccess)
 
     FileInfo info{};
     ASSERT_EQ(get_file_info(test_file_, info), ERR_COMM_SUCCESS);
+    EXPECT_EQ(info.path, test_file_);
     EXPECT_EQ(info.type, EntryType::FILE);
     EXPECT_EQ(info.size, 5u);
     EXPECT_GT(info.modifyTime, 0);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileInfoMissing)
+{
+    FileInfo info{};
+    info.path = "keep";
+    info.type = EntryType::DIRECTORY;
+    info.size = 42;
+    info.modifyTime = 42;
+
+    EXPECT_EQ(get_file_info(test_file_, info), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(info.path, "keep");
+    EXPECT_EQ(info.type, EntryType::DIRECTORY);
+    EXPECT_EQ(info.size, 42u);
+    EXPECT_EQ(info.modifyTime, 42);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileInfoDirectory)
+{
+    FileInfo info{};
+    info.path = "keep";
+
+    EXPECT_EQ(get_file_info(process_parent_, info), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(info.path, "keep");
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileInfoInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    FileInfo info{};
+    info.path = "keep";
+
+    EXPECT_EQ(get_file_info(invalid, info), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(info.path, "keep");
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileInfoUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_信息"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(file, "hello", true), ERR_COMM_SUCCESS);
+
+    FileInfo info{};
+    ASSERT_EQ(get_file_info(file, info), ERR_COMM_SUCCESS);
+    EXPECT_EQ(info.path, file);
+    EXPECT_EQ(info.type, EntryType::FILE);
+    EXPECT_EQ(info.size, 5u);
+    EXPECT_GT(info.modifyTime, 0);
+
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileInfoValueOverloadFailure)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+
+    const FileInfo info = get_file_info(invalid);
+    EXPECT_TRUE(info.path.empty());
+    EXPECT_EQ(info.type, EntryType::NONEXISTENT);
+    EXPECT_EQ(info.size, 0u);
+    EXPECT_EQ(info.modifyTime, 0);
 }
 
 }  // namespace utils_test::filesystem_test

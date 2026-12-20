@@ -250,6 +250,73 @@ ErrorCode read_file_impl(std::string_view path,
     out = std::move(content);
     return ERR_COMM_SUCCESS;
 }
+
+ErrorCode get_file_size_impl(const std::filesystem::path& path,
+                             std::string_view param,
+                             FileSize& out)
+{
+    constexpr std::string_view operation = "Get file size";
+    std::error_code ec;
+    const std::uintmax_t raw_size = fs::file_size(path, ec);
+
+    if (const ErrorCode err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+
+    if (raw_size > std::numeric_limits<FileSize>::max()) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. file size out of range. {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_IO_ERROR),
+                         param);
+        return ERR_UTILS_IO_ERROR;
+    }
+
+    out = static_cast<FileSize>(raw_size);
+    return ERR_COMM_SUCCESS;
+}
+
+ErrorCode get_file_modify_time_impl(const std::filesystem::path& path,
+                                    std::string_view param,
+                                    TimestampMs& out)
+{
+    constexpr std::string_view operation = "Get file modify time";
+#if OS_WINDOWS
+    WIN32_FILE_ATTRIBUTE_DATA fileAttr{};
+    if (const BOOL ok =
+            GetFileAttributesExW(path.native().c_str(), GetFileExInfoStandard, &fileAttr);
+        !ok) {
+        const ErrorCode err_code = detail::to_error_code(
+            std::error_code(static_cast<int>(GetLastError()), std::system_category()));
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+
+    const auto [dwLowDateTime, dwHighDateTime] = fileAttr.ftLastWriteTime;
+    ULARGE_INTEGER ul;
+    ul.LowPart = dwLowDateTime;
+    ul.HighPart = dwHighDateTime;
+
+    // FILETIME基准：1601-01-01 单位100ns
+    // 转毫秒，再减去1601到1970的毫秒差值 11644473600000
+    const int64_t totalMs = static_cast<int64_t>(ul.QuadPart) / HUNDRED_NANOSECONDS_PER_MILLISECOND;
+    out = totalMs - WINDOWS_EPOCH_TO_UNIX_EPOCH_MS;
+#else
+    std::error_code ec;
+    fs::file_time_type const fileTime = fs::last_write_time(path, ec);
+    const ErrorCode err_code = detail::to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
+        return err_code;
+    }
+    auto sysTime = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
+        fileTime - std::filesystem::file_time_type::clock::now() +
+        std::chrono::system_clock::now());
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(sysTime.time_since_epoch());
+    out = static_cast<TimestampMs>(ms.count());
+#endif
+    return ERR_COMM_SUCCESS;
+}
 }  // namespace
 
 namespace origin::filesystem {
@@ -493,30 +560,13 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
 
-    std::string param = std::format(R"(file: "{}")", path);
+    const std::string param = std::format(R"(file: "{}")", path);
     if (const ErrorCode file_code = check_existing_file(fs_path, operation, param);
         file_code != ERR_COMM_SUCCESS) {
         return file_code;
     }
 
-    std::error_code ec;
-    const std::uintmax_t raw_size = fs::file_size(fs_path, ec);
-    if (ec) {
-        const ErrorCode code = detail::to_error_code(ec);
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(code), param);
-        return code;
-    }
-
-    if (raw_size > std::numeric_limits<FileSize>::max()) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. file size out of range. {}.",
-                         operation,
-                         get_utils_err_msg(ERR_UTILS_IO_ERROR),
-                         param);
-        return ERR_UTILS_IO_ERROR;
-    }
-
-    out = static_cast<FileSize>(raw_size);
-    return ERR_COMM_SUCCESS;
+    return get_file_size_impl(fs_path, param, out);
 }
 
 FileSize get_file_size(std::string_view path)
@@ -528,7 +578,7 @@ FileSize get_file_size(std::string_view path)
 
 ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
 {
-    std::string_view operation = "Get file modify time";
+    constexpr std::string_view operation = "Get file modify time";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
@@ -538,47 +588,12 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
     const std::string param = std::format(R"(file: "{}")", path);
-    ErrorCode err_code = check_existing_file(fs_path, operation, param);
-    if (err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-#if OS_WINDOWS
-    WIN32_FILE_ATTRIBUTE_DATA fileAttr{};
-    if (const BOOL ok =
-            GetFileAttributesExW(fs_path.native().c_str(), GetFileExInfoStandard, &fileAttr);
-        !ok) {
-        err_code = detail::to_error_code(
-            std::error_code(static_cast<int>(GetLastError()), std::system_category()));
-        ORIGIN_DEBUG_ERR(
-            "{} failed. {}. file: \"{}\".", operation, get_utils_err_msg(err_code), path);
-        return err_code;
+    if (const ErrorCode file_code = check_existing_file(fs_path, operation, param);
+        file_code != ERR_COMM_SUCCESS) {
+        return file_code;
     }
 
-    const auto [dwLowDateTime, dwHighDateTime] = fileAttr.ftLastWriteTime;
-    ULARGE_INTEGER ul;
-    ul.LowPart = dwLowDateTime;
-    ul.HighPart = dwHighDateTime;
-
-    // FILETIME基准：1601-01-01 单位100ns
-    // 转毫秒，再减去1601到1970的毫秒差值 11644473600000
-    const int64_t totalMs = static_cast<int64_t>(ul.QuadPart) / HUNDRED_NANOSECONDS_PER_MILLISECOND;
-    out = totalMs - WINDOWS_EPOCH_TO_UNIX_EPOCH_MS;
-#else
-    std::error_code ec;
-    fs::file_time_type const fileTime = fs::last_write_time(fs_path, ec);
-    err_code = detail::to_error_code(ec);
-    if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR(
-            "{} failed. {}. file: \"{}\".", operation, get_utils_err_msg(err_code), path);
-        return err_code;
-    }
-    auto sysTime = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
-        fileTime - std::filesystem::file_time_type::clock::now() +
-        std::chrono::system_clock::now());
-    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(sysTime.time_since_epoch());
-    out = static_cast<TimestampMs>(ms.count());
-#endif
-    return ERR_COMM_SUCCESS;
+    return get_file_modify_time_impl(fs_path, param, out);
 }
 
 TimestampMs get_file_modify_time(std::string_view path)
@@ -590,34 +605,53 @@ TimestampMs get_file_modify_time(std::string_view path)
 
 ErrorCode get_file_info(std::string_view path, FileInfo& out)
 {
-    FileInfo fileInfo{};
-    fileInfo.path = path;
-    const EntryType type = get_entry_type(path);
-    fileInfo.type = type;
+    constexpr std::string_view operation = "Get file info";
 
-    if (type == EntryType::NONEXISTENT) {
-        out = fileInfo;
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         path.size());
+        return ERR_UTILS_PATH_UTF8_INVALID;
+    }
+
+    const std::string param = std::format(R"(file: "{}")", path);
+    ErrorCode err_code = ERR_COMM_SUCCESS;
+    FileInfo file_info{};
+    file_info.path = path;
+    if (err_code = detail::get_entry_type(fs_path, file_info.type); err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    if (file_info.type == EntryType::NONEXISTENT) {
+        ORIGIN_DEBUG_ERR("{} failed. file not found. {}.",
+                         operation,
+                         get_utils_err_msg(ERR_UTILS_NOT_FOUND),
+                         param);
         return ERR_UTILS_NOT_FOUND;
     }
-    if (fileInfo.type == EntryType::FILE) {
-        std::error_code ec;
-        fileInfo.size = fs::file_size(path, ec);
-        if (ec) {
-            const ErrorCode code = detail::to_error_code(ec);
-            out = fileInfo;
-            return code;
-        }
+
+    if (file_info.type != EntryType::FILE) {
+        ORIGIN_DEBUG_ERR("{} failed. {}. type: {}. {}.",
+                         operation,
+                         get_entry_type_name(file_info.type),
+                         get_utils_err_msg(ERR_UTILS_NOT_FILE),
+                         param);
+        return ERR_UTILS_NOT_FILE;
     }
 
-    TimestampMs modifyTime = 0;
-    const ErrorCode rc = get_file_modify_time(path, modifyTime);
-    if (rc != ERR_COMM_SUCCESS) {
-        out = fileInfo;
-        return rc;
+    if (err_code = get_file_size_impl(fs_path, param, file_info.size);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
     }
-    fileInfo.modifyTime = modifyTime;
 
-    out = fileInfo;
+    if (err_code = get_file_modify_time_impl(fs_path, param, file_info.modifyTime);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    out = file_info;
     return ERR_COMM_SUCCESS;
 }
 

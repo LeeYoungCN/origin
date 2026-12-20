@@ -63,10 +63,10 @@ enum class FileAttribute {
  * @brief 文件信息结构体，包含文件的元数据
  */
 struct FileInfo {
-    std::string path;        ///< 文件的完整路径
+    std::string path;        ///< 传入的路径（与 get_file_info 的 path 参数一致）
     FileSize size;           ///< 文件大小（字节）
     EntryType type;          ///< 条目类型（文件/目录等）
-    TimestampMs modifyTime;  ///< 最后修改时间戳
+    TimestampMs modifyTime;  ///< 最后修改时间戳（Unix 纪元基准，毫秒）
 };
 
 namespace origin::filesystem {

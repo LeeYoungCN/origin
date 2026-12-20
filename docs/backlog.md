@@ -20,6 +20,8 @@
 | P3 | 评估拆分文件读写实现 | [#12](https://github.com/LeeYoungCN/origin/issues/12) | `file.cpp` 中的 `write_file_impl`、`read_file_impl` 及四个公开读写入口较集中；评估是否拆到独立 `.cpp`，先看复杂度与收益，避免无必要拆分。 |
 | P3 | 清理 `FileWriterImpl` 的 `throw_file_writer_error` | [#13](https://github.com/LeeYoungCN/origin/issues/13) | 匿名命名空间辅助函数固定日志/消息为 “Open file failed”，却被路径非法、目标非文件、创建目录失败等场景复用；错误分类、日志和异常消息拼接集中在一个函数。建议改为传入操作上下文/错误类别，统一消息和异常映射，保持现有对外异常类型与约定文本。 |
 | P3 | 重构 filesystem 路径接口，避免重复转换 | [#14](https://github.com/LeeYoungCN/origin/issues/14) | `FileWriterImpl` 及 filesystem 公共接口大量接收 `std::string_view`，同一条路径在 `make_absolute_path`、`utf8_to_path`、`get_entry_type`、`create_directory`、`get_file_size` 等调用中重复校验/转换；需评估模块结构，提取以 `std::filesystem::path` 为入参的模块内公共函数，同时保持公共 API 的 UTF-8 边界。 |
+| P3 | 提取控制台输出代码页设置为对外公共接口 | [#17](https://github.com/LeeYoungCN/origin/issues/17) | 4 个测试 `main.cpp` 各自重复一份 `ConsoleOutputCodePageGuard`（记录 `GetConsoleOutputCP()` → 切 UTF-8 → 析构恢复）。Origin 是通用基础库，下游宿主也可能需要显式控制控制台输出代码页，考虑在 `Common` 层提供独立对外接口，与 `debug_logger` 解耦；接口形态（C++ guard / C ABI）、错误模型、POSIX 语义、放置位置均待定。 |
+| P3 | 收敛各测试进程重复的 `main` 实现 | [#18](https://github.com/LeeYoungCN/origin/issues/18) | 聚合与三个组件测试各有自己的 `main.cpp`，Windows SDK 头文件块、调试级别基线、版本检查、`InitGoogleTest` / `RUN_ALL_TESTS` 等大量重复；入口层改动需同步 4 份，易漏改且风格漂移。未来可抽公共测试入口/共享头，用回调承载 logging 的目录初始化与清理。 |
 
 ## 相关文件
 
@@ -35,3 +37,7 @@
 - `src/libs/utils/tests/src/test_error_code_api.cpp`
 - `src/libs/common/include/origin/common/debug/debug_logger.h`
 - `src/libs/common/src/debug/debug_logger.cpp`
+- `src/tests/main.cpp`
+- `src/libs/common/tests/main.cpp`
+- `src/libs/utils/tests/main.cpp`
+- `src/libs/logging/tests/main.cpp`

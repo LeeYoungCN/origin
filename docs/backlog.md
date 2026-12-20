@@ -1,7 +1,7 @@
 # Origin 待办任务
 
 > 记录尚未开始的工程任务和优先级，不替代 [审计记录](audit/README.md) 或 GitHub issue。
-> 最后更新：2026-12-19。
+> 最后更新：2026-12-20。
 
 ## 优先级定义
 
@@ -14,7 +14,8 @@
 | 优先级 | 任务 | Issue | 说明 |
 | --- | --- | --- | --- |
 | P2 | 迁移 `test_error_code_api.cpp` 中的遗留用例 | [#4](https://github.com/LeeYoungCN/origin/issues/4) | 将有效用例迁移到对应组件的测试文件，完成后删除该文件；迁移期间不新增用例。 |
-| P2 | 适配 `path_to_utf8` / `utf8_to_path` | [#6](https://github.com/LeeYoungCN/origin/issues/6) | Logging 的 rotating/daily sink 仍使用 `entry.path().string()` / `filename().string()`，测试中也有 `.string()`；需先确定 Logging 的调用方式，再替换并补充非 ASCII 路径测试。 |
+| P2 | Utils 已有接口适配 `path_to_utf8` / `utf8_to_path` | [#6](https://github.com/LeeYoungCN/origin/issues/6) | `get_file_modify_time` 自行调用 `MultiByteToWideChar` / POSIX 直接 `fs::last_write_time(path)`，`get_file_info` 直接 `fs::file_size(path, ec)`，测试中仍有 `temp_directory_path().string()` 与 `to_filesystem_path`；统一改用 `utf8_to_path` / `path_to_utf8`，补充非 ASCII 与非法 UTF-8 用例。 |
+| P2 | Logging 文件 sink 通过 `list_directory` 适配 UTF-8 路径 | [#15](https://github.com/LeeYoungCN/origin/issues/15) | daily/rotating sink 的 `init_file_queue()` 直接使用 `directory_iterator(_directory)` 与 `.string()`；新增公共 `list_directory` 接口，内部完成 UTF-8 ↔ 原生路径转换，补充非 ASCII 路径测试。 |
 | P2 | 补充 `FileWriter` 并发回归测试 | [#7](https://github.com/LeeYoungCN/origin/issues/7) | #2 的锁修复暂无多线程用例，需覆盖 `write` / `write_line` / `flush` / `size` / `close` / `reopen` 的并发调用。 |
 | P2 | 优化文件读写接口命名与错误码颗粒度 | [#11](https://github.com/LeeYoungCN/origin/issues/11) | 评估 `write_text_file` / `write_binary_file` / `read_binary_file` / `read_text_file` 的命名与默认参数一致性；读取失败当前固定为 `ERR_UTILS_IO_ERROR`，需与写路径统一按 `errno` 映射，并明确公共 API 兼容策略。 |
 | P3 | 按接口拆分 `test_filesystem_file.cpp` | [#5](https://github.com/LeeYoungCN/origin/issues/5) | 按文件信息、读写、复制、重命名等接口分组，保持测试覆盖不变。 |

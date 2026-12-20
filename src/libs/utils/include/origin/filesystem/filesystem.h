@@ -63,6 +63,11 @@ namespace origin::filesystem {
  */
 [[nodiscard]] UTILS_API EntryType get_entry_type(std::string_view path);
 
+/**
+ * @brief 获取文件打开模式的显示名称
+ * @param overwrite 是否以覆盖模式打开
+ * @return 覆盖模式返回 "overwrite"，追加模式返回 "append"；静态存储，仅供日志输出
+ */
 inline const char* get_file_mode_str(bool overwrite)
 {
     return overwrite ? "overwrite" : "append";
@@ -76,6 +81,11 @@ inline const char* get_file_mode_str(bool overwrite)
  */
 [[nodiscard]] UTILS_API ErrorCode get_current_working_dir(std::string& out);
 
+/**
+ * @brief 获取当前工作路径（忽略错误码）
+ * @return 当前工作路径；获取失败或结果无法编码为 UTF-8 时返回空串
+ * @note 与 ErrorCode 重载语义一致；需要错误原因时改用 ErrorCode 版本。
+ */
 [[nodiscard]] UTILS_API std::string get_current_working_dir();
 
 /**
@@ -92,7 +102,15 @@ inline const char* get_file_mode_str(bool overwrite)
 [[nodiscard]] UTILS_API ErrorCode join_paths(const std::vector<std::string>& parts,
                                              std::string& out);
 
+/**
+ * @brief 拼接多个路径片段为完整路径（忽略错误码）
+ * @param parts 路径片段列表
+ * @return 拼接后的完整路径；片段不是合法 UTF-8 时返回空串；空列表返回空串
+ * @note 与 ErrorCode 重载语义一致（忽略空片段；绝对路径片段会替换前面已拼接的部分）；
+ *       需要错误原因时改用 ErrorCode 版本。
+ */
 [[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
+
 /**
  * @brief 纯词法规范化路径（不访问磁盘）
  *
@@ -109,6 +127,12 @@ inline const char* get_file_mode_str(bool overwrite)
  */
 [[nodiscard]] UTILS_API ErrorCode normalize_path(std::string_view path, std::string& out);
 
+/**
+ * @brief 纯词法规范化路径（忽略错误码）
+ * @param path 原始路径（UTF-8）
+ * @return 规范化后的路径；输入非法 UTF-8 或结果无法编码为 UTF-8 时返回空串；空串返回空串
+ * @note 与 ErrorCode 重载语义一致，不访问磁盘；需要错误原因时改用 ErrorCode 版本。
+ */
 [[nodiscard]] UTILS_API std::string normalize_path(std::string_view path);
 
 /**
@@ -175,6 +199,16 @@ inline const char* get_file_mode_str(bool overwrite)
  */
 [[nodiscard]] UTILS_API std::string get_parent_path(std::string_view path);
 
+/**
+ * @brief 获取路径中的文件名（含扩展名）
+ * @param path 完整路径（UTF-8）
+ * @param[out] out 成功时写入文件名；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；文件名无法编码为 UTF-8 返回
+ *         ERR_UTILS_PATH_ENCODE_FAILED
+ * @note 与 std::filesystem::path::filename() 的词法语义一致，不访问文件系统；
+ *       空路径或以分隔符结尾的路径返回空串，仍返回 ERR_COMM_SUCCESS。
+ */
 [[nodiscard]] UTILS_API ErrorCode get_filename(std::string_view path, std::string& out);
 
 /**
@@ -342,6 +376,15 @@ UTILS_API bool is_file(std::string_view path);
 [[nodiscard]] UTILS_API ErrorCode read_text_file(std::string_view path, std::string& out);
 
 /**
+ * @brief 读取文本文件内容（值返回便捷重载）
+ * @details 等价于调用上方 read_text_file(path, out) 并忽略其错误码；不抛异常。
+ *          需要区分错误原因时改用 ErrorCode 版本。
+ * @param path 文本文件路径（UTF-8）
+ * @return 成功返回文件内容；失败返回空串
+ */
+[[nodiscard]] UTILS_API std::string read_text_file(std::string_view path);
+
+/**
  * @brief 读取二进制文件内容
  * @details 按二进制模式读取，不做换行或控制字符转换；读取失败时不修改 out。
  *          文本/二进制语义对照见 read_text_file 的说明。
@@ -356,6 +399,15 @@ UTILS_API bool is_file(std::string_view path);
  */
 [[nodiscard]] UTILS_API ErrorCode read_binary_file(std::string_view path,
                                                    std::vector<uint8_t>& out);
+
+/**
+ * @brief 读取二进制文件内容（值返回便捷重载）
+ * @details 等价于调用上方 read_binary_file(path, out) 并忽略其错误码；不抛异常。
+ *          需要区分错误原因时改用 ErrorCode 版本。
+ * @param path 二进制文件路径（UTF-8）
+ * @return 成功返回文件内容；失败返回空 vector
+ */
+[[nodiscard]] UTILS_API std::vector<uint8_t> read_binary_file(std::string_view path);
 
 /**
  * @brief 写入文本内容到文件
@@ -406,6 +458,15 @@ UTILS_API bool is_file(std::string_view path);
 [[nodiscard]] UTILS_API ErrorCode get_file_size(std::string_view path, FileSize& out);
 
 /**
+ * @brief 获取文件大小（值返回便捷重载）
+ * @details 等价于调用上方 get_file_size(path, out) 并忽略其错误码；不抛异常。
+ *          需要区分错误原因时改用 ErrorCode 版本。
+ * @param path 文件路径
+ * @return 成功返回文件大小（字节）；失败返回 0
+ */
+[[nodiscard]] UTILS_API FileSize get_file_size(std::string_view path);
+
+/**
  * @brief 获取文件的最后修改时间
  * @details 路径按 UTF-8 解释，内部统一经 utf8_to_path 转换为本机路径：Windows 用
  *          GetFileAttributesExW 读取 ftLastWriteTime 并换算为 Unix 毫秒时间戳，POSIX 用
@@ -420,6 +481,15 @@ UTILS_API bool is_file(std::string_view path);
 [[nodiscard]] UTILS_API ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out);
 
 /**
+ * @brief 获取文件的最后修改时间（值返回便捷重载）
+ * @details 等价于调用上方 get_file_modify_time(path, out) 并忽略其错误码；不抛异常。
+ *          需要区分错误原因时改用 ErrorCode 版本。
+ * @param path 文件路径（UTF-8）
+ * @return 成功返回毫秒级时间戳（Unix 纪元基准）；失败返回 0
+ */
+[[nodiscard]] UTILS_API TimestampMs get_file_modify_time(std::string_view path);
+
+/**
  * @brief 获取文件的详细信息
  * @param path 文件路径
  * @param[out] out 文件信息（路径/类型/大小/修改时间）；失败时 path 与 type
@@ -427,6 +497,15 @@ UTILS_API bool is_file(std::string_view path);
  * @return 成功返回 ERR_COMM_SUCCESS；路径不存在返回 ERR_UTILS_NOT_FOUND
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_info(std::string_view path, FileInfo& out);
+
+/**
+ * @brief 获取文件的详细信息（值返回便捷重载）
+ * @details 等价于调用上方 get_file_info(path, out) 并忽略其错误码；不抛异常。
+ *          需要区分错误原因时改用 ErrorCode 版本。
+ * @param path 文件路径
+ * @return 成功返回文件信息；失败时仍可能带上 path 与 type，size 与 modifyTime 为 0
+ */
+[[nodiscard]] UTILS_API FileInfo get_file_info(std::string_view path);
 
 /**
  * @brief 判断路径是否为目录
@@ -465,14 +544,6 @@ UTILS_API bool is_file(std::string_view path);
  *         返回 ERR_UTILS_PATH_UTF8_INVALID
  */
 [[nodiscard]] UTILS_API ErrorCode delete_directory(std::string_view path, bool recursive = true);
-
-// ------------------------------ 值返回便捷重载（忽略错误码） ------------------------------
-// 失败时返回空串/0/UNKNOWN；需要错误原因时调用上面的 ErrorCode 版本。
-[[nodiscard]] UTILS_API std::string read_text_file(std::string_view path);
-[[nodiscard]] UTILS_API std::vector<uint8_t> read_binary_file(std::string_view path);
-[[nodiscard]] UTILS_API FileSize get_file_size(std::string_view path);
-[[nodiscard]] UTILS_API TimestampMs get_file_modify_time(std::string_view path);
-[[nodiscard]] UTILS_API FileInfo get_file_info(std::string_view path);
 
 }  // namespace origin::filesystem
 #endif  // ORIGIN_FILESYSTEM_FILESYSTEM_H

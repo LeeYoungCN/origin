@@ -581,6 +581,13 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
     return ERR_COMM_SUCCESS;
 }
 
+TimestampMs get_file_modify_time(std::string_view path)
+{
+    TimestampMs out = 0;
+    (void)get_file_modify_time(path, out);
+    return out;
+}
+
 ErrorCode get_file_info(std::string_view path, FileInfo& out)
 {
     FileInfo fileInfo{};
@@ -612,15 +619,6 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
 
     out = fileInfo;
     return ERR_COMM_SUCCESS;
-}
-
-// ------------------------------ 值返回便捷重载 ------------------------------
-
-TimestampMs get_file_modify_time(std::string_view path)
-{
-    TimestampMs out = 0;
-    (void)get_file_modify_time(path, out);
-    return out;
 }
 
 FileInfo get_file_info(std::string_view path)

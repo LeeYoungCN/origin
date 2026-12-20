@@ -15,7 +15,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "test_filesystem_base.h"
+#include "test_base.h"
 
 namespace utils_test::filesystem_test {
 

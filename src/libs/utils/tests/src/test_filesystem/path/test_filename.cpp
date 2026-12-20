@@ -1,5 +1,5 @@
 /**
- * @file test_filesystem_filename.cpp
+ * @file test_filename.cpp
  * @brief 文件名解析测试：get_filename、get_stem、get_extension。
  */
 #include "gtest/gtest.h"
@@ -11,7 +11,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "test_filesystem_base.h"
+#include "test_base.h"
 
 namespace utils_test::filesystem_test {
 

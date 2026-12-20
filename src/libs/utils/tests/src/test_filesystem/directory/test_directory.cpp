@@ -1,5 +1,5 @@
 /**
- * @file test_filesystem_directory.cpp
+ * @file test_directory.cpp
  * @brief 目录接口测试。
  */
 #include "origin/common/macros/compiler.h"
@@ -19,7 +19,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "test_filesystem_base.h"
+#include "test_base.h"
 
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;

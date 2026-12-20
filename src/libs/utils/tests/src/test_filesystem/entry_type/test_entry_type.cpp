@@ -1,5 +1,5 @@
 /**
- * @file test_filesystem_entry_type.cpp
+ * @file test_entry_type.cpp
  * @brief get_entry_type 测试。
  */
 
@@ -25,7 +25,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "test_filesystem_base.h"
+#include "test_base.h"
 
 namespace utils_test::filesystem_test {
 

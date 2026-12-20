@@ -1,5 +1,5 @@
 /**
- * @file test_filesystem_path.cpp
+ * @file test_path.cpp
  * @brief 路径词法操作测试：is_absolute_path、normalize_path、join_paths。
  */
 #include "gtest/gtest.h"
@@ -16,7 +16,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
-#include "test_filesystem_base.h"
+#include "test_base.h"
 
 namespace utils_test::filesystem_test {
 

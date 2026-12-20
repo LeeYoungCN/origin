@@ -28,7 +28,7 @@
 - 修复/规避：用 `file.fail()` 判断流失败；打开、写入、关闭前清 `errno`，失败后立即捕获并映射，映射结果仍为成功时回退 `ERR_UTILS_IO_ERROR`；文档明确无法取得 `errno` 时的返回码。
 - 验证：`git diff --check` 通过；新增非法 UTF-8 与 Unicode 路径用例，并将不存在/非文件路径断言收紧为具体错误码；未构建、未测试。
 - 适用范围：`std::fstream` / `std::ofstream` 的失败路径，Windows 与 POSIX 均适用；使用底层 `open/write/close` 并直接检查系统错误码的路径不适用。`errno` 只能作为诊断/映射输入，不能作为唯一失败依据。
-- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/src/test_filesystem/test_filesystem_file.cpp`、UTILS-014。
+- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/src/test_filesystem/file/test_file_write.cpp`、UTILS-014。
 
 ### 2026-12-13 Windows UNC 路径不能只依赖 std::filesystem::is_absolute
 
@@ -37,7 +37,7 @@
 - 修复/规避：`is_absolute_path` 在 Windows 下显式识别 `\\server\share`、`\\?\`、`\\.\` 前缀；`make_absolute_path` 继续把双分隔符开头的路径按系统语义原样返回，不交给 `lexically_normal`。
 - 验证：`git diff --check`、`clang-format --dry-run --Werror` 通过；尚未构建/测试。
 - 适用范围：Windows + MSVC/MinGW；POSIX 不涉及 UNC 特判。不要用 POSIX 的 `is_absolute()` 语义推断 Windows UNC。
-- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/src/test_filesystem/test_filesystem_path.cpp`、`src/libs/utils/tests/src/test_filesystem/test_make_absolute_path.cpp`。
+- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/src/test_filesystem/path/test_path.cpp`、`src/libs/utils/tests/src/test_filesystem/path/test_make_absolute_path.cpp`。
 
 ### 2026-12-04 MinGW 测试进程 127 / 0xC0000135 是运行时 DLL 不在 PATH
 

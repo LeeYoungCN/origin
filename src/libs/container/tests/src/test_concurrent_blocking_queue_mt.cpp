@@ -77,20 +77,20 @@ void TestConcurrentBlockingQueueMt::TearDown()
 
 void TestConcurrentBlockingQueueMt::ProducerLoop()
 {
-    ORIGIN_DEBUG_INFO("Producer thread start. curr: {}, max: {}.",
+    ORIGIN_DEBUG_TRACE("Producer thread start. curr: {}, max: {}.",
                       _totalConsumeItemCnt.load(),
                       _totalProduceItemCnt);
     for (uint32_t i = 0; i < MAX_NUM; ++i) {
         _queue->enqueue_wait(TestEntry(i));
     }
-    ORIGIN_DEBUG_INFO("Producer thread finish. curr: {}, max: {}.",
+    ORIGIN_DEBUG_TRACE("Producer thread finish. curr: {}, max: {}.",
                       _totalConsumeItemCnt.load(),
                       _totalProduceItemCnt);
 }
 
 void TestConcurrentBlockingQueueMt::ConsumerLoopWait()
 {
-    ORIGIN_DEBUG_INFO("Consumer thread start. Curr total consume: {}, max: {}.",
+    ORIGIN_DEBUG_TRACE("Consumer thread start. Curr total consume: {}, max: {}.",
                       _totalConsumeItemCnt.load(),
                       _totalProduceItemCnt);
     [[maybe_unused]] uint32_t dequeueItemCnt = 0;
@@ -102,14 +102,14 @@ void TestConcurrentBlockingQueueMt::ConsumerLoopWait()
         ++_totalConsumeItemCnt;
         ++dequeueItemCnt;
     }
-    ORIGIN_DEBUG_INFO("Consumer thread finish. thread consume: {}, max: {}.",
+    ORIGIN_DEBUG_TRACE("Consumer thread finish. thread consume: {}, max: {}.",
                       dequeueItemCnt,
                       _totalProduceItemCnt);
 }
 
 void TestConcurrentBlockingQueueMt::ConsumerLoopWaitFor()
 {
-    ORIGIN_DEBUG_INFO("Consumer thread start. curr total consume: {}, max: {}.",
+    ORIGIN_DEBUG_TRACE("Consumer thread start. curr total consume: {}, max: {}.",
                       _totalConsumeItemCnt.load(),
                       _totalProduceItemCnt);
     [[maybe_unused]] uint32_t threadConsumeItemCnt = 0;
@@ -122,7 +122,7 @@ void TestConcurrentBlockingQueueMt::ConsumerLoopWaitFor()
             ++threadConsumeItemCnt;
         }
     }
-    ORIGIN_DEBUG_INFO("Consumer thread finish. thread consume: {}, max: {}.",
+    ORIGIN_DEBUG_TRACE("Consumer thread finish. thread consume: {}, max: {}.",
                       threadConsumeItemCnt,
                       _totalProduceItemCnt);
 }

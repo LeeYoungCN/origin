@@ -6,31 +6,23 @@
 
 #include <origin/common/common_error_code.h>
 #include <origin/date_time/date_time.h>
-#include <origin/filesystem/filesystem.h>
 #include <origin/strings/strings.h>
-#include <origin/utils/utils_error_code.h>
 
 #include <cstdarg>
 #include <cstddef>
-#include <cstdint>
 #include <string>
-#include <string_view>
-#include <vector>
 
 #include "origin/common/constants/date_time_constants.h"
-#include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/macros/attributes.h"
 #include "origin/common/macros/compiler.h"
 #include "origin/common/macros/feature.h"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
-#include "origin/common/types/filesystem_types.h"
 #include "origin/common/types/type_traits.h"
 
 namespace {
 
 using namespace origin::date_time;
-using namespace origin::filesystem;
 
 // 编译器族、线程局部存储和构建类型宏必须保持一致，避免公共头在不同编译器下分叉。
 static_assert(COMPILER_MSVC + COMPILER_CLANG + COMPILER_GCC >= 1);
@@ -84,86 +76,6 @@ TEST(StringsErrorCodeApi, VaListFormatting)
 
 static_assert(origin::type_traits::is_convertible_to_string_v<const std::string&>);
 static_assert(origin::type_traits::is_convertible_to_string_v<int>);
-
-TEST(FilesystemErrorCodeApi, ReadAndQuery)
-{
-    std::string cwd;
-    ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
-    ASSERT_FALSE(cwd.empty());
-
-    std::string dir;
-    ASSERT_EQ(make_absolute_path("origin_ec_test_dir", cwd, dir), ERR_COMM_SUCCESS);
-    (void)delete_directory(dir, true);
-    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
-
-    std::string file;
-    ASSERT_EQ(join_paths({dir, "a.txt"}, file), ERR_COMM_SUCCESS);
-    ASSERT_EQ(create_file(file), ERR_COMM_SUCCESS);
-    ASSERT_EQ(write_text_file(file, "hello", true), ERR_COMM_SUCCESS);
-
-    std::string text;
-    ASSERT_EQ(read_text_file(file, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(text, "hello");
-
-    FileSize size = 0;
-    ASSERT_EQ(get_file_size(file, size), ERR_COMM_SUCCESS);
-    EXPECT_EQ(size, 5u);
-
-    FileInfo info{};
-    ASSERT_EQ(get_file_info(file, info), ERR_COMM_SUCCESS);
-    EXPECT_EQ(info.type, EntryType::FILE);
-    EXPECT_EQ(info.size, 5u);
-    EXPECT_GT(info.modifyTime, 0);
-
-    TimestampMs modifyTime = 0;
-    ASSERT_EQ(get_file_modify_time(file, modifyTime), ERR_COMM_SUCCESS);
-    EXPECT_GT(modifyTime, 0);
-
-    std::vector<uint8_t> binary;
-    ASSERT_EQ(read_binary_file(file, binary), ERR_COMM_SUCCESS);
-    ASSERT_EQ(binary.size(), 5u);
-    EXPECT_EQ(binary[0], static_cast<uint8_t>('h'));
-
-    std::string normalized;
-    ASSERT_EQ(normalize_path("a/./b/../c", normalized), ERR_COMM_SUCCESS);
-    std::string expectedJoined;
-    ASSERT_EQ(join_paths({"a", "c"}, expectedJoined), ERR_COMM_SUCCESS);
-    EXPECT_EQ(normalized, expectedJoined);
-
-    ASSERT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
-}
-
-TEST(FilesystemErrorCodeApi, MissingPath)
-{
-    const std::string missing = "origin_ec_test_missing_file";
-
-    std::string text;
-    EXPECT_EQ(read_text_file(missing, text), ERR_UTILS_NOT_FOUND);
-
-    FileSize size = 0;
-    EXPECT_EQ(get_file_size(missing, size), ERR_UTILS_NOT_FOUND);
-}
-
-TEST(FilesystemErrorCodeApi, MissingPathUnderFileComponent)
-{
-    std::string cwd;
-    ASSERT_EQ(get_current_working_dir(cwd), ERR_COMM_SUCCESS);
-
-    std::string dir;
-    ASSERT_EQ(make_absolute_path("origin_ec_test_under_file", cwd, dir), ERR_COMM_SUCCESS);
-    (void)delete_directory(dir, true);
-    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
-
-    std::string file;
-    ASSERT_EQ(join_paths({dir, "file.txt"}, file), ERR_COMM_SUCCESS);
-    ASSERT_EQ(create_file(file), ERR_COMM_SUCCESS);
-
-    // 路径中间一段是普通文件，任何子项都不可能存在；应与 ENOENT 一样按不存在处理。
-    const std::string missing = file + "/missing";
-    EXPECT_EQ(delete_directory(missing), ERR_COMM_SUCCESS);
-
-    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
-}
 
 TEST(DateTimeErrorCodeApi, GetNowDateTime)
 {
@@ -257,50 +169,5 @@ TEST(DateTimeErrorCodeApi, ValueReturningOverloads)
     char tinyBuffer[2] = {};
     EXPECT_EQ(format_time_buffer(tinyBuffer, sizeof(tinyBuffer), utc), 0u);
 }
-
-TEST(FilesystemErrorCodeApi, PathLengthUsesPlatformNativeUnits)
-{
-#if OS_WINDOWS
-    // 20000 个三字节 UTF-8 字符 = 60000 字节，但只有 20000 个 UTF-16 码元。
-    std::string utf8Path;
-    utf8Path.reserve(60000);
-    for (int i = 0; i < 20000; ++i) {
-        utf8Path += "\xE4\xB8\xAD";
-    }
-    EXPECT_FALSE(is_path_too_long(utf8Path));
-    EXPECT_TRUE(is_path_too_long(std::string(MAX_PATH_LONG + 1, 'a')));
-#else
-    EXPECT_FALSE(is_path_too_long("short"));
-    EXPECT_TRUE(is_path_too_long(std::string(MAX_PATH_STD + 1, 'a')));
-#endif
-}
-
-TEST(FilesystemErrorCodeApi, JoinPathsEmptyInputAndSegments)
-{
-    std::string joined = "dirty";
-    EXPECT_EQ(join_paths({}, joined), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(joined.empty());
-
-    std::string expected;
-    ASSERT_EQ(join_paths({"a", "b"}, expected), ERR_COMM_SUCCESS);
-
-    EXPECT_EQ(join_paths({"a", "", "b"}, joined), ERR_COMM_SUCCESS);
-    EXPECT_EQ(joined, expected);
-
-    EXPECT_EQ(join_paths({"", "a"}, joined), ERR_COMM_SUCCESS);
-    EXPECT_EQ(joined, "a");
-
-    EXPECT_EQ(join_paths({"", "", ""}, joined), ERR_COMM_SUCCESS);
-    EXPECT_TRUE(joined.empty());
-}
-
-#if OS_WINDOWS
-TEST(FilesystemErrorCodeApi, InvalidUtf8PathReturnsPathInvalid)
-{
-    TimestampMs timestamp = 0;
-    EXPECT_EQ(get_file_modify_time(std::string(1, static_cast<char>(0xFF)), timestamp),
-              ERR_UTILS_PATH_INVALID);
-}
-#endif
 
 }  // namespace

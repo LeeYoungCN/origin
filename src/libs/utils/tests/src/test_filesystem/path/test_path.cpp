@@ -241,4 +241,21 @@ TEST_F(TestFilesystemPath, JoinPathsInvalidUtf8)
     EXPECT_EQ(join_paths({invalid}), "");
 }
 
+TEST_F(TestFilesystemPath, IsPathTooLongUsesPlatformNativeUnits)
+{
+#if OS_WINDOWS
+    // 20000 个三字节 UTF-8 字符 = 60000 字节，但只有 20000 个 UTF-16 码元。
+    std::string utf8Path;
+    utf8Path.reserve(60000);
+    for (int i = 0; i < 20000; ++i) {
+        utf8Path += "\xE4\xB8\xAD";
+    }
+    EXPECT_FALSE(is_path_too_long(utf8Path));
+    EXPECT_TRUE(is_path_too_long(std::string(MAX_PATH_LONG + 1, 'a')));
+#else
+    EXPECT_FALSE(is_path_too_long("short"));
+    EXPECT_TRUE(is_path_too_long(std::string(MAX_PATH_STD + 1, 'a')));
+#endif
+}
+
 }  // namespace utils_test::filesystem_test

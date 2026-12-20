@@ -13,7 +13,7 @@
 
 | 优先级 | 任务 | Issue | 说明 |
 | --- | --- | --- | --- |
-| P2 | 迁移 `test_error_code_api.cpp` 中的遗留用例 | [#4](https://github.com/LeeYoungCN/origin/issues/4) | 将有效用例迁移到对应组件的测试文件，完成后删除该文件；迁移期间不新增用例。 |
+| P2 | 迁移 `test_error_code_api.cpp` 中的遗留用例 | [#4](https://github.com/LeeYoungCN/origin/issues/4) | filesystem 遗留用例已迁移到 `test_filesystem/` 对应文件（`get_file_info` → `file/test_file_info.cpp`、`is_path_too_long` → `path/test_path.cpp`），重复用例已删除；剩余 Common / Strings / DateTime 用例待后续归类，文件清空后再删除。 |
 | P2 | Utils 已有接口适配 `path_to_utf8` / `utf8_to_path` | [#6](https://github.com/LeeYoungCN/origin/issues/6) | `get_file_modify_time` 已统一走 `utf8_to_path`（Windows 不再重复 UTF-8→UTF-16 转换，POSIX 改用 `error_code` 重载）；剩余 `get_file_info` 直接 `fs::file_size(path, ec)`，测试中仍有 `temp_directory_path().string()` 与 `to_filesystem_path`；统一改用 `utf8_to_path` / `path_to_utf8`，补充非 ASCII 与非法 UTF-8 用例。 |
 | P2 | Logging 文件 sink 通过 `list_directory` 适配 UTF-8 路径 | [#15](https://github.com/LeeYoungCN/origin/issues/15) | daily/rotating sink 的 `init_file_queue()` 直接使用 `directory_iterator(_directory)` 与 `.string()`；新增公共 `list_directory` 接口，内部完成 UTF-8 ↔ 原生路径转换，补充非 ASCII 路径测试。 |
 | P2 | 补充 `FileWriter` 并发回归测试 | [#7](https://github.com/LeeYoungCN/origin/issues/7) | #2 的锁修复暂无多线程用例，需覆盖 `write` / `write_line` / `flush` / `size` / `close` / `reopen` 的并发调用。 |

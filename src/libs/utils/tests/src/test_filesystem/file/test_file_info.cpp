@@ -199,4 +199,16 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeValueOverloadFailure)
     EXPECT_EQ(get_file_modify_time(invalid), 0);
 }
 
+TEST_F(TestFilesystemFileInfo, GetFileInfoSuccess)
+{
+    ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(test_file_, "hello", true), ERR_COMM_SUCCESS);
+
+    FileInfo info{};
+    ASSERT_EQ(get_file_info(test_file_, info), ERR_COMM_SUCCESS);
+    EXPECT_EQ(info.type, EntryType::FILE);
+    EXPECT_EQ(info.size, 5u);
+    EXPECT_GT(info.modifyTime, 0);
+}
+
 }  // namespace utils_test::filesystem_test

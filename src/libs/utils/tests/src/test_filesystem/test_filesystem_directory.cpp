@@ -6,6 +6,8 @@
 #if !OS_WINDOWS
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include "origin/common/types/filesystem_types.h"
 #endif
 
 #include "gtest/gtest.h"
@@ -13,7 +15,6 @@
 #include <string>
 
 #include "origin/common/common_error_code.h"
-#include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"

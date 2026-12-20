@@ -23,10 +23,34 @@
 
 #include "detail/common.hpp"
 
+#if OS_WINDOWS
+namespace {
+// 控制台代码页属于整个终端窗口且进程退出后不会自动恢复；这里只改输出代码页，
+// 退出时还原，避免测试进程把同一窗口后续的 configure/build 留在 UTF-8 状态。
+class ConsoleOutputCodePageGuard {
+public:
+    ConsoleOutputCodePageGuard()
+        : original_(GetConsoleOutputCP()) {
+        SetConsoleOutputCP(CP_UTF8);
+    }
+    ~ConsoleOutputCodePageGuard() {
+        if (original_ != 0) {
+            SetConsoleOutputCP(original_);
+        }
+    }
+    ConsoleOutputCodePageGuard(const ConsoleOutputCodePageGuard&) = delete;
+    ConsoleOutputCodePageGuard& operator=(const ConsoleOutputCodePageGuard&) = delete;
+
+private:
+    UINT original_;
+};
+}  // namespace
+#endif
+
 int main(int argc, char* argv[])
 {
 #if OS_WINDOWS
-    SetConsoleOutputCP(CP_UTF8);
+    ConsoleOutputCodePageGuard console_output_guard;
 #endif
     auto dir = logging_test::get_log_dir();
 

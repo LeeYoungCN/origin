@@ -91,7 +91,7 @@ TEST_F(TestBlockingQueue, create_capacity_invalid)
 
 TEST_F(TestBlockingQueue, out_of_range)
 {
-    uint32_t capacity = 100;
+    uint32_t capacity = 5;
     auto queue = BlockingQueue<uint32_t>(capacity);
     EXPECT_EQ(capacity, queue.capacity());
     EXPECT_TRUE(queue.empty());

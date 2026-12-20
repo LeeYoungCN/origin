@@ -143,7 +143,6 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeErrorCode)
     EXPECT_EQ(type, EntryType::NONEXISTENT);
 }
 
-#if OS_WINDOWS
 TEST_F(TestFilesystemEntryType, GetEntryTypeInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
@@ -153,6 +152,5 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeInvalidUtf8)
     EXPECT_EQ(get_entry_type(invalid, type), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_EQ(type, EntryType::SOCKET);
 }
-#endif
 
 }  // namespace utils_test::filesystem_test

@@ -2,17 +2,18 @@
  * @file test_filesystem_directory.cpp
  * @brief 目录接口测试。
  */
+#include "origin/common/macros/compiler.h"
+#if !OS_WINDOWS
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+
 #include "gtest/gtest.h"
 
 #include <string>
 
 #include "origin/common/common_error_code.h"
-#include "origin/common/macros/compiler.h"
-
-#if !OS_WINDOWS
-#include <sys/stat.h>
-#include <unistd.h>
-#endif
+#include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"

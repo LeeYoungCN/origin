@@ -94,13 +94,23 @@ struct FileInfo {
 | `delete_file(path)` | 删除文件；不存在视为成功；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `copy_file(src, dest, overwrite = false)` | 复制文件；源文件必须存在且为普通文件；目标不存在或为普通文件；目标已存在且 `overwrite=false` 返回 `ERR_UTILS_ALREADY_EXISTS`；源/目标非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `rename_file(src, dest, overwrite = false)` | 移动/重命名；源文件必须存在且为普通文件；目标不存在或为普通文件；目标已存在且 `overwrite=false` 返回 `ERR_UTILS_ALREADY_EXISTS`；源/目标非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
-| `read_text_file(path, out)` | 按文本模式读文本到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，**读取流错误**返回 `ERR_UTILS_IO_ERROR` |
-| `read_binary_file(path, out)` | 以二进制模式读文件到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，**读取流错误**返回 `ERR_UTILS_IO_ERROR` |
-| `write_text_file(path, content, overwrite = false)` | 写文本；目标不存在时创建（不会创建父目录）；`overwrite=false` 为追加，`true` 为覆盖；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，目标存在但不是普通文件返回 `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败返回按 `errno` 映射的错误码，`errno` 为 0 时返回 `ERR_UTILS_IO_ERROR`；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
-| `write_binary_file(path, content, overwrite = true)` | 写原始字节；目标不存在时创建（不会创建父目录）；`overwrite=true` 为覆盖（默认），`false` 为追加；始终二进制模式，不转换换行或控制字符；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，目标存在但不是普通文件返回 `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败返回按 `errno` 映射的错误码，`errno` 为 0 时返回 `ERR_UTILS_IO_ERROR` |
+| `read_text_file(path, out)` | 按文本模式读文本到 `out`；失败时不修改 `out`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；打开失败按 `errno` 映射；**读取流错误**返回 `ERR_UTILS_IO_ERROR`（原因见下方约定） |
+| `read_binary_file(path, out)` | 以二进制模式读文件到 `out`；失败时不修改 `out`；错误码同 `read_text_file` |
+| `write_text_file(path, content, overwrite = false)` | 写文本；目标不存在时创建（不会创建父目录）；`overwrite=false` 为追加（**默认**），`true` 为覆盖；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，目标存在但不是普通文件返回 `ERR_UTILS_NOT_FILE`；打开、写入或关闭失败按 `errno` 映射，取不到 `errno` 时回退 `ERR_UTILS_IO_ERROR`；Windows 文本模式写 CRLF（`FileWriter` 则是 binary 写入，统一 LF） |
+| `write_binary_file(path, content, overwrite = true)` | 写原始字节；目标不存在时创建（不会创建父目录）；`overwrite=true` 为覆盖（**默认**），`false` 为追加；始终二进制模式，不转换换行或控制字符；错误码同 `write_text_file` |
 | `get_file_size(path, out)` | 出参为字节数 |
 | `get_file_modify_time(path, out)` | 出参为最后修改时间戳（毫秒） |
 | `get_file_info(path, out)` | 出参为 `FileInfo` |
+
+#### 文件读写约定
+
+四个读写入口（`read_text_file` / `read_binary_file` / `write_text_file` / `write_binary_file`）共享以下约定：
+
+- **默认参数不同，且刻意保持不变**：`write_text_file` 默认追加（`overwrite = false`），`write_binary_file` 默认覆盖（`overwrite = true`）。这是既有对外行为，统一默认值会静默改变已有调用方的结果，因此只在此明确标注，不做修改；需要明确语义时请总是显式传入 `overwrite`。读接口没有该参数。
+- **文本/二进制语义**：`read_text_file` / `write_text_file` 使用文本模式（Windows 下写入把 `\n` 转为 CRLF、读取把 CRLF 转为 `\n`）；`read_binary_file` / `write_binary_file` 始终使用二进制模式，不转换换行或控制字符；`FileWriter` 始终以 binary 模式写入，`write_line` 固定追加 LF。
+- **错误码规则**：路径非法 UTF-8 → `ERR_UTILS_PATH_UTF8_INVALID`；路径查询 / 文件类型校验失败 → 透传映射后的原始错误码（如 `ERR_UTILS_NOT_FOUND`、`ERR_UTILS_NOT_FILE`、`ERR_UTILS_PERMISSION_DENIED`）；打开、写入、关闭失败 → 能取得 `errno` 时按 `errno` 映射，否则回退 `ERR_UTILS_IO_ERROR`。
+- **读循环失败的兜底**：`std::ifstream` 读取失败只置流状态，不保证产生 `errno`，无法进一步细分，因此读循环失败固定返回 `ERR_UTILS_IO_ERROR`。这是设计决定，不是待修缺陷。
+- 所有 `ErrorCode` 读接口在失败时不修改 `out`；写接口不会创建父目录。
 
 ### 目录操作
 
@@ -175,6 +185,8 @@ public:
 - 可失败接口统一返回 `ErrorCode`：成功为 `ERR_COMM_SUCCESS`，失败为具体错误码；
 - 需要产出值的接口（`read_text_file`、`get_file_size`、`join_paths` 等）用出参返回，
   失败时出参不被修改；同名的值返回重载会直接返回结果，失败时返回默认值（见上表）；
+- 底层 I/O 失败优先按 `errno` 映射为具体错误码；`std::fstream` 不保证产生 `errno` 时
+  回退 `ERR_UTILS_IO_ERROR`，文件读写的详细约定见「文件读写约定」；
 - 错误文本用纯函数获取，不再依赖 thread-local：
 
 ```cpp

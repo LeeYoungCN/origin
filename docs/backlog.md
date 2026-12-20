@@ -15,6 +15,7 @@
 | --- | --- | --- | --- |
 | P2 | 迁移 `test_error_code_api.cpp` 中的遗留用例 | [#4](https://github.com/LeeYoungCN/origin/issues/4) | filesystem 遗留用例已迁移到 `test_filesystem/` 对应文件（`get_file_info` → `file/test_file_info.cpp`、`is_path_too_long` → `path/test_path.cpp`），重复用例已删除；剩余 Common / Strings / DateTime 用例待后续归类，文件清空后再删除。 |
 | P2 | Logging 文件 sink 通过 `list_directory` 适配 UTF-8 路径 | [#15](https://github.com/LeeYoungCN/origin/issues/15) | daily/rotating sink 的 `init_file_queue()` 直接使用 `directory_iterator(_directory)` 与 `.string()`；新增公共 `list_directory` 接口，内部完成 UTF-8 ↔ 原生路径转换，补充非 ASCII 路径测试。 |
+| P2 | debug 日志支持设置输出方式 | [#16](https://github.com/LeeYoungCN/origin/issues/16) | 当前 `debug_logger` 只写 stdout/stderr；Qt GUI 等无控制台场景看不到日志，控制台输出也无法长久留存。计划支持设置输出方式（如文件、控制台等），解决无法打屏和无法长久记录的场景；接口形态与重定向/追加语义待定。 |
 | P2 | 补充 `FileWriter` 并发回归测试 | [#7](https://github.com/LeeYoungCN/origin/issues/7) | #2 的锁修复暂无多线程用例，需覆盖 `write` / `write_line` / `flush` / `size` / `close` / `reopen` 的并发调用。 |
 | P3 | 评估拆分文件读写实现 | [#12](https://github.com/LeeYoungCN/origin/issues/12) | `file.cpp` 中的 `write_file_impl`、`read_file_impl` 及四个公开读写入口较集中；评估是否拆到独立 `.cpp`，先看复杂度与收益，避免无必要拆分。 |
 | P3 | 清理 `FileWriterImpl` 的 `throw_file_writer_error` | [#13](https://github.com/LeeYoungCN/origin/issues/13) | 匿名命名空间辅助函数固定日志/消息为 “Open file failed”，却被路径非法、目标非文件、创建目录失败等场景复用；错误分类、日志和异常消息拼接集中在一个函数。建议改为传入操作上下文/错误类别，统一消息和异常映射，保持现有对外异常类型与约定文本。 |
@@ -32,3 +33,5 @@
 - `src/libs/utils/tests/src/test_filesystem/file/test_file_*.cpp`
 - `src/libs/utils/tests/src/test_filesystem/entry_type/test_entry_type.cpp`
 - `src/libs/utils/tests/src/test_error_code_api.cpp`
+- `src/libs/common/include/origin/common/debug/debug_logger.h`
+- `src/libs/common/src/debug/debug_logger.cpp`

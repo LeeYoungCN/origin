@@ -180,7 +180,7 @@ TEST_F(TestFileWriter, unicode_path_open_and_write)
 TEST_F(TestFileWriter, invalid_utf8_path_throws_invalid_argument)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_THROW(FileWriter(invalid), std::invalid_argument);
+    EXPECT_THROW(FileWriter{invalid}, std::invalid_argument);
 }
 
 }  // namespace utils_test::test_file_writer

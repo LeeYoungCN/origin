@@ -39,10 +39,22 @@
 namespace origin::filesystem {
 
 /**
- * @brief 判断指定路径的文件系统条目类型
+ * @brief 判断指定路径的文件系统条目类型，保留查询失败的错误码
  *
  * 该函数使用 C++17 标准文件系统库，跨平台判断给定路径对应的
  * 文件系统条目类型（如文件、目录、符号链接等），或路径是否不存在。
+ *
+ * @param path UTF-8 编码的路径字符串（支持相对路径和绝对路径）
+ * @param[out] out 成功时写入条目类型；失败时保持不变
+ * @return 成功返回 ERR_COMM_SUCCESS（路径不存在时 out 为 NONEXISTENT；
+ *         无法识别的具体文件类型时 out 为 UNKNOWN）；path 不是合法 UTF-8 返回
+ *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ * @note 返回链接本身的类型，而非链接指向的目标类型。如需获取目标类型，需先解析链接。
+ */
+[[nodiscard]] UTILS_API ErrorCode get_entry_type(std::string_view path, EntryType& out);
+
+/**
+ * @brief 判断指定路径的文件系统条目类型
  *
  * @param path UTF-8 编码的路径字符串（支持相对路径和绝对路径）
  * @return 条目类型；路径不存在返回 EntryType::NONEXISTENT；
@@ -246,8 +258,9 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 待判断的路径（UTF-8）
  * @param[out] out 成功时写入判断结果；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID
- * @note 路径不存在、不是普通文件或无法访问时 out 为 false，仍返回 ERR_COMM_SUCCESS。
+ *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ * @note 路径不存在或不是普通文件时仍返回 ERR_COMM_SUCCESS，out 为 false；
+ *       查询失败时 out 保持不变。
  */
 [[nodiscard]] UTILS_API ErrorCode is_file(std::string_view path, bool& out);
 
@@ -394,8 +407,9 @@ UTILS_API bool is_file(std::string_view path);
  * @param path 待判断的路径（UTF-8）
  * @param[out] out 成功时写入判断结果；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID
- * @note 路径不存在、不是目录或无法访问时 out 为 false，仍返回 ERR_COMM_SUCCESS。
+ *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ * @note 路径不存在或不是目录时仍返回 ERR_COMM_SUCCESS，out 为 false；
+ *       查询失败时 out 保持不变。
  */
 [[nodiscard]] UTILS_API ErrorCode is_directory(std::string_view path, bool& out);
 

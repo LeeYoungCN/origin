@@ -23,6 +23,7 @@
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
+#include "origin/utils/utils_error_code.h"
 
 #include "test_filesystem_base.h"
 
@@ -127,10 +128,30 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
     (void)delete_directory(dir, true);
 }
 
+TEST_F(TestFilesystemEntryType, GetEntryTypeErrorCode)
+{
+    EntryType type = EntryType::SOCKET;
+    EXPECT_EQ(get_entry_type(process_, type), ERR_COMM_SUCCESS);
+    EXPECT_EQ(type, EntryType::FILE);
+
+    type = EntryType::SOCKET;
+    EXPECT_EQ(get_entry_type(process_parent_, type), ERR_COMM_SUCCESS);
+    EXPECT_EQ(type, EntryType::DIRECTORY);
+
+    type = EntryType::SOCKET;
+    EXPECT_EQ(get_entry_type("origin_ec_test_missing_file", type), ERR_COMM_SUCCESS);
+    EXPECT_EQ(type, EntryType::NONEXISTENT);
+}
+
 #if OS_WINDOWS
 TEST_F(TestFilesystemEntryType, GetEntryTypeInvalidUtf8)
 {
-    EXPECT_EQ(get_entry_type(std::string(1, static_cast<char>(0xFF))), EntryType::UNKNOWN);
+    const std::string invalid(1, static_cast<char>(0xFF));
+    EXPECT_EQ(get_entry_type(invalid), EntryType::UNKNOWN);
+
+    EntryType type = EntryType::SOCKET;
+    EXPECT_EQ(get_entry_type(invalid, type), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(type, EntryType::SOCKET);
 }
 #endif
 

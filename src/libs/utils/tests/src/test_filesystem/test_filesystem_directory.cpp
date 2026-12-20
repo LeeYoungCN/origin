@@ -7,6 +7,12 @@
 #include <string>
 
 #include "origin/common/common_error_code.h"
+#include "origin/common/macros/compiler.h"
+
+#if !OS_WINDOWS
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
@@ -84,6 +90,34 @@ TEST_F(TestFilesystemDirectory, IsDirectoryInvalidUtf8ReturnsPathInvalid)
     bool out = true;
     EXPECT_EQ(is_directory(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_TRUE(out);
+}
+
+TEST_F(TestFilesystemDirectory, QueryErrorPropagates)
+{
+#if OS_WINDOWS
+    GTEST_SKIP() << "Cannot trigger symlink_status failure on Windows without ACL changes";
+#else
+    if (geteuid() == 0) {
+        GTEST_SKIP() << "root ignores directory permission bits";
+    }
+    const std::string dir = join_paths({cwd_, "origin_perm_dir_" + std::to_string(pid_)});
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
+    const std::string child = join_paths({dir, "child"});
+    ASSERT_EQ(::chmod(dir.c_str(), 0), 0);
+
+    bool out = true;
+    EXPECT_EQ(is_directory(child, out), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_TRUE(out);
+    EntryType type = EntryType::SOCKET;
+    EXPECT_EQ(get_entry_type(child, type), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(type, EntryType::SOCKET);
+    EXPECT_EQ(create_directory(child), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(delete_directory(child), ERR_UTILS_PERMISSION_DENIED);
+
+    ASSERT_EQ(::chmod(dir.c_str(), 0700), 0);
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
+#endif
 }
 
 TEST_F(TestFilesystemDirectory, CreateDirectoryExistingDirectory)

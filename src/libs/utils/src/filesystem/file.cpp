@@ -63,12 +63,14 @@ using namespace origin::date_time;
 #endif  // OS_WINDOWS
 
 ErrorCode check_existing_file(const std::filesystem::path& path,
-                              std::string_view path_str,
                               std::string_view operation,
                               std::string_view param)
 {
-    ErrorCode err_code = ERR_COMM_SUCCESS;
-    const EntryType type = detail::get_entry_type(path, path_str);
+    EntryType type = EntryType::UNKNOWN;
+    const ErrorCode status_code = detail::get_entry_type(path, type);
+    if (status_code != ERR_COMM_SUCCESS) {
+        return status_code;
+    }
     if (type == EntryType::NONEXISTENT) {
         ORIGIN_DEBUG_ERR("{} failed. file not found. {}.", operation, param);
         return ERR_UTILS_NOT_FOUND;
@@ -80,16 +82,19 @@ ErrorCode check_existing_file(const std::filesystem::path& path,
         return ERR_UTILS_NOT_FILE;
     }
 
-    return err_code;
+    return ERR_COMM_SUCCESS;
 }
 
 ErrorCode check_destination_file(const std::filesystem::path& path,
-                                 std::string_view path_str,
                                  bool overwrite,
                                  std::string_view operation,
                                  std::string_view param)
 {
-    const EntryType type = detail::get_entry_type(path, path_str);
+    EntryType type = EntryType::UNKNOWN;
+    const ErrorCode status_code = detail::get_entry_type(path, type);
+    if (status_code != ERR_COMM_SUCCESS) {
+        return status_code;
+    }
 
     if (type == EntryType::NONEXISTENT) {
         return ERR_COMM_SUCCESS;
@@ -133,7 +138,11 @@ ErrorCode write_file_impl(std::string_view path,
     }
 
     std::string param = std::format(R"(file: "{}", overwrite: {})", path, overwrite);
-    const EntryType type = detail::get_entry_type(fs_path, path);
+    EntryType type = EntryType::UNKNOWN;
+    if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
+        status_code != ERR_COMM_SUCCESS) {
+        return status_code;
+    }
     if (type != EntryType::NONEXISTENT && type != EntryType::FILE) {
         ORIGIN_DEBUG_ERR(
             "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
@@ -211,7 +220,7 @@ ErrorCode read_file_impl(std::string_view path,
     }
 
     std::string param = std::format(R"(file: "{}")", path);
-    ErrorCode err_code = check_existing_file(fs_path, path, operation, param);
+    ErrorCode err_code = check_existing_file(fs_path, operation, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -261,7 +270,12 @@ ErrorCode is_file(std::string_view path, bool& out)
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
-    out = detail::get_entry_type(fs_path, path) == EntryType::FILE;
+    EntryType type = EntryType::UNKNOWN;
+    if (const ErrorCode err_code = detail::get_entry_type(fs_path, type);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    out = type == EntryType::FILE;
     return ERR_COMM_SUCCESS;
 }
 
@@ -285,7 +299,11 @@ ErrorCode create_file(std::string_view path)
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
     std::string param = std::format(R"(file: "{}")", path);
-    const EntryType type = detail::get_entry_type(fs_path, path);
+    EntryType type = EntryType::UNKNOWN;
+    if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
+        status_code != ERR_COMM_SUCCESS) {
+        return status_code;
+    }
     if (type == EntryType::FILE) {
         ORIGIN_DEBUG_TRACE("{} success. File already exist. {}.", operation, param);
         return ERR_COMM_SUCCESS;
@@ -323,7 +341,11 @@ ErrorCode delete_file(std::string_view path)
     }
 
     std::string param = std::format(R"(file: "{}")", path);
-    const EntryType type = detail::get_entry_type(fs_path, path);
+    EntryType type = EntryType::UNKNOWN;
+    if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
+        status_code != ERR_COMM_SUCCESS) {
+        return status_code;
+    }
     if (type == EntryType::NONEXISTENT) {
         // 删除不存在的文件视为成功（幂等）。
         ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
@@ -365,12 +387,12 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
     std::string param =
         std::format(R"(src: "{}", dest: "{}", overwrite: {})", src, dest, overwrite);
 
-    ErrorCode err_code = check_existing_file(fs_src, src, operation, param);
+    ErrorCode err_code = check_existing_file(fs_src, operation, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
 
-    err_code = check_destination_file(fs_dest, dest, overwrite, operation, param);
+    err_code = check_destination_file(fs_dest, overwrite, operation, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -406,12 +428,12 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
     std::string param =
         std::format(R"(src: "{}", dest: "{}", overwrite: {})", src, dest, overwrite);
 
-    ErrorCode err_code = check_existing_file(fs_src, src, operation, param);
+    ErrorCode err_code = check_existing_file(fs_src, operation, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
 
-    err_code = check_destination_file(fs_dest, dest, overwrite, operation, param);
+    err_code = check_destination_file(fs_dest, overwrite, operation, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -475,7 +497,7 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
     }
 
     std::string param = std::format(R"(file: "{}")", path);
-    const ErrorCode file_code = check_existing_file(fs_path, path, operation, param);
+    const ErrorCode file_code = check_existing_file(fs_path, operation, param);
     if (file_code != ERR_COMM_SUCCESS) {
         return file_code;
     }

@@ -5,7 +5,6 @@
 #include "filesystem/detail/file_writer_impl.hpp"
 
 #include <cerrno>
-#include <filesystem>
 #include <fstream>
 #include <ios>
 #include <mutex>
@@ -24,6 +23,7 @@
 #include "origin/filesystem/filesystem.h"
 #include "origin/utils/utils_error_code.h"
 
+#include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
@@ -65,7 +65,10 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
         throw_file_writer_error(ERR_UTILS_PATH_UTF8_INVALID, file_);
     }
 
-    const EntryType type = get_entry_type(file_);
+    EntryType type = EntryType::UNKNOWN;
+    if (const ErrorCode errc = get_entry_type(fs_file_, type); errc != ERR_COMM_SUCCESS) {
+        throw_file_writer_error(errc, file_);
+    }
     if (type != EntryType::FILE && type != EntryType::NONEXISTENT) {
         throw_file_writer_error(ERR_UTILS_NOT_FILE, file_);
     }

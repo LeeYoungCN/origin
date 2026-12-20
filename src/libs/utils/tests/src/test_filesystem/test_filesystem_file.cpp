@@ -18,6 +18,12 @@
 #include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/macros/compiler.h"
+
+#if !OS_WINDOWS
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -114,6 +120,36 @@ TEST_F(TestFilesystemFile, IsFileInvalidUtf8ReturnsPathInvalid)
     bool out = true;
     EXPECT_EQ(is_file(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
     EXPECT_TRUE(out);
+}
+
+TEST_F(TestFilesystemFile, QueryErrorPropagates)
+{
+#if OS_WINDOWS
+    GTEST_SKIP() << "Cannot trigger symlink_status failure on Windows without ACL changes";
+#else
+    if (geteuid() == 0) {
+        GTEST_SKIP() << "root ignores directory permission bits";
+    }
+    const std::string dir = join_paths({cwd_, "origin_perm_error_dir_" + std::to_string(pid_)});
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
+    const std::string child = join_paths({dir, "child.txt"});
+    ASSERT_EQ(::chmod(dir.c_str(), 0), 0);
+
+    bool out = true;
+    EXPECT_EQ(is_file(child, out), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_TRUE(out);
+
+    FileSize size = 0;
+    EXPECT_EQ(get_file_size(child, size), ERR_UTILS_PERMISSION_DENIED);
+
+    std::string content = "keep";
+    EXPECT_EQ(read_text_file(child, content), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(content, "keep");
+
+    ASSERT_EQ(::chmod(dir.c_str(), 0700), 0);
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
+#endif
 }
 
 TEST_F(TestFilesystemFile, GetFileSizeSuccess)

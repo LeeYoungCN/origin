@@ -56,11 +56,14 @@ struct FileInfo {
 > 所有路径参数和返回的路径字符串统一为 UTF-8。`utf8_to_path`（UTF-8 → 原生路径）
 > 失败返回 `ERR_UTILS_PATH_UTF8_INVALID`；`path_to_utf8`（原生路径 → UTF-8）失败返回
 > `ERR_UTILS_PATH_ENCODE_FAILED`。各接口是否已接入这两个码，见对应接口说明。
+> 路径类型查询失败（如权限不足）时返回映射后的原始错误码（如
+> `ERR_UTILS_PERMISSION_DENIED`），不再归为 `ERR_UTILS_NOT_FILE` / `ERR_UTILS_NOT_DIRECTORY`。
 
 ### 路径处理（纯词法，不访问磁盘）
 
 | 接口 | 说明 |
 |---|---|
+| `get_entry_type(path, out)` | 查询条目类型；成功返回 `ERR_COMM_SUCCESS`，不存在时 `out` 为 `NONEXISTENT`，无法识别的类型为 `UNKNOWN`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；查询失败返回原始错误码且 `out` 不变；符号链接返回链接本身 |
 | `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `NONEXISTENT`，转换失败或查询失败返回 `UNKNOWN`；符号链接返回链接本身 |
 | `get_entry_type_name(type)` | 枚举转字符串 |
 | `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
@@ -85,7 +88,7 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `is_file(path, out)` | 路径是否为普通文件；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，其余情况成功并以 `out` 表示结果 |
+| `is_file(path, out)` | 路径是否为普通文件；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；查询失败返回原始错误码且 `out` 不变；其余情况成功并以 `out` 表示结果 |
 | `is_file(path)` | 路径是否为普通文件；失败返回 `false` |
 | `create_file(path)` | 创建空文件；已存在且为普通文件时直接返回成功（**不截断**）；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `delete_file(path)` | 删除文件；不存在视为成功；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
@@ -103,7 +106,7 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `is_directory(path, out)` | 路径是否为目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，其余情况成功并以 `out` 表示结果 |
+| `is_directory(path, out)` | 路径是否为目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；查询失败返回原始错误码且 `out` 不变；其余情况成功并以 `out` 表示结果 |
 | `is_directory(path)` | 路径是否为目录 |
 | `create_directory(path, recursive = true)` | 创建目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `delete_directory(path, recursive = true)` | 删除目录；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |

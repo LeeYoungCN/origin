@@ -8,24 +8,25 @@
 #define ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_HPP
 
 #include <filesystem>
-#include <string_view>
 
+#include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
 namespace origin::filesystem::detail {
 
 /**
- * @brief 查询原生路径对应的入口类型，不跟随符号链接。
- * @param path 已转换好的原生文件系统路径；UTF-8 校验由公共入口负责。
- * @param display_path 用于日志的 UTF-8 路径文本；调用方已有原始 UTF-8 文本时直接传入，
- *                     避免失败分支再做一次原生路径到 UTF-8 的转换。
- * @return 入口类型；路径不存在（含路径中间段不是目录）返回 NONEXISTENT，
- *         其它查询失败或未知类型返回 UNKNOWN。
+ * @brief 查询原生路径对应的入口类型，保留查询失败的错误码。
+ * @param path 已转换好的原生文件系统路径；UTF-8 校验由调用方负责。
+ * @param[out] out 查询成功（含路径不存在）时写入入口类型；查询失败时写入 UNKNOWN。
+ * @return 路径存在或不存在（含路径中间段不是目录）返回 ERR_COMM_SUCCESS，
+ *         此时 out 为对应类型或 NONEXISTENT；symlink_status 查询失败返回映射后的
+ *         原始错误码，out 为 UNKNOWN；无法解析的具体类型返回 ERR_COMM_SUCCESS，
+ *         out 为 UNKNOWN。
  * @note 内部函数，不导出到公共头文件；调用方保证 path 来自 utf8_to_path。
- *       display_path 为空时退化为从 path 转换，无法转换时日志中记录 `<invalid UTF-8>`。
+ *       查询失败时在错误分支临时把 path 转为 UTF-8 记录一条 ERR 日志并返回错误码，
+ *       调用方只需透传错误码，无需重复记录。
  */
-[[nodiscard]] EntryType get_entry_type(const std::filesystem::path& path,
-                                       std::string_view display_path = "");
+[[nodiscard]] ErrorCode get_entry_type(const std::filesystem::path& path, EntryType& out);
 
 }  // namespace origin::filesystem::detail
 

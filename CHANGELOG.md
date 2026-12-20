@@ -204,6 +204,12 @@
 
 ### 修复
 
+- `utils`：`detail::get_entry_type` 新增返回 `ErrorCode` 的内部重载作为主实现，并新增公共
+  接口 `get_entry_type(std::string_view, EntryType&)` 对外暴露该错误码（查询失败返回映射后的
+  原始错误码，如权限不足 `ERR_UTILS_PERMISSION_DENIED`，且 `out` 不变），不再一律返回
+  `EntryType::UNKNOWN`；文件读写校验、`FileWriter` 构造、目录接口及 `is_file` /
+  `is_directory` 的 ErrorCode 重载改为透传该错误，不再误报为 `ERR_UTILS_NOT_FILE` /
+  `ERR_UTILS_NOT_DIRECTORY`（#3）。
 - `utils`：`FileWriter` 通过 `utf8_to_path` 将规范化后的绝对路径转换为本机 `std::filesystem::path` 再打开文件，修复 Windows 下非 ASCII 路径打开失败的问题。
 - 修复 `to_error_code` 使用 `std::throw_with_nested` 导致静态类型切片、
   `filesystem_error` / `system_error` 的具体错误码永远丢失的问题；未知 `error_category`

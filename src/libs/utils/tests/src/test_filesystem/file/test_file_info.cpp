@@ -153,4 +153,50 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeUsesLastWrite)
     EXPECT_GT(second, first);
 }
 
+TEST_F(TestFilesystemFileInfo, GetFileModifyTimeInvalidUtf8ReturnsPathInvalid)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+    TimestampMs time = 42;
+
+    EXPECT_EQ(get_file_modify_time(invalid, time), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(time, 42);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileModifyTimeMissing)
+{
+    TimestampMs time = 42;
+
+    EXPECT_EQ(get_file_modify_time(test_file_, time), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(time, 42);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileModifyTimeDirectory)
+{
+    TimestampMs time = 42;
+
+    EXPECT_EQ(get_file_modify_time(process_parent_, time), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(time, 42);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileModifyTimeUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_修改时间"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(file, "a"), ERR_COMM_SUCCESS);
+
+    TimestampMs time = 0;
+    EXPECT_EQ(get_file_modify_time(file, time), ERR_COMM_SUCCESS);
+    EXPECT_GT(time, 0);
+
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
+TEST_F(TestFilesystemFileInfo, GetFileModifyTimeValueOverloadFailure)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+
+    EXPECT_EQ(get_file_modify_time(invalid), 0);
+}
+
 }  // namespace utils_test::filesystem_test

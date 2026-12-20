@@ -407,9 +407,15 @@ UTILS_API bool is_file(std::string_view path);
 
 /**
  * @brief 获取文件的最后修改时间
- * @param path 文件路径
- * @param[out] out 毫秒级时间戳（Unix纪元基准）；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
+ * @details 路径按 UTF-8 解释，内部统一经 utf8_to_path 转换为本机路径：Windows 用
+ *          GetFileAttributesExW 读取 ftLastWriteTime 并换算为 Unix 毫秒时间戳，POSIX 用
+ *          fs::last_write_time 的 std::error_code 重载，不抛异常。
+ * @param path 文件路径（UTF-8）
+ * @param[out] out 毫秒级时间戳（Unix 纪元基准）；失败时不被修改
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ *         路径查询失败（如权限不足）返回映射后的原始错误码；文件不存在返回
+ *         ERR_UTILS_NOT_FOUND，存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
+ *         读取最后修改时间失败返回映射后的错误码
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out);
 

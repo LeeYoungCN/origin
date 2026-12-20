@@ -2,21 +2,10 @@
  * @file main.cpp
  * @brief 测试入口。
  */
-#include "origin/common/macros/compiler.h"
-
-#if OS_WINDOWS
-// SDK 窄头文件依赖 windows.h 先建立目标架构与基础类型；include-cleaner
-// 无法识别这种依赖，因此保留 windows.h 并显式标记为需要。
-// NOLINTNEXTLINE(misc-include-cleaner)
-#include <windows.h>  // IWYU pragma: keep
-
-#include <consoleapi2.h>
-#include <winnls.h>
-#endif
-
 #include "gtest/gtest.h"
 
 #include "origin/common/debug/debug_logger.h"
+#include "origin/common/macros/compiler.h"
 #include "origin/common/version.h"
 
 #include "origin/filesystem/filesystem.h"
@@ -24,16 +13,23 @@
 #include "detail/common.hpp"
 
 #if OS_WINDOWS
+// SDK 窄头文件依赖 windows.h 先建立目标架构与基础类型；include-cleaner
+// 无法识别这种依赖，因此保留 windows.h 并显式标记为需要。
+// NOLINTNEXTLINE(misc-include-cleaner)
+#include <windows.h>  // IWYU pragma: keep
+
+#include <consoleapi.h>
+#include <consoleapi2.h>
+#include <minwindef.h>
+#include <winnls.h>
 namespace {
 // 控制台代码页属于整个终端窗口且进程退出后不会自动恢复；这里只改输出代码页，
 // 退出时还原，避免测试进程把同一窗口后续的 configure/build 留在 UTF-8 状态。
 class ConsoleOutputCodePageGuard {
 public:
-    ConsoleOutputCodePageGuard()
-        : original_(GetConsoleOutputCP()) {
-        SetConsoleOutputCP(CP_UTF8);
-    }
-    ~ConsoleOutputCodePageGuard() {
+    ConsoleOutputCodePageGuard() : original_(GetConsoleOutputCP()) { SetConsoleOutputCP(CP_UTF8); }
+    ~ConsoleOutputCodePageGuard()
+    {
         if (original_ != 0) {
             SetConsoleOutputCP(original_);
         }

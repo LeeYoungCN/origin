@@ -23,6 +23,7 @@
 | P3 | 重构 filesystem 路径接口，避免重复转换 | [#14](https://github.com/LeeYoungCN/origin/issues/14) | `FileWriterImpl` 及 filesystem 公共接口大量接收 `std::string_view`，同一条路径在 `make_absolute_path`、`utf8_to_path`、`get_entry_type`、`create_directory`、`get_file_size` 等调用中重复校验/转换；需评估模块结构，提取以 `std::filesystem::path` 为入参的模块内公共函数，同时保持公共 API 的 UTF-8 边界。 |
 | P3 | 提取控制台输出代码页设置为对外公共接口 | [#17](https://github.com/LeeYoungCN/origin/issues/17) | 4 个测试 `main.cpp` 各自重复一份 `ConsoleOutputCodePageGuard`（记录 `GetConsoleOutputCP()` → 切 UTF-8 → 析构恢复）。Origin 是通用基础库，下游宿主也可能需要显式控制控制台输出代码页，考虑在 `Common` 层提供独立对外接口，与 `debug_logger` 解耦；接口形态（C++ guard / C ABI）、错误模型、POSIX 语义、放置位置均待定。 |
 | P3 | 收敛各测试进程重复的 `main` 实现 | [#18](https://github.com/LeeYoungCN/origin/issues/18) | 聚合与三个组件测试各有自己的 `main.cpp`，Windows SDK 头文件块、调试级别基线、版本检查、`InitGoogleTest` / `RUN_ALL_TESTS` 等大量重复；入口层改动需同步 4 份，易漏改且风格漂移。未来可抽公共测试入口/共享头，用回调承载 logging 的目录初始化与清理。 |
+| P3 | 新增按行读取文本文件的公共接口 `read_lines` | [#20](https://github.com/LeeYoungCN/origin/issues/20) | 当前 `read_text_file` 只返回整串，按行处理需调用方自行切分（`test_file_writer_mt.cpp` 已有此需求，#19 sink 并发测试读回校验还会再需要）。评估在 `filesystem` 新增 `read_lines(path, out)` + 值返回重载，跨平台统一 LF / CRLF 行尾、空行保留、末尾换行不产生空行、末行无换行也作为一行；是否同时暴露纯 `split_lines`、流式读取等形态待定。 |
 
 ## 相关文件
 
@@ -37,6 +38,7 @@
 - `src/libs/logging/src/sinks/detail/sink_impl_base.cpp`
 - `src/libs/logging/tests/src/test_logging_mpmc.cpp`
 - `src/libs/utils/tests/src/test_filesystem/file/test_file_*.cpp`
+- `src/libs/utils/tests/src/test_filesystem/file/test_file_read.cpp`
 - `src/libs/utils/tests/src/test_filesystem/entry_type/test_entry_type.cpp`
 - `src/libs/utils/tests/src/test_error_code_api.cpp`
 - `src/libs/common/include/origin/common/debug/debug_logger.h`

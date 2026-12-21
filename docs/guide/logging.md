@@ -158,7 +158,7 @@ log(LOG_SRC_LOCAL, LogLevel::Warn, "value={}", 1);
 | `set_level` / `level` / `should_log` | root logger 的级别读写与判断 |
 | `flush_on` / `flush_level` / `should_flush` | flush 策略 |
 | `set_pattern` / `set_formatter` | root logger 的格式 |
-| `flush()` | 立即 flush |
+| `flush()` | 投递 flush 任务（同步 logger 立即 flush，异步 logger 不等待） |
 
 `LOG_SRC_LOCAL` 展开成 `{__FILE__, __LINE__, __FUNCTION__}`；不想带源位置就用不带 `source` 的重载（等价于 `LOG_SRC_EMPTY`）。
 
@@ -258,7 +258,8 @@ auto logger = create_async_logger("app", sink, pool);
 | 参数校验 | `capacity` / `thread_cnt` 为 0 抛 `std::invalid_argument`；`capacity > 262144`（`TASK_POOL_MAX_CAPACITY`）或 `thread_cnt > 64`（`TASK_POOL_MAX_THREAD_CNT`）抛 `std::out_of_range`。上限本身受槽位内存预算 `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET`（96MiB）约束，编译期 `static_assert` 校验。默认容量 8192、默认 1 个 worker |
 | 队列满 | 投递用 `enqueue_wait`，队列满会**阻塞调用线程**（背压）；不丢日志，但会拖慢业务线程 |
 | 生命周期 | `AsyncLogger` 内部持有 `weak_ptr<TaskPool>`，池必须比 logger 活得久 |
-| 退出前 | `flush_all()` 只是往队列投递 flush 任务，**不等待**；`shutdown()` 会排空队列并 join 工作线程，但**不主动 flush sink**。多 worker 下 FLUSH 任务可能越过先前的 LOG；`flush()` 返回不代表已落盘（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修；见 [`docs/audit/2026-11-29-async-flush-race.md`](../audit/2026-11-29-async-flush-race.md)）。`shutdown()` 之后不要再写日志（`log` / `flush` 不检查停止标志，可能静默入队或阻塞） |
+| `flush()` 语义 | 同步 logger 的 `flush()` 在调用线程立即刷盘。异步 logger（`AsyncLogger`）与 spdlog 异步 logger 一致：`flush()` / `flush_all()` 只是往队列投递 FLUSH 任务后立即返回，**不等待**此前入队的日志写完。默认单 worker 按 FIFO 顺序执行，顺序确定；多 worker 下 FLUSH 任务可能越过尚未执行的 LOG，`flush()` 返回不代表日志已落盘。需要同步保证时使用同步 logger，或保持单 worker |
+| 退出前 | `shutdown()` 会排空队列并 join 工作线程，队列中已有的日志会被处理，但**不主动 flush sink**；`shutdown()` 之后不要再写日志（`log` / `flush` 不检查停止标志，可能静默入队或阻塞） |
 
 ## 9. 日志格式（PatternFormatter）
 
@@ -422,7 +423,7 @@ origin_destroy_sink(sink);
 | sink 写入 | 内部互斥锁保护，多个线程共用一个 logger 是安全的 |
 | 注册表 | 内部 `std::mutex`，注册/查询可并发 |
 | 异步写入 | 投递到 `TaskPool`（`ConcurrentBlockingQueue`），队列满时阻塞调用线程，不会静默丢日志 |
-| 退出 | 异步场景先 `flush_all()`，再让线程池销毁或 `shutdown()`（join 工作线程、排空队列）；之后不要继续使用 root logger 相关接口 |
+| 退出 | 异步场景调用 `shutdown()` 排空队列并 join 工作线程（`flush_all()` 只是投递 flush 任务，不等待）；之后不要继续使用 root logger 相关接口 |
 
 C++ 侧版本信息：
 
@@ -444,7 +445,7 @@ if (!origin::headers_match_binary()) { /* 记日志或直接终止 */ }
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 设了 `TRACE`/`DEBUG` 还是没输出 | logger 级别没调，或某个 sink 被显式调高了 | 检查 `logger->level()` 和各 `sink->level()` |
-| 异步日志偶发丢失 | 进程退出时队列还没排空 | 退出前 `flush_all()` 并销毁线程池 / 调用 `shutdown()` |
+| 异步日志偶发丢失 | 进程退出时队列还没排空 | 退出前调用 `shutdown()` 排空队列并 join 工作线程；`flush_all()` 只是投递任务，不等待落盘 |
 | `create_logger<AsyncLogger>` 抛 `runtime_error` | 没有注册全局线程池 | 先 `set_root_task_pool(create_task_pool(...))` |
 | 重名 logger 注册失败 | `register_logger` 遇到同名返回 `false` | 用 `register_or_replace_logger`，或先 `remove_logger` |
 | 文件 sink 构造抛 `runtime_error` | 目录不存在 / 文件被占用 | 先建目录；确认没有别的进程独占 |

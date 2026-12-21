@@ -49,8 +49,8 @@ protected:
     std::shared_ptr<Logger> logger_;
     std::shared_ptr<LogContentBufferSink> sink_ = std::make_shared<LogContentBufferSink>(2048);
     // 默认单消费者池：单 worker 严格 FIFO，flush 在顺序上确定，flush 类用例可直接断言。
-    // 多消费者时 flush 只保证日志最终会被处理，不保证返回即落地（LOGGING-015，与
-    // spdlog thread_pool 同源的已知行为）；需要覆盖该路径时显式传 thread_cnt。
+    // 多消费者时 flush 只投递任务，不保证此前日志已落盘（与 spdlog 异步 logger 语义一致）；
+    // 需要覆盖该路径时显式传 thread_cnt。
     std::shared_ptr<TaskPool> task_pool_ = create_task_pool();
     const uint32_t interval_ = 1;
     const uint32_t max_wait_time_ms_ = 5000;
@@ -309,7 +309,7 @@ TEST_F(TestAsyncLogger, log_reaches_sink_with_multi_worker)
         logger_->error(LOG_SRC_LOCAL, "{}", i);
     }
 
-    // 多消费者只保证日志最终会被处理，不保证 flush 的顺序语义（LOGGING-015），
+    // 多消费者下 flush 只投递任务，不保证顺序语义（与 spdlog 异步 logger 语义一致），
     // 这里只验证不丢日志。
     wait_log_complete(kLogCount);
 }

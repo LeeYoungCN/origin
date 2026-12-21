@@ -35,7 +35,7 @@
 
 - [编码规范](coding-style.md)：命名、格式与写法约定，以及存量待迁移项
 - [文件头规范](header-conventions.md)：`@file` / `@brief` 模板和不写入的元数据
-- [待办任务](backlog.md)：尚未开始的工程任务和优先级
+- [GitHub Issues](https://github.com/LeeYoungCN/origin/issues)：待办任务与优先级（标题前缀 `[P1]` 阻断性并发/构建/CI 问题、`[P2]` 接口行为/错误语义/跨平台路径/测试组织、`[P3]` 可维护性整理）
 - [审计记录](audit/README.md)：问题清单、证据和修复状态
 - [经验记录](lessons.md)：可复用的排查和处理经验
 - [CHANGELOG](../CHANGELOG.md)：版本变更记录

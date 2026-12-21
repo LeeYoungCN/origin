@@ -193,7 +193,8 @@ LOGGING_API void set_formatter(const std::unique_ptr<Formatter>& formatter);
 /**
  * @brief 刷新 root logger 的所有 sink。
  *
- * @note 异步 logger 只投递 flush 任务，返回时日志不保证已落盘（LOGGING-015）
+ * @note 异步 logger 的 `flush()` 是异步的：只投递 flush 任务后立即返回，不等待此前
+ * 入队的日志写完；多 worker 下不保证日志已落盘（与 spdlog 异步 logger 语义一致）
  */
 LOGGING_API void flush();
 

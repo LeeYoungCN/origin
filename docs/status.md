@@ -12,7 +12,7 @@
 | 分支 / 修复提交 | `master` / `db4db92`（审计基线仍为 `c37a364`） |
 | 工作区 | 干净（本批次已提交 `db4db92`） |
 | 版本 | `2.0.0`，未发布；已有 tag `v1.0.0`、`v1.0.1` |
-| 审计基线 | `c37a364`（2026-11-22 全量审计）；当前 55 项 = 0 open / 1 partial / 53 fixed / 1 wontfix |
+| 审计基线 | `c37a364`（2026-11-22 全量审计）；当前 53 项 = 0 open / 0 partial / 53 fixed |
 | 许可证 | 仓库暂无 `LICENSE`，对外分发前必须补 |
 
 审计计数、证据和验证方式以 [audit/README.md](audit/README.md) 与 [findings.json](audit/findings.json) 为准，本文不重复统计表。
@@ -68,6 +68,8 @@
 `UTILS-012/013/015`、`LOGGING-011`。公共宏层集中到 `compiler.h`；`MAKE_ERROR` 增加字段掩码；
 `get_executable_path` 的 Windows 分支改用宽字符 API；`is_path_too_long` 按 UTF-16 码元判断；
 UTF-8 转 UTF-16 失败返回 `ERR_UTILS_PATH_INVALID`。审计计数变为 0 open / 1 partial / 53 fixed。
+
+2026-12-21 后续：`LOGGING-012` 剩余的 I/O 失败注入缺口转入 GitHub issue 跟踪，从审计移除；审计计数变为 0 open / 0 partial / 53 fixed，审计报告目录已清空。
 
 ## 5. 文档偏差记录
 

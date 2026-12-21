@@ -86,8 +86,10 @@ public:
     /**
      * @brief 刷新所有 sink。
      *
-     * @note `AsyncLogger` 只是向任务队列投递 flush 任务，返回时之前的日志不保证已落盘
-     * （见 LOGGING-015）
+     * @note 同步 logger 在调用线程立即刷新。`AsyncLogger` 的 `flush()` 是异步的：
+     * 只向任务队列投递 flush 任务后立即返回，不等待此前入队的日志写完；默认单 worker
+     * 按 FIFO 顺序执行，多 worker 下 flush 任务可能越过尚未执行的日志，返回时日志不保证
+     * 已落盘（与 spdlog 异步 logger 语义一致）
      */
     virtual void flush() = 0;
 

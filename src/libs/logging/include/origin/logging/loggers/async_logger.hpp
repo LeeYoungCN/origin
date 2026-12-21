@@ -24,8 +24,10 @@ class TaskPool;
  * 不传 pool 的重载使用 Registry 的 root task pool，因此必须先
  * `set_root_task_pool()`，否则构造失败。运行期池被销毁后，`log()` 会回退为同步写。
  *
- * @note `flush()` 只是向队列投递 flush 任务：多 worker 时它不保证此前已入队的日志
- * 都已落盘（见 LOGGING-015）
+ * @note `flush()` 是异步的（与 spdlog 异步 logger 语义一致）：只向队列投递 flush 任务
+ * 后立即返回，不等待此前入队的日志写完。默认单 worker 按 FIFO 顺序执行；多 worker 时
+ * flush 任务可能越过尚未执行的日志，`flush()` 返回不保证日志已落盘。需要同步保证时使用
+ * 同步 logger，或保持单 worker；`shutdown()` 会排空队列并 join 工作线程
  */
 class LOGGING_API AsyncLogger : public LoggerBase {
 public:

@@ -21,17 +21,15 @@
 
 ## 当前状态
 
-当前 55 项：0 `open` / 1 `partial` / 53 `fixed` / 1 `wontfix`。
+当前 53 项：0 `open` / 0 `partial` / 53 `fixed` / 0 `wontfix`。
 
-剩余项：`LOGGING-012`（`partial`，缺真实 I/O 失败注入）、`LOGGING-015`（`wontfix`，多 worker 下 `flush()` 不保证此前日志已落地，按设计不修）。
+剩余项：无。原 `LOGGING-012` 剩余的 I/O 失败注入缺口已转入 GitHub issue 跟踪。
 
 ### 报告
 
-| 日期 | 范围 | 报告 |
-|---|---|---|
-| 2026-11-29 | `logging` 异步 `flush()` 语义（ASan 暴露） | [异步 flush 报告](2026-11-29-async-flush-race.md) |
+当前无审计报告。
 
-两份 2026-11-22 历史报告（全项目审计 26 项、logging/utils 审计既有 28 项）已随结论过时删除；连同 2026-11-29 新增的 `LOGGING-015`，共 55 项的逐项状态、证据、提交和验证统一见 `findings.json`。
+两份 2026-11-22 历史报告（全项目审计 26 项、logging/utils 审计既有 28 项）已随结论过时删除；2026-11-29 异步 `flush()` 语义经确认是设计行为而非缺陷，已从审计移除，语义说明见 [`docs/guide/logging.md`](../guide/logging.md) 与异步 logger 接口注释；`LOGGING-012` 的 I/O 失败注入缺口已转入 GitHub issue。当前 53 项的逐项状态、证据、提交和验证统一见 `findings.json`。
 
 ## 如何新增一次扫描
 

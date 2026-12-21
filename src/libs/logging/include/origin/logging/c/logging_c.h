@@ -171,7 +171,8 @@ LOGGING_API void origin_logger_set_formatter(const LoggerSt* logger, const Forma
 /**
  * @brief 刷新 logger 的所有 sink。
  *
- * @note 异步 logger 只投递 flush 任务，返回时日志不保证已落盘（LOGGING-015）
+ * @note 异步 logger 的 flush 是异步的：只投递 flush 任务后立即返回，不等待此前入队
+ * 的日志写完；多 worker 下不保证日志已落盘（与 spdlog 异步 logger 语义一致）
  */
 LOGGING_API void origin_logger_flush(const LoggerSt* logger);
 
@@ -333,7 +334,8 @@ LOGGING_API void origin_logging_set_pattern(const char* pattern);
 /// @brief 设置 root logger 所有 sink 的 formatter（内部克隆）；所有权仍归调用方。
 LOGGING_API void origin_logging_set_formatter(const FormatterSt* formatter);
 
-/// @brief 刷新 root logger 的所有 sink；异步时只投递 flush 任务。
+/// @brief 刷新 root logger 的所有 sink；异步 logger 只投递 flush 任务，不等待此前日志落盘（与
+/// spdlog 语义一致）。
 LOGGING_API void origin_logging_flush();
 /**
  * @brief 通过 root logger 写一条 printf 风格日志。

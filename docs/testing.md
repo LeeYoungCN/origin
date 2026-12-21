@@ -106,7 +106,7 @@ void TearDown() override
 
 ## 4. 已知覆盖缺口
 
-完整缺口以 [findings.json](audit/findings.json) 和审计报告为准，这里不维护第二份清单。与测试最相关的基线项是 CONTAINER-011、LOGGING-012、CROSS-002：
+完整缺口以 [findings.json](audit/findings.json) 和审计报告为准，这里不维护第二份清单。与测试最相关的基线项是 CONTAINER-011、CROSS-002（原 `LOGGING-012` 的 I/O 失败注入缺口已转入 GitHub issue 跟踪）：
 C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`root_logger_raw` 已删除，对应风险随之消失）。
 改到相关代码时先看对应 finding，不要因为“没有测试失败”就认为路径安全。
 
@@ -115,7 +115,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 - `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；测试步骤统一运行 `ctest --preset=<preset>_ctest`（四个组件测试），同时校验 tag 与版本一致。MinGW 的测试进程依赖 System32 之外的 GCC 运行时 DLL，测试步骤会先解析编译器目录并加入 `PATH`；缺少该目录时进程起不来，表现为 `127` / `0xC0000135`，不是用例失败。
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
 - `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
-- `TestAsyncLogger` 默认用单消费者池（`init_logger` 的 `thread_cnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`log_flush` / `log_flush_on` 依赖这一点；多 worker 下 `flush()` 不保证此前日志已落地（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修），`log_reaches_sink_with_multi_worker` 只覆盖多消费者下“不丢日志”。详见 [`docs/audit/2026-11-29-async-flush-race.md`](audit/2026-11-29-async-flush-race.md)。
+- `TestAsyncLogger` 默认用单消费者池（`init_logger` 的 `thread_cnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`log_flush` / `log_flush_on` 依赖这一点；多 worker 下 `flush()` 只投递任务、不保证此前日志已落盘（与 spdlog 异步 logger 语义一致），`log_reaches_sink_with_multi_worker` 只覆盖多消费者下“不丢日志”。
 - MSVC ASan 与 googletest：MSVC STL 会给 `std::string` / `vector` / `optional` 的 ASan 注解打 `detect_mismatch` 标记，预编译的 `gtest.lib` 是 0、带 `/fsanitize=address` 的测试对象是 1，混链直接 `LNK1319`。因此 `ORIGIN_ENABLE_ASAN=ON` 且编译器为 MSVC 时，`src/CMakeLists.txt` 跳过预编译包，改由 `cmake/fetch_gtest.cmake` 源码构建并为 `gtest` 补同样的 ASan 选项；Linux/macOS 没有这套机制，仍用预编译包。
 
 CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x64 Debug 与 MinGW Debug 各一次。

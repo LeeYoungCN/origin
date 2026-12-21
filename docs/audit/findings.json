@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "origin",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-21",
   "baseline": {
     "head": "c37a364",
     "worktree": "code clean",
@@ -20,29 +20,6 @@
     "wontfix"
   ],
   "audits": [
-    {
-      "id": "2026-11-22-logging-utils",
-      "path": "docs/audit/2026-11-22-logging-utils-audit.md",
-      "date": "2026-11-22",
-      "scope": [
-        "utils",
-        "logging"
-      ]
-    },
-    {
-      "id": "2026-11-22-full-project",
-      "path": "docs/audit/2026-11-22-full-project-audit.md",
-      "date": "2026-11-22",
-      "scope": [
-        "common",
-        "container",
-        "logging",
-        "utils",
-        "c-api",
-        "build",
-        "tests"
-      ]
-    },
     {
       "id": "2026-11-29-async-flush-race",
       "path": "docs/audit/2026-11-29-async-flush-race.md",

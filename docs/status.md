@@ -12,7 +12,7 @@
 | 分支 / 修复提交 | `master` / `db4db92`（审计基线仍为 `c37a364`） |
 | 工作区 | 干净（本批次已提交 `db4db92`） |
 | 版本 | `2.0.0`，未发布；已有 tag `v1.0.0`、`v1.0.1` |
-| 审计基线 | `c37a364`（2026-11-22 全量审计）；当前 54 项 = 0 open / 1 partial / 53 fixed |
+| 审计基线 | `c37a364`（2026-11-22 全量审计）；当前 55 项 = 0 open / 1 partial / 53 fixed / 1 wontfix |
 | 许可证 | 仓库暂无 `LICENSE`，对外分发前必须补 |
 
 审计计数、证据和验证方式以 [audit/README.md](audit/README.md) 与 [findings.json](audit/findings.json) 为准，本文不重复统计表。

@@ -29,11 +29,9 @@
 
 | 日期 | 范围 | 报告 |
 |---|---|---|
-| 2026-11-22 | 全项目：`common` / `container` / `logging` / `utils` | [全项目审计](2026-11-22-full-project-audit.md) |
-| 2026-11-22 | `utils` + `logging` 详细审计 | [logging/utils 审计](2026-11-22-logging-utils-audit.md) |
 | 2026-11-29 | `logging` 异步 `flush()` 语义（ASan 暴露） | [异步 flush 报告](2026-11-29-async-flush-race.md) |
 
-两份 2026-11-22 报告共覆盖 54 项（全项目报告记录新增 26 项，logging/utils 报告记录既有 28 项）；2026-11-29 新增 `LOGGING-015`，共 55 项。逐项状态、提交和验证见 `findings.json` 与对应报告。
+两份 2026-11-22 历史报告（全项目审计 26 项、logging/utils 审计既有 28 项）已随结论过时删除；连同 2026-11-29 新增的 `LOGGING-015`，共 55 项的逐项状态、证据、提交和验证统一见 `findings.json`。
 
 ## 如何新增一次扫描
 

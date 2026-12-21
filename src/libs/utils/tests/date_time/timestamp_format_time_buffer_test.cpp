@@ -1,5 +1,5 @@
 /**
- * @file date_time_utils_timestamp_buffer_test.cpp
+ * @file timestamp_format_time_buffer_test.cpp
  * @brief format_time_buffer 对时间戳的格式化测试。
  */
 #include "gtest/gtest.h"
@@ -29,7 +29,7 @@ const std::vector<std::string_view> test_millis_formats = {
     "%3f%3f%3f%3f",
     "%3f3f3f3f%3f"};
 
-class DateTimeUtilsTimestampBufferTest : public ::testing::TestWithParam<TestBufferParam> {
+class TimestampFormatTimeBufferTest : public ::testing::TestWithParam<TestBufferParam> {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -37,7 +37,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_P(DateTimeUtilsTimestampBufferTest, TimestampMs)
+TEST_P(TimestampFormatTimeBufferTest, TimestampMs)
 {
     const auto& format = std::get<0>(GetParam());
     auto day = std::get<1>(GetParam());
@@ -47,13 +47,13 @@ TEST_P(DateTimeUtilsTimestampBufferTest, TimestampMs)
 }
 
 INSTANTIATE_TEST_SUITE_P(Day,
-                         DateTimeUtilsTimestampBufferTest,
+                         TimestampFormatTimeBufferTest,
                          testing::Combine(testing::Values("%Y-%y-%m-%d %H:%M:%S %A %a %B %b"),
                                           testing::Range(0, 365, 10)));
 
 #ifdef __linux__
 INSTANTIATE_TEST_SUITE_P(Linux,
-                         DateTimeUtilsTimestampBufferTest,
+                         TimestampFormatTimeBufferTest,
                          testing::Combine(testing::ValuesIn(test_millis_formats),
                                           testing::Values(0)));
 #endif

@@ -1,13 +1,13 @@
 # 显式源文件清单：新增/删除测试文件时同步改这里。
 set(SRC_LIST
     # date_time
-    date_time/date_time_utils_fmt_time_comp_buffer_test.cpp
+    date_time/date_time_st_format_time_buffer_test.cpp
+    date_time/date_time_st_format_time_string_test.cpp
     date_time/date_time_utils_month_name_test.cpp
-    date_time/date_time_utils_time_comp_str_test.cpp
-    date_time/date_time_utils_timestamp_buffer_test.cpp
-    date_time/date_time_utils_timestamp_str_test.cpp
     date_time/date_time_utils_weekday_name_test.cpp
     date_time/timestamp_and_date_time_st_test.cpp
+    date_time/timestamp_format_time_buffer_test.cpp
+    date_time/timestamp_format_time_string_test.cpp
     # filesystem
     filesystem/file/file_copy_test.cpp
     filesystem/file/file_info_test.cpp

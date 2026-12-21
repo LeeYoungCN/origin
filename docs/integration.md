@@ -198,6 +198,6 @@ if (std::string_view(origin::version()).find("-dev") != std::string_view::npos) 
 | `find_package` 找不到 `OriginConfig.cmake` | 设置 `CMAKE_PREFIX_PATH` 或 `Origin_DIR` |
 | `target already exists: Origin::common` | 同时用了 `find_package` 和 `FetchContent`/`add_subdirectory`，只保留一种 |
 | `LNK2038: RuntimeLibrary mismatch` | Debug / Release 库混链，或 CRT 设置不一致 |
-| 运行时报找不到 `origin_logging.dll` | DLL 不在 exe 目录或 PATH 中，用 `$<TARGET_RUNTIME_DLLS>` 拷贝 |
+| 运行时报找不到 `origin_logging.dll` / `liborigin_logging.dll` | DLL 不在 exe 目录或 PATH 中（MinGW 产物带 `lib` 前缀），用 `$<TARGET_RUNTIME_DLLS>` 拷贝 |
 | 版本显示 `2.0.0-dev+g...` | 从源码嵌入且工作区有改动；发布构建请钉 tag 并用干净工作区 |
 | 下游是 C++17 | Origin 头文件需要 C++20，无法降级使用 |

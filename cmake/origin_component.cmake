@@ -80,7 +80,8 @@ endfunction()
 # 源文件由各组件目录自己 add_library，再调用本函数。
 function(origin_add_component lib)
     # 库产物名统一全小写 snake_case（origin_common / origin_utils / origin_logging），
-    # 与 C++ 命名空间 origin::*、头文件目录和测试进程保持一致；Windows 与 Unix 同名。
+    # 与 C++ 命名空间 origin::*、头文件目录和测试进程保持一致；Windows 由工具链决定
+    # lib 前缀（MSVC 无前缀，MinGW 沿用 CMake 默认的 lib），Unix 由工具链自动加 lib 与版本后缀。
     string(TOLOWER "${PROJECT_NAME}_${lib}" origin_output_name)
 
     # 本地 target 名与导出名统一为全小写（common → Origin::common），
@@ -117,11 +118,8 @@ function(origin_add_component lib)
     origin_apply_compile_options(${lib})
     origin_apply_link_options(${lib})
 
-    # MinGW 默认给 DLL 加 lib 前缀（liborigin_loggingd.dll），与 MSVC 的命名不一致；
-    # Windows 上统一去掉，保证两种工具链的产物名一致
-    if (WIN32)
-        set_target_properties(${lib} PROPERTIES PREFIX "")
-    endif()
+    # Windows 不覆盖 PREFIX：沿用工具链默认（MSVC 产出 origin_logging.dll，
+    # MinGW 产出 liborigin_logging.dll），与 MinGW 生态惯例一致
 
     # Windows 专属：嵌入版本资源，资源管理器里能看到文件/产品版本
     origin_add_version_resource(${lib} "${origin_output_name}" "${lib} library of ${PROJECT_NAME}")

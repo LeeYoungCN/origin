@@ -37,7 +37,9 @@ function(origin_add_version_resource target output_name)
 
     set(ORIGIN_RC_FILE_TYPE "DLL")
     set(ORIGIN_RC_INTERNAL_NAME "${output_name}")
-    set(ORIGIN_RC_ORIGINAL_FILENAME "${output_name}")
+    # OriginalFilename 需与实际 DLL 文件名一致：MinGW 默认带 lib 前缀，MSVC 不带；
+    # InternalName 仍为模块名，不跟随前缀
+    set(ORIGIN_RC_ORIGINAL_FILENAME "${CMAKE_SHARED_LIBRARY_PREFIX}${output_name}")
     set(ORIGIN_RC_DESCRIPTION "${description}")
     set(ORIGIN_RC_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
     set(ORIGIN_RC_VERSION_MINOR "${PROJECT_VERSION_MINOR}")

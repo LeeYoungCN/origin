@@ -157,15 +157,15 @@ cmake --install out/build/<preset> --prefix <install-prefix>
 
 ```
 <prefix>/
-├── bin/                        # DLL（Windows）与 PDB
+├── bin/                        # DLL（Windows）与 PDB；MinGW 下为 liborigin_*.dll
 ├── include/origin/...          # 公共头文件
 └── lib/
     ├── liborigin_<module>.so/.dylib  # Linux/macOS 共享库；Debug 带 d 后缀
-    ├── origin_<module>.lib           # Windows 导入库（无静态库）
+    ├── origin_<module>.lib           # Windows 导入库（MSVC）；MinGW 为 liborigin_<module>.dll.a
     └── cmake/Origin/                 # OriginConfig.cmake 与导出目标
 ```
 
-Container 是 `INTERFACE` 目标（纯头文件），没有对应二进制。Debug 构建输出名带 `d`（如 `origin_utilsd`），导出名仍是 `Origin::utils`。
+Container 是 `INTERFACE` 目标（纯头文件），没有对应二进制。Debug 构建输出名带 `d`（如 `origin_utilsd`，MinGW 为 `liborigin_utilsd`），导出名仍是 `Origin::utils`。
 
 Windows 下 DLL 与可执行文件同在 `bin/`；Linux/macOS 需要可执行文件带 RPATH
 （`$ORIGIN/../lib`），或把 `<prefix>/lib` 加入 `LD_LIBRARY_PATH`。

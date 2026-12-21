@@ -9,7 +9,7 @@
 | 项 | 值 |
 |---|---|
 | CMake 目标名 | `logging`（导出名 `Origin::logging`） |
-| 产物名 | `origin_logging`（Debug 构建带 `d` 后缀，如 `origin_loggingd.dll`） |
+| 产物名 | `origin_logging`（Debug 构建带 `d` 后缀；MSVC 为 `origin_loggingd.dll`，MinGW 为 `liborigin_loggingd.dll`） |
 | 语言标准 | C++20（消息格式化使用 `std::format`） |
 | 对外头文件 | `#include "origin/logging/logging.hpp"` |
 | C 接口 | `#include "origin/logging/c/logging_c.h"` |

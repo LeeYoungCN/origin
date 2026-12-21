@@ -14,7 +14,7 @@
 
 要点：
 
-- 实际输出名是 `origin_common` / `origin_utils` / `origin_logging`，本地 target 名是 `common` / `container` / `utils` / `logging`，导出 target 名是 `Origin::common` / `Origin::utils` / `Origin::logging`。
+- 实际输出名是 `origin_common` / `origin_utils` / `origin_logging`（Windows MinGW 下为 `liborigin_common` 等，沿用工具链默认 `lib` 前缀），本地 target 名是 `common` / `container` / `utils` / `logging`，导出 target 名是 `Origin::common` / `Origin::utils` / `Origin::logging`。
 - Container 没有二进制，也没有导出宏；`BlockingQueue` / `ConcurrentBlockingQueue` 都是头文件实现。
 - Debug 构建带 `d` 后缀（`origin_utilsd`），导出名仍是 `Origin::utils`；版本 `2.0.0`，`SOVERSION` 为 `2`，没有静态库产物。
 

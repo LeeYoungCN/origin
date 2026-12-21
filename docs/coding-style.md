@@ -33,7 +33,7 @@
 | 对象 | 风格 | 示例 |
 |---|---|---|
 | 动态库产物名 | 全小写 `snake_case`，`origin_<component>`；Debug 加 `d` 后缀 | `origin_common`、`origin_utilsd` |
-| Windows DLL / 导入库 | 去 `lib` 前缀 | `origin_common.dll`、`origin_common.lib` |
+| Windows DLL / 导入库 | MSVC 无前缀；MinGW 沿用 CMake 默认 `lib` 前缀 | MSVC：`origin_common.dll`、`origin_common.lib`；MinGW：`liborigin_common.dll`、`liborigin_common.dll.a` |
 | Linux / macOS 共享库 | 工具链自动加 `lib` 前缀与版本后缀 | `liborigin_common.so.2`、`liborigin_common.2.dylib` |
 | CMake 本地 target 名 | 全小写 `snake_case`，与产物名一致 | `common`、`utils`、`container` |
 | 导出 target 名 | 包命名空间 `Origin::` + 本地 target 名 | `Origin::common`、`Origin::utils`、`find_package(Origin)` |
@@ -42,7 +42,7 @@
 
 - 产物名由 `cmake/origin_component.cmake` 的 `OUTPUT_NAME` 统一生成，各组件不要单独覆盖；本地 target 名、导出 target 名与产物名保持一致（`common` ↔ `Origin::common` ↔ `origin_common`）。
 - `find_package(Origin)` 包名与组件 target 名解耦：下游只使用 `Origin::common` 等导出名，旧的大驼峰 target 名 `Common` / `Origin::Common` 已移除，不保留兼容 alias。
-- Windows 与 Unix 使用同一个 `OUTPUT_NAME`，只在 Windows 去掉 MinGW 默认的 `lib` 前缀，保证 MSVC / MinGW 产物名一致。
+- Windows 与 Unix 使用同一个 `OUTPUT_NAME`，不覆盖工具链的 `PREFIX`：MSVC 下为 `origin_common.dll`，MinGW 下为 `liborigin_common.dll`；版本资源 `OriginalFilename` 跟随实际文件名。
 
 ### 测试命名
 

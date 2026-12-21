@@ -202,7 +202,6 @@
   `ORIGIN_ENABLE_TEST`，并在 `debug_logger.h` 派生 `ORIGIN_DEBUG_LOG_ENABLED`
   统一控制调试日志开关（Release 默认关闭，测试构建保持开启）。
 - ASan 下同时清理 C flags 里的 `/RTC`；去掉置空 `CMAKE_THIRD_PARTY_PATH`。
-- Windows 下 MinGW 产物去掉 `lib` 前缀，DLL 命名与 MSVC 一致。
 - `CMakePresets.json` 与 `cmake_tools.sh` 对齐：显式写出 `CMAKE_INSTALL_PREFIX` /
   `CPACK_PACKAGE_DIRECTORY` / `ORIGIN_ENABLE_ASAN` / `ENV_PARAM_FILE`；`msvc_x86_*` 取消 hidden
   并注明需要 32 位工具链环境；补全 `preset_array` 里的 `win_clang_mingw_*` / `win_clang_cl_*`。
@@ -236,6 +235,9 @@
 - 动态库产物名统一改为全小写 snake_case：`OriginCommon` → `origin_common`、`OriginUtils` → `origin_utils`、
   `OriginLogging` → `origin_logging`（Debug 仍带 `d` 后缀，如 `origin_commond.dll`、`liborigin_common.so.2`）；
   下游 `find_package(Origin)` 包名不变。
+- Windows 下不再覆盖 MinGW 默认的 `lib` 前缀：MSVC 产出 `origin_commond.dll` / `origin_commond.lib`，
+  MinGW 产出 `liborigin_commond.dll` / `liborigin_commond.dll.a`；版本资源 `OriginalFilename` 与实际文件名
+  同步，按名称加载 C ABI 的 MinGW 宿主需适配 `lib` 前缀。
 - CMake 本地 target 与导出 target 名统一改为全小写：`Common` → `common`、`Container` → `container`、
   `Utils` → `utils`、`Logging` → `logging`，导出名相应变为 `Origin::common` / `Origin::container` /
   `Origin::utils` / `Origin::logging`；旧名直接移除，不保留兼容 alias，下游需同步更新链接名。

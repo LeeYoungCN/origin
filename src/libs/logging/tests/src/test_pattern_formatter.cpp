@@ -31,7 +31,7 @@ using namespace origin::filesystem;
 
 class TestPatternFormatter : public ::testing::Test {
 protected:
-    static constexpr std::string_view FORMATTER_DEFAULT_TIME_PATTERN = "%Y-%m-%d %H:%M:%S.%3f";
+    static constexpr std::string_view kFormatterDefaultTimePattern = "%Y-%m-%d %H:%M:%S.%3f";
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
     void SetUp() override {};
@@ -64,7 +64,7 @@ TEST_F(TestPatternFormatter, date_time)
     msg.timestamp = get_now_timestamp_ms();
     std::string content;
     formatter.format(msg, content);
-    EXPECT_EQ(content, format_time_string(msg.timestamp, FORMATTER_DEFAULT_TIME_PATTERN));
+    EXPECT_EQ(content, format_time_string(msg.timestamp, kFormatterDefaultTimePattern));
 }
 
 TEST_F(TestPatternFormatter, logger_name)
@@ -81,7 +81,7 @@ TEST_F(TestPatternFormatter, abbr_log_level)
 {
     PatternFormatter formatter("%l");
     LogMsg msg;
-    for (const LogLevel level : LOG_LEVELS) {
+    for (const LogLevel level : log_levels) {
         msg.level = level;
         std::string content;
         formatter.format(msg, content);
@@ -93,7 +93,7 @@ TEST_F(TestPatternFormatter, full_log_level)
 {
     PatternFormatter formatter("%L");
     LogMsg msg;
-    for (const LogLevel level : LOG_LEVELS) {
+    for (const LogLevel level : log_levels) {
         msg.level = level;
         std::string content;
         formatter.format(msg, content);
@@ -193,7 +193,7 @@ TEST_F(TestPatternFormatter, default_pattern)
     // "[%d][%L][%s:%#]: %v"
     const std::string expect =
         std::format("[{}][{}][{}:{}]: {}",
-                    format_time_string(msg.timestamp, FORMATTER_DEFAULT_TIME_PATTERN),
+                    format_time_string(msg.timestamp, kFormatterDefaultTimePattern),
                     log_level_abbr_name(msg.level),
                     get_filename(msg.source.file),
                     msg.source.line,

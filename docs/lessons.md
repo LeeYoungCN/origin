@@ -120,7 +120,7 @@
 
 ### 2026-11-26 Windows 上 test_Logging 停在异步用例并以 0xCFFFFFFF/0xC0000409 退出，先排查二进制一致性
 
-- 现象：ctest 报 `test_Logging` 失败，但 gtest 已跑完大部分用例，输出停在 `TestLoggingMPMC.Async_MPMC` 收尾，没有最终 `[ PASSED ]`/`[ FAILED ]` 汇总；退出码为 `0xCFFFFFFF`（Application Hang）或 `0xC0000409`，耗时明显长于正常值。
+- 现象：ctest 报 `test_Logging` 失败，但 gtest 已跑完大部分用例，输出停在 `TestLoggingMPMC.async_mpmc` 收尾，没有最终 `[ PASSED ]`/`[ FAILED ]` 汇总；退出码为 `0xCFFFFFFF`（Application Hang）或 `0xC0000409`，耗时明显长于正常值。
 - 根因：未最终确认。两次都在整库重建、重新链接 `OriginLoggingd.dll` 后消失；更像测试可执行与共享库不同步，或异步任务池退出时序问题，而不是普通断言失败。
 - 修复/规避：先全量构建目标而非只构建测试目标，确认测试二进制与 DLL 同批；再单独跑 `--gtest_filter=TestLoggingMPMC.*` 复现；最后才怀疑代码。临时 `fprintf` 曾定位到 `TaskPool::reset()`，但重新链接后不再复现，说明不能只凭一次挂起下结论。
 - 验证：重建后 MSVC 与 MinGW 的 ctest 均 3/3，`test_Logging` 231 个用例通过；`TestLoggingMPMC.*` 连跑 5 次通过。

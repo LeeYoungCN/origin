@@ -21,65 +21,65 @@ LogContentBufferSink::LogContentBufferSink() : LogContentBufferSink(1024) {}
 
 LogContentBufferSink::LogContentBufferSink(uint32_t capacity)
     : BaseTestSink(std::string("LogContentBufferSink, Capacity: ") + std::to_string(capacity)),
-      _capacity(capacity)
+      capacity_(capacity)
 {
-    _buffer.reserve(_capacity);
+    buffer_.reserve(capacity_);
 }
 
 uint32_t LogContentBufferSink::capacity() const
 {
-    return _capacity;
+    return capacity_;
 }
 
 const std::vector<std::string>& LogContentBufferSink::buffer()
 {
-    std::lock_guard const lock(_sinkMtx);
-    return _buffer;
+    std::lock_guard const lock(sink_mtx_);
+    return buffer_;
 }
 
 const std::vector<std::string>& LogContentBufferSink::disk()
 {
-    std::lock_guard<std::mutex> const lock(_sinkMtx);
-    return _disk;
+    std::lock_guard<std::mutex> const lock(sink_mtx_);
+    return disk_;
 }
 
 void LogContentBufferSink::clear_it()
 {
-    if (_enableDebugInfo) {
+    if (enable_debug_info_) {
         ORIGIN_DEBUG_INFO(
-            "LogContentBufferSink clear. disk: {}, buffer: {}.", _disk.size(), _buffer.size());
+            "LogContentBufferSink clear. disk: {}, buffer: {}.", disk_.size(), buffer_.size());
     }
-    _buffer.clear();
-    _disk.clear();
+    buffer_.clear();
+    disk_.clear();
 }
 
-void LogContentBufferSink::log_it(const LogMsg& logMsg)
+void LogContentBufferSink::log_it(const LogMsg& log_msg)
 {
     std::string content;
-    _formatter->format(logMsg, content);
+    formatter_->format(log_msg, content);
     sink_it(content);
 }
 
 void LogContentBufferSink::sink_it(const std::string_view message)
 {
-    if (_enableDebugInfo) {
+    if (enable_debug_info_) {
         ORIGIN_DEBUG_INFO("{}", message);
     }
-    _buffer.emplace_back(message);
-    if (_buffer.size() >= _capacity) {
+    buffer_.emplace_back(message);
+    if (buffer_.size() >= capacity_) {
         flush_it();
     }
 }
 
 void LogContentBufferSink::flush_it()
 {
-    if (_enableDebugInfo) {
+    if (enable_debug_info_) {
         ORIGIN_DEBUG_INFO(
-            "LogContentBufferSink flush. disk: {}, buffer: {}.", _disk.size(), _buffer.size());
+            "LogContentBufferSink flush. disk: {}, buffer: {}.", disk_.size(), buffer_.size());
     }
-    _disk.reserve(_disk.size() + _buffer.size());
-    _disk.insert(_disk.end(), _buffer.begin(), _buffer.end());
-    _buffer.clear();
+    disk_.reserve(disk_.size() + buffer_.size());
+    disk_.insert(disk_.end(), buffer_.begin(), buffer_.end());
+    buffer_.clear();
 }
 
 }  // namespace logging_test

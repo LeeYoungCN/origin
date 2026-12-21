@@ -25,7 +25,7 @@
 - 命名空间全小写、按模块命名，不对外使用缩写（如 `origin::fs`）；头文件中禁止 `using namespace`。
 - 同一枚举内部不要混用风格：`enum class` 内的值统一 `PascalCase`，C 风格枚举统一全大写带前缀。
 - 全局/`thread_local` 可变状态尽量避免；确实需要时放在匿名命名空间，名称用 `snake_case`（可选 `g_` 前缀提示共享状态），不得随意增加新的可变全局。
-- 测试夹具类名用 `Test` 前缀 + 被测对象（`TestFileWriterMt`），用例名用 `PascalCase`。
+- 测试夹具类名用 `Test` 前缀 + 被测对象（`TestFileWriterMt`）；测试用例名按模块沿用现有风格：`logging` / `common` / `container` 用 `snake_case`，`utils` 用 `PascalCase`，新模块默认 `snake_case`。
 - 常量、枚举、宏的最终判定以声明关键字为准（`constexpr` / `const` / `enum` / `#define`），命名只是可读性约定。
 
 ## 格式与文件
@@ -53,4 +53,4 @@
 - `date_time_types.h` 的非限定枚举值 `UTC` / `LOCAL` 缺少类型前缀，后续迁为带前缀枚举或 `enum class`；
 - `thread_utils.cpp` 的 `g_threadName` 与 `snake_case` 不一致，触及该文件时顺手调整；
 - `debug_logger.cpp` 函数内局部常量 `FILETIME_HIGH_SHIFT_BITS` 为全大写，触及该文件时改为 `kPascalCase`；
-- 部分测试夹具使用 `m_` 前缀、`_sink` 等成员命名，触及对应文件时统一为尾下划线。
+- 其他模块测试（`utils` / `container` 等）仍有 `m_` 前缀、前导下划线成员和驼峰局部变量（`logging` 测试已迁移），触及对应文件时统一为 `snake_case` / 尾下划线。

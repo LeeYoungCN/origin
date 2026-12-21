@@ -21,12 +21,12 @@ protected:
     void SetUp() override {};
     void TearDown() override;
 
-    SinkSt* _sink = origin_create_stdout_sink();
+    SinkSt* sink_ = origin_create_stdout_sink();
 };
 
 void TestRegistryC::TearDown()
 {
-    origin_destroy_sink(_sink);
+    origin_destroy_sink(sink_);
     origin_logging_shutdown();
 }
 
@@ -34,7 +34,7 @@ TEST_F(TestRegistryC, register_logger)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger));
     EXPECT_TRUE(origin_logging_is_logger_exists(name.c_str()));
     origin_destroy_logger(logger);
@@ -53,11 +53,11 @@ TEST_F(TestRegistryC, register_logger_failed_when_logger_already_exists)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger));
     EXPECT_TRUE(origin_logging_is_logger_exists(name.c_str()));
 
-    auto logger1 = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger1 = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_FALSE(origin_logging_register_logger(logger1));
 
     origin_destroy_logger(logger);
@@ -68,7 +68,7 @@ TEST_F(TestRegistryC, get_logger)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger));
 
     auto logger1 = origin_logging_get_logger(name.c_str());
@@ -90,7 +90,7 @@ TEST_F(TestRegistryC, remove_logger_when_logger_exist)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger));
 
     auto logger1 = origin_logging_get_logger(name.c_str());
@@ -109,7 +109,7 @@ TEST_F(TestRegistryC, remove_logger_when_logger_is_root_logger)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger));
     origin_logging_set_root_logger(logger);
 
@@ -138,7 +138,7 @@ TEST_F(TestRegistryC, remove_logger_when_logger_not_exist)
 TEST_F(TestRegistryC, is_logger_exist)
 {
     const std::string name = get_logger_name(test_info_);
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger));
     EXPECT_TRUE(origin_logging_is_logger_exists(name.c_str()));
     origin_destroy_logger(logger);
@@ -154,10 +154,10 @@ TEST_F(TestRegistryC, register_or_replace_logger)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger = origin_create_sync_logger(name.c_str(), &sink_, 1);
     origin_logging_register_or_replace_logger(logger);
 
-    auto logger1 = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger1 = origin_create_sync_logger(name.c_str(), &sink_, 1);
     origin_logging_register_or_replace_logger(logger1);
 
     auto logger2 = origin_logging_get_logger(name.c_str());
@@ -171,11 +171,11 @@ TEST_F(TestRegistryC, remove_all_loggers)
 {
     const std::string name = get_logger_name(test_info_);
 
-    auto logger1 = origin_create_sync_logger(name.c_str(), &_sink, 1);
+    auto logger1 = origin_create_sync_logger(name.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger1));
 
     const std::string name2 = name + "_2";
-    auto logger2 = origin_create_sync_logger(name2.c_str(), &_sink, 1);
+    auto logger2 = origin_create_sync_logger(name2.c_str(), &sink_, 1);
     EXPECT_TRUE(origin_logging_register_logger(logger2));
 
     EXPECT_TRUE(origin_logging_is_logger_exists(name.c_str()));
@@ -192,15 +192,15 @@ TEST_F(TestRegistryC, remove_all_loggers)
 
 TEST_F(TestRegistryC, set_root_task_pool)
 {
-    constexpr uint32_t capacity = 10;
-    constexpr uint32_t threadCnt = 1;
-    auto taskPool = origin_create_task_pool(capacity, threadCnt);
-    EXPECT_TRUE(origin_logging_set_root_task_pool(taskPool));
-    auto taskPool1 = origin_logging_root_task_pool();
-    EXPECT_EQ(((MockTaskPoolSt*)taskPool)->ptr, ((MockTaskPoolSt*)taskPool1)->ptr);
+    constexpr uint32_t kCapacity = 10;
+    constexpr uint32_t kThreadCnt = 1;
+    auto task_pool = origin_create_task_pool(kCapacity, kThreadCnt);
+    EXPECT_TRUE(origin_logging_set_root_task_pool(task_pool));
+    auto task_pool1 = origin_logging_root_task_pool();
+    EXPECT_EQ(((MockTaskPoolSt*)task_pool)->ptr, ((MockTaskPoolSt*)task_pool1)->ptr);
 
-    origin_destroy_task_pool(taskPool);
-    origin_destroy_task_pool(taskPool1);
+    origin_destroy_task_pool(task_pool);
+    origin_destroy_task_pool(task_pool1);
 }
 
 TEST_F(TestRegistryC, set_root_task_pool_failed_when_task_pool_is_nullptr)
@@ -208,27 +208,27 @@ TEST_F(TestRegistryC, set_root_task_pool_failed_when_task_pool_is_nullptr)
     EXPECT_FALSE(origin_logging_set_root_task_pool(nullptr));
     EXPECT_EQ(nullptr, origin_logging_root_task_pool());
 
-    auto mockTaskPool = create_mock_task_pool_st(nullptr);
-    EXPECT_FALSE(origin_logging_set_root_task_pool(mockTaskPool));
+    auto mock_task_pool = create_mock_task_pool_st(nullptr);
+    EXPECT_FALSE(origin_logging_set_root_task_pool(mock_task_pool));
     EXPECT_EQ(nullptr, origin_logging_root_task_pool());
-    destroy_mock_task_pool_st(mockTaskPool);
+    destroy_mock_task_pool_st(mock_task_pool);
 }
 
 TEST_F(TestRegistryC, set_root_task_pool_failed_when_task_pool_already_exists)
 {
-    constexpr uint32_t capacity = 10;
-    constexpr uint32_t threadCnt = 1;
-    auto taskPool = origin_create_task_pool(capacity, threadCnt);
-    EXPECT_TRUE(origin_logging_set_root_task_pool(taskPool));
+    constexpr uint32_t kCapacity = 10;
+    constexpr uint32_t kThreadCnt = 1;
+    auto task_pool = origin_create_task_pool(kCapacity, kThreadCnt);
+    EXPECT_TRUE(origin_logging_set_root_task_pool(task_pool));
 
-    auto taskPool1 = origin_create_task_pool(capacity, threadCnt);
-    EXPECT_FALSE(origin_logging_set_root_task_pool(taskPool1));
+    auto task_pool1 = origin_create_task_pool(kCapacity, kThreadCnt);
+    EXPECT_FALSE(origin_logging_set_root_task_pool(task_pool1));
 
-    auto taskPool2 = origin_logging_root_task_pool();
-    EXPECT_EQ(((MockTaskPoolSt*)taskPool2)->ptr, ((MockTaskPoolSt*)taskPool)->ptr);
-    origin_destroy_task_pool(taskPool);
-    origin_destroy_task_pool(taskPool1);
-    origin_destroy_task_pool(taskPool2);
+    auto task_pool2 = origin_logging_root_task_pool();
+    EXPECT_EQ(((MockTaskPoolSt*)task_pool2)->ptr, ((MockTaskPoolSt*)task_pool)->ptr);
+    origin_destroy_task_pool(task_pool);
+    origin_destroy_task_pool(task_pool1);
+    origin_destroy_task_pool(task_pool2);
 }
 
 TEST_F(TestRegistryC, get_root_task_pool_failed_when_not_set)
@@ -238,9 +238,9 @@ TEST_F(TestRegistryC, get_root_task_pool_failed_when_not_set)
 
 TEST_F(TestRegistryC, create_task_pool_with_defaults)
 {
-    auto taskPool = origin_create_task_pool_default();
-    ASSERT_NE(nullptr, taskPool);
-    origin_destroy_task_pool(taskPool);
+    auto task_pool = origin_create_task_pool_default();
+    ASSERT_NE(nullptr, task_pool);
+    origin_destroy_task_pool(task_pool);
 }
 
 }  // namespace logging_test

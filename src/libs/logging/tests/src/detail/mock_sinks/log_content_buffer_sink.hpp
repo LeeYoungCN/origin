@@ -28,16 +28,16 @@ public:
     const std::vector<std::string>& disk();
 
 protected:
-    void log_it(const LogMsg& logMsg) override;
+    void log_it(const LogMsg& log_msg) override;
     void flush_it() override;
     void clear_it() override;
 
     void sink_it(std::string_view message);
 
 private:
-    uint32_t _capacity;
-    std::vector<std::string> _buffer;
-    std::vector<std::string> _disk;
+    uint32_t capacity_;
+    std::vector<std::string> buffer_;
+    std::vector<std::string> disk_;
 };
 }  // namespace logging_test
 

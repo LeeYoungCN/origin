@@ -32,30 +32,30 @@ protected:
     void TearDown() override {};
 
     void init_logger(const testing::TestInfo* test_info);
-    std::shared_ptr<SyncLogger> _logger;
-    std::shared_ptr<LogContentBufferSink> _sink = std::make_shared<LogContentBufferSink>();
+    std::shared_ptr<SyncLogger> logger_;
+    std::shared_ptr<LogContentBufferSink> sink_ = std::make_shared<LogContentBufferSink>();
 };
 
 void TestLoggerApi::init_logger(const testing::TestInfo* test_info)
 {
     const std::string name = get_logger_name(test_info);
-    _logger = std::make_shared<SyncLogger>(name, _sink);
+    logger_ = std::make_shared<SyncLogger>(name, sink_);
 }
 
 TEST_F(TestLoggerApi, log_level)
 {
     init_logger(test_info_);
-    for (const LogLevel fileterLevel : LOG_LEVELS) {
-        _logger->set_level(fileterLevel);
-        EXPECT_EQ(_logger->level(), fileterLevel);
-        for (const LogLevel level : LOG_LEVELS) {
-            if (fileterLevel != LogLevel::Off) {
-                EXPECT_TRUE(_logger->should_log(fileterLevel));
+    for (const LogLevel filter_level : log_levels) {
+        logger_->set_level(filter_level);
+        EXPECT_EQ(logger_->level(), filter_level);
+        for (const LogLevel level : log_levels) {
+            if (filter_level != LogLevel::Off) {
+                EXPECT_TRUE(logger_->should_log(filter_level));
             } else {
-                if (level >= fileterLevel && level != LogLevel::Off) {
-                    EXPECT_TRUE(_logger->should_log(fileterLevel));
+                if (level >= filter_level && level != LogLevel::Off) {
+                    EXPECT_TRUE(logger_->should_log(filter_level));
                 } else {
-                    EXPECT_FALSE(_logger->should_log(fileterLevel));
+                    EXPECT_FALSE(logger_->should_log(filter_level));
                 }
             }
         }
@@ -65,17 +65,17 @@ TEST_F(TestLoggerApi, log_level)
 TEST_F(TestLoggerApi, flush_level)
 {
     init_logger(test_info_);
-    for (const LogLevel flushLevel : LOG_LEVELS) {
-        _logger->flush_on(flushLevel);
-        EXPECT_EQ(_logger->flush_level(), flushLevel);
-        for (const LogLevel level : LOG_LEVELS) {
-            if (flushLevel != LogLevel::Off) {
-                EXPECT_TRUE(_logger->should_flush(flushLevel));
+    for (const LogLevel flush_level : log_levels) {
+        logger_->flush_on(flush_level);
+        EXPECT_EQ(logger_->flush_level(), flush_level);
+        for (const LogLevel level : log_levels) {
+            if (flush_level != LogLevel::Off) {
+                EXPECT_TRUE(logger_->should_flush(flush_level));
             } else {
-                if (level >= flushLevel && level != LogLevel::Off) {
-                    EXPECT_TRUE(_logger->should_flush(flushLevel));
+                if (level >= flush_level && level != LogLevel::Off) {
+                    EXPECT_TRUE(logger_->should_flush(flush_level));
                 } else {
-                    EXPECT_FALSE(_logger->should_flush(flushLevel));
+                    EXPECT_FALSE(logger_->should_flush(flush_level));
                 }
             }
         }
@@ -85,56 +85,56 @@ TEST_F(TestLoggerApi, flush_level)
 TEST_F(TestLoggerApi, set_pattern)
 {
     init_logger(test_info_);
-    _logger->set_pattern("%v");
+    logger_->set_pattern("%v");
     for (uint32_t i = 0; i < 100; i++) {
-        _logger->error("{}", i);
-        EXPECT_EQ(std::to_string(i), _sink->buffer()[i]);
+        logger_->error("{}", i);
+        EXPECT_EQ(std::to_string(i), sink_->buffer()[i]);
     }
 }
 
 TEST_F(TestLoggerApi, message_uses_string_view)
 {
     init_logger(test_info_);
-    _logger->set_pattern("%v");
-    _logger->info(std::string("string"));
-    _logger->info(std::string_view("view"));
-    EXPECT_EQ("string", _sink->buffer()[0]);
-    EXPECT_EQ("view", _sink->buffer()[1]);
+    logger_->set_pattern("%v");
+    logger_->info(std::string("string"));
+    logger_->info(std::string_view("view"));
+    EXPECT_EQ("string", sink_->buffer()[0]);
+    EXPECT_EQ("view", sink_->buffer()[1]);
 }
 
 TEST_F(TestLoggerApi, set_pattern_failed_when_empty)
 {
     init_logger(test_info_);
-    _logger->set_pattern("%v");
-    _logger->error("test");
-    EXPECT_EQ("test", _sink->buffer()[0]);
-    EXPECT_THROW(_logger->set_pattern(""), std::invalid_argument);
-    _logger->error("test");
-    EXPECT_EQ("test", _sink->buffer()[1]);
+    logger_->set_pattern("%v");
+    logger_->error("test");
+    EXPECT_EQ("test", sink_->buffer()[0]);
+    EXPECT_THROW(logger_->set_pattern(""), std::invalid_argument);
+    logger_->error("test");
+    EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
 TEST_F(TestLoggerApi, set_formatter)
 {
     init_logger(test_info_);
-    _sink->set_level(LogLevel::Trace);
-    _logger->set_level(LogLevel::Trace);
+    sink_->set_level(LogLevel::Trace);
+    logger_->set_level(LogLevel::Trace);
     const std::unique_ptr<Formatter> formatter = std::make_unique<PatternFormatter>("%v");
-    _logger->set_formatter(formatter);
+    logger_->set_formatter(formatter);
     for (uint32_t i = 0; i < 100; i++) {
-        _logger->error("{}", i);
-        EXPECT_EQ(std::to_string(i), _sink->buffer()[i]);
+        logger_->error("{}", i);
+        EXPECT_EQ(std::to_string(i), sink_->buffer()[i]);
     }
 }
 
 TEST_F(TestLoggerApi, set_formatter_failed_when_nullptr)
 {
     init_logger(test_info_);
-    _logger->set_pattern("%v");
-    _logger->error("test");
-    EXPECT_EQ("test", _sink->buffer()[0]);
-    _logger->set_formatter(nullptr);
-    _logger->error("test");
-    EXPECT_EQ("test", _sink->buffer()[1]);
+    logger_->set_pattern("%v");
+    logger_->error("test");
+    EXPECT_EQ("test", sink_->buffer()[0]);
+    logger_->set_formatter(nullptr);
+    logger_->error("test");
+    EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
 }  // namespace logging_test

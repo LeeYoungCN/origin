@@ -40,9 +40,9 @@ using namespace origin::date_time;
 using namespace origin::filesystem;
 
 namespace {
-constexpr auto TEST_LOG_LEVEL = LogLevel::Error;
+constexpr auto kTestLogLevel = LogLevel::Error;
 
-LogSource TEST_LOG_SRC = {__FILE__, __LINE__, "function"};
+LogSource test_log_src = {__FILE__, __LINE__, "function"};
 }  // namespace
 
 namespace logging_test {
@@ -53,188 +53,189 @@ protected:
     void SetUp() override;
     void TearDown() override;
 
-    void run_test(uint32_t producerCnt, uint32_t logCnt);
-    void producer_loop(uint32_t idx, uint32_t producerCnt, uint32_t logCnt);
-    void init_logger(const testing::TestInfo* test_info, uint32_t consumerCnt);
-    static std::string format_log_msg(uint32_t producerIdx, uint32_t msgIdx);
-    void wait_flush_complete(uint32_t producerCnt,
-                             uint32_t logCnt,
-                             uint32_t intervalMs,
-                             uint32_t maxWaitTimeMs) const;
+    void run_test(uint32_t producer_cnt, uint32_t log_cnt);
+    void producer_loop(uint32_t idx, uint32_t producer_cnt, uint32_t log_cnt);
+    void init_logger(const testing::TestInfo* test_info, uint32_t consumer_cnt);
+    static std::string format_log_msg(uint32_t producer_idx, uint32_t msg_idx);
+    void wait_flush_complete(uint32_t producer_cnt,
+                             uint32_t log_cnt,
+                             uint32_t interval_ms,
+                             uint32_t max_wait_time_ms) const;
 
-    std::string _dir = get_log_dir();
-    std::shared_ptr<Logger> _logger;
-    std::shared_ptr<TidMsgMapSink> _sink = std::make_shared<TidMsgMapSink>();
-    std::shared_ptr<TaskPool> _taskPool;
-    std::vector<ThreadId> _tids;
-    std::mutex _tidsLock;
-    std::vector<std::thread> _threads;
+    std::string dir_ = get_log_dir();
+    std::shared_ptr<Logger> logger_;
+    std::shared_ptr<TidMsgMapSink> sink_ = std::make_shared<TidMsgMapSink>();
+    std::shared_ptr<TaskPool> task_pool_;
+    std::vector<ThreadId> tids_;
+    std::mutex tids_lock_;
+    std::vector<std::thread> threads_;
 };
 
 void TestLoggingMPMC::SetUp()
 {
-    (void)delete_directory(_dir);
-    EXPECT_FALSE(is_directory(_dir));
-    _sink->set_level(LogLevel::Trace);
-    _sink->enable_debug_info(false);
+    (void)delete_directory(dir_);
+    EXPECT_FALSE(is_directory(dir_));
+    sink_->set_level(LogLevel::Trace);
+    sink_->enable_debug_info(false);
 }
 
 void TestLoggingMPMC::TearDown()
 {
-    _logger.reset();
-    _taskPool.reset();
-    (void)delete_directory(_dir);
-    EXPECT_FALSE(is_directory(_dir));
+    logger_.reset();
+    task_pool_.reset();
+    (void)delete_directory(dir_);
+    EXPECT_FALSE(is_directory(dir_));
 }
 
-std::string TestLoggingMPMC::format_log_msg(uint32_t producerIdx, uint32_t msgIdx)
+std::string TestLoggingMPMC::format_log_msg(uint32_t producer_idx, uint32_t msg_idx)
 {
-    return std::format("Producer {}: {:04}.", producerIdx, msgIdx);
+    return std::format("Producer {}: {:04}.", producer_idx, msg_idx);
 }
 
-void TestLoggingMPMC::producer_loop(uint32_t idx, uint32_t producerCnt, uint32_t logCnt)
+void TestLoggingMPMC::producer_loop(uint32_t idx, uint32_t producer_cnt, uint32_t log_cnt)
 {
     {
-        const std::lock_guard lock(_tidsLock);
-        _tids[idx] = get_curr_thread_id();
+        const std::lock_guard lock(tids_lock_);
+        tids_[idx] = get_curr_thread_id();
     }
-    ORIGIN_DEBUG_DBG("Producer start. [{}/{}]", idx, producerCnt);
-    for (uint32_t i = 0; i < logCnt; i++) {
-        _logger->log(TEST_LOG_SRC, TEST_LOG_LEVEL, format_log_msg(idx, i));
+    ORIGIN_DEBUG_DBG("Producer start. [{}/{}]", idx, producer_cnt);
+    for (uint32_t i = 0; i < log_cnt; i++) {
+        logger_->log(test_log_src, kTestLogLevel, format_log_msg(idx, i));
     }
-    ORIGIN_DEBUG_DBG("Producer stop. [{}/{}]", idx, producerCnt);
+    ORIGIN_DEBUG_DBG("Producer stop. [{}/{}]", idx, producer_cnt);
 }
 
-void TestLoggingMPMC::run_test(uint32_t producerCnt, uint32_t logCnt)
+void TestLoggingMPMC::run_test(uint32_t producer_cnt, uint32_t log_cnt)
 {
-    _tids = std::vector<ThreadId>(producerCnt);
-    for (uint32_t i = 0; i < producerCnt; i++) {
-        _threads.emplace_back(&TestLoggingMPMC::producer_loop, this, i, producerCnt, logCnt);
+    tids_ = std::vector<ThreadId>(producer_cnt);
+    for (uint32_t i = 0; i < producer_cnt; i++) {
+        threads_.emplace_back(&TestLoggingMPMC::producer_loop, this, i, producer_cnt, log_cnt);
     }
 
-    for (auto& thread : _threads) {
+    for (auto& thread : threads_) {
         thread.join();
     }
 
-    wait_flush_complete(producerCnt, logCnt, 10, 500);
+    wait_flush_complete(producer_cnt, log_cnt, 10, 500);
 
-    EXPECT_EQ(_sink->buffer().size(), producerCnt);
-    for (uint32_t idx = 0; idx < producerCnt; idx++) {
-        const auto tid = _tids[idx];
-        EXPECT_NE(_sink->buffer().count(tid), 0) << "idx: " << idx << ", tid: " << tid;
-        std::vector<LogMsg> logMsgs = _sink->buffer().at(tid);
-        EXPECT_EQ(logMsgs.size(), logCnt);
-        std::sort(logMsgs.begin(), logMsgs.end(), [](const LogMsg& a, const LogMsg& b) {
+    EXPECT_EQ(sink_->buffer().size(), producer_cnt);
+    for (uint32_t idx = 0; idx < producer_cnt; idx++) {
+        const auto tid = tids_[idx];
+        EXPECT_NE(sink_->buffer().count(tid), 0) << "idx: " << idx << ", tid: " << tid;
+        std::vector<LogMsg> log_msgs = sink_->buffer().at(tid);
+        EXPECT_EQ(log_msgs.size(), log_cnt);
+        std::sort(log_msgs.begin(), log_msgs.end(), [](const LogMsg& a, const LogMsg& b) {
             return a.data < b.data;
         });
-        for (uint32_t i = 0; i < logCnt; i++) {
-            const LogMsg& logMsg = logMsgs.at(i);
-            EXPECT_EQ(logMsg.thread_id, tid);
-            EXPECT_EQ(logMsg.data, format_log_msg(idx, i));
-            EXPECT_EQ(logMsg.logger_name, _logger->name());
-            EXPECT_EQ(logMsg.level, TEST_LOG_LEVEL);
-            EXPECT_EQ(logMsg.source.file, TEST_LOG_SRC.file);
-            EXPECT_EQ(logMsg.source.line, TEST_LOG_SRC.line);
-            EXPECT_EQ(logMsg.source.func, TEST_LOG_SRC.func);
+        for (uint32_t i = 0; i < log_cnt; i++) {
+            const LogMsg& log_msg = log_msgs.at(i);
+            EXPECT_EQ(log_msg.thread_id, tid);
+            EXPECT_EQ(log_msg.data, format_log_msg(idx, i));
+            EXPECT_EQ(log_msg.logger_name, logger_->name());
+            EXPECT_EQ(log_msg.level, kTestLogLevel);
+            EXPECT_EQ(log_msg.source.file, test_log_src.file);
+            EXPECT_EQ(log_msg.source.line, test_log_src.line);
+            EXPECT_EQ(log_msg.source.func, test_log_src.func);
         }
     }
 }
 
-void TestLoggingMPMC::wait_flush_complete(uint32_t producerCnt,
-                                          uint32_t logCnt,
-                                          uint32_t intervalMs,
-                                          uint32_t maxWaitTimeMs) const
+void TestLoggingMPMC::wait_flush_complete(uint32_t producer_cnt,
+                                          uint32_t log_cnt,
+                                          uint32_t interval_ms,
+                                          uint32_t max_wait_time_ms) const
 {
-    auto _isFlushComplete = [&]() -> bool {
-        if (_sink->buffer().size() < producerCnt) {
+    auto is_flush_complete = [&]() -> bool {
+        if (sink_->buffer().size() < producer_cnt) {
             return false;
         }
-        return std::ranges::all_of(
-            _sink->buffer(), [logCnt](const auto& entry) { return entry.second.size() >= logCnt; });
+        return std::ranges::all_of(sink_->buffer(), [log_cnt](const auto& entry) {
+            return entry.second.size() >= log_cnt;
+        });
     };
 
-    uint32_t waitedTimeMs = 0;
-    while (!_isFlushComplete()) {
-        sleep_ms(intervalMs);
-        waitedTimeMs += intervalMs;
-        if (maxWaitTimeMs > 0 && waitedTimeMs >= maxWaitTimeMs) {
+    uint32_t waited_time_ms = 0;
+    while (!is_flush_complete()) {
+        sleep_ms(interval_ms);
+        waited_time_ms += interval_ms;
+        if (max_wait_time_ms > 0 && waited_time_ms >= max_wait_time_ms) {
             ORIGIN_DEBUG_ERR("Wait flush complete timeout. waited: {}ms, max: {}ms.",
-                             waitedTimeMs,
-                             maxWaitTimeMs);
+                             waited_time_ms,
+                             max_wait_time_ms);
             break;
         }
     }
 }
 
-void TestLoggingMPMC::init_logger(const testing::TestInfo* test_info, uint32_t consumerCnt)
+void TestLoggingMPMC::init_logger(const testing::TestInfo* test_info, uint32_t consumer_cnt)
 {
     const std::string name = get_logger_name(test_info);
-    const std::string logFile = join_paths({_dir, name + ".log"});
-    std::shared_ptr<Sink> const logSink = create_sink<BasicFileSink>(logFile);
-    if (consumerCnt > 0) {
-        _taskPool = create_task_pool(1024, consumerCnt);
-        _logger = std::make_shared<AsyncLogger>(
-            name, std::vector<std::shared_ptr<Sink>>{_sink, logSink}, _taskPool);
+    const std::string log_file = join_paths({dir_, name + ".log"});
+    std::shared_ptr<Sink> const log_sink = create_sink<BasicFileSink>(log_file);
+    if (consumer_cnt > 0) {
+        task_pool_ = create_task_pool(1024, consumer_cnt);
+        logger_ = std::make_shared<AsyncLogger>(
+            name, std::vector<std::shared_ptr<Sink>>{sink_, log_sink}, task_pool_);
 
     } else {
-        _logger =
-            std::make_shared<SyncLogger>(name, std::vector<std::shared_ptr<Sink>>{_sink, logSink});
+        logger_ =
+            std::make_shared<SyncLogger>(name, std::vector<std::shared_ptr<Sink>>{sink_, log_sink});
     }
-    _logger->set_level(LogLevel::Trace);
+    logger_->set_level(LogLevel::Trace);
 }
 
-TEST_F(TestLoggingMPMC, Sync_SPSC)
+TEST_F(TestLoggingMPMC, sync_spsc)
 {
-    constexpr uint32_t logCnt = 2048;
-    constexpr uint32_t producerCnt = 1;
-    constexpr uint32_t consumerCnt = 0;
-    init_logger(test_info_, consumerCnt);
-    run_test(producerCnt, logCnt);
+    constexpr uint32_t kLogCnt = 2048;
+    constexpr uint32_t kProducerCnt = 1;
+    constexpr uint32_t kConsumerCnt = 0;
+    init_logger(test_info_, kConsumerCnt);
+    run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, Async_SPSC)
+TEST_F(TestLoggingMPMC, async_spsc)
 {
-    constexpr uint32_t logCnt = 2048;
-    constexpr uint32_t producerCnt = 1;
-    constexpr uint32_t consumerCnt = 1;
-    init_logger(test_info_, consumerCnt);
-    run_test(producerCnt, logCnt);
+    constexpr uint32_t kLogCnt = 2048;
+    constexpr uint32_t kProducerCnt = 1;
+    constexpr uint32_t kConsumerCnt = 1;
+    init_logger(test_info_, kConsumerCnt);
+    run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, Sync_MPSC)
+TEST_F(TestLoggingMPMC, sync_mpsc)
 {
-    constexpr uint32_t logCnt = 2048;
-    constexpr uint32_t producerCnt = 5;
-    constexpr uint32_t consumerCnt = 0;
-    init_logger(test_info_, consumerCnt);
-    run_test(producerCnt, logCnt);
+    constexpr uint32_t kLogCnt = 2048;
+    constexpr uint32_t kProducerCnt = 5;
+    constexpr uint32_t kConsumerCnt = 0;
+    init_logger(test_info_, kConsumerCnt);
+    run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, Async_MPSC)
+TEST_F(TestLoggingMPMC, async_mpsc)
 {
-    constexpr uint32_t logCnt = 2048;
-    constexpr uint32_t producerCnt = 5;
-    constexpr uint32_t consumerCnt = 1;
-    init_logger(test_info_, consumerCnt);
-    run_test(producerCnt, logCnt);
+    constexpr uint32_t kLogCnt = 2048;
+    constexpr uint32_t kProducerCnt = 5;
+    constexpr uint32_t kConsumerCnt = 1;
+    init_logger(test_info_, kConsumerCnt);
+    run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, Async_SPMC)
+TEST_F(TestLoggingMPMC, async_spmc)
 {
-    constexpr uint32_t logCnt = 2048;
-    constexpr uint32_t producerCnt = 1;
-    constexpr uint32_t consumerCnt = 5;
-    init_logger(test_info_, consumerCnt);
-    run_test(producerCnt, logCnt);
+    constexpr uint32_t kLogCnt = 2048;
+    constexpr uint32_t kProducerCnt = 1;
+    constexpr uint32_t kConsumerCnt = 5;
+    init_logger(test_info_, kConsumerCnt);
+    run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, Async_MPMC)
+TEST_F(TestLoggingMPMC, async_mpmc)
 {
-    constexpr uint32_t logCnt = 2048;
-    constexpr uint32_t producerCnt = 5;
-    constexpr uint32_t consumerCnt = 5;
-    init_logger(test_info_, consumerCnt);
-    run_test(producerCnt, logCnt);
+    constexpr uint32_t kLogCnt = 2048;
+    constexpr uint32_t kProducerCnt = 5;
+    constexpr uint32_t kConsumerCnt = 5;
+    init_logger(test_info_, kConsumerCnt);
+    run_test(kProducerCnt, kLogCnt);
 }
 
 }  // namespace logging_test

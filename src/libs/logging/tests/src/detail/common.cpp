@@ -45,8 +45,8 @@ std::string get_log_dir()
 
 SinkSt* create_mock_sink_st(std::shared_ptr<origin::logging::Sink> sink)
 {
-    auto mockSink = new MockSinkSt(std::move(sink));
-    return reinterpret_cast<SinkSt*>(mockSink);
+    auto mock_sink = new MockSinkSt(std::move(sink));
+    return reinterpret_cast<SinkSt*>(mock_sink);
 }
 
 void destroy_mock_sink_st(SinkSt* sink)
@@ -55,21 +55,21 @@ void destroy_mock_sink_st(SinkSt* sink)
         return;
     }
 
-    auto mockSink = reinterpret_cast<MockSinkSt*>(sink);
+    auto mock_sink = reinterpret_cast<MockSinkSt*>(sink);
 
-    if (mockSink->ptr != nullptr) {
+    if (mock_sink->ptr != nullptr) {
         ORIGIN_DEBUG_DBG("Release MockSinkSt. UseCnt: {}. {}.",
-                         mockSink->ptr.use_count(),
-                         mockSink->ptr->param_string());
-        mockSink->ptr.reset();
+                         mock_sink->ptr.use_count(),
+                         mock_sink->ptr->param_string());
+        mock_sink->ptr.reset();
     }
-    delete mockSink;
+    delete mock_sink;
 }
 
 LoggerSt* create_mock_logger_st(std::shared_ptr<origin::logging::Logger> logger)
 {
-    auto mockLogger = new MockLoggerSt(std::move(logger));
-    return reinterpret_cast<LoggerSt*>(mockLogger);
+    auto mock_logger = new MockLoggerSt(std::move(logger));
+    return reinterpret_cast<LoggerSt*>(mock_logger);
 }
 
 void destroy_mock_logger_st(LoggerSt* logger)
@@ -78,21 +78,21 @@ void destroy_mock_logger_st(LoggerSt* logger)
         return;
     }
 
-    const auto mockLogger = reinterpret_cast<MockLoggerSt*>(logger);
+    const auto mock_logger = reinterpret_cast<MockLoggerSt*>(logger);
 
-    if (mockLogger->ptr != nullptr) {
+    if (mock_logger->ptr != nullptr) {
         ORIGIN_DEBUG_DBG("Release MockLoggerSt. UseCnt: {}. Name: {}.",
-                         mockLogger->ptr.use_count(),
-                         mockLogger->ptr->name());
-        mockLogger->ptr.reset();
+                         mock_logger->ptr.use_count(),
+                         mock_logger->ptr->name());
+        mock_logger->ptr.reset();
     }
-    delete mockLogger;
+    delete mock_logger;
 }
 
 FormatterSt* create_mock_formatter_st(std::unique_ptr<origin::logging::Formatter> formatter)
 {
-    const auto mockLogger = new MockFormatterSt(std::move(formatter));
-    return reinterpret_cast<FormatterSt*>(mockLogger);
+    const auto mock_logger = new MockFormatterSt(std::move(formatter));
+    return reinterpret_cast<FormatterSt*>(mock_logger);
 }
 void destroy_mock_formatter_st(FormatterSt* formatter)
 {
@@ -100,33 +100,33 @@ void destroy_mock_formatter_st(FormatterSt* formatter)
         return;
     }
 
-    const auto mockFormatter = reinterpret_cast<MockFormatterSt*>(formatter);
+    const auto mock_formatter = reinterpret_cast<MockFormatterSt*>(formatter);
 
-    if (mockFormatter->ptr != nullptr) {
+    if (mock_formatter->ptr != nullptr) {
         ORIGIN_DEBUG_DBG("Release MockFormatterSt.");
-        mockFormatter->ptr.reset();
+        mock_formatter->ptr.reset();
     }
-    delete mockFormatter;
+    delete mock_formatter;
 }
 
-TaskPoolSt* create_mock_task_pool_st(std::shared_ptr<origin::logging::TaskPool> taskPool)
+TaskPoolSt* create_mock_task_pool_st(std::shared_ptr<origin::logging::TaskPool> task_pool)
 {
-    const auto mockLogger = new MockTaskPoolSt(std::move(taskPool));
-    return reinterpret_cast<TaskPoolSt*>(mockLogger);
+    const auto mock_logger = new MockTaskPoolSt(std::move(task_pool));
+    return reinterpret_cast<TaskPoolSt*>(mock_logger);
 }
-void destroy_mock_task_pool_st(TaskPoolSt* taskPool)
+void destroy_mock_task_pool_st(TaskPoolSt* task_pool)
 {
-    if (taskPool == nullptr) {
+    if (task_pool == nullptr) {
         return;
     }
 
-    const auto mockTaskPool = reinterpret_cast<MockTaskPoolSt*>(taskPool);
+    const auto mock_task_pool = reinterpret_cast<MockTaskPoolSt*>(task_pool);
 
-    if (mockTaskPool->ptr != nullptr) {
+    if (mock_task_pool->ptr != nullptr) {
         ORIGIN_DEBUG_DBG("Release MockFormatterSt.");
-        mockTaskPool->ptr.reset();
+        mock_task_pool->ptr.reset();
     }
-    delete mockTaskPool;
+    delete mock_task_pool;
 }
 
 }  // namespace logging_test

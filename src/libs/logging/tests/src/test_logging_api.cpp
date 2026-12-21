@@ -163,45 +163,45 @@ TEST_F(TestLoggingApi, remove_all_loggers)
 
 TEST_F(TestLoggingApi, set_root_task_pool)
 {
-    constexpr uint32_t capacity = 10;
-    constexpr uint32_t threadCnt = 1;
-    auto taskPool = create_task_pool(capacity, threadCnt);
-    EXPECT_TRUE(set_root_task_pool(taskPool));
-    auto taskPool1 = root_task_pool();
-    EXPECT_EQ(taskPool, taskPool1);
+    constexpr uint32_t kCapacity = 10;
+    constexpr uint32_t kThreadCnt = 1;
+    auto task_pool = create_task_pool(kCapacity, kThreadCnt);
+    EXPECT_TRUE(set_root_task_pool(task_pool));
+    auto task_pool1 = root_task_pool();
+    EXPECT_EQ(task_pool, task_pool1);
 }
 
 TEST_F(TestLoggingApi, set_root_task_pool_failed_when_task_pool_is_nullptr)
 {
     EXPECT_FALSE(set_root_task_pool(nullptr));
-    auto taskPool1 = root_task_pool();
-    EXPECT_EQ(nullptr, taskPool1);
+    auto task_pool1 = root_task_pool();
+    EXPECT_EQ(nullptr, task_pool1);
 }
 
 TEST_F(TestLoggingApi, set_root_task_pool_failed_when_task_pool_already_exists)
 {
-    constexpr uint32_t capacity = 10;
-    constexpr uint32_t threadCnt = 1;
-    auto taskPool = create_task_pool(capacity, threadCnt);
-    EXPECT_TRUE(set_root_task_pool(taskPool));
+    constexpr uint32_t kCapacity = 10;
+    constexpr uint32_t kThreadCnt = 1;
+    auto task_pool = create_task_pool(kCapacity, kThreadCnt);
+    EXPECT_TRUE(set_root_task_pool(task_pool));
 
-    auto taskPool1 = create_task_pool(capacity, threadCnt);
-    EXPECT_FALSE(set_root_task_pool(taskPool1));
+    auto task_pool1 = create_task_pool(kCapacity, kThreadCnt);
+    EXPECT_FALSE(set_root_task_pool(task_pool1));
 
-    auto taskPool2 = root_task_pool();
-    EXPECT_EQ(taskPool2, taskPool);
+    auto task_pool2 = root_task_pool();
+    EXPECT_EQ(task_pool2, task_pool);
 }
 
 TEST_F(TestLoggingApi, get_root_task_pool_failed_when_not_set)
 {
-    auto taskPool = root_task_pool();
-    EXPECT_EQ(nullptr, taskPool);
+    auto task_pool = root_task_pool();
+    EXPECT_EQ(nullptr, task_pool);
 }
 
 TEST_F(TestLoggingApi, create_task_pool_with_defaults)
 {
-    auto taskPool = create_task_pool();
-    ASSERT_NE(nullptr, taskPool);
+    auto task_pool = create_task_pool();
+    ASSERT_NE(nullptr, task_pool);
 }
 
 TEST_F(TestLoggingApi, create_task_pool_rejects_invalid_args)

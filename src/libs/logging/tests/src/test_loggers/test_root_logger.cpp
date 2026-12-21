@@ -31,38 +31,38 @@ protected:
     void TearDown() override;
 
     void init_logger(const testing::TestInfo* test_info_);
-    std::string _name;
-    std::shared_ptr<SyncLogger> _logger;
-    std::shared_ptr<LogContentBufferSink> _sink = create_sink<LogContentBufferSink>();
+    std::string name_;
+    std::shared_ptr<SyncLogger> logger_;
+    std::shared_ptr<LogContentBufferSink> sink_ = create_sink<LogContentBufferSink>();
 };
 
 void TestRootLogger::SetUp()
 {
     remove_all();
-    _sink->enable_debug_info(false);
+    sink_->enable_debug_info(false);
 }
 
 void TestRootLogger::TearDown()
 {
-    _sink->clear();
+    sink_->clear();
     remove_all();
 }
 
 void TestRootLogger::init_logger(const testing::TestInfo* test_info_)
 {
-    _name = get_logger_name(test_info_);
-    _logger = create_logger<SyncLogger>(_name, _sink);
-    set_root_logger(_logger);
+    name_ = get_logger_name(test_info_);
+    logger_ = create_logger<SyncLogger>(name_, sink_);
+    set_root_logger(logger_);
     set_level(LogLevel::Trace);
-    _sink->set_level(LogLevel::Trace);
+    sink_->set_level(LogLevel::Trace);
 }
 
 TEST_F(TestRootLogger, set_and_get_root_logger)
 {
     init_logger(test_info_);
-    EXPECT_EQ(root_logger()->name(), _logger->name());
-    EXPECT_EQ(level(), _logger->level());
-    EXPECT_EQ(root_logger()->level(), _logger->level());
+    EXPECT_EQ(root_logger()->name(), logger_->name());
+    EXPECT_EQ(level(), logger_->level());
+    EXPECT_EQ(root_logger()->level(), logger_->level());
 }
 
 TEST_F(TestRootLogger, get_root_logger_failed_when_nullptr)
@@ -73,68 +73,68 @@ TEST_F(TestRootLogger, get_root_logger_failed_when_nullptr)
 TEST_F(TestRootLogger, log_level_filter)
 {
     init_logger(test_info_);
-    for (const LogLevel filterLevel : LOG_LEVELS) {
-        set_level(filterLevel);
-        for (const LogLevel logLevel : LOG_LEVELS) {
+    for (const LogLevel filter_level : log_levels) {
+        set_level(filter_level);
+        for (const LogLevel log_level : log_levels) {
             log(LOG_SRC_LOCAL,
-                logLevel,
+                log_level,
                 "FileterLevel: {}, Level: {}.",
-                log_level_full_name(filterLevel),
-                log_level_full_name(logLevel));
+                log_level_full_name(filter_level),
+                log_level_full_name(log_level));
         }
-        if (filterLevel != LogLevel::Off) {
-            EXPECT_EQ(_sink->buffer().size(), diff_log_level(LogLevel::Fatal, level()) + 1)
-                << log_level_full_name(filterLevel);
+        if (filter_level != LogLevel::Off) {
+            EXPECT_EQ(sink_->buffer().size(), diff_log_level(LogLevel::Fatal, level()) + 1)
+                << log_level_full_name(filter_level);
         } else {
-            EXPECT_EQ(_sink->buffer().size(), 0);
+            EXPECT_EQ(sink_->buffer().size(), 0);
         }
-        _sink->clear();
+        sink_->clear();
     }
 }
 
 TEST_F(TestRootLogger, flush_level_filter)
 {
     init_logger(test_info_);
-    for (const LogLevel flushLevel : LOG_LEVELS) {
+    for (const LogLevel flush_level : log_levels) {
         // 设置刷新等级
-        flush_on(flushLevel);
-        for (uint32_t i = 0; i < LOG_LEVELS.size(); ++i) {
-            const LogLevel level = LOG_LEVELS[i];
+        flush_on(flush_level);
+        for (uint32_t i = 0; i < log_levels.size(); ++i) {
+            const LogLevel level = log_levels[i];
             if (level == LogLevel::Off) {
                 break;
             }
             log(LOG_SRC_LOCAL, level, "{}", i);
             if (!should_flush(level)) {
-                EXPECT_EQ(_sink->buffer().size(), i + 1);
-                EXPECT_EQ(_sink->disk().size(), 0);
+                EXPECT_EQ(sink_->buffer().size(), i + 1);
+                EXPECT_EQ(sink_->disk().size(), 0);
             } else {
-                EXPECT_EQ(_sink->buffer().size(), 0);
-                EXPECT_EQ(_sink->disk().size(), i + 1);
+                EXPECT_EQ(sink_->buffer().size(), 0);
+                EXPECT_EQ(sink_->disk().size(), i + 1);
             }
         }
-        _sink->clear();
+        sink_->clear();
     }
 }
 
 TEST_F(TestRootLogger, flush)
 {
     init_logger(test_info_);
-    constexpr uint32_t MAX_ITEM_CNT = 100;
-    for (uint32_t i = 0; i < MAX_ITEM_CNT; ++i) {
+    constexpr uint32_t kMaxItemCnt = 100;
+    for (uint32_t i = 0; i < kMaxItemCnt; ++i) {
         error(LOG_SRC_LOCAL, "{}", i);
-        EXPECT_EQ(_sink->buffer().size(), i + 1);
-        EXPECT_EQ(_sink->disk().size(), 0);
+        EXPECT_EQ(sink_->buffer().size(), i + 1);
+        EXPECT_EQ(sink_->disk().size(), 0);
     }
     flush();
-    EXPECT_EQ(_sink->buffer().size(), 0);
-    EXPECT_EQ(_sink->disk().size(), MAX_ITEM_CNT);
+    EXPECT_EQ(sink_->buffer().size(), 0);
+    EXPECT_EQ(sink_->disk().size(), kMaxItemCnt);
 }
 
 TEST_F(TestRootLogger, log_function)
 {
     init_logger(test_info_);
-    constexpr uint32_t logCount = 100;
-    for (uint32_t i = 0; i < logCount; ++i) {
+    constexpr uint32_t kLogCount = 100;
+    for (uint32_t i = 0; i < kLogCount; ++i) {
         // trace
         trace(LOG_SRC_LOCAL, "{}", i);
         trace("{}", i);
@@ -168,24 +168,24 @@ TEST_F(TestRootLogger, log_function)
     }
 
     flush();
-    EXPECT_EQ(_sink->buffer().size(), 0);
-    EXPECT_EQ(_sink->disk().size(), logCount * (LOG_LEVELS.size() - 1) * 4);
+    EXPECT_EQ(sink_->buffer().size(), 0);
+    EXPECT_EQ(sink_->disk().size(), kLogCount * (log_levels.size() - 1) * 4);
 }
 
 TEST_F(TestRootLogger, log_level)
 {
     init_logger(test_info_);
-    for (const LogLevel fileterLevel : LOG_LEVELS) {
-        set_level(fileterLevel);
-        EXPECT_EQ(level(), fileterLevel);
-        for (const LogLevel level : LOG_LEVELS) {
-            if (fileterLevel != LogLevel::Off) {
-                EXPECT_TRUE(should_log(fileterLevel));
+    for (const LogLevel filter_level : log_levels) {
+        set_level(filter_level);
+        EXPECT_EQ(level(), filter_level);
+        for (const LogLevel level : log_levels) {
+            if (filter_level != LogLevel::Off) {
+                EXPECT_TRUE(should_log(filter_level));
             } else {
-                if (level >= fileterLevel && level != LogLevel::Off) {
-                    EXPECT_TRUE(should_log(fileterLevel));
+                if (level >= filter_level && level != LogLevel::Off) {
+                    EXPECT_TRUE(should_log(filter_level));
                 } else {
-                    EXPECT_FALSE(should_log(fileterLevel));
+                    EXPECT_FALSE(should_log(filter_level));
                 }
             }
         }
@@ -210,17 +210,17 @@ TEST_F(TestRootLogger, should_log_failed_when_root_logger_nullptr)
 TEST_F(TestRootLogger, flush_on)
 {
     init_logger(test_info_);
-    for (const LogLevel flushLevel : LOG_LEVELS) {
-        flush_on(flushLevel);
-        EXPECT_EQ(_logger->flush_level(), flushLevel);
-        for (const LogLevel level : LOG_LEVELS) {
-            if (flushLevel != LogLevel::Off) {
-                EXPECT_TRUE(should_flush(flushLevel));
+    for (const LogLevel flush_level : log_levels) {
+        flush_on(flush_level);
+        EXPECT_EQ(logger_->flush_level(), flush_level);
+        for (const LogLevel level : log_levels) {
+            if (flush_level != LogLevel::Off) {
+                EXPECT_TRUE(should_flush(flush_level));
             } else {
-                if (level >= flushLevel && level != LogLevel::Off) {
-                    EXPECT_TRUE(should_flush(flushLevel));
+                if (level >= flush_level && level != LogLevel::Off) {
+                    EXPECT_TRUE(should_flush(flush_level));
                 } else {
-                    EXPECT_FALSE(should_flush(flushLevel));
+                    EXPECT_FALSE(should_flush(flush_level));
                 }
             }
         }
@@ -248,7 +248,7 @@ TEST_F(TestRootLogger, set_pattern)
     set_pattern("%v");
     for (uint32_t i = 0; i < 100; i++) {
         error("{}", i);
-        EXPECT_EQ(std::to_string(i), _sink->buffer()[i]);
+        EXPECT_EQ(std::to_string(i), sink_->buffer()[i]);
     }
 }
 
@@ -257,10 +257,10 @@ TEST_F(TestRootLogger, set_pattern_failed_when_empty)
     init_logger(test_info_);
     set_pattern("%v");
     error("test");
-    EXPECT_EQ("test", _sink->buffer()[0]);
+    EXPECT_EQ("test", sink_->buffer()[0]);
     EXPECT_THROW(set_pattern(""), std::invalid_argument);
     error("test");
-    EXPECT_EQ("test", _sink->buffer()[1]);
+    EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
 TEST_F(TestRootLogger, set_pattern_failed_when_root_logger_nullptr)
@@ -275,7 +275,7 @@ TEST_F(TestRootLogger, set_formatter)
     set_formatter(formatter);
     for (uint32_t i = 0; i < 100; i++) {
         error("{}", i);
-        EXPECT_EQ(std::to_string(i), _sink->buffer()[i]);
+        EXPECT_EQ(std::to_string(i), sink_->buffer()[i]);
     }
 }
 
@@ -284,10 +284,10 @@ TEST_F(TestRootLogger, set_formatter_failed_when_formatter_nullptr)
     init_logger(test_info_);
     set_pattern("%v");
     error("test");
-    EXPECT_EQ("test", _sink->buffer()[0]);
+    EXPECT_EQ("test", sink_->buffer()[0]);
     set_formatter(nullptr);
     error("test");
-    EXPECT_EQ("test", _sink->buffer()[1]);
+    EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
 TEST_F(TestRootLogger, set_formatter_failed_when_root_logger_nullptr)

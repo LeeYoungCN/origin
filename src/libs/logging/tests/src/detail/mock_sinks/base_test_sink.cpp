@@ -22,20 +22,20 @@ using namespace origin::logging;
 
 BaseTestSink::~BaseTestSink()
 {
-    ORIGIN_DEBUG_DBG("Release Sink. {}", _paramStr);
+    ORIGIN_DEBUG_DBG("Release Sink. {}", param_str_);
 }
 
-BaseTestSink::BaseTestSink(const std::string_view parameter) : _paramStr(parameter) {}
+BaseTestSink::BaseTestSink(const std::string_view parameter) : param_str_(parameter) {}
 
-void BaseTestSink::log(const LogMsg& logMsg)
+void BaseTestSink::log(const LogMsg& log_msg)
 {
-    std::lock_guard const lock(_sinkMtx);
-    log_it(logMsg);
+    std::lock_guard const lock(sink_mtx_);
+    log_it(log_msg);
 }
 
 void BaseTestSink::flush()
 {
-    std::lock_guard const lock(_sinkMtx);
+    std::lock_guard const lock(sink_mtx_);
     flush_it();
 }
 
@@ -44,17 +44,17 @@ bool BaseTestSink::should_log(const LogLevel level) const
     if (level == LogLevel::Off) {
         return false;
     }
-    return level >= _level.load(std::memory_order_relaxed);
+    return level >= level_.load(std::memory_order_relaxed);
 }
 
 void BaseTestSink::set_level(const LogLevel level)
 {
-    _level.store(level, std::memory_order_relaxed);
+    level_.store(level, std::memory_order_relaxed);
 };
 
 LogLevel BaseTestSink::level() const
 {
-    return _level.load(std::memory_order_relaxed);
+    return level_.load(std::memory_order_relaxed);
 }
 
 void BaseTestSink::set_pattern(const std::string_view pattern)
@@ -64,23 +64,23 @@ void BaseTestSink::set_pattern(const std::string_view pattern)
 
 void BaseTestSink::set_formatter(std::unique_ptr<Formatter> formatter)
 {
-    std::lock_guard const lock(_sinkMtx);
-    _formatter = std::move(formatter);
+    std::lock_guard const lock(sink_mtx_);
+    formatter_ = std::move(formatter);
 }
 
 std::string_view BaseTestSink::param_string() const
 {
-    return _paramStr;
+    return param_str_;
 }
 
 void BaseTestSink::enable_debug_info(bool enable)
 {
-    _enableDebugInfo = enable;
+    enable_debug_info_ = enable;
 }
 
 void BaseTestSink::clear()
 {
-    std::lock_guard<std::mutex> const lock(_sinkMtx);
+    std::lock_guard<std::mutex> const lock(sink_mtx_);
     clear_it();
 }
 

@@ -23,7 +23,7 @@ namespace origin::logging {
 class TaskPool;
 }
 
-constexpr auto INVALID_LEVEL_C = static_cast<LogLevelC>(LOG_LEVEL_C_OFF + 1);
+constexpr auto kInvalidLevelC = static_cast<LogLevelC>(LOG_LEVEL_C_OFF + 1);
 
 struct MockLoggerSt {
     std::shared_ptr<origin::logging::Logger> ptr;
@@ -51,15 +51,15 @@ struct MockFormatterSt {
 struct MockTaskPoolSt {
     std::shared_ptr<origin::logging::TaskPool> ptr;
 
-    explicit MockTaskPoolSt(std::shared_ptr<origin::logging::TaskPool> taskPool)
-        : ptr(std::move(taskPool))
+    explicit MockTaskPoolSt(std::shared_ptr<origin::logging::TaskPool> task_pool)
+        : ptr(std::move(task_pool))
     {
     }
-    // explicit MockTaskPoolSt(origin::logging::TaskPool *taskPool) : ptr(taskPool) {}
+    // explicit MockTaskPoolSt(origin::logging::TaskPool *task_pool) : ptr(task_pool) {}
 };
 
 namespace logging_test {
-const std::vector<origin::logging::LogLevel> LOG_LEVELS = {origin::logging::LogLevel::Trace,
+const std::vector<origin::logging::LogLevel> log_levels = {origin::logging::LogLevel::Trace,
                                                            origin::logging::LogLevel::Debug,
                                                            origin::logging::LogLevel::Info,
                                                            origin::logging::LogLevel::Warn,
@@ -67,7 +67,7 @@ const std::vector<origin::logging::LogLevel> LOG_LEVELS = {origin::logging::LogL
                                                            origin::logging::LogLevel::Fatal,
                                                            origin::logging::LogLevel::Off};
 
-const std::vector<LogLevelC> C_LOG_LEVELS = {LOG_LEVEL_C_TRACE,
+const std::vector<LogLevelC> c_log_levels = {LOG_LEVEL_C_TRACE,
                                              LOG_LEVEL_C_DEBUG,
                                              LOG_LEVEL_C_INFO,
                                              LOG_LEVEL_C_WARN,
@@ -89,8 +89,8 @@ void destroy_mock_logger_st(LoggerSt* logger);
 FormatterSt* create_mock_formatter_st(std::unique_ptr<origin::logging::Formatter> formatter);
 void destroy_mock_formatter_st(FormatterSt* formatter);
 
-TaskPoolSt* create_mock_task_pool_st(std::shared_ptr<origin::logging::TaskPool> taskPool);
-void destroy_mock_task_pool_st(TaskPoolSt* taskPool);
+TaskPoolSt* create_mock_task_pool_st(std::shared_ptr<origin::logging::TaskPool> task_pool);
+void destroy_mock_task_pool_st(TaskPoolSt* task_pool);
 
 }  // namespace logging_test
 #endif  // TEST_LOGGING_DETAIL_COMMON_H

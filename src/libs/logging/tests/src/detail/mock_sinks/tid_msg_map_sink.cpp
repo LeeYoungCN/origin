@@ -18,27 +18,27 @@
 using namespace origin::logging;
 
 namespace logging_test {
-void TidMsgMapSink::log_it(const LogMsg& logMsg)
+void TidMsgMapSink::log_it(const LogMsg& log_msg)
 {
-    if (_enableDebugInfo) {
+    if (enable_debug_info_) {
         std::string content;
-        _formatter->format(logMsg, content);
+        formatter_->format(log_msg, content);
         std::cout << content << std::endl;
     }
-    _buffer[logMsg.thread_id].push_back(logMsg);
+    buffer_[log_msg.thread_id].push_back(log_msg);
 }
 
 const std::map<ThreadId, std::vector<LogMsg>>& TidMsgMapSink::buffer()
 {
-    std::lock_guard<std::mutex> const lock(_sinkMtx);
-    return _buffer;
+    std::lock_guard<std::mutex> const lock(sink_mtx_);
+    return buffer_;
 }
 
 void TidMsgMapSink::clear_it()
 {
-    if (_enableDebugInfo) {
-        ORIGIN_DEBUG_INFO("TidMsgMapSink clear. buffer: {}.", _buffer.size());
+    if (enable_debug_info_) {
+        ORIGIN_DEBUG_INFO("TidMsgMapSink clear. buffer: {}.", buffer_.size());
     }
-    _buffer.clear();
+    buffer_.clear();
 }
 }  // namespace logging_test

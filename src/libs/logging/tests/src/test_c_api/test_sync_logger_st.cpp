@@ -27,92 +27,92 @@ protected:
     void TearDown() override;
     void init_logger(const testing::TestInfo* test_info);
 
-    std::shared_ptr<LogContentBufferSink> _sink = std::make_shared<LogContentBufferSink>();
-    LoggerSt* _loggerSt = nullptr;
-    SinkSt* _sinkSt = create_mock_sink_st(_sink);
-    SinkSt const* _sinks[1] = {_sinkSt};
+    std::shared_ptr<LogContentBufferSink> sink_ = std::make_shared<LogContentBufferSink>();
+    LoggerSt* logger_st_ = nullptr;
+    SinkSt* sink_st_ = create_mock_sink_st(sink_);
+    SinkSt const* sinks_[1] = {sink_st_};
 };
 
 void TestSyncLoggerSt::SetUp()
 {
-    _sink->set_pattern("%v");
-    _sink->set_level(LogLevel::Trace);
-    _sink->enable_debug_info(false);
+    sink_->set_pattern("%v");
+    sink_->set_level(LogLevel::Trace);
+    sink_->enable_debug_info(false);
 }
 
 void TestSyncLoggerSt::TearDown()
 {
-    destroy_mock_sink_st(_sinkSt);
-    origin_destroy_logger(_loggerSt);
+    destroy_mock_sink_st(sink_st_);
+    origin_destroy_logger(logger_st_);
 }
 
 void TestSyncLoggerSt::init_logger(const testing::TestInfo* test_info)
 {
     const std::string name = get_logger_name(test_info);
-    _loggerSt = origin_create_sync_logger(name.c_str(), _sinks, 1);
-    ASSERT_NE(_loggerSt, nullptr);
+    logger_st_ = origin_create_sync_logger(name.c_str(), sinks_, 1);
+    ASSERT_NE(logger_st_, nullptr);
 }
 
 TEST_F(TestSyncLoggerSt, create_failed_when_param_invalid)
 {
     const std::string name = get_logger_name(test_info_);
-    _loggerSt = origin_create_sync_logger(nullptr, _sinks, 1);
-    EXPECT_EQ(_loggerSt, nullptr);
-    _loggerSt = origin_create_sync_logger("", _sinks, 1);
-    EXPECT_EQ(_loggerSt, nullptr);
-    _loggerSt = origin_create_sync_logger(name.c_str(), nullptr, 1);
-    EXPECT_EQ(_loggerSt, nullptr);
-    _loggerSt = origin_create_sync_logger(name.c_str(), _sinks, 0);
-    EXPECT_EQ(_loggerSt, nullptr);
-    _sinks[0] = nullptr;
-    _loggerSt = origin_create_sync_logger(name.c_str(), _sinks, 1);
-    EXPECT_EQ(_loggerSt, nullptr);
+    logger_st_ = origin_create_sync_logger(nullptr, sinks_, 1);
+    EXPECT_EQ(logger_st_, nullptr);
+    logger_st_ = origin_create_sync_logger("", sinks_, 1);
+    EXPECT_EQ(logger_st_, nullptr);
+    logger_st_ = origin_create_sync_logger(name.c_str(), nullptr, 1);
+    EXPECT_EQ(logger_st_, nullptr);
+    logger_st_ = origin_create_sync_logger(name.c_str(), sinks_, 0);
+    EXPECT_EQ(logger_st_, nullptr);
+    sinks_[0] = nullptr;
+    logger_st_ = origin_create_sync_logger(name.c_str(), sinks_, 1);
+    EXPECT_EQ(logger_st_, nullptr);
 }
 
 TEST_F(TestSyncLoggerSt, create_single_sink)
 {
     const std::string name = get_logger_name(test_info_);
-    _loggerSt = origin_create_sync_logger(name.c_str(), _sinks, 1);
-    ASSERT_NE(_loggerSt, nullptr);
+    logger_st_ = origin_create_sync_logger(name.c_str(), sinks_, 1);
+    ASSERT_NE(logger_st_, nullptr);
 
-    EXPECT_EQ(_sink.use_count(), 3);
-    EXPECT_EQ(origin_logger_name(_loggerSt), name);
-    EXPECT_EQ(_sink->buffer().size(), 0);
+    EXPECT_EQ(sink_.use_count(), 3);
+    EXPECT_EQ(origin_logger_name(logger_st_), name);
+    EXPECT_EQ(sink_->buffer().size(), 0);
 }
 
 TEST_F(TestSyncLoggerSt, create_multi_sinks)
 {
     const std::string name = get_logger_name(test_info_);
-    constexpr uint32_t sinkCnt = 3;
-    SinkSt* sinks[sinkCnt] = {};
+    constexpr uint32_t kSinkCnt = 3;
+    SinkSt* sinks[kSinkCnt] = {};
     for (auto& sink : sinks) {
-        sink = _sinkSt;
+        sink = sink_st_;
     }
-    _loggerSt = origin_create_sync_logger(name.c_str(), sinks, sinkCnt);
-    ASSERT_NE(_loggerSt, nullptr);
-    EXPECT_EQ(origin_logger_name(_loggerSt), name);
-    EXPECT_EQ(_sink.use_count(), sinkCnt + 2);
+    logger_st_ = origin_create_sync_logger(name.c_str(), sinks, kSinkCnt);
+    ASSERT_NE(logger_st_, nullptr);
+    EXPECT_EQ(origin_logger_name(logger_st_), name);
+    EXPECT_EQ(sink_.use_count(), kSinkCnt + 2);
 }
 
 TEST_F(TestSyncLoggerSt, log_filter)
 {
     init_logger(test_info_);
-    for (const LogLevelC filterLevel : C_LOG_LEVELS) {
-        origin_logger_set_level(_loggerSt, filterLevel);
-        for (const LogLevelC logLevel : C_LOG_LEVELS) {
-            ORIGIN_LOGGER_LOG(_loggerSt,
-                              logLevel,
+    for (const LogLevelC filter_level : c_log_levels) {
+        origin_logger_set_level(logger_st_, filter_level);
+        for (const LogLevelC log_level : c_log_levels) {
+            ORIGIN_LOGGER_LOG(logger_st_,
+                              log_level,
                               "FilterLevel: [%s], Level: [%s].",
-                              origin_log_level_full_name(filterLevel),
-                              origin_log_level_full_name(logLevel));
+                              origin_log_level_full_name(filter_level),
+                              origin_log_level_full_name(log_level));
         }
-        if (filterLevel != LOG_LEVEL_C_OFF) {
-            EXPECT_EQ(_sink->buffer().size(),
-                      LOG_LEVEL_C_FATAL - origin_logger_level(_loggerSt) + 1);
+        if (filter_level != LOG_LEVEL_C_OFF) {
+            EXPECT_EQ(sink_->buffer().size(),
+                      LOG_LEVEL_C_FATAL - origin_logger_level(logger_st_) + 1);
         } else {
-            EXPECT_EQ(_sink->buffer().size(), 0);
+            EXPECT_EQ(sink_->buffer().size(), 0);
         }
-        _sink->clear();
+        sink_->clear();
     }
 }
 
@@ -120,46 +120,46 @@ TEST_F(TestSyncLoggerSt, log_flush)
 {
     init_logger(test_info_);
 
-    constexpr uint32_t MAX_ITEM_CNT = 100;
-    for (uint32_t i = 0; i < MAX_ITEM_CNT; ++i) {
-        ORIGIN_LOGGER_ERROR(_loggerSt, "test log: %u", i);
-        EXPECT_EQ(_sink->buffer().size(), i + 1);
-        EXPECT_EQ(_sink->disk().size(), 0);
+    constexpr uint32_t kMaxItemCnt = 100;
+    for (uint32_t i = 0; i < kMaxItemCnt; ++i) {
+        ORIGIN_LOGGER_ERROR(logger_st_, "test log: %u", i);
+        EXPECT_EQ(sink_->buffer().size(), i + 1);
+        EXPECT_EQ(sink_->disk().size(), 0);
     }
-    origin_logger_flush(_loggerSt);
-    EXPECT_EQ(_sink->buffer().size(), 0);
-    EXPECT_EQ(_sink->disk().size(), MAX_ITEM_CNT);
+    origin_logger_flush(logger_st_);
+    EXPECT_EQ(sink_->buffer().size(), 0);
+    EXPECT_EQ(sink_->disk().size(), kMaxItemCnt);
 }
 
 TEST_F(TestSyncLoggerSt, log_flush_on)
 {
     init_logger(test_info_);
 
-    origin_logger_set_level(_loggerSt, LOG_LEVEL_C_TRACE);
+    origin_logger_set_level(logger_st_, LOG_LEVEL_C_TRACE);
 
-    for (const LogLevelC flushLevel : C_LOG_LEVELS) {
+    for (const LogLevelC flush_level : c_log_levels) {
         // 设置刷新等级
-        origin_logger_flush_on(_loggerSt, flushLevel);
-        for (uint32_t i = 0; i < C_LOG_LEVELS.size(); ++i) {
-            const LogLevelC level = C_LOG_LEVELS[i];
+        origin_logger_flush_on(logger_st_, flush_level);
+        for (uint32_t i = 0; i < c_log_levels.size(); ++i) {
+            const LogLevelC level = c_log_levels[i];
             if (level == LOG_LEVEL_C_OFF) {
                 break;
             }
-            ORIGIN_LOGGER_LOG(_loggerSt,
+            ORIGIN_LOGGER_LOG(logger_st_,
                               level,
                               "FlushLevel: [%s], Level: [%s].",
-                              origin_log_level_abbr_name(flushLevel),
+                              origin_log_level_abbr_name(flush_level),
                               origin_log_level_abbr_name(level));
 
-            if (flushLevel == LOG_LEVEL_C_OFF || level < flushLevel) {
-                EXPECT_EQ(_sink->buffer().size(), i + 1);
-                EXPECT_EQ(_sink->disk().size(), 0);
+            if (flush_level == LOG_LEVEL_C_OFF || level < flush_level) {
+                EXPECT_EQ(sink_->buffer().size(), i + 1);
+                EXPECT_EQ(sink_->disk().size(), 0);
             } else {
-                EXPECT_EQ(_sink->buffer().size(), 0);
-                EXPECT_EQ(_sink->disk().size(), i + 1);
+                EXPECT_EQ(sink_->buffer().size(), 0);
+                EXPECT_EQ(sink_->disk().size(), i + 1);
             }
         }
-        _sink->clear();
+        sink_->clear();
     }
 }
 
@@ -167,28 +167,28 @@ TEST_F(TestSyncLoggerSt, log_macros)
 {
     init_logger(test_info_);
 
-    origin_logger_set_level(_loggerSt, LOG_LEVEL_C_TRACE);
+    origin_logger_set_level(logger_st_, LOG_LEVEL_C_TRACE);
 
-    constexpr uint32_t logCount = 100;
-    for (uint32_t i = 0; i < logCount; ++i) {
+    constexpr uint32_t kLogCount = 100;
+    for (uint32_t i = 0; i < kLogCount; ++i) {
         ORIGIN_LOGGER_TRACE(
-            _loggerSt, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_TRACE), i);
+            logger_st_, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_TRACE), i);
         ORIGIN_LOGGER_DEBUG(
-            _loggerSt, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_DEBUG), i);
+            logger_st_, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_DEBUG), i);
         ORIGIN_LOGGER_INFO(
-            _loggerSt, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_INFO), i);
+            logger_st_, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_INFO), i);
         ORIGIN_LOGGER_WARN(
-            _loggerSt, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_WARN), i);
+            logger_st_, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_WARN), i);
         ORIGIN_LOGGER_ERROR(
-            _loggerSt, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_ERROR), i);
+            logger_st_, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_ERROR), i);
 
         ORIGIN_LOGGER_FATAL(
-            _loggerSt, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_FATAL), i);
+            logger_st_, "Level: [%s], idx: %u", origin_log_level_full_name(LOG_LEVEL_C_FATAL), i);
     }
 
-    _sink->flush();
-    EXPECT_EQ(_sink->buffer().size(), 0);
-    EXPECT_EQ(_sink->disk().size(), logCount * (LOG_LEVELS.size() - 1));
+    sink_->flush();
+    EXPECT_EQ(sink_->buffer().size(), 0);
+    EXPECT_EQ(sink_->disk().size(), kLogCount * (log_levels.size() - 1));
 }
 
 }  // namespace logging_test

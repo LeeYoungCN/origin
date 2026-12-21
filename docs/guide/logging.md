@@ -193,7 +193,7 @@ set_root_logger(logger);
 
 `create_logger<SyncLogger>(name, sink)` 内部走 `std::make_shared`，返回 `std::shared_ptr<SyncLogger>`（模板实参决定静态类型）。
 
-注意：`create_logger` **只创建对象，不注册，也不继承全局级别/格式**。要让 `get_logger` 找到它、并让 `set_level_all` / `set_pattern_all` 作用于它，必须调用 `initialize_logger(logger)`（默认 `autoRegister = true`），或显式 `register_logger`。root logger 在 Registry 构造时已经创建并注册，不需要再注册。
+注意：`create_logger` **只创建对象，不注册，也不继承全局级别/格式**。要让 `get_logger` 找到它、并让 `set_level_all` / `set_pattern_all` 作用于它，必须调用 `initialize_logger(logger)`（默认 `auto_register = true`），或显式 `register_logger`。root logger 在 Registry 构造时已经创建并注册，不需要再注册。
 
 ## 7. Sink 一览
 
@@ -202,24 +202,24 @@ set_root_logger(logger);
 | `StdoutSink` | 无 | 标准输出 |
 | `StderrSink` | 无 | 标准错误 |
 | `BasicFileSink` | `(file, overwrite = true)` | 单个文件，从头写或追加 |
-| `DailyFileSink` | `(file, hour = 0, minute = 0, maxFiles = 30, overwrite = false)` | 按天滚动 |
-| `RotatingFileSink` | `(file, maxFileSize = 10MB, maxFiles = 100, rotateOnOpen = false)` | 按大小滚动 |
+| `DailyFileSink` | `(file, hour = 0, minute = 0, max_files = 30, overwrite = false)` | 按天滚动 |
+| `RotatingFileSink` | `(file, max_file_size = 10MB, max_files = 100, rotate_on_open = false)` | 按大小滚动 |
 
 文件命名规则（`file` 的扩展名会保留）：
 
 | Sink | 实际文件 |
 |---|---|
 | `BasicFileSink("logs/app.log")` | `logs/app.log` |
-| `RotatingFileSink("logs/app.log")` | 当前写 `logs/app.log`，滚动出的历史文件是 `logs/app.1.log`、`logs/app.2.log`……（索引 1~20000，超过后回绕，超出 `maxFiles` 的最旧文件被删除） |
-| `DailyFileSink("logs/app.log")` | 当前写 `logs/app.log`，轮转出的历史文件是 `logs/app.20261108.log`（年月日），超出 `maxFiles` 的最旧文件被删除 |
+| `RotatingFileSink("logs/app.log")` | 当前写 `logs/app.log`，滚动出的历史文件是 `logs/app.1.log`、`logs/app.2.log`……（索引 1~20000，超过后回绕，超出 `max_files` 的最旧文件被删除） |
+| `DailyFileSink("logs/app.log")` | 当前写 `logs/app.log`，轮转出的历史文件是 `logs/app.20261108.log`（年月日），超出 `max_files` 的最旧文件被删除 |
 
 其他要注意的点：
 
 - 不传路径时用默认值：`<可执行文件目录>/logs/<可执行文件名>.<suffix>`，例如 `E:\app\app.exe` → `E:\app\logs\app.log`；
 - 构造时就会打开文件，打开失败抛 `std::runtime_error`，目录不存在也算失败；
 - `overwrite` 参数（`BasicFileSink` / `DailyFileSink`）：`true` 表示启动时清空，`false` 表示追加；
-- `RotatingFileSink` 没有 `overwrite`，`rotateOnOpen = true` 表示启动时先把已存在的文件转成历史文件（变成 `.1`），再新开一个空文件；
-- 旋转过程中关闭失败会记录错误并继续尝试轮转/重开；关闭失败可能丢失旧文件最后一段数据。重命名或重新打开失败只记录错误，不抛异常。重命名成功即视为轮转成功并计入文件队列，即使随后重新打开失败，历史文件仍会保留；无论重开是否成功，已入队历史文件都会按 `maxFiles` 清理；重新打开失败后 sink 保持不可写，后续写入会返回错误并记录，不会继续向旧文件句柄写入；
+- `RotatingFileSink` 没有 `overwrite`，`rotate_on_open = true` 表示启动时先把已存在的文件转成历史文件（变成 `.1`），再新开一个空文件；
+- 旋转过程中关闭失败会记录错误并继续尝试轮转/重开；关闭失败可能丢失旧文件最后一段数据。重命名或重新打开失败只记录错误，不抛异常。重命名成功即视为轮转成功并计入文件队列，即使随后重新打开失败，历史文件仍会保留；无论重开是否成功，已入队历史文件都会按 `max_files` 清理；重新打开失败后 sink 保持不可写，后续写入会返回错误并记录，不会继续向旧文件句柄写入；
 - `DailyFileSink` 的 `hour`/`minute` 是每天的滚动时刻（默认 00:00），取值越界抛 `std::out_of_range`；
 - `get_file_list()` 可以拿到已经滚动出来的文件列表，便于排查或打包；
 - 每个 sink 有自己的级别和格式，`logger->set_pattern()` 会把格式 **clone 后下发**到它所有的 sink；之后再修改原来的 formatter 对象不会生效；
@@ -233,7 +233,7 @@ set_root_logger(logger);
 // 1. 创建并注册全局线程池
 //    不带参数时使用默认值：容量 8192、1 个工作线程
 auto pool = create_task_pool();
-// 也可以显式指定：capacity 为队列槽位数，threadCnt 为工作线程数
+// 也可以显式指定：capacity 为队列槽位数，thread_cnt 为工作线程数
 // auto pool = create_task_pool(8192, 2);
 set_root_task_pool(pool);
 
@@ -255,7 +255,7 @@ auto logger = create_async_logger("app", sink, pool);
 | 没有池 | `AsyncLogger` 构造抛 `std::runtime_error`（"requires a task pool to be registered in the registry"） |
 | 池失效 | 已持有的 `weak_ptr<TaskPool>` 过期后，`log` / `flush` 静默降级为同步执行，不会抛异常；不会补投递到旧队列 |
 | 池只能设一次 | `set_root_task_pool` 已存在时返回 `false`，不会覆盖 |
-| 参数校验 | `capacity` / `threadCnt` 为 0 抛 `std::invalid_argument`；`capacity > 262144`（`TASK_POOL_MAX_CAPACITY`）或 `threadCnt > 64`（`TASK_POOL_MAX_THREAD_CNT`）抛 `std::out_of_range`。上限本身受槽位内存预算 `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET`（96MiB）约束，编译期 `static_assert` 校验。默认容量 8192、默认 1 个 worker |
+| 参数校验 | `capacity` / `thread_cnt` 为 0 抛 `std::invalid_argument`；`capacity > 262144`（`TASK_POOL_MAX_CAPACITY`）或 `thread_cnt > 64`（`TASK_POOL_MAX_THREAD_CNT`）抛 `std::out_of_range`。上限本身受槽位内存预算 `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET`（96MiB）约束，编译期 `static_assert` 校验。默认容量 8192、默认 1 个 worker |
 | 队列满 | 投递用 `enqueue_wait`，队列满会**阻塞调用线程**（背压）；不丢日志，但会拖慢业务线程 |
 | 生命周期 | `AsyncLogger` 内部持有 `weak_ptr<TaskPool>`，池必须比 logger 活得久 |
 | 退出前 | `flush_all()` 只是往队列投递 flush 任务，**不等待**；`shutdown()` 会排空队列并 join 工作线程，但**不主动 flush sink**。多 worker 下 FLUSH 任务可能越过先前的 LOG；`flush()` 返回不代表已落盘（`LOGGING-015`，与 spdlog `thread_pool` 的固有性质一致，按设计不修；见 [`docs/audit/2026-11-29-async-flush-race.md`](../audit/2026-11-29-async-flush-race.md)）。`shutdown()` 之后不要再写日志（`log` / `flush` 不检查停止标志，可能静默入队或阻塞） |
@@ -299,7 +299,7 @@ logger->set_formatter(create_formatter<PatternFormatter>("[%L] %v"));
 
 | 函数 | 作用 |
 |---|---|
-| `initialize_logger(logger)` | 套用全局格式、全局级别、全局 flush 级别，并注册（`Registry::initialize_logger` 默认 `autoRegister = true`） |
+| `initialize_logger(logger)` | 套用全局格式、全局级别、全局 flush 级别，并注册（`Registry::initialize_logger` 默认 `auto_register = true`） |
 | `set_level_all(level)` | 设置全局级别并同步到所有已注册 logger |
 | `flush_on_all(level)` | 同上，作用于 flush 策略 |
 | `set_pattern_all(pattern)` | 设置全局格式并同步到所有已注册 logger |
@@ -404,7 +404,7 @@ origin_destroy_sink(sink);
 - C 版对象都要用 `origin_destroy_*` 释放；`LoggerSt`/`SinkSt` 内部都是 `shared_ptr`，logger 持有 sink 的引用，
   销毁顺序不敏感，但两个都要销毁，否则泄漏；
 - `origin_create_async_logger` 需要传入 `TaskPoolSt*`；用 `origin_create_async_logger_use_root_tp` 可以复用全局池；
-  线程池用 `origin_create_task_pool(capacity, threadCnt)` 创建，或用 `origin_create_task_pool_default()`
+  线程池用 `origin_create_task_pool(capacity, thread_cnt)` 创建，或用 `origin_create_task_pool_default()`
   取默认参数（容量 8192、1 个工作线程）；
 - 版本查询不在 logging 的 C 接口里：用 `origin/common/c/version_c.h` 的 `origin_c_abi_version()` / `origin_version()` /
   `origin_version_commit()`，它们属于 Common，反映整个 Origin 的版本。

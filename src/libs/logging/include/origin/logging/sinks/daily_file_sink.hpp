@@ -34,7 +34,7 @@ public:
     /**
      * @brief 使用平台默认日志文件、默认滚动时间与保留数量构造。
      *
-     * 默认 `hour = 0`、`minute = 0`、`maxFiles = 30`，追加模式。
+     * 默认 `hour = 0`、`minute = 0`、`max_files = 30`，追加模式。
      *
      * @note 默认路径解析失败抛 `std::runtime_error`
      */
@@ -65,15 +65,15 @@ public:
      * @param file 基准文件路径（UTF-8）
      * @param hour 每日滚动小时，取值 [0, 23]
      * @param minute 每日滚动分钟，取值 [0, 59]
-     * @param maxFiles 最多保留的日志文件数，取值 [1, MAX_FILES]
+     * @param max_files 最多保留的日志文件数，取值 [1, MAX_FILES]
      * @param overwrite true 覆盖当天已有内容，false 追加
-     * @note 文件为空抛 `std::invalid_argument`；hour/minute/maxFiles 越界抛
+     * @note 文件为空抛 `std::invalid_argument`；hour/minute/max_files 越界抛
      * `std::out_of_range`
      */
     DailyFileSink(std::string_view file,
                   uint32_t hour,
                   uint32_t minute,
-                  uint32_t maxFiles,
+                  uint32_t max_files,
                   bool overwrite = false);
     ~DailyFileSink() override = default;
 
@@ -86,10 +86,10 @@ public:
     /**
      * @brief 设置保留文件数。
      *
-     * @param maxFiles 保留数量
+     * @param max_files 保留数量
      * @note 超过 `MAX_FILES` 时只记错误日志，不抛异常，也不生效
      */
-    void set_max_files(uint32_t maxFiles);
+    void set_max_files(uint32_t max_files);
 
     /// @brief 返回当前保留文件数。
     [[nodiscard]] uint32_t max_files() const;

@@ -45,25 +45,25 @@ DailyFileSink::DailyFileSink(const std::string_view file,
 std::string DailyFileSink::file() const
 {
     throw_if_pimpl_null();
-    return dynamic_cast<const DailyFileSinkImpl*>(_pImpl.get())->file();
+    return dynamic_cast<const DailyFileSinkImpl*>(p_impl_.get())->file();
 }
 
 std::vector<std::string> DailyFileSink::get_file_list() const
 {
     throw_if_pimpl_null();
-    return dynamic_cast<DailyFileSinkImpl*>(_pImpl.get())->get_file_list();
+    return dynamic_cast<DailyFileSinkImpl*>(p_impl_.get())->get_file_list();
 }
 
 void DailyFileSink::set_max_files(const uint32_t max_files)
 {
     throw_if_pimpl_null();
-    return dynamic_cast<DailyFileSinkImpl*>(_pImpl.get())->set_max_files(max_files);
+    return dynamic_cast<DailyFileSinkImpl*>(p_impl_.get())->set_max_files(max_files);
 }
 
 uint32_t DailyFileSink::max_files() const
 {
     throw_if_pimpl_null();
-    return dynamic_cast<DailyFileSinkImpl*>(_pImpl.get())->max_files();
+    return dynamic_cast<DailyFileSinkImpl*>(p_impl_.get())->max_files();
 }
 
 }  // namespace origin::logging

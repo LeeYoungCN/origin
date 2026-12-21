@@ -21,7 +21,7 @@ namespace origin::logging {
 /**
  * @brief 带 pImpl 的 logger 基类。
  *
- * 公共头只暴露接口，具体写出逻辑在库内部实现；所有转发方法都要求 pImpl 非空，
+ * 公共头只暴露接口，具体写出逻辑在库内部实现；所有转发方法都要求 `p_impl_` 非空，
  * 否则抛 `std::runtime_error("pImpl nullptr.")`。
  */
 class LOGGING_API LoggerBase : public Logger {
@@ -29,12 +29,12 @@ public:
     LoggerBase() = delete;
 
     /**
-     * @brief 接管 pImpl 的所有权。
+     * @brief 接管 `p_impl_` 的所有权。
      *
-     * @param pImpl 具体 logger 实现，不能为空
-     * @note pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`
+     * @param p_impl 具体 logger 实现，不能为空
+     * @note `p_impl_` 为空时抛 `std::runtime_error("pImpl nullptr.")`
      */
-    explicit LoggerBase(std::shared_ptr<Logger> pImpl);
+    explicit LoggerBase(std::shared_ptr<Logger> p_impl);
     ~LoggerBase() override;
 
     /// @copydoc Logger::name
@@ -74,13 +74,13 @@ protected:
     /// @copydoc Logger::log_unchecked
     void log_unchecked(const LogSource& source, LogLevel level, std::string_view message) override;
 
-    /// @brief pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`。
+    /// @brief `p_impl_` 为空时抛 `std::runtime_error("pImpl nullptr.")`。
     void throw_if_pimpl_null() const;
 #if COMPILER_MSVC
 #pragma warning(push)
 #pragma warning(disable : 4251)
 #endif
-    std::shared_ptr<Logger> _pImpl;
+    std::shared_ptr<Logger> p_impl_;
 #if COMPILER_MSVC
 #pragma warning(pop)
 #endif

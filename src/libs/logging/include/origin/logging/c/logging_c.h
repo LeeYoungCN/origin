@@ -89,14 +89,14 @@ LOGGING_API LoggerSt* origin_create_sync_logger(const char* name,
  * @param name logger 名称，不能为 NULL 或空串
  * @param sinks sink 数组，不能为 NULL，且数组内元素不能为 NULL
  * @param count sink 数量，不能为 0
- * @param taskPool 任务池；传 NULL 时使用全局 root task pool
+ * @param task_pool 任务池；传 NULL 时使用全局 root task pool
  * @return 新建句柄；参数非法、root task pool 未设置或创建失败返回 NULL
  * @note 任务队列满时写日志的调用会被阻塞
  */
 LOGGING_API LoggerSt* origin_create_async_logger(const char* name,
                                                  const SinkSt* const sinks[],
                                                  uint32_t count,
-                                                 const TaskPoolSt* taskPool);
+                                                 const TaskPoolSt* task_pool);
 /**
  * @brief 创建使用全局 root task pool 的异步 logger。
  *
@@ -215,25 +215,25 @@ LOGGING_API SinkSt* origin_create_basic_file_sink(const char* file, bool overwri
  * @param file 基准文件路径（UTF-8），不能为 NULL
  * @param hour 每日滚动小时，取值 [0, 23]
  * @param minute 每日滚动分钟，取值 [0, 59]
- * @param maxFiles 最多保留文件数，取值 [1, 20000]
+ * @param max_files 最多保留文件数，取值 [1, 20000]
  * @param overwrite true 覆盖当天已有内容，false 追加
  * @return 新建句柄；参数越界或打开失败返回 NULL
  */
 LOGGING_API SinkSt* origin_create_daily_file_sink(
-    const char* file, uint32_t hour, uint32_t minute, uint32_t maxFiles, bool overwrite);
+    const char* file, uint32_t hour, uint32_t minute, uint32_t max_files, bool overwrite);
 /**
  * @brief 创建按大小滚动的文件 sink。
  *
  * @param file 基准文件路径（UTF-8），不能为 NULL
- * @param maxFileSize 单文件最大字节数，不能为 0
- * @param maxFiles 最多保留文件数，取值 [1, 2000]
- * @param rotateOnOpen true 时构造后立即切换到新文件
+ * @param max_file_size 单文件最大字节数，不能为 0
+ * @param max_files 最多保留文件数，取值 [1, 2000]
+ * @param rotate_on_open true 时构造后立即切换到新文件
  * @return 新建句柄；参数非法或打开失败返回 NULL
  */
 LOGGING_API SinkSt* origin_create_rotating_file_sink(const char* file,
-                                                     uint32_t maxFileSize,
-                                                     uint32_t maxFiles,
-                                                     bool rotateOnOpen);
+                                                     uint32_t max_file_size,
+                                                     uint32_t max_files,
+                                                     bool rotate_on_open);
 
 /**
  * @brief 释放 sink 句柄。
@@ -280,10 +280,10 @@ LOGGING_API void origin_destroy_formatter(FormatterSt* formatter);
  * @brief 创建 task pool。
  *
  * @param capacity 队列槽位数，取值 [1, 262144]
- * @param threadCnt worker 线程数，取值 [1, 64]
+ * @param thread_cnt worker 线程数，取值 [1, 64]
  * @return 新建句柄；参数非法或创建失败返回 NULL
  */
-LOGGING_API TaskPoolSt* origin_create_task_pool(uint32_t capacity, uint32_t threadCnt);
+LOGGING_API TaskPoolSt* origin_create_task_pool(uint32_t capacity, uint32_t thread_cnt);
 /**
  * @brief 用默认参数（容量 8192、worker 数 1）创建 task pool。
  *
@@ -293,10 +293,10 @@ LOGGING_API TaskPoolSt* origin_create_task_pool_default();
 /**
  * @brief 释放 task pool 句柄。
  *
- * @param taskPool 句柄；传 NULL 时直接返回
+ * @param task_pool 句柄；传 NULL 时直接返回
  * @note 释放后异步 logger 会回退为同步写
  */
-LOGGING_API void origin_destroy_task_pool(TaskPoolSt* taskPool);
+LOGGING_API void origin_destroy_task_pool(TaskPoolSt* task_pool);
 #pragma endregion
 
 #pragma region Root logger
@@ -383,10 +383,10 @@ LOGGING_API bool origin_logging_is_logger_exists(const char* name);
 /**
  * @brief 设置全局 root task pool。
  *
- * @param taskPool 句柄；所有权不转移，调用方仍需用 `origin_destroy_task_pool()` 释放
+ * @param task_pool 句柄；所有权不转移，调用方仍需用 `origin_destroy_task_pool()` 释放
  * @return 成功为 true；传 NULL 或已存在 root task pool 时为 false
  */
-LOGGING_API bool origin_logging_set_root_task_pool(const TaskPoolSt* taskPool);
+LOGGING_API bool origin_logging_set_root_task_pool(const TaskPoolSt* task_pool);
 /**
  * @brief 返回全局 root task pool 的新句柄。
  *
@@ -400,9 +400,9 @@ LOGGING_API TaskPoolSt* origin_logging_root_task_pool();
  * @brief 应用全局配置并注册 logger。
  *
  * @param logger 句柄；为 NULL 时只记错误日志
- * @param autoRegister true 时同时按名称注册（同名替换）
+ * @param auto_register true 时同时按名称注册（同名替换）
  */
-LOGGING_API void origin_logging_initialize_logger(LoggerSt const* logger, bool autoRegister);
+LOGGING_API void origin_logging_initialize_logger(LoggerSt const* logger, bool auto_register);
 /// @brief 设置全局级别并应用到所有已注册 logger。
 LOGGING_API void origin_logging_set_level_all(LogLevelC level);
 /// @brief 设置全局自动 flush 级别并应用到所有已注册 logger。

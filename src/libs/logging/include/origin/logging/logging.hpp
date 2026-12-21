@@ -33,14 +33,14 @@ class TaskPool;
  * @tparam SinkType sink 类型，如 `StdoutSink` / `RotatingFileSink`
  * @tparam SinkArgs sink 构造参数
  * @param name logger 名称，不能为空
- * @param sinkArgs 转发给 `SinkType` 构造函数
+ * @param sink_args 转发给 `SinkType` 构造函数
  * @return 新建的 logger；名称或 sink 参数非法时抛出对应异常
  */
 template <typename LoggerType, typename SinkType, typename... SinkArgs>
-std::shared_ptr<LoggerType> create_logger(std::string_view name, SinkArgs&&... sinkArgs)
+std::shared_ptr<LoggerType> create_logger(std::string_view name, SinkArgs&&... sink_args)
 {
     return std::make_shared<LoggerType>(
-        name, std::make_shared<SinkType>(std::forward<SinkArgs>(sinkArgs)...));
+        name, std::make_shared<SinkType>(std::forward<SinkArgs>(sink_args)...));
 }
 
 /**
@@ -101,13 +101,13 @@ std::shared_ptr<Logger> create_async_logger(std::string_view name,
  *
  * @tparam SinkType sink 类型
  * @tparam SinkArgs sink 构造参数
- * @param sinkArgs 转发给 `SinkType` 构造函数
+ * @param sink_args 转发给 `SinkType` 构造函数
  * @return 新建的 sink
  */
 template <typename SinkType, typename... SinkArgs>
-std::shared_ptr<SinkType> create_sink(SinkArgs&&... sinkArgs)
+std::shared_ptr<SinkType> create_sink(SinkArgs&&... sink_args)
 {
-    return std::make_shared<SinkType>(std::forward<SinkArgs>(sinkArgs)...);
+    return std::make_shared<SinkType>(std::forward<SinkArgs>(sink_args)...);
 }
 
 /**
@@ -115,13 +115,13 @@ std::shared_ptr<SinkType> create_sink(SinkArgs&&... sinkArgs)
  *
  * @tparam FormatterType formatter 类型，如 `PatternFormatter`
  * @tparam FormatterArgs formatter 构造参数
- * @param formatterArgs 转发给 `FormatterType` 构造函数
+ * @param formatter_args 转发给 `FormatterType` 构造函数
  * @return 新建的 formatter
  */
 template <typename FormatterType, typename... FormatterArgs>
-std::unique_ptr<Formatter> create_formatter(FormatterArgs&&... formatterArgs)
+std::unique_ptr<Formatter> create_formatter(FormatterArgs&&... formatter_args)
 {
-    return std::make_unique<FormatterType>(std::forward<FormatterArgs>(formatterArgs)...);
+    return std::make_unique<FormatterType>(std::forward<FormatterArgs>(formatter_args)...);
 }
 
 /**
@@ -138,12 +138,12 @@ LOGGING_API std::shared_ptr<TaskPool> create_task_pool();
  * @brief 创建 task pool。
  *
  * @param capacity 队列槽位数，取值 [1, `TASK_POOL_MAX_CAPACITY`]
- * @param threadCnt worker 线程数，取值 [1, `TASK_POOL_MAX_THREAD_CNT`]
+ * @param thread_cnt worker 线程数，取值 [1, `TASK_POOL_MAX_THREAD_CNT`]
  * @return 新建的 task pool
  * @note 参数为 0 抛 `std::invalid_argument`；超过上限抛 `std::out_of_range`；
  * 容量上限还受 `TASK_POOL_MAX_QUEUE_MEMORY_BUDGET` 的内存预算约束（编译期检查）
  */
-LOGGING_API std::shared_ptr<TaskPool> create_task_pool(uint32_t capacity, uint32_t threadCnt);
+LOGGING_API std::shared_ptr<TaskPool> create_task_pool(uint32_t capacity, uint32_t thread_cnt);
 
 #pragma region Root logger
 /**
@@ -479,10 +479,10 @@ LOGGING_API std::vector<std::shared_ptr<Logger>> snapshot_loggers();
 /**
  * @brief 设置全局 root task pool，供无 pool 参数的异步 logger 使用。
  *
- * @param taskPool 任务池，不能为空
+ * @param task_pool 任务池，不能为空
  * @return 设置成功为 true；为空指针或已存在 root task pool 时为 false（需先 `shutdown`）
  */
-LOGGING_API bool set_root_task_pool(std::shared_ptr<TaskPool> taskPool);
+LOGGING_API bool set_root_task_pool(std::shared_ptr<TaskPool> task_pool);
 
 /**
  * @brief 返回全局 root task pool。

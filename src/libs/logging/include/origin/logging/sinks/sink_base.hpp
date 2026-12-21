@@ -19,7 +19,7 @@ namespace origin::logging {
 /**
  * @brief 带 pImpl 的 sink 基类。
  *
- * 公共头只暴露接口，具体写出逻辑在库内部实现；所有转发方法都要求 pImpl 非空，
+ * 公共头只暴露接口，具体写出逻辑在库内部实现；所有转发方法都要求 `p_impl_` 非空，
  * 否则抛 `std::runtime_error("pImpl nullptr.")`。
  */
 class LOGGING_API SinkBase : public Sink {
@@ -28,15 +28,15 @@ public:
     ~SinkBase() override;
 
     /**
-     * @brief 接管 pImpl 的所有权。
+     * @brief 接管 `p_impl_` 的所有权。
      *
-     * @param pImpl 具体 sink 实现，不能为空
-     * @note pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`
+     * @param p_impl 具体 sink 实现，不能为空
+     * @note `p_impl_` 为空时抛 `std::runtime_error("pImpl nullptr.")`
      */
-    explicit SinkBase(std::unique_ptr<Sink> pImpl);
+    explicit SinkBase(std::unique_ptr<Sink> p_impl);
 
     /// @copydoc Sink::log
-    void log(const LogMsg& logMsg) override;
+    void log(const LogMsg& log_msg) override;
 
     /// @copydoc Sink::flush
     void flush() override;
@@ -60,13 +60,13 @@ public:
     [[nodiscard]] std::string_view param_string() const override;
 
 protected:
-    /// @brief pImpl 为空时抛 `std::runtime_error("pImpl nullptr.")`。
+    /// @brief `p_impl_` 为空时抛 `std::runtime_error("pImpl nullptr.")`。
     void throw_if_pimpl_null() const;
 #if COMPILER_MSVC
 #pragma warning(push)
 #pragma warning(disable : 4251)
 #endif
-    std::unique_ptr<Sink> _pImpl;
+    std::unique_ptr<Sink> p_impl_;
 #if COMPILER_MSVC
 #pragma warning(pop)
 #endif

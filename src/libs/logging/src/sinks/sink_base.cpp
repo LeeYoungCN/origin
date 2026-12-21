@@ -18,70 +18,70 @@
 namespace origin::logging {
 SinkBase::~SinkBase()
 {
-    if (_pImpl == nullptr) {
+    if (p_impl_ == nullptr) {
         return;
     }
-    ORIGIN_DEBUG_DBG("Release Sink. {}", _pImpl->param_string());
-    _pImpl.reset();
+    ORIGIN_DEBUG_DBG("Release Sink. {}", p_impl_->param_string());
+    p_impl_.reset();
 }
 
-SinkBase::SinkBase(std::unique_ptr<Sink> pImpl) : _pImpl(std::move(pImpl))
+SinkBase::SinkBase(std::unique_ptr<Sink> p_impl) : p_impl_(std::move(p_impl))
 {
     throw_if_pimpl_null();
-    ORIGIN_DEBUG_DBG("Create Sink. {}", _pImpl->param_string());
+    ORIGIN_DEBUG_DBG("Create Sink. {}", p_impl_->param_string());
 }
 
 void SinkBase::log(const LogMsg& log_msg)
 {
     throw_if_pimpl_null();
-    _pImpl->log(log_msg);
+    p_impl_->log(log_msg);
 }
 
 void SinkBase::flush()
 {
     throw_if_pimpl_null();
-    _pImpl->flush();
+    p_impl_->flush();
 }
 
 void SinkBase::set_pattern(const std::string_view pattern)
 {
     throw_if_pimpl_null();
-    _pImpl->set_pattern(pattern);
+    p_impl_->set_pattern(pattern);
 }
 
 void SinkBase::set_formatter(std::unique_ptr<Formatter> formatter)
 {
     throw_if_pimpl_null();
-    _pImpl->set_formatter(std::move(formatter));
+    p_impl_->set_formatter(std::move(formatter));
 }
 
 bool SinkBase::should_log(const LogLevel level) const
 {
     throw_if_pimpl_null();
-    return _pImpl->should_log(level);
+    return p_impl_->should_log(level);
 }
 
 void SinkBase::set_level(const LogLevel level)
 {
     throw_if_pimpl_null();
-    return _pImpl->set_level(level);
+    return p_impl_->set_level(level);
 }
 
 LogLevel SinkBase::level() const
 {
     throw_if_pimpl_null();
-    return _pImpl->level();
+    return p_impl_->level();
 }
 
 std::string_view SinkBase::param_string() const
 {
     throw_if_pimpl_null();
-    return _pImpl->param_string();
+    return p_impl_->param_string();
 }
 
 void SinkBase::throw_if_pimpl_null() const
 {
-    if (_pImpl == nullptr) {
+    if (p_impl_ == nullptr) {
         throw std::runtime_error("pImpl nullptr.");
     }
 }

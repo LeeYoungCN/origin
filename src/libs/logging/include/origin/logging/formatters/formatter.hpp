@@ -26,10 +26,10 @@ public:
     /**
      * @brief 把格式化结果追加到 `content` 末尾。
      *
-     * @param logMsg 待格式化的日志
+     * @param log_msg 待格式化的日志
      * @param content 输出缓冲；实现只追加，不清空，是否重置由调用方决定
      */
-    virtual void format(const LogMsg& logMsg, std::string& content) = 0;
+    virtual void format(const LogMsg& log_msg, std::string& content) = 0;
 
     /**
      * @brief 深拷贝自身，返回独立实例。

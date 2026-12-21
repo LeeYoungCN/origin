@@ -14,7 +14,7 @@
 namespace origin::logging {
 FormatterBase::~FormatterBase() = default;
 
-FormatterBase::FormatterBase(std::unique_ptr<Formatter> pimpl) : _pImpl(std::move(pimpl))
+FormatterBase::FormatterBase(std::unique_ptr<Formatter> p_impl) : p_impl_(std::move(p_impl))
 {
     throw_if_pimpl_null();
 }
@@ -22,18 +22,18 @@ FormatterBase::FormatterBase(std::unique_ptr<Formatter> pimpl) : _pImpl(std::mov
 void FormatterBase::format(const LogMsg& log_msg, std::string& content)
 {
     throw_if_pimpl_null();
-    _pImpl->format(log_msg, content);
+    p_impl_->format(log_msg, content);
 }
 
 std::unique_ptr<Formatter> FormatterBase::clone() const
 {
     throw_if_pimpl_null();
-    return std::make_unique<FormatterBase>(_pImpl->clone());
+    return std::make_unique<FormatterBase>(p_impl_->clone());
 }
 
 void FormatterBase::throw_if_pimpl_null() const
 {
-    if (_pImpl == nullptr) {
+    if (p_impl_ == nullptr) {
         throw std::runtime_error("pImpl nullptr.");
     }
 }

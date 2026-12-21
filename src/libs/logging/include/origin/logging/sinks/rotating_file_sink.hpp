@@ -19,7 +19,7 @@ namespace origin::logging {
  * @brief 按文件大小滚动的文件 sink。
  *
  * 文件名形如 `<stem>.<index><ext>`，index 在 [1, 20000] 内循环复用；
- * 单文件超过 `maxFileSize` 字节时切换到下一个 index，并删除超出数量的最旧文件。
+ * 单文件超过 `max_file_size` 字节时切换到下一个 index，并删除超出数量的最旧文件。
  * 默认单文件 10MB、保留 100 个文件。
  */
 class LOGGING_API RotatingFileSink : public SinkBase {
@@ -46,24 +46,24 @@ public:
      * @brief 使用指定基准文件与默认大小/保留数量构造。
      *
      * @param file 基准文件路径（UTF-8），实际文件名会追加索引后缀
-     * @param rotateOnOpen true 时构造后立即切换到新文件，不写当前文件
+     * @param rotate_on_open true 时构造后立即切换到新文件，不写当前文件
      */
-    explicit RotatingFileSink(std::string_view file, bool rotateOnOpen = false);
+    explicit RotatingFileSink(std::string_view file, bool rotate_on_open = false);
 
     /**
      * @brief 使用指定基准文件、单文件大小与保留数量构造。
      *
      * @param file 基准文件路径（UTF-8）
-     * @param maxFileSize 单文件最大字节数，不能为 0
-     * @param maxFiles 最多保留的日志文件数，取值 [1, MAX_FILES]
-     * @param rotateOnOpen true 时构造后立即切换到新文件
-     * @note `maxFileSize == 0` 抛 `std::invalid_argument`；maxFiles 越界抛
+     * @param max_file_size 单文件最大字节数，不能为 0
+     * @param max_files 最多保留的日志文件数，取值 [1, MAX_FILES]
+     * @param rotate_on_open true 时构造后立即切换到新文件
+     * @note `max_file_size == 0` 抛 `std::invalid_argument`；max_files 越界抛
      * `std::out_of_range`
      */
     RotatingFileSink(std::string_view file,
-                     uint32_t maxFileSize,
-                     uint32_t maxFiles,
-                     bool rotateOnOpen = false);
+                     uint32_t max_file_size,
+                     uint32_t max_files,
+                     bool rotate_on_open = false);
 
     /// @brief 返回基准文件（不含索引后缀）的绝对路径。
     [[nodiscard]] std::string file() const;
@@ -74,9 +74,9 @@ public:
     /**
      * @brief 设置单文件最大字节数。
      *
-     * @param maxFileSize 新的上限；为 0 时只记错误日志，不生效
+     * @param max_file_size 新的上限；为 0 时只记错误日志，不生效
      */
-    void set_max_file_size(uint32_t maxFileSize) const;
+    void set_max_file_size(uint32_t max_file_size) const;
 
     /// @brief 返回当前单文件最大字节数。
     [[nodiscard]] uint32_t max_file_size() const;
@@ -84,9 +84,9 @@ public:
     /**
      * @brief 设置保留文件数。
      *
-     * @param maxFiles 保留数量；超过 `MAX_FILES` 时只记错误日志，不生效
+     * @param max_files 保留数量；超过 `MAX_FILES` 时只记错误日志，不生效
      */
-    void set_max_files(uint32_t maxFiles) const;
+    void set_max_files(uint32_t max_files) const;
 
     /// @brief 返回当前保留文件数。
     [[nodiscard]] uint32_t max_files() const;

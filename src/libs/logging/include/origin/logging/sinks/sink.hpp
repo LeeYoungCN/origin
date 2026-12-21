@@ -29,10 +29,10 @@ public:
     /**
      * @brief 同步写出的一条日志（格式化 + 写设备都在本调用内完成）。
      *
-     * @param logMsg 待输出的日志
+     * @param log_msg 待输出的日志
      * @note 实现内部捕获并上报异常，不向调用方抛
      */
-    virtual void log(const LogMsg& logMsg) = 0;
+    virtual void log(const LogMsg& log_msg) = 0;
 
     /// @brief 把缓冲中的内容落到设备（文件/流）。
     virtual void flush() = 0;

@@ -53,7 +53,7 @@
 | 测试套名（`TEST` / `TEST_F` / `TEST_P` 第一个参数） | `PascalCase`，`<被测对象或主题>Test` | `FileWriterStTest`、`RootLoggerCTest`、`LoggingApiTest` |
 | 夹具类名 | 与测试套名完全一致；共享基类夹具用 `<主题>TestBase` | `FileWriterStTest`、`FilesystemTestBase` |
 | 测试用例名（第二个参数） | `PascalCase`，描述“场景 + 预期结果” | `OpenEmptyPathThrowsInvalidArgument`、`WriteAfterCloseReturnsNotOpen` |
-| 参数化实例前缀（`INSTANTIATE_TEST_SUITE_P` 第一个参数） | `PascalCase` 语义名，描述参数维度；平台特供用例把平台范围写进前缀（如 `Linux`、`LinuxAndApple`），并配合 `#if` 限定编译平台 | `Day`、`Format`、`Linux`、`LinuxAndAppleMonth` |
+| 参数化实例前缀（`INSTANTIATE_TEST_SUITE_P` 第一个参数） | `PascalCase` 语义名，描述参数维度；平台特供用例把平台范围写进前缀（如 `Linux`），并配合 `#if` 限定编译平台 | `Day`、`Format`、`MillisFormat` |
 | 测试根目录与功能目录 | `src/libs/<module>/tests/`；按被测功能分 `<area>/`，目录名 `snake_case`，不加 `test_` 前缀；单一主题模块可直接放 `tests/` | `tests/date_time/`、`tests/filesystem/file/`、`tests/loggers/` |
 | 测试文件 | `<被测对象或测试套>_test.cpp`，与测试套名对应；单线程/并发变体用 `_st_test.cpp` / `_mt_test.cpp` | `file_writer_st_test.cpp`、`logging_mpmc_test.cpp` |
 | 测试辅助代码 | 放 `tests/detail/`，命名 `<area>_test_base.h` / `<area>_test_util.h`，不加 `test_` 前缀 | `filesystem_test_base.h`、`date_time_test_util.h` |

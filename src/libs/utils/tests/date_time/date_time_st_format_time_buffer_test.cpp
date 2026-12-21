@@ -69,19 +69,17 @@ INSTANTIATE_TEST_SUITE_P(Length,
                                           testing::Values(2),
                                           testing::Values(2)));
 
-#if defined(__linux__) || defined(__APPLE__)
-INSTANTIATE_TEST_SUITE_P(LinuxAndAppleMonth,
+INSTANTIATE_TEST_SUITE_P(Month,
                          DateTimeStFormatTimeBufferTest,
                          testing::Combine(testing::ValuesIn(month_test_format),
                                           testing::Values(kMaxTimeStrLen),
                                           testing::Range(0U, 15U),
                                           testing::Values(2)));
 
-INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
+INSTANTIATE_TEST_SUITE_P(Weekday,
                          DateTimeStFormatTimeBufferTest,
                          testing::Combine(testing::ValuesIn(weekday_test_format),
                                           testing::Values(kMaxTimeStrLen),
                                           testing::Values(10U),
                                           testing::Range(0U, 10U)));
-#endif
 }  // namespace utils_test::date_time_test

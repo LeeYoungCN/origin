@@ -2,7 +2,6 @@
  * @file date_time_st_format_time_string_test.cpp
  * @brief format_time_string 对 DateTimeSt 的格式化测试。
  */
-#if defined(__linux__) || defined(__APPLE__)
 #include "gtest/gtest.h"
 
 #include <cstdint>
@@ -61,16 +60,15 @@ TEST_P(DateTimeStFormatTimeStringTest, FormatMatchesStdPutTime)
     test_time_string(format, time_info, date_time);
 }
 
-INSTANTIATE_TEST_SUITE_P(LinuxAndAppleMonth,
+INSTANTIATE_TEST_SUITE_P(Month,
                          DateTimeStFormatTimeStringTest,
                          testing::Combine(testing::ValuesIn(month_test_format),
                                           testing::Range(0U, 15U),
                                           testing::Values(2)));
 
-INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
+INSTANTIATE_TEST_SUITE_P(Weekday,
                          DateTimeStFormatTimeStringTest,
                          testing::Combine(testing::ValuesIn(weekday_test_format),
                                           testing::Values(10U),
                                           testing::Range(0U, 10U)));
 }  // namespace utils_test::date_time_test
-#endif

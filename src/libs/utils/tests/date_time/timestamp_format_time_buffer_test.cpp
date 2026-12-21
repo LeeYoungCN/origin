@@ -51,10 +51,8 @@ INSTANTIATE_TEST_SUITE_P(Day,
                          testing::Combine(testing::Values("%Y-%y-%m-%d %H:%M:%S %A %a %B %b"),
                                           testing::Range(0, 365, 10)));
 
-#ifdef __linux__
-INSTANTIATE_TEST_SUITE_P(Linux,
+INSTANTIATE_TEST_SUITE_P(MillisFormat,
                          TimestampFormatTimeBufferTest,
                          testing::Combine(testing::ValuesIn(test_millis_formats),
                                           testing::Values(0)));
-#endif
 }  // namespace utils_test::date_time_test

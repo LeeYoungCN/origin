@@ -106,7 +106,7 @@ void TearDown() override
 
 ## 4. 已知覆盖缺口
 
-完整缺口以 [findings.json](audit/findings.json) 和审计报告为准，这里不维护第二份清单。与测试最相关的基线项是 CONTAINER-011、CROSS-002（原 `LOGGING-012` 的 I/O 失败注入缺口已转入 GitHub issue 跟踪）：
+完整缺口以 [findings.json](audit/findings.json) 和审计报告为准，这里不维护第二份清单。与测试最相关的基线项是 CONTAINER-011、CROSS-002（原 `LOGGING-012` 的 I/O 失败注入缺口已转入 GitHub issue #21 跟踪）：
 C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`root_logger_raw` 已删除，对应风险随之消失）。
 改到相关代码时先看对应 finding，不要因为“没有测试失败”就认为路径安全。
 

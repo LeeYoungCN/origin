@@ -23,13 +23,13 @@
 
 当前 53 项：0 `open` / 0 `partial` / 53 `fixed` / 0 `wontfix`。
 
-剩余项：无。原 `LOGGING-012` 剩余的 I/O 失败注入缺口已转入 GitHub issue 跟踪。
+剩余项：无。原 `LOGGING-012` 剩余的 I/O 失败注入缺口已转入 [#21](https://github.com/LeeYoungCN/origin/issues/21) 跟踪。
 
 ### 报告
 
 当前无审计报告。
 
-两份 2026-11-22 历史报告（全项目审计 26 项、logging/utils 审计既有 28 项）已随结论过时删除；2026-11-29 异步 `flush()` 语义经确认是设计行为而非缺陷，已从审计移除，语义说明见 [`docs/guide/logging.md`](../guide/logging.md) 与异步 logger 接口注释；`LOGGING-012` 的 I/O 失败注入缺口已转入 GitHub issue。当前 53 项的逐项状态、证据、提交和验证统一见 `findings.json`。
+两份 2026-11-22 历史报告（全项目审计 26 项、logging/utils 审计既有 28 项）已随结论过时删除；2026-11-29 异步 `flush()` 语义经确认是设计行为而非缺陷，已从审计移除，语义说明见 [`docs/guide/logging.md`](../guide/logging.md) 与异步 logger 接口注释；`LOGGING-012` 的 I/O 失败注入缺口已转入 [#21](https://github.com/LeeYoungCN/origin/issues/21)。当前 53 项的逐项状态、证据、提交和验证统一见 `findings.json`。
 
 ## 如何新增一次扫描
 

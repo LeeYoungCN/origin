@@ -69,7 +69,7 @@
 `get_executable_path` 的 Windows 分支改用宽字符 API；`is_path_too_long` 按 UTF-16 码元判断；
 UTF-8 转 UTF-16 失败返回 `ERR_UTILS_PATH_INVALID`。审计计数变为 0 open / 1 partial / 53 fixed。
 
-2026-12-21 后续：`LOGGING-012` 剩余的 I/O 失败注入缺口转入 GitHub issue 跟踪，从审计移除；审计计数变为 0 open / 0 partial / 53 fixed，审计报告目录已清空。
+2026-12-21 后续：`LOGGING-012` 剩余的 I/O 失败注入缺口转入 GitHub issue #21 跟踪，从审计移除；审计计数变为 0 open / 0 partial / 53 fixed，审计报告目录已清空。
 
 ## 5. 文档偏差记录
 

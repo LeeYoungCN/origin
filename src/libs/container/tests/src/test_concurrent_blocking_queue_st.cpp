@@ -133,13 +133,13 @@ TEST_F(TestConcurrentBlockingQueueSt, enqueue_discard_counter)
     EXPECT_TRUE(queue.empty());
 
     for (uint32_t i = 0; i < 2 * capacity; i++) {
-        auto rst = queue.enqueue(i);
+        auto result = queue.enqueue(i);
         if (i < capacity) {
-            EXPECT_TRUE(rst);
+            EXPECT_TRUE(result);
             EXPECT_EQ(i + 1, queue.size());
         } else {
             EXPECT_EQ(capacity, queue.size());
-            EXPECT_FALSE(rst);
+            EXPECT_FALSE(result);
             EXPECT_EQ(i - capacity + 1, queue.discard_counter());
         }
     }
@@ -178,9 +178,9 @@ TEST_F(TestConcurrentBlockingQueueSt, queue_and_dequeue_wait_for)
         EXPECT_TRUE(queue.enqueue_wait_for(i));
     }
 
-    uint32_t lastNum = 0;
+    uint32_t last_num = 0;
     for (uint32_t i = 0; i < capacity / 2; i++) {
-        EXPECT_TRUE(queue.dequeue_wait_for(lastNum));
+        EXPECT_TRUE(queue.dequeue_wait_for(last_num));
     }
 
     for (uint32_t i = 0; i < capacity / 2; i++) {

@@ -22,7 +22,7 @@
 #include "origin/thread/thread.h"
 
 namespace {
-constexpr uint32_t MAX_NUM = 2048;
+constexpr uint32_t kMaxNum = 2048;
 }
 
 namespace test::test_container::test_concurrent_queue {
@@ -46,115 +46,115 @@ protected:
     void TearDown() override;
 
 protected:
-    std::shared_ptr<ConcurrentBlockingQueue<TestEntry>> _queue;
-    std::vector<std::thread> _threads;
-    uint32_t _producerCnt = 0;
-    std::atomic<bool> _isRunning = true;
+    std::shared_ptr<ConcurrentBlockingQueue<TestEntry>> queue_;
+    std::vector<std::thread> threads_;
+    uint32_t producer_cnt_ = 0;
+    std::atomic<bool> is_running_ = true;
 
-    uint32_t _totalProduceItemCnt = 0;
-    std::atomic<uint32_t> _totalConsumeItemCnt = 0;
-    std::map<ThreadId, std::vector<TestEntry>> _itemMap;
-    std::mutex _mapMtx;
+    uint32_t total_produce_item_cnt_ = 0;
+    std::atomic<uint32_t> total_consume_item_cnt_ = 0;
+    std::map<ThreadId, std::vector<TestEntry>> item_map_;
+    std::mutex map_mtx_;
 
 protected:
-    void ProducerLoop();
-    void ConsumerLoopWait();
-    void ConsumerLoopWaitFor();
-    void StartThread(uint32_t producerCnt, uint32_t consumerCnt);
-    void WaitFinish();
-    void TestResult();
-    void RunTest(uint32_t producerCnt,
-                 uint32_t consumerCnt,
-                 uint32_t capacity = kConcurrentBlockingQueueDefaultCapacity);
+    void producer_loop();
+    void consumer_loop_wait();
+    void consumer_loop_wait_for();
+    void start_thread(uint32_t producer_cnt, uint32_t consumer_cnt);
+    void wait_finish();
+    void test_result();
+    void run_test(uint32_t producer_cnt,
+                  uint32_t consumer_cnt,
+                  uint32_t capacity = kConcurrentBlockingQueueDefaultCapacity);
 };
 
 void TestConcurrentBlockingQueueMt::TearDown()
 {
-    for (auto& t : _threads) {
+    for (auto& t : threads_) {
         t.join();
     }
 }
 
-void TestConcurrentBlockingQueueMt::ProducerLoop()
+void TestConcurrentBlockingQueueMt::producer_loop()
 {
     ORIGIN_DEBUG_TRACE("Producer thread start. curr: {}, max: {}.",
-                      _totalConsumeItemCnt.load(),
-                      _totalProduceItemCnt);
-    for (uint32_t i = 0; i < MAX_NUM; ++i) {
-        _queue->enqueue_wait(TestEntry(i));
+                       total_consume_item_cnt_.load(),
+                       total_produce_item_cnt_);
+    for (uint32_t i = 0; i < kMaxNum; ++i) {
+        queue_->enqueue_wait(TestEntry(i));
     }
     ORIGIN_DEBUG_TRACE("Producer thread finish. curr: {}, max: {}.",
-                      _totalConsumeItemCnt.load(),
-                      _totalProduceItemCnt);
+                       total_consume_item_cnt_.load(),
+                       total_produce_item_cnt_);
 }
 
-void TestConcurrentBlockingQueueMt::ConsumerLoopWait()
+void TestConcurrentBlockingQueueMt::consumer_loop_wait()
 {
     ORIGIN_DEBUG_TRACE("Consumer thread start. Curr total consume: {}, max: {}.",
-                      _totalConsumeItemCnt.load(),
-                      _totalProduceItemCnt);
-    [[maybe_unused]] uint32_t dequeueItemCnt = 0;
-    while (_totalConsumeItemCnt < _totalProduceItemCnt) {
-        std::lock_guard lock(_mapMtx);
+                       total_consume_item_cnt_.load(),
+                       total_produce_item_cnt_);
+    [[maybe_unused]] uint32_t dequeue_item_cnt = 0;
+    while (total_consume_item_cnt_ < total_produce_item_cnt_) {
+        std::lock_guard lock(map_mtx_);
         TestEntry entry;
-        _queue->dequeue_wait(entry);
-        _itemMap[entry.tid].emplace_back(entry);
-        ++_totalConsumeItemCnt;
-        ++dequeueItemCnt;
+        queue_->dequeue_wait(entry);
+        item_map_[entry.tid].emplace_back(entry);
+        ++total_consume_item_cnt_;
+        ++dequeue_item_cnt;
     }
     ORIGIN_DEBUG_TRACE("Consumer thread finish. thread consume: {}, max: {}.",
-                      dequeueItemCnt,
-                      _totalProduceItemCnt);
+                       dequeue_item_cnt,
+                       total_produce_item_cnt_);
 }
 
-void TestConcurrentBlockingQueueMt::ConsumerLoopWaitFor()
+void TestConcurrentBlockingQueueMt::consumer_loop_wait_for()
 {
     ORIGIN_DEBUG_TRACE("Consumer thread start. curr total consume: {}, max: {}.",
-                      _totalConsumeItemCnt.load(),
-                      _totalProduceItemCnt);
-    [[maybe_unused]] uint32_t threadConsumeItemCnt = 0;
-    while (_isRunning) {
-        std::lock_guard lock(_mapMtx);
+                       total_consume_item_cnt_.load(),
+                       total_produce_item_cnt_);
+    [[maybe_unused]] uint32_t thread_consume_item_cnt = 0;
+    while (is_running_) {
+        std::lock_guard lock(map_mtx_);
         TestEntry entry;
-        if (_queue->dequeue_wait_for(entry)) {
-            _itemMap[entry.tid].emplace_back(entry);
-            ++_totalConsumeItemCnt;
-            ++threadConsumeItemCnt;
+        if (queue_->dequeue_wait_for(entry)) {
+            item_map_[entry.tid].emplace_back(entry);
+            ++total_consume_item_cnt_;
+            ++thread_consume_item_cnt;
         }
     }
     ORIGIN_DEBUG_TRACE("Consumer thread finish. thread consume: {}, max: {}.",
-                      threadConsumeItemCnt,
-                      _totalProduceItemCnt);
+                       thread_consume_item_cnt,
+                       total_produce_item_cnt_);
 }
 
-void TestConcurrentBlockingQueueMt::StartThread(uint32_t producerCnt, uint32_t consumerCnt)
+void TestConcurrentBlockingQueueMt::start_thread(uint32_t producer_cnt, uint32_t consumer_cnt)
 {
-    for (uint32_t i = 0; i < producerCnt; i++) {
-        _threads.emplace_back(&TestConcurrentBlockingQueueMt::ProducerLoop, this);
+    for (uint32_t i = 0; i < producer_cnt; i++) {
+        threads_.emplace_back(&TestConcurrentBlockingQueueMt::producer_loop, this);
     }
 
-    if (producerCnt > 1) {
-        for (uint32_t i = 0; i < consumerCnt; i++) {
-            _threads.emplace_back(&TestConcurrentBlockingQueueMt::ConsumerLoopWaitFor, this);
+    if (producer_cnt > 1) {
+        for (uint32_t i = 0; i < consumer_cnt; i++) {
+            threads_.emplace_back(&TestConcurrentBlockingQueueMt::consumer_loop_wait_for, this);
         }
     } else {
-        _threads.emplace_back(&TestConcurrentBlockingQueueMt::ConsumerLoopWait, this);
+        threads_.emplace_back(&TestConcurrentBlockingQueueMt::consumer_loop_wait, this);
     }
 }
 
-void TestConcurrentBlockingQueueMt::WaitFinish()
+void TestConcurrentBlockingQueueMt::wait_finish()
 {
-    while (_totalConsumeItemCnt < _totalProduceItemCnt) {
+    while (total_consume_item_cnt_ < total_produce_item_cnt_) {
         sleep_ms(1);
     }
-    _isRunning = false;
+    is_running_ = false;
 }
 
-void TestConcurrentBlockingQueueMt::TestResult()
+void TestConcurrentBlockingQueueMt::test_result()
 {
-    EXPECT_EQ(_itemMap.size(), _producerCnt);
-    for (auto& [tid, entries] : _itemMap) {
-        EXPECT_EQ(entries.size(), MAX_NUM);
+    EXPECT_EQ(item_map_.size(), producer_cnt_);
+    for (auto& [tid, entries] : item_map_) {
+        EXPECT_EQ(entries.size(), kMaxNum);
         for (uint32_t i = 0; i < entries.size(); i++) {
             EXPECT_EQ(entries[i].tid, tid);
             EXPECT_EQ(entries[i].num, i);
@@ -162,51 +162,51 @@ void TestConcurrentBlockingQueueMt::TestResult()
     }
 }
 
-void TestConcurrentBlockingQueueMt::RunTest(uint32_t producerCnt,
-                                            uint32_t consumerCnt,
-                                            uint32_t capacity)
+void TestConcurrentBlockingQueueMt::run_test(uint32_t producer_cnt,
+                                             uint32_t consumer_cnt,
+                                             uint32_t capacity)
 {
-    _producerCnt = producerCnt;
-    _totalProduceItemCnt = producerCnt * MAX_NUM;
-    _totalConsumeItemCnt = 0;
-    _queue = std::make_shared<ConcurrentBlockingQueue<TestEntry>>(capacity);
-    StartThread(producerCnt, consumerCnt);
-    WaitFinish();
-    TestResult();
+    producer_cnt_ = producer_cnt;
+    total_produce_item_cnt_ = producer_cnt * kMaxNum;
+    total_consume_item_cnt_ = 0;
+    queue_ = std::make_shared<ConcurrentBlockingQueue<TestEntry>>(capacity);
+    start_thread(producer_cnt, consumer_cnt);
+    wait_finish();
+    test_result();
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, SPSC)
+TEST_F(TestConcurrentBlockingQueueMt, spsc)
 {
-    RunTest(1, 1);
+    run_test(1, 1);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, MPSC)
+TEST_F(TestConcurrentBlockingQueueMt, mpsc)
 {
-    RunTest(5, 1);
+    run_test(5, 1);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, SPMC)
+TEST_F(TestConcurrentBlockingQueueMt, spmc)
 {
-    RunTest(1, 5);
+    run_test(1, 5);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, MPMC)
+TEST_F(TestConcurrentBlockingQueueMt, mpmc)
 {
-    RunTest(5, 5);
+    run_test(5, 5);
 }
 
 TEST_F(TestConcurrentBlockingQueueMt, clear_wakes_blocked_producer)
 {
-    _queue = std::make_shared<ConcurrentBlockingQueue<TestEntry>>(1);
-    ASSERT_TRUE(_queue->enqueue(TestEntry(0)));
+    queue_ = std::make_shared<ConcurrentBlockingQueue<TestEntry>>(1);
+    ASSERT_TRUE(queue_->enqueue(TestEntry(0)));
 
     std::atomic<bool> enqueued{false};
     const auto start = std::chrono::steady_clock::now();
     std::thread producer(
-        [this, &enqueued]() { enqueued = _queue->enqueue_wait_for(TestEntry(1), 2000); });
+        [this, &enqueued]() { enqueued = queue_->enqueue_wait_for(TestEntry(1), 2000); });
 
     sleep_ms(20);
-    _queue->clear();
+    queue_->clear();
     producer.join();
 
     const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -214,7 +214,7 @@ TEST_F(TestConcurrentBlockingQueueMt, clear_wakes_blocked_producer)
                              .count();
     EXPECT_TRUE(enqueued.load());
     EXPECT_LT(elapsed, 1000);
-    EXPECT_EQ(_queue->size(), 1U);
+    EXPECT_EQ(queue_->size(), 1U);
 }
 
 namespace {

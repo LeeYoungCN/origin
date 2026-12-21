@@ -53,4 +53,4 @@
 - `date_time_types.h` 的非限定枚举值 `UTC` / `LOCAL` 缺少类型前缀，后续迁为带前缀枚举或 `enum class`；
 - `thread_utils.cpp` 的 `g_threadName` 与 `snake_case` 不一致，触及该文件时顺手调整；
 - `debug_logger.cpp` 函数内局部常量 `FILETIME_HIGH_SHIFT_BITS` 为全大写，触及该文件时改为 `kPascalCase`；
-- 其他模块测试（`utils` / `container` 等）仍有 `m_` 前缀、前导下划线成员和驼峰局部变量（`logging` 测试已迁移），触及对应文件时统一为 `snake_case` / 尾下划线。
+- 其他模块测试（如 `utils`）仍有 `m_` 前缀、前导下划线成员和驼峰局部变量（`logging` / `container` 测试已迁移），触及对应文件时统一为 `snake_case` / 尾下划线。

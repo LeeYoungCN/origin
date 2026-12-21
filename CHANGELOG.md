@@ -93,6 +93,12 @@
   `RotatingFileSink::DEFAULT_MAX_FILE_SIZE` / `DEFAULT_MAX_FILES` / `MAX_FILES` /
   `MIN_INDEX` / `MAX_INDEX` 改为 `kDefaultMaxFileSize` / `kDefaultMaxFiles` /
   `kMaxFiles` / `kMinIndex` / `kMaxIndex`。C ABI 不受影响。
+- **BREAKING** `container`：公共常量按编码规范改名：
+  `BLOCKING_QUEUE_DEFAULT_CAPACITY` 改为 `kBlockingQueueDefaultCapacity`，
+  `CONCURRENT_BLOCKING_QUEUE_DEFAULT_TIMEOUT` / `CONCURRENT_BLOCKING_QUEUE_DEFAULT_CAPACITY`
+  改为 `kConcurrentBlockingQueueDefaultTimeout` / `kConcurrentBlockingQueueDefaultCapacity`；
+  头文件参数名、私有成员与宏参数同步对齐（`duration_ms`、`queue_mtx_`、`err_id` 等），
+  `CTN_ERR_ID_OVERFLOW` 注释修正为“溢出”。C ABI 与错误码不变。
 
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留
   `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `<源码>/third_party`），随后

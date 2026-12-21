@@ -238,9 +238,9 @@ TEST_F(TestBlockingQueue, queue_and_dequeue)
         EXPECT_TRUE(queue.enqueue(i));
     }
 
-    uint32_t lastNum = 0;
+    uint32_t last_num = 0;
     for (uint32_t i = 0; i < capacity / 2; i++) {
-        EXPECT_TRUE(queue.dequeue(lastNum));
+        EXPECT_TRUE(queue.dequeue(last_num));
     }
 
     for (uint32_t i = 0; i < capacity / 2; i++) {

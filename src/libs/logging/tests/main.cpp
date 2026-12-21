@@ -23,22 +23,30 @@
 #include <minwindef.h>
 #include <winnls.h>
 namespace {
-// 控制台代码页属于整个终端窗口且进程退出后不会自动恢复；这里只改输出代码页，
+// 控制台代码页属于整个终端窗口且进程退出后不会自动恢复；这里同时设置输入和输出代码页，
 // 退出时还原，避免测试进程把同一窗口后续的 configure/build 留在 UTF-8 状态。
-class ConsoleOutputCodePageGuard {
+class ConsoleCodePageGuard {
 public:
-    ConsoleOutputCodePageGuard() : original_(GetConsoleOutputCP()) { SetConsoleOutputCP(CP_UTF8); }
-    ~ConsoleOutputCodePageGuard()
+    ConsoleCodePageGuard() : original_input_(GetConsoleCP()), original_output_(GetConsoleOutputCP())
     {
-        if (original_ != 0) {
-            SetConsoleOutputCP(original_);
+        SetConsoleCP(CP_UTF8);
+        SetConsoleOutputCP(CP_UTF8);
+    }
+    ~ConsoleCodePageGuard()
+    {
+        if (original_input_ != 0) {
+            SetConsoleCP(original_input_);
+        }
+        if (original_output_ != 0) {
+            SetConsoleOutputCP(original_output_);
         }
     }
-    ConsoleOutputCodePageGuard(const ConsoleOutputCodePageGuard&) = delete;
-    ConsoleOutputCodePageGuard& operator=(const ConsoleOutputCodePageGuard&) = delete;
+    ConsoleCodePageGuard(const ConsoleCodePageGuard&) = delete;
+    ConsoleCodePageGuard& operator=(const ConsoleCodePageGuard&) = delete;
 
 private:
-    UINT original_;
+    UINT original_input_;
+    UINT original_output_;
 };
 }  // namespace
 #endif
@@ -46,7 +54,7 @@ private:
 int main(int argc, char* argv[])
 {
 #if OS_WINDOWS
-    ConsoleOutputCodePageGuard console_output_guard;
+    ConsoleCodePageGuard console_code_page_guard;
 #endif
     auto dir = logging_test::get_log_dir();
 

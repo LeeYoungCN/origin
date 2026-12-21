@@ -13,8 +13,6 @@
 #include "origin/process/process.h"
 
 namespace utils_test::filesystem_test {
-using namespace origin::filesystem;
-using namespace origin::process;
 
 class FilesystemTestBase : public ::testing::Test {
 protected:
@@ -22,10 +20,10 @@ protected:
     static void TearDownTestSuite() {}
     void SetUp() override
     {
-        process_ = get_executable_path();
-        process_parent_ = get_parent_path(process_);
-        cwd_ = get_current_working_dir();
-        pid_ = get_curr_proc_id();
+        process_ = origin::process::get_executable_path();
+        process_parent_ = origin::filesystem::get_parent_path(process_);
+        cwd_ = origin::filesystem::get_current_working_dir();
+        pid_ = origin::process::get_curr_proc_id();
     };
     void TearDown() override {};
 

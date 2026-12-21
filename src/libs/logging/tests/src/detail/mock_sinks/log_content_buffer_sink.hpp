@@ -14,9 +14,9 @@
 
 #include "detail/mock_sinks/base_test_sink.hpp"
 
-using namespace origin::logging;
-
 namespace logging_test {
+using origin::logging::LogMsg;
+
 class LogContentBufferSink : public BaseTestSink {
 public:
     LogContentBufferSink();

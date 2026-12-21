@@ -14,7 +14,7 @@ struct LogLvlStrInfo {
     const char* abbr;
 };
 
-const std::unordered_map<origin::logging::LogLevel, LogLvlStrInfo> LOG_STR_MAP = {
+const std::unordered_map<origin::logging::LogLevel, LogLvlStrInfo> log_str_map = {
     {origin::logging::LogLevel::Trace,
      {.full = LOG_LEVEL_FULL_NAME_TRACE, .abbr = LOG_LEVEL_ABBR_NAME_TRACE}},
     {origin::logging::LogLevel::Debug,
@@ -36,11 +36,11 @@ namespace origin::logging {
 
 const char* log_level_full_name(const LogLevel level)
 {
-    return LOG_STR_MAP.at(level).full;
+    return log_str_map.at(level).full;
 }
 
 const char* log_level_abbr_name(const LogLevel level)
 {
-    return LOG_STR_MAP.at(level).abbr;
+    return log_str_map.at(level).abbr;
 }
 }  // namespace origin::logging

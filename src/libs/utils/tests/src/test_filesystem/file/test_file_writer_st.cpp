@@ -85,11 +85,11 @@ TEST_F(FileWriterStTest, AppendSize)
         expect_size += line.length();
         EXPECT_EQ(file_writer_->write(line), ERR_COMM_SUCCESS);
         EXPECT_EQ(file_writer_->size(), expect_size);
-        EXPECT_GE(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+        EXPECT_GE(file_writer_->size(), get_file_size(test_file_));
     }
     EXPECT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
-    EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+    EXPECT_EQ(file_writer_->size(), get_file_size(test_file_));
 }
 
 TEST_F(FileWriterStTest, AppendLineSize)
@@ -104,12 +104,12 @@ TEST_F(FileWriterStTest, AppendLineSize)
         expect_size += line.length() + 1;
         EXPECT_EQ(file_writer_->write_line(line), ERR_COMM_SUCCESS);
         EXPECT_EQ(file_writer_->size(), expect_size);
-        EXPECT_GE(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+        EXPECT_GE(file_writer_->size(), get_file_size(test_file_));
     }
     EXPECT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
-    EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+    EXPECT_EQ(file_writer_->size(), get_file_size(test_file_));
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
-    EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+    EXPECT_EQ(file_writer_->size(), get_file_size(test_file_));
 }
 
 TEST_F(FileWriterStTest, AppendLineWithInternalNewlineSize)
@@ -117,7 +117,7 @@ TEST_F(FileWriterStTest, AppendLineWithInternalNewlineSize)
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     ASSERT_EQ(file_writer_->write_line("a\nb"), ERR_COMM_SUCCESS);
     ASSERT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
-    EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+    EXPECT_EQ(file_writer_->size(), get_file_size(test_file_));
 }
 
 TEST_F(FileWriterStTest, AppendMode)
@@ -134,12 +134,12 @@ TEST_F(FileWriterStTest, AppendMode)
         EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
         EXPECT_EQ(file_writer_->reopen(false), ERR_COMM_SUCCESS);
         EXPECT_EQ(file_writer_->size(), expect_size);
-        EXPECT_GE(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+        EXPECT_GE(file_writer_->size(), get_file_size(test_file_));
     }
     EXPECT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
-    EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+    EXPECT_EQ(file_writer_->size(), get_file_size(test_file_));
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
-    EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
+    EXPECT_EQ(file_writer_->size(), get_file_size(test_file_));
 }
 
 TEST_F(FileWriterStTest, ConstructorReportsOpenFailure)

@@ -41,8 +41,8 @@ private:
     ErrorCode write_it(std::string_view str);
 
 private:
-    std::string file_;                // 规范化后的绝对 UTF-8 路径
-    std::filesystem::path fs_file_;   // file_ 对应的原生路径，用于打开文件
+    std::string file_;               // 规范化后的绝对 UTF-8 路径
+    std::filesystem::path fs_file_;  // file_ 对应的原生路径，用于打开文件
     std::ofstream stream_;
     FileSize curr_size_{0};
     mutable std::mutex mtx_;

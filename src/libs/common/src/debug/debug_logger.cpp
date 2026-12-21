@@ -89,12 +89,12 @@ std::string time_string()
     // Linux/macOS 使用 localtime_r
     localtime_r(&timer, &ltm);
 #endif
-    std::stringstream timeSs;
+    std::stringstream time_ss;
 
-    timeSs << std::put_time(&ltm, "%Y-%m-%d %H:%M:%S");
-    timeSs << "." << std::setfill('0') << std::setw(3) << millis;
+    time_ss << std::put_time(&ltm, "%Y-%m-%d %H:%M:%S");
+    time_ss << "." << std::setfill('0') << std::setw(3) << millis;
 
-    return timeSs.str();
+    return time_ss.str();
 }
 
 size_t get_current_tid()
@@ -114,11 +114,11 @@ size_t get_current_tid()
 
 std::string va_list_to_string(const char* format, va_list args)
 {
-    va_list argsCopy;
+    va_list args_copy;
 
-    va_copy(argsCopy, args);
-    const int len = vsnprintf(nullptr, 0, format, argsCopy);
-    va_end(argsCopy);
+    va_copy(args_copy, args);
+    const int len = vsnprintf(nullptr, 0, format, args_copy);
+    va_end(args_copy);
 
     if (len < 0) {
         throw std::runtime_error("vsnprintf failed.");
@@ -154,13 +154,13 @@ class DebugLoggerImpl : public origin::common::base::SingletonBase<DebugLoggerIm
     friend class SingletonBase;
 
 public:
-    OriginDbgLvl get_debug_log_level() { return _logLevel; }
+    OriginDbgLvl get_debug_log_level() { return log_level_; }
 
-    void set_debug_log_level(const OriginDbgLvl level) { _logLevel = level; }
+    void set_debug_log_level(const OriginDbgLvl level) { log_level_ = level; }
 
     [[nodiscard]] bool should_log(const OriginDbgLvl level) const
     {
-        return (_logLevel != OriginDbgLvl::ORG_DBG_LVL_OFF && level >= _logLevel);
+        return (log_level_ != OriginDbgLvl::ORG_DBG_LVL_OFF && level >= log_level_);
     }
 
     void log_va(const char* file,
@@ -179,12 +179,12 @@ public:
              const OriginDbgLvl level,
              const std::string& message)
     {
-        const auto logMsg = format_log(level, message, file, line, func);
-        std::lock_guard const lock(_mtx);
+        const auto log_msg = format_log(level, message, file, line, func);
+        std::lock_guard const lock(mtx_);
         if (level > ORG_DBG_LVL_INFO) {
-            std::cerr << logMsg << std::endl;
+            std::cerr << log_msg << std::endl;
         } else {
-            std::cout << logMsg << std::endl;
+            std::cout << log_msg << std::endl;
         }
 #if ORIGIN_BUILD_DEBUG || ORIGIN_BUILD_RELWITHDEBINFO || ORIGIN_DEBUG_LOG_ALL_LEVELS
         if (level == ORG_DBG_LVL_FATAL) {
@@ -203,16 +203,16 @@ private:
                                   int line,
                                   const char* func)
     {
-        const std::string_view fileView = file ? std::string_view(file) : std::string_view{};
-        const auto slash = fileView.find_last_of("/\\");
-        const std::string_view baseName =
-            slash == std::string_view::npos ? fileView : fileView.substr(slash + 1);
+        const std::string_view file_view = file ? std::string_view(file) : std::string_view{};
+        const auto slash = file_view.find_last_of("/\\");
+        const std::string_view base_name =
+            slash == std::string_view::npos ? file_view : file_view.substr(slash + 1);
 
         return std::format("[{}][{}][Tid: {}][{}:{}][{}]: {}",
                            time_string(),
                            get_debug_log_lvl_str(level),
                            get_current_tid(),
-                           baseName.empty() ? "<unknown>" : baseName,
+                           base_name.empty() ? "<unknown>" : base_name,
                            line,
                            func ? func : "<unknown>",
                            message);
@@ -220,11 +220,11 @@ private:
 
 private:
 #if ORIGIN_BUILD_DEBUG || ORIGIN_BUILD_RELWITHDEBINFO
-    OriginDbgLvl _logLevel = OriginDbgLvl::ORG_DBG_LVL_INFO;
+    OriginDbgLvl log_level_ = OriginDbgLvl::ORG_DBG_LVL_INFO;
 #else
-    OriginDbgLvl _logLevel = OriginDbgLvl::ORG_DBG_LVL_ERR;
+    OriginDbgLvl log_level_ = OriginDbgLvl::ORG_DBG_LVL_ERR;
 #endif
-    std::mutex _mtx;
+    std::mutex mtx_;
 };
 
 }  // namespace

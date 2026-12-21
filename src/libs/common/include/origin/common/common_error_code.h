@@ -30,8 +30,8 @@ typedef enum {
 // 成功
 #define ERR_COMM_SUCCESS 0
 
-#define MAKE_COMMON_ERROR(errId) \
-    MAKE_ERROR(ERR_SEV_ERROR, COMMON_MODULE_ID, COMM_ERR_TYPE_COMM, errId)
+#define MAKE_COMMON_ERROR(err_id) \
+    MAKE_ERROR(ERR_SEV_ERROR, COMMON_MODULE_ID, COMM_ERR_TYPE_COMM, err_id)
 
 // 通用错误码
 #define ERR_COMM_MALLOC_FAILED      MAKE_COMMON_ERROR(COMM_ERR_ID_MALLOC_FAILED)
@@ -46,9 +46,9 @@ typedef enum {
 #define ERR_COMM_GENERIC_ERROR      MAKE_COMMON_ERROR(COMM_ERR_ID_GENERIC_ERROR)
 #define ERR_COMM_UNKNOWN_ERROR      MAKE_COMMON_ERROR(COMM_ERR_ID_UNKNOWN_ERROR)
 
-static inline const char* get_comm_err_msg(ErrorCode errCode)
+static inline const char* get_comm_err_msg(ErrorCode err_code)
 {
-    switch (errCode) {
+    switch (err_code) {
         // Success.
         case ERR_COMM_SUCCESS:
             return "success";

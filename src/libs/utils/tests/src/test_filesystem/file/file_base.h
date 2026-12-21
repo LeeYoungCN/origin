@@ -19,21 +19,21 @@
 #include "test_base.h"
 
 namespace utils_test::filesystem_test {
-using namespace origin::filesystem;
 
 class FilesystemFileTestBase : public FilesystemTestBase {
 protected:
     void SetUp() override
     {
         FilesystemTestBase::SetUp();
-        EXPECT_EQ(make_absolute_path(test_filename_, process_parent_, test_file_),
-                  ERR_COMM_SUCCESS);
+        EXPECT_EQ(
+            origin::filesystem::make_absolute_path(test_filename_, process_parent_, test_file_),
+            ERR_COMM_SUCCESS);
     }
 
     void TearDown() override
     {
         FilesystemTestBase::TearDown();
-        EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
+        EXPECT_EQ(origin::filesystem::delete_file(test_file_), ERR_COMM_SUCCESS);
     }
 
 protected:

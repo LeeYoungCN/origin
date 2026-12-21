@@ -88,7 +88,4 @@ INSTANTIATE_TEST_SUITE_P(Format,
                                          "%%%%Y",
                                          "asdffsfsaf...."));
 
-#ifdef _MSVC
-INSTANTIATE_TEST_SUITE_P(Windows, TestFormatTimeString, testing::ValuesIn(test_millis_formats));
-#endif
 }  // namespace utils_test::date_time_test

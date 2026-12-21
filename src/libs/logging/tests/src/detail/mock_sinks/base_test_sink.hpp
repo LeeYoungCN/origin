@@ -17,9 +17,13 @@
 #include "origin/logging/log_msg.hpp"
 #include "origin/logging/sinks/sink.hpp"
 
-using namespace origin::logging;
-
 namespace logging_test {
+using origin::logging::Formatter;
+using origin::logging::LogLevel;
+using origin::logging::LogMsg;
+using origin::logging::PatternFormatter;
+using origin::logging::Sink;
+
 class BaseTestSink : public Sink {
 public:
     BaseTestSink() = default;

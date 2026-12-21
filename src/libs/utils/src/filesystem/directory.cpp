@@ -46,12 +46,12 @@ ErrorCode is_directory(std::string_view path, bool& out)
                          path.size());
         return ERR_UTILS_PATH_UTF8_INVALID;
     }
-    EntryType type = EntryType::UNKNOWN;
+    EntryType type = EntryType::Unknown;
     if (const ErrorCode err_code = detail::get_entry_type(fs_path, type);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
-    out = type == EntryType::DIRECTORY;
+    out = type == EntryType::Directory;
     return ERR_COMM_SUCCESS;
 }
 
@@ -76,16 +76,16 @@ ErrorCode create_directory(std::string_view path, bool recursive)
     const std::string param =
         std::format("dir: \"{}\", mode: {}", path, recursive_mode_str(recursive));
 
-    EntryType type = EntryType::UNKNOWN;
+    EntryType type = EntryType::Unknown;
     if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
         status_code != ERR_COMM_SUCCESS) {
         return status_code;
     }
-    if (type == EntryType::DIRECTORY) {
+    if (type == EntryType::Directory) {
         ORIGIN_DEBUG_TRACE("{} success. Already exist. {}", operation, param);
         return ERR_COMM_SUCCESS;
     }
-    if (type != EntryType::NONEXISTENT) {
+    if (type != EntryType::Nonexistent) {
         ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
                          operation,
                          get_utils_err_msg(ERR_UTILS_NOT_DIRECTORY),
@@ -123,15 +123,15 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
     const std::string param =
         std::format("dir: \"{}\", mode: {}", path, recursive_mode_str(recursive));
 
-    EntryType type = EntryType::UNKNOWN;
+    EntryType type = EntryType::Unknown;
     if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
         status_code != ERR_COMM_SUCCESS) {
         return status_code;
     }
-    if (type == EntryType::NONEXISTENT) {
+    if (type == EntryType::Nonexistent) {
         return ERR_COMM_SUCCESS;
     }
-    if (type != EntryType::DIRECTORY) {
+    if (type != EntryType::Directory) {
         ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
                          operation,
                          get_utils_err_msg(ERR_UTILS_NOT_DIRECTORY),

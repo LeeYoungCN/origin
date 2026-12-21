@@ -197,9 +197,9 @@ TEST_F(TestMakeAbsolutePath, OutUnchangedWhenBaseDirInvalidUtf8)
 // relPath 末尾的分隔符会保留在结果里。
 TEST_F(TestMakeAbsolutePath, TrailingSeparatorInRelPathPreserved)
 {
-    const std::string rel_path = std::string("sub") + PATH_SEP;
+    const std::string rel_path = std::string("sub") + kPathSep;
     const std::string base_dir = cwd_;
-    const std::string expect = join_paths({cwd_, "sub"}) + PATH_SEP;
+    const std::string expect = join_paths({cwd_, "sub"}) + kPathSep;
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, expect);
@@ -212,7 +212,7 @@ TEST_F(TestMakeAbsolutePath, TrailingSeparatorInRelPathPreserved)
 TEST_F(TestMakeAbsolutePath, TrailingSeparatorInBaseDirIgnored)
 {
     const std::string rel_path = "a.txt";
-    const std::string base_dir = join_paths({cwd_, "sub"}) + PATH_SEP;
+    const std::string base_dir = join_paths({cwd_, "sub"}) + kPathSep;
     const std::string expect = join_paths({cwd_, "sub", "a.txt"});
     std::string out;
     ASSERT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_COMM_SUCCESS);

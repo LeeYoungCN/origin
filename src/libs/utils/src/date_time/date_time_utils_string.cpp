@@ -23,7 +23,7 @@
 namespace {
 // 星期英文名称（全程）
 // 索引0-6对应：星期日-星期六
-const std::array<std::string_view, 7> WEEKDAY_FULL_NAMES = {
+const std::array<std::string_view, 7> weekday_full_names = {
     "Sunday",     // 星期日
     "Monday",     // 星期一
     "Tuesday",    // 星期二
@@ -35,7 +35,7 @@ const std::array<std::string_view, 7> WEEKDAY_FULL_NAMES = {
 
 // 星期英文名称（简称）
 // 索引0-6对应：星期日-星期六
-const std::array<std::string_view, 7> WEEKDAY_ABBR_NAMES = {
+const std::array<std::string_view, 7> weekday_abbr_names = {
     "Sun",  // 星期日
     "Mon",  // 星期一
     "Tue",  // 星期二
@@ -47,7 +47,7 @@ const std::array<std::string_view, 7> WEEKDAY_ABBR_NAMES = {
 
 // 月份英文名称（全程）
 // 索引0-11对应：一月-十二月
-const std::array<std::string_view, 12> MONTH_FULL_NAMES = {
+const std::array<std::string_view, 12> month_full_names = {
     "January",    // 一月
     "February",   // 二月
     "March",      // 三月
@@ -64,7 +64,7 @@ const std::array<std::string_view, 12> MONTH_FULL_NAMES = {
 
 // 月份英文名称（简称）
 // 索引0-11对应：一月-十二月
-const std::array<std::string_view, 12> MONTH_ABBR_NAMES = {
+const std::array<std::string_view, 12> month_abbr_names = {
     "Jan",  // 一月
     "Feb",  // 二月
     "Mar",  // 三月
@@ -85,164 +85,164 @@ namespace origin::date_time {
 
 std::string_view get_month_full_name(uint32_t month)
 {
-    if (month < MIN_MONTH || month > MAX_MONTH) {
+    if (month < kMinMonth || month > kMaxMonth) {
         ORIGIN_DEBUG_ERR(
-            "Month invalid out of range [{}, {}]. month: {}.", MIN_MONTH, MAX_MONTH, month);
+            "Month invalid out of range [{}, {}]. month: {}.", kMinMonth, kMaxMonth, month);
         return {};
     }
-    return MONTH_FULL_NAMES.at(month - MIN_MONTH);
+    return month_full_names.at(month - kMinMonth);
 }
 
 std::string_view get_month_abbr_name(uint32_t month)
 {
-    if (month < MIN_MONTH || month > MAX_MONTH) {
+    if (month < kMinMonth || month > kMaxMonth) {
         ORIGIN_DEBUG_ERR(
-            "Month invalid out of range [{}, {}]. month: {}.", MIN_MONTH, MAX_MONTH, month);
+            "Month invalid out of range [{}, {}]. month: {}.", kMinMonth, kMaxMonth, month);
         return {};
     }
-    return MONTH_ABBR_NAMES.at(month - MIN_MONTH);
+    return month_abbr_names.at(month - kMinMonth);
 }
 
 std::string_view get_weekday_full_name(uint32_t weekday)
 {
-    if (weekday < MIN_WEEKDAY || weekday > MAX_WEEKDAY) {
+    if (weekday < kMinWeekday || weekday > kMaxWeekday) {
         ORIGIN_DEBUG_ERR("Weekday invalid out of range [{}, {}]. weekday: {}.",
-                         MIN_WEEKDAY,
-                         MAX_WEEKDAY,
+                         kMinWeekday,
+                         kMaxWeekday,
                          weekday);
         return {};
     }
-    return WEEKDAY_FULL_NAMES.at(weekday);
+    return weekday_full_names.at(weekday);
 }
 
 std::string_view get_weekday_abbr_name(uint32_t weekday)
 {
-    if (weekday < MIN_WEEKDAY || weekday > MAX_WEEKDAY) {
+    if (weekday < kMinWeekday || weekday > kMaxWeekday) {
         ORIGIN_DEBUG_ERR("Weekday invalid out of range [{}, {}]. weekday: {}.",
-                         MIN_WEEKDAY,
-                         MAX_WEEKDAY,
+                         kMinWeekday,
+                         kMaxWeekday,
                          weekday);
         return {};
     }
-    return WEEKDAY_ABBR_NAMES.at(weekday);
+    return weekday_abbr_names.at(weekday);
 }
 
 ErrorCode format_time_string(TimestampMs timestamp,
                              const std::string_view& format,
-                             TimeZone timeZone,
+                             TimeZone time_zone,
                              std::string& out)
 {
     out.clear();
-    return append_time_string(out, timestamp, format, timeZone);
+    return append_time_string(out, timestamp, format, time_zone);
 }
 
-ErrorCode format_time_string(const DateTimeSt& dateTime,
+ErrorCode format_time_string(const DateTimeSt& date_time,
                              const std::string_view& format,
                              std::string& out)
 {
     out.clear();
-    return append_time_string(out, dateTime, format);
+    return append_time_string(out, date_time, format);
 }
 
 std::string format_time_string(TimestampMs timestamp,
                                const std::string_view& format,
-                               TimeZone timeZone)
+                               TimeZone time_zone)
 {
     std::string out;
-    (void)format_time_string(timestamp, format, timeZone, out);
+    (void)format_time_string(timestamp, format, time_zone, out);
     return out;
 }
 
-std::string format_time_string(const DateTimeSt& dateTime, const std::string_view& format)
+std::string format_time_string(const DateTimeSt& date_time, const std::string_view& format)
 {
     std::string out;
-    (void)format_time_string(dateTime, format, out);
+    (void)format_time_string(date_time, format, out);
     return out;
 }
 
-ErrorCode append_time_string(std::string& timeString,
+ErrorCode append_time_string(std::string& time_string,
                              TimestampMs timestamp,
                              const std::string_view& format,
-                             TimeZone timeZone)
+                             TimeZone time_zone)
 {
-    DateTimeSt dateTime{};
-    const ErrorCode rc = timestamp_to_date_time(timestamp, timeZone, dateTime);
+    DateTimeSt date_time{};
+    const ErrorCode rc = timestamp_to_date_time(timestamp, time_zone, date_time);
     if (rc != ERR_COMM_SUCCESS) {
         return rc;
     }
-    return append_time_string(timeString, dateTime, format);
+    return append_time_string(time_string, date_time, format);
 }
 
-ErrorCode append_time_string(std::string& timeString,
-                             const DateTimeSt& dateTime,
+ErrorCode append_time_string(std::string& time_string,
+                             const DateTimeSt& date_time,
                              const std::string_view& format)
 {
-    size_t formatIdx = 0;
+    size_t format_idx = 0;
 
-    auto insertString = [&](const std::string_view& name) -> void {
-        std::string_view insertName = name.empty() ? "?" : name;
-        std::format_to(std::back_inserter(timeString), "{}", insertName);
+    auto insert_string = [&](const std::string_view& name) -> void {
+        std::string_view insert_name = name.empty() ? "?" : name;
+        std::format_to(std::back_inserter(time_string), "{}", insert_name);
     };
 
-    for (; formatIdx < format.length(); formatIdx++) {
-        if (format[formatIdx] != '%') {
-            timeString.append(std::string_view(format.data() + formatIdx, 1));
+    for (; format_idx < format.length(); format_idx++) {
+        if (format[format_idx] != '%') {
+            time_string.append(std::string_view(format.data() + format_idx, 1));
             continue;
         }
-        formatIdx++;
-        if (formatIdx >= format.length()) {
-            timeString.append("%");
+        format_idx++;
+        if (format_idx >= format.length()) {
+            time_string.append("%");
             break;
         }
 
-        switch (format[formatIdx]) {
+        switch (format[format_idx]) {
             case 'Y':
-                std::format_to(std::back_inserter(timeString), "{:04}", dateTime.year);
+                std::format_to(std::back_inserter(time_string), "{:04}", date_time.year);
                 break;
             case 'y':
-                std::format_to(std::back_inserter(timeString), "{:02}", dateTime.year % 100);
+                std::format_to(std::back_inserter(time_string), "{:02}", date_time.year % 100);
                 break;
             case 'm':
-                std::format_to(std::back_inserter(timeString), "{:02}", dateTime.month);
+                std::format_to(std::back_inserter(time_string), "{:02}", date_time.month);
                 break;
             case 'd':
-                std::format_to(std::back_inserter(timeString), "{:02}", dateTime.day);
+                std::format_to(std::back_inserter(time_string), "{:02}", date_time.day);
                 break;
             case 'H':
-                std::format_to(std::back_inserter(timeString), "{:02}", dateTime.hour);
+                std::format_to(std::back_inserter(time_string), "{:02}", date_time.hour);
                 break;
             case 'M':
-                std::format_to(std::back_inserter(timeString), "{:02}", dateTime.minute);
+                std::format_to(std::back_inserter(time_string), "{:02}", date_time.minute);
                 break;
             case 'S':
-                std::format_to(std::back_inserter(timeString), "{:02}", dateTime.second);
+                std::format_to(std::back_inserter(time_string), "{:02}", date_time.second);
                 break;
             case 'B':  // 完整月份名称
-                insertString(get_month_full_name(dateTime.month));
+                insert_string(get_month_full_name(date_time.month));
                 break;
             case 'b':  // 缩写月份名称
             case 'h':  // 缩写月份名称
-                insertString(get_month_abbr_name(dateTime.month));
+                insert_string(get_month_abbr_name(date_time.month));
                 break;
             case 'A':  // 完整星期名称
-                insertString(get_weekday_full_name(dateTime.wday));
+                insert_string(get_weekday_full_name(date_time.wday));
                 break;
             case 'a':  // 缩写星期名称
-                insertString(get_weekday_abbr_name(dateTime.wday));
+                insert_string(get_weekday_abbr_name(date_time.wday));
                 break;
             case '%':
-                timeString.append("%");
+                time_string.append("%");
                 break;
             case '3':
-                if (formatIdx + 1 < format.length() && format[formatIdx + 1] == 'f') {
-                    formatIdx++;
-                    std::format_to(std::back_inserter(timeString), "{:03}", dateTime.millis);
+                if (format_idx + 1 < format.length() && format[format_idx + 1] == 'f') {
+                    format_idx++;
+                    std::format_to(std::back_inserter(time_string), "{:03}", date_time.millis);
                 } else {
-                    timeString.append(std::string_view(format.data() + formatIdx - 1, 1));
+                    time_string.append(std::string_view(format.data() + format_idx - 1, 1));
                 }
                 break;
             default:
-                timeString.append(std::string_view(format.data() + formatIdx - 1, 1));
+                time_string.append(std::string_view(format.data() + format_idx - 1, 1));
                 break;
         }
     }
@@ -251,176 +251,176 @@ ErrorCode append_time_string(std::string& timeString,
 }
 
 ErrorCode format_time_buffer_impl(char* buffer,
-                                  size_t bufferSize,
-                                  const DateTimeSt& dateTime,
+                                  size_t buffer_size,
+                                  const DateTimeSt& date_time,
                                   const std::string_view& format,
-                                  size_t& outLen)
+                                  size_t& out_len)
 {
-    outLen = 0;
-    if (buffer == nullptr || bufferSize == 0) {
+    out_len = 0;
+    if (buffer == nullptr || buffer_size == 0) {
         ORIGIN_DEBUG_ERR("Invalid param!");
         return ERR_COMM_PARAM_INVALID;
     }
-    size_t formatIdx = 0;
-    size_t bufferIdx = 0;
+    size_t format_idx = 0;
+    size_t buffer_idx = 0;
 
     //  lambda函数：将数字按指定长度写入缓冲区（自动补前导零）
     //  @param number    待写入的数字（如月份1 → 01）
-    //  @param numberLen 数字固定长度（如2位、3位）
+    //  @param number_len 数字固定长度（如2位、3位）
     //  @return 成功返回true；缓冲区不足返回false
-    auto insertDateTimeNumber = [&](uint32_t number, size_t numberLen) -> bool {
+    auto insert_date_time_number = [&](uint32_t number, size_t number_len) -> bool {
         uint32_t tmp = number;
-        if (bufferIdx + numberLen >= bufferSize) {
+        if (buffer_idx + number_len >= buffer_size) {
             ORIGIN_DEBUG_ERR("Failed to insert number: %lu", number);
             return false;
         }
 
-        size_t currIdx = bufferIdx + numberLen;
-        while (currIdx > bufferIdx) {
-            buffer[currIdx - 1] = static_cast<char>(tmp % 10 + '0');
+        size_t curr_idx = buffer_idx + number_len;
+        while (curr_idx > buffer_idx) {
+            buffer[curr_idx - 1] = static_cast<char>(tmp % 10 + '0');
             tmp = tmp / 10;
-            currIdx--;
+            curr_idx--;
         }
-        bufferIdx += numberLen;
+        buffer_idx += number_len;
         return true;
     };
 
-    auto insertString = [&](const std::string_view& name) -> bool {
-        std::string_view insertName = name.empty() ? "?" : name;
+    auto insert_string = [&](const std::string_view& name) -> bool {
+        std::string_view insert_name = name.empty() ? "?" : name;
 
-        if (bufferIdx + insertName.length() >= bufferSize) {
-            ORIGIN_DEBUG_ERR("Failed to insert string: {}", insertName.data());
+        if (buffer_idx + insert_name.length() >= buffer_size) {
+            ORIGIN_DEBUG_ERR("Failed to insert string: {}", insert_name.data());
             return false;
         }
 
-        std::memcpy(buffer + bufferIdx, insertName.data(), insertName.size());
-        bufferIdx += insertName.size();
+        std::memcpy(buffer + buffer_idx, insert_name.data(), insert_name.size());
+        buffer_idx += insert_name.size();
         return true;
     };
 
-    for (; bufferIdx < bufferSize && formatIdx < format.length(); formatIdx++) {
-        if (format[formatIdx] != '%') {
-            buffer[bufferIdx++] = format[formatIdx];
+    for (; buffer_idx < buffer_size && format_idx < format.length(); format_idx++) {
+        if (format[format_idx] != '%') {
+            buffer[buffer_idx++] = format[format_idx];
             continue;
         }
-        formatIdx++;
-        if (formatIdx >= format.length()) {
-            buffer[bufferIdx++] = '%';
+        format_idx++;
+        if (format_idx >= format.length()) {
+            buffer[buffer_idx++] = '%';
             break;
         }
         bool success = true;
-        switch (format[formatIdx]) {
+        switch (format[format_idx]) {
             case 'Y':
-                success = insertDateTimeNumber(dateTime.year, 4);
+                success = insert_date_time_number(date_time.year, 4);
                 break;
             case 'y':
-                success = insertDateTimeNumber(dateTime.year, 2);
+                success = insert_date_time_number(date_time.year, 2);
                 break;
             case 'm':
-                success = insertDateTimeNumber(dateTime.month, 2);
+                success = insert_date_time_number(date_time.month, 2);
                 break;
             case 'd':
-                success = insertDateTimeNumber(dateTime.day, 2);
+                success = insert_date_time_number(date_time.day, 2);
                 break;
             case 'H':
-                success = insertDateTimeNumber(dateTime.hour, 2);
+                success = insert_date_time_number(date_time.hour, 2);
                 break;
             case 'M':
-                success = insertDateTimeNumber(dateTime.minute, 2);
+                success = insert_date_time_number(date_time.minute, 2);
                 break;
             case 'S':
-                success = insertDateTimeNumber(dateTime.second, 2);
+                success = insert_date_time_number(date_time.second, 2);
                 break;
             case 'B':  // 完整月份名称
-                success = insertString(get_month_full_name(dateTime.month));
+                success = insert_string(get_month_full_name(date_time.month));
                 break;
             case 'b':  // 缩写月份名称
             case 'h':  // 缩写月份名称
-                success = insertString(get_month_abbr_name(dateTime.month));
+                success = insert_string(get_month_abbr_name(date_time.month));
                 break;
             case 'A':  // 完整星期名称
-                success = insertString(get_weekday_full_name(dateTime.wday));
+                success = insert_string(get_weekday_full_name(date_time.wday));
                 break;
             case 'a':  // 缩写星期名称
-                success = insertString(get_weekday_abbr_name(dateTime.wday));
+                success = insert_string(get_weekday_abbr_name(date_time.wday));
                 break;
             case '%':
-                buffer[bufferIdx++] = '%';
+                buffer[buffer_idx++] = '%';
                 break;
             case '3':
-                if (formatIdx + 1 < format.length() && format[formatIdx + 1] == 'f') {
-                    formatIdx++;
-                    success = insertDateTimeNumber(dateTime.millis, 3);
+                if (format_idx + 1 < format.length() && format[format_idx + 1] == 'f') {
+                    format_idx++;
+                    success = insert_date_time_number(date_time.millis, 3);
                 } else {
-                    success = insertString(std::string_view(format.data() + formatIdx - 1, 1));
+                    success = insert_string(std::string_view(format.data() + format_idx - 1, 1));
                 }
                 break;
             default:
-                success = insertString(std::string_view(format.data() + formatIdx - 1, 1));
+                success = insert_string(std::string_view(format.data() + format_idx - 1, 1));
                 break;
         }
         if (!success) {
             break;
         }
     }
-    if (formatIdx < format.length() || bufferIdx >= bufferSize) {
+    if (format_idx < format.length() || buffer_idx >= buffer_size) {
         ORIGIN_DEBUG_ERR("Incomplete format processing (remaining: {}), message: {}",
-                         format.data() + formatIdx,
+                         format.data() + format_idx,
                          get_utils_err_msg(ERR_COMM_BUFFER_OVERFLOW));
-        bufferIdx = 0;
-        buffer[bufferIdx] = '\0';
+        buffer_idx = 0;
+        buffer[buffer_idx] = '\0';
         return ERR_COMM_BUFFER_OVERFLOW;
     }
 
-    buffer[bufferIdx] = '\0';
-    outLen = bufferIdx;
+    buffer[buffer_idx] = '\0';
+    out_len = buffer_idx;
     return ERR_COMM_SUCCESS;
 }
 
 ErrorCode format_time_buffer(char* buffer,
-                             size_t bufferSize,
+                             size_t buffer_size,
                              TimestampMs timestamp,
                              const std::string_view& format,
-                             TimeZone timeZone,
-                             size_t& outLen)
+                             TimeZone time_zone,
+                             size_t& out_len)
 {
-    DateTimeSt dateTime{};
-    const ErrorCode rc = timestamp_to_date_time(timestamp, timeZone, dateTime);
+    DateTimeSt date_time{};
+    const ErrorCode rc = timestamp_to_date_time(timestamp, time_zone, date_time);
     if (rc != ERR_COMM_SUCCESS) {
-        outLen = 0;
+        out_len = 0;
         return rc;
     }
-    return format_time_buffer(buffer, bufferSize, dateTime, format, outLen);
+    return format_time_buffer(buffer, buffer_size, date_time, format, out_len);
 }
 
 ErrorCode format_time_buffer(char* buffer,
-                             size_t bufferSize,
-                             const DateTimeSt& dateTime,
+                             size_t buffer_size,
+                             const DateTimeSt& date_time,
                              const std::string_view& format,
-                             size_t& outLen)
+                             size_t& out_len)
 {
-    return format_time_buffer_impl(buffer, bufferSize, dateTime, format, outLen);
+    return format_time_buffer_impl(buffer, buffer_size, date_time, format, out_len);
 }
 
 size_t format_time_buffer(char* buffer,
-                          size_t bufferSize,
+                          size_t buffer_size,
                           TimestampMs timestamp,
                           const std::string_view& format,
-                          TimeZone timeZone)
+                          TimeZone time_zone)
 {
-    size_t outLen = 0;
-    (void)format_time_buffer(buffer, bufferSize, timestamp, format, timeZone, outLen);
-    return outLen;
+    size_t out_len = 0;
+    (void)format_time_buffer(buffer, buffer_size, timestamp, format, time_zone, out_len);
+    return out_len;
 }
 
 size_t format_time_buffer(char* buffer,
-                          size_t bufferSize,
-                          const DateTimeSt& dateTime,
+                          size_t buffer_size,
+                          const DateTimeSt& date_time,
                           const std::string_view& format)
 {
-    size_t outLen = 0;
-    (void)format_time_buffer(buffer, bufferSize, dateTime, format, outLen);
-    return outLen;
+    size_t out_len = 0;
+    (void)format_time_buffer(buffer, buffer_size, date_time, format, out_len);
+    return out_len;
 }
 
 }  // namespace origin::date_time

@@ -111,9 +111,9 @@ TEST_F(TestFilesystemDirectory, QueryErrorPropagates)
     bool out = true;
     EXPECT_EQ(is_directory(child, out), ERR_UTILS_PERMISSION_DENIED);
     EXPECT_TRUE(out);
-    EntryType type = EntryType::SOCKET;
+    EntryType type = EntryType::Socket;
     EXPECT_EQ(get_entry_type(child, type), ERR_UTILS_PERMISSION_DENIED);
-    EXPECT_EQ(type, EntryType::SOCKET);
+    EXPECT_EQ(type, EntryType::Socket);
     EXPECT_EQ(create_directory(child), ERR_UTILS_PERMISSION_DENIED);
     EXPECT_EQ(delete_directory(child), ERR_UTILS_PERMISSION_DENIED);
 

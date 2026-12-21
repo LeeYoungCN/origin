@@ -34,7 +34,7 @@
 namespace {
 ErrorCode map_generic_error(const std::error_code& ec)
 {
-    static const std::unordered_map<int, ErrorCode> ERR_MAP = {
+    static const std::unordered_map<int, ErrorCode> err_map = {
         {static_cast<int>(std::errc::permission_denied), ERR_UTILS_PERMISSION_DENIED},
         {static_cast<int>(std::errc::no_such_file_or_directory), ERR_UTILS_NOT_FOUND},
         {static_cast<int>(std::errc::file_exists), ERR_UTILS_ALREADY_EXISTS},
@@ -45,14 +45,14 @@ ErrorCode map_generic_error(const std::error_code& ec)
         {static_cast<int>(std::errc::invalid_argument), ERR_UTILS_PATH_INVALID},
         {static_cast<int>(std::errc::io_error), ERR_UTILS_IO_ERROR}};
 
-    auto it = ERR_MAP.find(ec.value());
-    return (it != ERR_MAP.end() ? it->second : ERR_COMM_GENERIC_ERROR);
+    auto it = err_map.find(ec.value());
+    return (it != err_map.end() ? it->second : ERR_COMM_GENERIC_ERROR);
 }
 
 #if OS_WINDOWS
 ErrorCode map_system_error(const std::error_code& ec)
 {
-    static const std::unordered_map<int, ErrorCode> ERR_MAP = {
+    static const std::unordered_map<int, ErrorCode> err_map = {
         {ERROR_FILE_NOT_FOUND, ERR_UTILS_NOT_FOUND},
         {ERROR_PATH_NOT_FOUND, ERR_UTILS_NOT_FOUND},
         {ERROR_DIR_NOT_EMPTY, ERR_UTILS_DIR_NOT_EMPTY},
@@ -65,8 +65,8 @@ ErrorCode map_system_error(const std::error_code& ec)
         {ERROR_BAD_PATHNAME, ERR_UTILS_PATH_INVALID},
         {ERROR_DIRECTORY, ERR_UTILS_NOT_DIRECTORY}};
 
-    auto it = ERR_MAP.find(ec.value());
-    return (it != ERR_MAP.end() ? it->second : ERR_COMM_SYSTEM_ERROR);
+    auto it = err_map.find(ec.value());
+    return (it != err_map.end() ? it->second : ERR_COMM_SYSTEM_ERROR);
 }
 
 std::string format_win32_message(DWORD code)

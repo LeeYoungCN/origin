@@ -65,16 +65,15 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
         throw_file_writer_error(ERR_UTILS_PATH_UTF8_INVALID, file_);
     }
 
-    EntryType type = EntryType::UNKNOWN;
+    EntryType type = EntryType::Unknown;
     if (const ErrorCode errc = get_entry_type(fs_file_, type); errc != ERR_COMM_SUCCESS) {
         throw_file_writer_error(errc, file_);
     }
-    if (type != EntryType::FILE && type != EntryType::NONEXISTENT) {
+    if (type != EntryType::File && type != EntryType::Nonexistent) {
         throw_file_writer_error(ERR_UTILS_NOT_FILE, file_);
     }
 
-    if (const ErrorCode errc = create_directory(get_parent_path(file_));
-        errc != ERR_COMM_SUCCESS) {
+    if (const ErrorCode errc = create_directory(get_parent_path(file_)); errc != ERR_COMM_SUCCESS) {
         throw_file_writer_error(errc, file_);
     }
 
@@ -106,11 +105,11 @@ ErrorCode FileWriterImpl::close_it()
 
 ErrorCode FileWriterImpl::open_it(bool overwrite)
 {
-    const std::ios::openmode mode = std::ios::binary | std::ios::out |
-                                    (overwrite ? std::ios::trunc : std::ios::app);
+    const std::ios::openmode mode =
+        std::ios::binary | std::ios::out | (overwrite ? std::ios::trunc : std::ios::app);
     stream_ = std::ofstream(fs_file_, mode);
 
-    date_time::sleep_ms(origin::filesystem::FILE_OPEN_INTERVAL_MS);
+    date_time::sleep_ms(origin::filesystem::kFileOpenIntervalMs);
 
     if (!stream_.is_open()) {
         std::error_code const ec(errno, std::generic_category());
@@ -191,9 +190,8 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
     stream_.put('\n');
     if (stream_.fail()) {
         const ErrorCode errc = ERR_UTILS_IO_ERROR;
-        ORIGIN_DEBUG_ERR("Write line failed. file: \"{}\", msg: {}.",
-                         file_.c_str(),
-                         get_utils_err_msg(errc));
+        ORIGIN_DEBUG_ERR(
+            "Write line failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
         return errc;
     }
 

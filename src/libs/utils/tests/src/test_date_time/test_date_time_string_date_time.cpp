@@ -19,12 +19,12 @@
 #include "test_date_time_common.h"
 
 namespace {
-const std::vector<std::string_view> MONTH_TEST_FORMAT = {"Y-%y-%m-%d-%H:%M %B",
+const std::vector<std::string_view> month_test_format = {"Y-%y-%m-%d-%H:%M %B",
                                                          "Y-%y-%m-%d-%H:%M %b",
                                                          "Y-%y-%m-%d-%H:%M %h",
                                                          "Y-%y-%m-%d-%H:%M %B %b %h"};
 
-const std::vector<std::string_view> WEEKDAY_TEST_FORMAT = {
+const std::vector<std::string_view> weekday_test_format = {
     "Y-%y-%m-%d-%H:%M %A", "Y-%y-%m-%d-%H:%M %a", "Y-%y-%m-%d-%H:%M %A %a"};
 }  // namespace
 
@@ -51,18 +51,18 @@ TEST_P(TestDateTimeUtilsFmtTimeCompBuffer, DateTimeSt)
     auto wday = std::get<3>(GetParam());
 
     auto ts = get_now_timestamp_ms();
-    DateTimeSt dateTime{};
-    ASSERT_EQ(local_date_time(ts, dateTime), ERR_COMM_SUCCESS);
-    auto timeInfo = TimestampToTimeInfo(ts);
-    dateTime.month = month;
-    dateTime.wday = wday;
-    timeInfo.tm_mon = static_cast<int32_t>(month - DATE_TIME_START_MONTH);
-    timeInfo.tm_wday = static_cast<int32_t>(wday);
+    DateTimeSt date_time{};
+    ASSERT_EQ(local_date_time(ts, date_time), ERR_COMM_SUCCESS);
+    auto time_info = timestamp_to_time_info(ts);
+    date_time.month = month;
+    date_time.wday = wday;
+    time_info.tm_mon = static_cast<int32_t>(month - kDateTimeStartMonth);
+    time_info.tm_wday = static_cast<int32_t>(wday);
 
-    TestTimeBuffer(format, length, timeInfo, dateTime);
+    test_time_buffer(format, length, time_info, date_time);
 }
 
-INSTANTIATE_TEST_SUITE_P(LENGTH,
+INSTANTIATE_TEST_SUITE_P(Length,
                          TestDateTimeUtilsFmtTimeCompBuffer,
                          testing::Combine(testing::Values("%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%b-%h",
                                                           "111"),
@@ -71,17 +71,17 @@ INSTANTIATE_TEST_SUITE_P(LENGTH,
                                           testing::Values(2)));
 
 #if defined(__linux__) || defined(__APPLE__)
-INSTANTIATE_TEST_SUITE_P(LINUX_AND_APPLE_MONTH,
+INSTANTIATE_TEST_SUITE_P(LinuxAndAppleMonth,
                          TestDateTimeUtilsFmtTimeCompBuffer,
-                         testing::Combine(testing::ValuesIn(MONTH_TEST_FORMAT),
-                                          testing::Values(MAX_TIME_STR_LEN),
+                         testing::Combine(testing::ValuesIn(month_test_format),
+                                          testing::Values(kMaxTimeStrLen),
                                           testing::Range(0U, 15U),
                                           testing::Values(2)));
 
-INSTANTIATE_TEST_SUITE_P(LINUX_AND_APPLE_WEEKDAY,
+INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
                          TestDateTimeUtilsFmtTimeCompBuffer,
-                         testing::Combine(testing::ValuesIn(WEEKDAY_TEST_FORMAT),
-                                          testing::Values(MAX_TIME_STR_LEN),
+                         testing::Combine(testing::ValuesIn(weekday_test_format),
+                                          testing::Values(kMaxTimeStrLen),
                                           testing::Values(10U),
                                           testing::Range(0U, 10U)));
 #endif
@@ -102,26 +102,26 @@ TEST_P(TestDateTimeUtilsTimeCompStr, DateTimeSt)
     auto wday = std::get<2>(GetParam());
 
     auto ts = get_now_timestamp_ms();
-    DateTimeSt dateTime{};
-    ASSERT_EQ(local_date_time(ts, dateTime), ERR_COMM_SUCCESS);
-    auto timeInfo = TimestampToTimeInfo(ts);
-    dateTime.month = month;
-    dateTime.wday = wday;
-    timeInfo.tm_mon = static_cast<int32_t>(month - DATE_TIME_START_MONTH);
-    timeInfo.tm_wday = static_cast<int32_t>(wday);
+    DateTimeSt date_time{};
+    ASSERT_EQ(local_date_time(ts, date_time), ERR_COMM_SUCCESS);
+    auto time_info = timestamp_to_time_info(ts);
+    date_time.month = month;
+    date_time.wday = wday;
+    time_info.tm_mon = static_cast<int32_t>(month - kDateTimeStartMonth);
+    time_info.tm_wday = static_cast<int32_t>(wday);
 
-    TestTimeString(format, timeInfo, dateTime);
+    test_time_string(format, time_info, date_time);
 }
 
-INSTANTIATE_TEST_SUITE_P(LINUX_AND_APPLE_MONTH,
+INSTANTIATE_TEST_SUITE_P(LinuxAndAppleMonth,
                          TestDateTimeUtilsTimeCompStr,
-                         testing::Combine(testing::ValuesIn(MONTH_TEST_FORMAT),
+                         testing::Combine(testing::ValuesIn(month_test_format),
                                           testing::Range(0U, 15U),
                                           testing::Values(2)));
 
-INSTANTIATE_TEST_SUITE_P(LINUX_AND_APPLE_WEEKDAY,
+INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
                          TestDateTimeUtilsTimeCompStr,
-                         testing::Combine(testing::ValuesIn(WEEKDAY_TEST_FORMAT),
+                         testing::Combine(testing::ValuesIn(weekday_test_format),
                                           testing::Values(10U),
                                           testing::Range(0U, 10U)));
 #endif

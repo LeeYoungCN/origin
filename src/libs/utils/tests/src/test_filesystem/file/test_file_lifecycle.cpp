@@ -35,10 +35,10 @@ TEST_F(TestFilesystemFileLifecycle, CreateFileSuccess)
 
 TEST_F(TestFilesystemFileLifecycle, CreateFileDirectoryNonexistent)
 {
-    std::string newFile;
-    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", newFile),
+    std::string new_file;
+    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", new_file),
               ERR_COMM_SUCCESS);
-    EXPECT_NE(create_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(create_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileLifecycle, CreateFileInvalidUtf8ReturnsPathInvalid)
@@ -49,10 +49,10 @@ TEST_F(TestFilesystemFileLifecycle, CreateFileInvalidUtf8ReturnsPathInvalid)
 
 TEST_F(TestFilesystemFileLifecycle, DeleteFileDirectoryNonexistent)
 {
-    std::string newFile;
-    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", newFile),
+    std::string new_file;
+    EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", new_file),
               ERR_COMM_SUCCESS);
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileLifecycle, DeleteFileTypeInvalid)

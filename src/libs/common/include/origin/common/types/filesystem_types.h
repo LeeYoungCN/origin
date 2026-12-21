@@ -27,15 +27,15 @@ typedef size_t FileSize;
  * @brief 文件/目录条目类型枚举
  */
 enum class EntryType {
-    NONEXISTENT = 0,   // 路径不存在
-    FILE,              // 普通文件
-    DIRECTORY,         // 目录
-    SYMBOL_LINK,       // 符号链接
-    CHARACTER_DEVICE,  // 字符设备
-    BLOCK_DEVICE,      // 块设备
-    FIFO,              // 管道(FIFO)
-    SOCKET,            // 套接字
-    UNKNOWN            // 未知类型
+    Nonexistent = 0,  // 路径不存在
+    File,             // 普通文件
+    Directory,        // 目录
+    SymbolLink,       // 符号链接
+    CharacterDevice,  // 字符设备
+    BlockDevice,      // 块设备
+    Fifo,             // 管道(FIFO)
+    Socket,           // 套接字
+    Unknown           // 未知类型
 };
 /**
  * @brief 文件权限枚举，跨平台统一封装
@@ -63,10 +63,10 @@ enum class FileAttribute {
  * @brief 文件信息结构体，包含文件的元数据
  */
 struct FileInfo {
-    std::string path;        ///< 传入的路径（与 get_file_info 的 path 参数一致）
-    FileSize size;           ///< 文件大小（字节）
-    EntryType type;          ///< 条目类型（文件/目录等）
-    TimestampMs modifyTime;  ///< 最后修改时间戳（Unix 纪元基准，毫秒）
+    std::string path;         ///< 传入的路径（与 get_file_info 的 path 参数一致）
+    FileSize size;            ///< 文件大小（字节）
+    EntryType type;           ///< 条目类型（文件/目录等）
+    TimestampMs modify_time;  ///< 最后修改时间戳（Unix 纪元基准，毫秒）
 };
 
 namespace origin::filesystem {
@@ -79,23 +79,23 @@ namespace origin::filesystem {
 [[nodiscard]] constexpr std::string_view get_entry_type_name(EntryType type) noexcept
 {
     switch (type) {
-        case EntryType::NONEXISTENT:
+        case EntryType::Nonexistent:
             return "Nonexistent";
-        case EntryType::FILE:
+        case EntryType::File:
             return "File";
-        case EntryType::DIRECTORY:
+        case EntryType::Directory:
             return "Directory";
-        case EntryType::SYMBOL_LINK:
+        case EntryType::SymbolLink:
             return "Symbol link";
-        case EntryType::BLOCK_DEVICE:
+        case EntryType::BlockDevice:
             return "Block device";
-        case EntryType::CHARACTER_DEVICE:
+        case EntryType::CharacterDevice:
             return "Character device";
-        case EntryType::FIFO:
+        case EntryType::Fifo:
             return "FIFO";
-        case EntryType::SOCKET:
+        case EntryType::Socket:
             return "Socket";
-        case EntryType::UNKNOWN:
+        case EntryType::Unknown:
         default:
             return "Unknown";
     }

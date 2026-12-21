@@ -27,7 +27,7 @@ namespace origin::filesystem::detail {
 
 ErrorCode get_entry_type(const std::filesystem::path& path, EntryType& out)
 {
-    out = EntryType::UNKNOWN;
+    out = EntryType::Unknown;
     // symlink_status 不跟随链接，可保留“链接本身”的类型；用 error_code 重载避免抛异常。
     std::error_code ec;
     fs::file_status const status = fs::symlink_status(path, ec);
@@ -36,7 +36,7 @@ ErrorCode get_entry_type(const std::filesystem::path& path, EntryType& out)
         // ENOTDIR/ERROR_DIRECTORY；该路径不可能对应任何目录项，应按“不存在”处理，
         // 与 std::filesystem::exists 的语义及 remove/delete_directory 的幂等行为保持一致。
         if (ec == std::errc::no_such_file_or_directory || ec == std::errc::not_a_directory) {
-            out = EntryType::NONEXISTENT;
+            out = EntryType::Nonexistent;
             return ERR_COMM_SUCCESS;
         }
         const ErrorCode err_code = detail::to_error_code(ec);
@@ -53,28 +53,28 @@ ErrorCode get_entry_type(const std::filesystem::path& path, EntryType& out)
 
     switch (status.type()) {
         case fs::file_type::not_found:
-            out = EntryType::NONEXISTENT;
+            out = EntryType::Nonexistent;
             break;
         case fs::file_type::regular:  // 普通文件
-            out = EntryType::FILE;
+            out = EntryType::File;
             break;
         case fs::file_type::directory:
-            out = EntryType::DIRECTORY;
+            out = EntryType::Directory;
             break;
         case fs::file_type::symlink:
-            out = EntryType::SYMBOL_LINK;
+            out = EntryType::SymbolLink;
             break;
         case fs::file_type::character:  // 字符设备
-            out = EntryType::CHARACTER_DEVICE;
+            out = EntryType::CharacterDevice;
             break;
         case fs::file_type::block:
-            out = EntryType::BLOCK_DEVICE;
+            out = EntryType::BlockDevice;
             break;
         case fs::file_type::fifo:
-            out = EntryType::FIFO;
+            out = EntryType::Fifo;
             break;
         case fs::file_type::socket:
-            out = EntryType::SOCKET;
+            out = EntryType::Socket;
             break;
         case fs::file_type::none:
         case fs::file_type::unknown:
@@ -102,13 +102,13 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
 
     std::string param = std::format(R"( path: "{}")", path);
     // 内部查询失败时已在错误分支临时转换路径并记录日志，这里保持 out 不变并透传错误码。
-    EntryType type = EntryType::UNKNOWN;
+    EntryType type = EntryType::Unknown;
     const ErrorCode err_code = detail::get_entry_type(p, type);
     if (err_code != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_utils_err_msg(err_code), param);
         return err_code;
     }
-    if (type == EntryType::UNKNOWN) {
+    if (type == EntryType::Unknown) {
         ORIGIN_DEBUG_WARN("{} failed. Unknown entry type. {}.", operation, param);
     }
     out = type;
@@ -117,7 +117,7 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
 
 EntryType get_entry_type(std::string_view path)
 {
-    EntryType type = EntryType::UNKNOWN;
+    EntryType type = EntryType::Unknown;
     (void)get_entry_type(path, type);
     return type;
 }

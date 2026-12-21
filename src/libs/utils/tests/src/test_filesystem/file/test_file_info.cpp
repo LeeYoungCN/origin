@@ -207,24 +207,24 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoSuccess)
     FileInfo info{};
     ASSERT_EQ(get_file_info(test_file_, info), ERR_COMM_SUCCESS);
     EXPECT_EQ(info.path, test_file_);
-    EXPECT_EQ(info.type, EntryType::FILE);
+    EXPECT_EQ(info.type, EntryType::File);
     EXPECT_EQ(info.size, 5u);
-    EXPECT_GT(info.modifyTime, 0);
+    EXPECT_GT(info.modify_time, 0);
 }
 
 TEST_F(TestFilesystemFileInfo, GetFileInfoMissing)
 {
     FileInfo info{};
     info.path = "keep";
-    info.type = EntryType::DIRECTORY;
+    info.type = EntryType::Directory;
     info.size = 42;
-    info.modifyTime = 42;
+    info.modify_time = 42;
 
     EXPECT_EQ(get_file_info(test_file_, info), ERR_UTILS_NOT_FOUND);
     EXPECT_EQ(info.path, "keep");
-    EXPECT_EQ(info.type, EntryType::DIRECTORY);
+    EXPECT_EQ(info.type, EntryType::Directory);
     EXPECT_EQ(info.size, 42u);
-    EXPECT_EQ(info.modifyTime, 42);
+    EXPECT_EQ(info.modify_time, 42);
 }
 
 TEST_F(TestFilesystemFileInfo, GetFileInfoDirectory)
@@ -256,9 +256,9 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoUnicodePath)
     FileInfo info{};
     ASSERT_EQ(get_file_info(file, info), ERR_COMM_SUCCESS);
     EXPECT_EQ(info.path, file);
-    EXPECT_EQ(info.type, EntryType::FILE);
+    EXPECT_EQ(info.type, EntryType::File);
     EXPECT_EQ(info.size, 5u);
-    EXPECT_GT(info.modifyTime, 0);
+    EXPECT_GT(info.modify_time, 0);
 
     EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
 }
@@ -269,9 +269,9 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoValueOverloadFailure)
 
     const FileInfo info = get_file_info(invalid);
     EXPECT_TRUE(info.path.empty());
-    EXPECT_EQ(info.type, EntryType::NONEXISTENT);
+    EXPECT_EQ(info.type, EntryType::Nonexistent);
     EXPECT_EQ(info.size, 0u);
-    EXPECT_EQ(info.modifyTime, 0);
+    EXPECT_EQ(info.modify_time, 0);
 }
 
 }  // namespace utils_test::filesystem_test

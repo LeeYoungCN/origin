@@ -11,8 +11,6 @@
 #if OS_WINDOWS
 // NOLINTNEXTLINE(misc-include-cleaner): SDK 窄头文件的平台宏由 windows.h 建立
 #include <windows.h>
-
-#include <winnls.h>
 #endif
 #include "gtest/gtest.h"
 
@@ -33,87 +31,89 @@ namespace utils_test::date_time_test {
 
 using namespace origin::date_time;
 
-tm TimestampToTimeInfo(TimestampMs ts)
+tm timestamp_to_time_info(TimestampMs ts)
 {
-    auto timer = static_cast<std::time_t>(ts / MILLIS_PER_SEC);
-    std::tm timeInfo{};
+    auto timer = static_cast<std::time_t>(ts / kMillisPerSec);
+    std::tm time_info{};
 
 #if OS_WINDOWS
-    localtime_s(&timeInfo, &timer);
+    localtime_s(&time_info, &timer);
 #else
-    localtime_r(&timer, &timeInfo);
+    localtime_r(&timer, &time_info);
 #endif
-    return timeInfo;
+    return time_info;
 }
 
-void CompareString(const DateTimeSt& dateTime,
-                   std::string stdTimeStr,
-                   const std::string& utilsTimeStr)
+void compare_string(const DateTimeSt& date_time,
+                    std::string std_time_str,
+                    const std::string& utils_time_str)
 {
     char buffer[4];  // 3位数字 + 终止符
-    snprintf(buffer, sizeof(buffer), "%03d", dateTime.millis);
+    snprintf(buffer, sizeof(buffer), "%03d", date_time.millis);
     std::string three_digit = buffer;
-    std::string placeHolder(MILLIS_PLACEHOLDER);
+    std::string place_holder(kMillisPlaceholder);
     size_t pos = 0;
     // 替换所有%3f占位符
-    while ((pos = stdTimeStr.find(placeHolder, pos)) != std::string::npos) {
-        stdTimeStr.replace(pos, placeHolder.length(), three_digit);
+    while ((pos = std_time_str.find(place_holder, pos)) != std::string::npos) {
+        std_time_str.replace(pos, place_holder.length(), three_digit);
         pos += three_digit.length();  // 跳过已替换部分，避免重复替换
     }
-    EXPECT_EQ(stdTimeStr, utilsTimeStr);
+    EXPECT_EQ(std_time_str, utils_time_str);
 }
 
-void TestTimeBuffer(const std::string_view& format, uint32_t length, TimestampMs timestamp)
+void test_time_buffer(const std::string_view& format, uint32_t length, TimestampMs timestamp)
 {
-    DateTimeSt dateTime{};
-    ASSERT_EQ(local_date_time(timestamp, dateTime), ERR_COMM_SUCCESS);
-    auto timeInfo = TimestampToTimeInfo(timestamp);
-    TestTimeBuffer(format, length, timeInfo, dateTime);
+    DateTimeSt date_time{};
+    ASSERT_EQ(local_date_time(timestamp, date_time), ERR_COMM_SUCCESS);
+    auto time_info = timestamp_to_time_info(timestamp);
+    test_time_buffer(format, length, time_info, date_time);
 }
 
-void TestTimeBuffer(const std::string_view& format,
-                    uint32_t length,
-                    std::tm timeInfo,
-                    const DateTimeSt& dateTime)
+void test_time_buffer(const std::string_view& format,
+                      uint32_t length,
+                      std::tm time_info,
+                      const DateTimeSt& date_time)
 {
-    char bufferUtils[MAX_TIME_STR_LEN] = {'\0'};
-    size_t sizeUtils = 0;
-    const ErrorCode rc = format_time_buffer(bufferUtils, length, dateTime, format, sizeUtils);
-    if (sizeUtils > 0) {
+    char buffer_utils[kMaxTimeStrLen] = {'\0'};
+    size_t size_utils = 0;
+    const ErrorCode rc = format_time_buffer(buffer_utils, length, date_time, format, size_utils);
+    if (size_utils > 0) {
         ASSERT_EQ(rc, ERR_COMM_SUCCESS);
     } else {
         EXPECT_NE(rc, ERR_COMM_SUCCESS);
     }
 
-    char bufferStd[MAX_TIME_STR_LEN] = {'\0'};
-    auto sizeStd = std::strftime(bufferStd, length, format.data(), &timeInfo);
+    char buffer_std[kMaxTimeStrLen] = {'\0'};
+    auto size_std = std::strftime(buffer_std, length, format.data(), &time_info);
 
-    EXPECT_EQ(sizeStd, sizeUtils);
+    EXPECT_EQ(size_std, size_utils);
 
-    if (sizeUtils > 0) {
-        CompareString(dateTime, bufferStd, bufferUtils);
+    if (size_utils > 0) {
+        compare_string(date_time, buffer_std, buffer_utils);
     }
 }
 
-void TestTimeString(const std::string_view& format, TimestampMs timestamp)
+void test_time_string(const std::string_view& format, TimestampMs timestamp)
 {
-    DateTimeSt dateTime{};
-    ASSERT_EQ(local_date_time(timestamp, dateTime), ERR_COMM_SUCCESS);
-    auto timeInfo = TimestampToTimeInfo(timestamp);
-    TestTimeString(format, timeInfo, dateTime);
+    DateTimeSt date_time{};
+    ASSERT_EQ(local_date_time(timestamp, date_time), ERR_COMM_SUCCESS);
+    auto time_info = timestamp_to_time_info(timestamp);
+    test_time_string(format, time_info, date_time);
 }
 
-void TestTimeString(const std::string_view& format, std::tm timeInfo, const DateTimeSt& dateTime)
+void test_time_string(const std::string_view& format,
+                      std::tm time_info,
+                      const DateTimeSt& date_time)
 {
-    std::string utilsStr;
-    ASSERT_EQ(format_time_string(dateTime, format, utilsStr), ERR_COMM_SUCCESS);
+    std::string utils_str;
+    ASSERT_EQ(format_time_string(date_time, format, utils_str), ERR_COMM_SUCCESS);
     std::stringstream ss;
-    ss << std::put_time(&timeInfo, format.data());
+    ss << std::put_time(&time_info, format.data());
 
-    EXPECT_EQ(ss.str().size(), utilsStr.size());
+    EXPECT_EQ(ss.str().size(), utils_str.size());
 
-    if (!utilsStr.empty()) {
-        CompareString(dateTime, ss.str(), utilsStr);
+    if (!utils_str.empty()) {
+        compare_string(date_time, ss.str(), utils_str);
     }
 }
 

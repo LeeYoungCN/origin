@@ -60,21 +60,21 @@ UTILS_API DateTimeSt get_now_date_time();
 /**
  * @brief 将毫秒级时间戳转换为时间组件
  * @param[in] timestamp 待转换的毫秒级时间戳（Unix纪元基准）
- * @param[in] timeZone 时区（LOCAL / UTC）
+ * @param[in] time_zone 时区（TimeZone::Local / TimeZone::Utc）
  * @param[out] out 转换后的时间组件；失败时所有字段置0
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_UTILS_TIMESTAMP_INVALID 等错误码
  */
 [[nodiscard]] UTILS_API ErrorCode timestamp_to_date_time(TimestampMs timestamp,
-                                                         TimeZone timeZone,
+                                                         TimeZone time_zone,
                                                          DateTimeSt& out);
 
 /**
  * @brief 将时间组件转换为毫秒级时间戳
- * @param[in] dateTime 待转换的时间组件（按本地时区解释）
+ * @param[in] date_time 待转换的时间组件（按本地时区解释）
  * @param[out] out 转换后的毫秒级时间戳；失败时置 -1
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_UTILS_TIMESTAMP_INVALID
  */
-[[nodiscard]] UTILS_API ErrorCode date_time_to_timestamp(const DateTimeSt& dateTime,
+[[nodiscard]] UTILS_API ErrorCode date_time_to_timestamp(const DateTimeSt& date_time,
                                                          TimestampMs& out);
 
 /**
@@ -91,17 +91,17 @@ UTILS_API DateTimeSt get_now_date_time();
 
 /**
  * @brief 将毫秒级时间戳转换为时间组件（值返回，忽略错误码）
- * @param[in] timeZone 时区，默认 LOCAL
+ * @param[in] time_zone 时区，默认 TimeZone::Local
  * @return 转换结果；失败时所有字段为 0
  */
 [[nodiscard]] UTILS_API DateTimeSt timestamp_to_date_time(TimestampMs timestamp,
-                                                          TimeZone timeZone = TimeZone::LOCAL);
+                                                          TimeZone time_zone = TimeZone::Local);
 
 /**
  * @brief 将时间组件转换为毫秒级时间戳（值返回，忽略错误码）
  * @return 毫秒级时间戳；失败时返回 -1
  */
-[[nodiscard]] UTILS_API TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);
+[[nodiscard]] UTILS_API TimestampMs date_time_to_timestamp(const DateTimeSt& date_time);
 
 /**
  * @brief 比较两个毫秒级时间戳之间毫秒级时间差
@@ -147,151 +147,151 @@ UTILS_API DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y);
  * @brief 将时间戳按指定格式转换为字符串
  * @param[in] timestamp 待格式化的毫秒级时间戳
  * @param[in] format 格式字符串（支持占位符，如%Y表示4位年份）；
- *                   常用格式见 origin::constants::date_time::DEFAULT_TIME_FMT
+ *                   常用格式见 origin::date_time::kDefaultTimeFmt
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
- * @param[in] timeZone 时区（LOCAL / UTC）
+ * @param[in] time_zone 时区（TimeZone::Local / TimeZone::Utc）
  * @param[out] out 格式化结果；函数进入时先清空
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
 [[nodiscard]] UTILS_API ErrorCode format_time_string(TimestampMs timestamp,
                                                      const std::string_view& format,
-                                                     TimeZone timeZone,
+                                                     TimeZone time_zone,
                                                      std::string& out);
 
 /**
  * @brief 将时间组件按指定格式转换为字符串
- * @param[in] dateTime 待格式化的时间组件
+ * @param[in] date_time 待格式化的时间组件
  * @param[in] format 格式字符串（支持占位符，如%Y表示4位年份）；
- *                   常用格式见 origin::constants::date_time::DEFAULT_TIME_FMT
+ *                   常用格式见 origin::date_time::kDefaultTimeFmt
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
  * @param[out] out 格式化结果；函数进入时先清空
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] UTILS_API ErrorCode format_time_string(const DateTimeSt& dateTime,
+[[nodiscard]] UTILS_API ErrorCode format_time_string(const DateTimeSt& date_time,
                                                      const std::string_view& format,
                                                      std::string& out);
 
 /**
  * @brief 将时间戳按指定格式转换为字符串（值返回，忽略错误码）
  * @param[in] timestamp 待格式化的毫秒级时间戳
- * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
- * @param[in] timeZone 时区，默认 LOCAL
+ * @param[in] format 格式字符串，默认 kDefaultTimeFmt
+ * @param[in] time_zone 时区，默认 TimeZone::Local
  * @return 格式化结果；失败时返回空串
  */
 [[nodiscard]] UTILS_API std::string format_time_string(
     TimestampMs timestamp,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
-    TimeZone timeZone = TimeZone::LOCAL);
+    const std::string_view& format = origin::date_time::kDefaultTimeFmt,
+    TimeZone time_zone = TimeZone::Local);
 
 /**
  * @brief 将时间组件按指定格式转换为字符串（值返回，忽略错误码）
- * @param[in] dateTime 待格式化的时间组件
- * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
+ * @param[in] date_time 待格式化的时间组件
+ * @param[in] format 格式字符串，默认 kDefaultTimeFmt
  * @return 格式化结果；失败时返回空串
  */
 [[nodiscard]] UTILS_API std::string format_time_string(
-    const DateTimeSt& dateTime,
-    const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
+    const DateTimeSt& date_time,
+    const std::string_view& format = origin::date_time::kDefaultTimeFmt);
 
 /**
  * @brief 将时间戳按指定格式转换为字符串并追加到已有字符串中
  * @details 适用于高频调用场景，避免频繁内存分配
- * @param[in,out] timeString 已存在的字符串，格式化结果追加到末尾
+ * @param[in,out] time_string 已存在的字符串，格式化结果追加到末尾
  * @param[in] timestamp 待格式化的毫秒级时间戳
  * @param[in] format 格式字符串（支持占位符，如%Y表示4位年份）；
- *                   常用格式见 origin::constants::date_time::DEFAULT_TIME_FMT
+ *                   常用格式见 origin::date_time::kDefaultTimeFmt
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
- * @param[in] timeZone 时区（LOCAL / UTC）
+ * @param[in] time_zone 时区（TimeZone::Local / TimeZone::Utc）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] UTILS_API ErrorCode append_time_string(std::string& timeString,
+[[nodiscard]] UTILS_API ErrorCode append_time_string(std::string& time_string,
                                                      TimestampMs timestamp,
                                                      const std::string_view& format,
-                                                     TimeZone timeZone);
+                                                     TimeZone time_zone);
 
 /**
  * @brief 将时间组件按指定格式转换为字符串并追加到已有字符串中
  * @details 适用于高频调用场景，避免频繁内存分配
- * @param[in,out] timeString 已存在的字符串，格式化结果追加到末尾
- * @param[in] dateTime 待格式化的时间组件
+ * @param[in,out] time_string 已存在的字符串，格式化结果追加到末尾
+ * @param[in] date_time 待格式化的时间组件
  * @param[in] format 格式字符串（支持占位符，如%Y表示4位年份）；
- *                   常用格式见 origin::constants::date_time::DEFAULT_TIME_FMT
+ *                   常用格式见 origin::date_time::kDefaultTimeFmt
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] UTILS_API ErrorCode append_time_string(std::string& timeString,
-                                                     const DateTimeSt& dateTime,
+[[nodiscard]] UTILS_API ErrorCode append_time_string(std::string& time_string,
+                                                     const DateTimeSt& date_time,
                                                      const std::string_view& format);
 
 /**
  * @brief 将时间戳按指定格式写入字符缓冲区（高性能）
  * @details 直接写入用户提供的缓冲区，减少内存分配，适合高频调用场景
  * @param[out] buffer 目标缓冲区（需提前分配内存，不可为nullptr）
- * @param[in] bufferSize 缓冲区大小（字节），建议不小于256
+ * @param[in] buffer_size 缓冲区大小（字节），建议不小于256
  * @param[in] timestamp 待格式化的毫秒级时间戳
  * @param[in] format 格式字符串（支持占位符）；常用格式见
- *                   origin::constants::date_time::DEFAULT_TIME_FMT
+ *                   origin::date_time::kDefaultTimeFmt
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
- * @param[in] timeZone 时区（LOCAL / UTC）
- * @param[out] outLen 实际写入的字符数（不含终止符'\0'）；失败时为0
+ * @param[in] time_zone 时区（TimeZone::Local / TimeZone::Utc）
+ * @param[out] out_len 实际写入的字符数（不含终止符'\0'）；失败时为0
  * @return 成功返回 ERR_COMM_SUCCESS；参数无效返回 ERR_COMM_PARAM_INVALID，
  *         缓冲区不足返回 ERR_COMM_BUFFER_OVERFLOW
  */
 [[nodiscard]] UTILS_API ErrorCode format_time_buffer(char* buffer,
-                                                     size_t bufferSize,
+                                                     size_t buffer_size,
                                                      TimestampMs timestamp,
                                                      const std::string_view& format,
-                                                     TimeZone timeZone,
-                                                     size_t& outLen);
+                                                     TimeZone time_zone,
+                                                     size_t& out_len);
 
 /**
  * @brief 将时间组件按指定格式写入字符缓冲区（高性能）
  * @details 直接写入用户提供的缓冲区，减少内存分配，适合高频调用场景
  * @param[out] buffer 目标缓冲区（需提前分配内存，不可为nullptr）
- * @param[in] bufferSize 缓冲区大小（字节），建议不小于256
- * @param[in] dateTime 待格式化的时间组件
+ * @param[in] buffer_size 缓冲区大小（字节），建议不小于256
+ * @param[in] date_time 待格式化的时间组件
  * @param[in] format 格式字符串（支持占位符）；常用格式见
- *                   origin::constants::date_time::DEFAULT_TIME_FMT
+ *                   origin::date_time::kDefaultTimeFmt
  *                   （"%Y-%m-%d %H:%M:%S"），需显式传入
- * @param[out] outLen 实际写入的字符数（不含终止符'\0'）；失败时为0
+ * @param[out] out_len 实际写入的字符数（不含终止符'\0'）；失败时为0
  * @return 成功返回 ERR_COMM_SUCCESS；参数无效返回 ERR_COMM_PARAM_INVALID，
  *         缓冲区不足返回 ERR_COMM_BUFFER_OVERFLOW
  */
 [[nodiscard]] UTILS_API ErrorCode format_time_buffer(char* buffer,
-                                                     size_t bufferSize,
-                                                     const DateTimeSt& dateTime,
+                                                     size_t buffer_size,
+                                                     const DateTimeSt& date_time,
                                                      const std::string_view& format,
-                                                     size_t& outLen);
+                                                     size_t& out_len);
 
 /**
  * @brief 将时间戳按指定格式写入字符缓冲区（值返回，忽略错误码）
  * @param[out] buffer 目标缓冲区（不可为 nullptr）
- * @param[in] bufferSize 缓冲区大小（字节）
+ * @param[in] buffer_size 缓冲区大小（字节）
  * @param[in] timestamp 待格式化的毫秒级时间戳
- * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
- * @param[in] timeZone 时区，默认 LOCAL
+ * @param[in] format 格式字符串，默认 kDefaultTimeFmt
+ * @param[in] time_zone 时区，默认 TimeZone::Local
  * @return 实际写入的字符数（不含终止符）；失败返回 0
  */
 [[nodiscard]] UTILS_API size_t
     format_time_buffer(char* buffer,
-                       size_t bufferSize,
+                       size_t buffer_size,
                        TimestampMs timestamp,
-                       const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT,
-                       TimeZone timeZone = TimeZone::LOCAL);
+                       const std::string_view& format = origin::date_time::kDefaultTimeFmt,
+                       TimeZone time_zone = TimeZone::Local);
 
 /**
  * @brief 将时间组件按指定格式写入字符缓冲区（值返回，忽略错误码）
  * @param[out] buffer 目标缓冲区（不可为 nullptr）
- * @param[in] bufferSize 缓冲区大小（字节）
- * @param[in] dateTime 待格式化的时间组件
- * @param[in] format 格式字符串，默认 DEFAULT_TIME_FMT
+ * @param[in] buffer_size 缓冲区大小（字节）
+ * @param[in] date_time 待格式化的时间组件
+ * @param[in] format 格式字符串，默认 kDefaultTimeFmt
  * @return 实际写入的字符数（不含终止符）；失败返回 0
  */
 [[nodiscard]] UTILS_API size_t
     format_time_buffer(char* buffer,
-                       size_t bufferSize,
-                       const DateTimeSt& dateTime,
-                       const std::string_view& format = origin::date_time::DEFAULT_TIME_FMT);
+                       size_t buffer_size,
+                       const DateTimeSt& date_time,
+                       const std::string_view& format = origin::date_time::kDefaultTimeFmt);
 
 // ------------------------------ 系统时间操作 ------------------------------
 

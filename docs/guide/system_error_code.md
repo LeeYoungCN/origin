@@ -95,13 +95,13 @@ if (origin::filesystem::read_text_file("app.conf", text) != ERR_COMM_SUCCESS) {
     // 处理错误
 }
 
-// 2) 值返回版：直接拿结果，失败时返回默认值（空串 / 0 / UNKNOWN 等）
+// 2) 值返回版：直接拿结果，失败时返回默认值（空串 / 0 / Unknown 等）
 const std::string text2 = origin::filesystem::read_text_file("app.conf");
 ```
 
 同名重载按参数区分：值返回版没有出参，失败语义是"返回默认值"，无法区分具体错误原因；
 需要区分时用 `ErrorCode` 版。格式化接口（`format_time_string` 等）同理，值返回版还保留
-了 `format` / `timeZone` 的默认值。
+了 `format` / `time_zone` 的默认值。
 
 注意：
 
@@ -186,7 +186,7 @@ Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系�
 ## 四、最佳实践
 
 - **对外统一用 `ErrorCode`**，避免把 `std::error_code` 泄漏到公共接口；
-- **不关心错误原因时可用值返回重载**（失败返回空串 / `0` / `UNKNOWN`）；
+- **不关心错误原因时可用值返回重载**（失败返回空串 / `0` / `Unknown`）；
   需要区分错误原因时用 `ErrorCode` 版；
 - **跨平台比较用 `std::errc`**，不要直接比较 Windows 的 Win32 错误码；
 - **错误信息只用于展示**，逻辑判断用错误码本身；

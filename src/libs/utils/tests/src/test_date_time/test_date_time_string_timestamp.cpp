@@ -22,11 +22,12 @@ using TestBufferParam = std::tuple<std::string_view, int32_t>;
 
 using namespace origin::date_time;
 
-const std::vector<std::string_view> TestMillisFormats = {"%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%b-%h-%3f",
-                                                         "%3f",
-                                                         "%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%3f-%b-%h",
-                                                         "%3f%3f%3f%3f",
-                                                         "%3f3f3f3f%3f"};
+const std::vector<std::string_view> test_millis_formats = {
+    "%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%b-%h-%3f",
+    "%3f",
+    "%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%3f-%b-%h",
+    "%3f%3f%3f%3f",
+    "%3f3f3f3f%3f"};
 
 class TestDateTimeUtilsTimestampBuffer : public ::testing::TestWithParam<TestBufferParam> {
 protected:
@@ -40,12 +41,12 @@ TEST_P(TestDateTimeUtilsTimestampBuffer, TimestampMs)
 {
     const auto& format = std::get<0>(GetParam());
     auto day = std::get<1>(GetParam());
-    TimestampMs const currTs = get_now_timestamp_ms() + day * MILLIS_PER_DAY;
+    TimestampMs const curr_ts = get_now_timestamp_ms() + day * kMillisPerDay;
 
-    TestTimeBuffer(format, MAX_TIME_STR_LEN, currTs);
+    test_time_buffer(format, kMaxTimeStrLen, curr_ts);
 }
 
-INSTANTIATE_TEST_SUITE_P(DAY,
+INSTANTIATE_TEST_SUITE_P(Day,
                          TestDateTimeUtilsTimestampBuffer,
                          testing::Combine(testing::Values("%Y-%y-%m-%d %H:%M:%S %A %a %B %b"),
                                           testing::Range(0, 365, 10)));
@@ -53,7 +54,7 @@ INSTANTIATE_TEST_SUITE_P(DAY,
 #ifdef __linux__
 INSTANTIATE_TEST_SUITE_P(Linux,
                          TestDateTimeUtilsTimestampBuffer,
-                         testing::Combine(testing::ValuesIn(TestMillisFormats),
+                         testing::Combine(testing::ValuesIn(test_millis_formats),
                                           testing::Values(0)));
 #endif
 
@@ -68,13 +69,13 @@ protected:
 TEST_P(TestDateTimeUtilsTimestampStr, TimestampMs)
 {
     const auto& format = GetParam();
-    TimestampMs const currTs = get_now_timestamp_ms();
-    TestTimeString(format, currTs);
+    TimestampMs const curr_ts = get_now_timestamp_ms();
+    test_time_string(format, curr_ts);
 }
 
-INSTANTIATE_TEST_SUITE_P(FORMAT,
+INSTANTIATE_TEST_SUITE_P(Format,
                          TestDateTimeUtilsTimestampStr,
-                         testing::Values(DEFAULT_TIME_FMT,
+                         testing::Values(kDefaultTimeFmt,
                                          "%Y-%m-%d %H:%M:%S %B",
                                          "%Y-%m-%d %H:%M:%S %b",
                                          "%Y-%m-%d %H:%M:%S %A",
@@ -88,6 +89,6 @@ INSTANTIATE_TEST_SUITE_P(FORMAT,
                                          "asdffsfsaf...."));
 
 #ifdef _MSVC
-INSTANTIATE_TEST_SUITE_P(Windows, TestFormatTimeString, testing::ValuesIn(TestMillisFormats));
+INSTANTIATE_TEST_SUITE_P(Windows, TestFormatTimeString, testing::ValuesIn(test_millis_formats));
 #endif
 }  // namespace utils_test::date_time_test

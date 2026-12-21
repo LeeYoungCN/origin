@@ -96,12 +96,12 @@ void TestDailyFileSink::test_rotate(const testing::TestInfo* test_info,
     std::vector<std::string> expect_files;
 
     for (uint32_t i = 0; i <= rotation_days; ++i) {
-        log_msg.timestamp = now + i * day_interval * MILLIS_PER_DAY;
+        log_msg.timestamp = now + i * day_interval * kMillisPerDay;
         log_msg.data = std::to_string(i);
         sink.log(log_msg);
         if (i != rotation_days) {
             expect_files.push_back(
-                calc_log_file(base_file, log_msg.timestamp - (is_after_now ? MILLIS_PER_DAY : 0)));
+                calc_log_file(base_file, log_msg.timestamp - (is_after_now ? kMillisPerDay : 0)));
         }
     }
 
@@ -124,7 +124,7 @@ void TestDailyFileSink::test_rotate_and_delete(const testing::TestInfo* test_inf
 
     std::vector<std::string> all_files_list;
     for (uint32_t i = 0; i < exist_files; i++) {
-        auto timestamp = now - (i + 1) * MILLIS_PER_DAY;
+        auto timestamp = now - (i + 1) * kMillisPerDay;
         std::string const file = calc_log_file(base_file, timestamp);
         (void)create_file(file);
         all_files_list.push_back(file);
@@ -138,7 +138,7 @@ void TestDailyFileSink::test_rotate_and_delete(const testing::TestInfo* test_inf
     LogMsg log_msg = create_log_msg(LOG_SRC_LOCAL, test_info->name(), LogLevel::Error, "");
 
     for (uint32_t i = 0; i <= rotation_days; ++i) {
-        log_msg.timestamp = now + i * MILLIS_PER_DAY;
+        log_msg.timestamp = now + i * kMillisPerDay;
         log_msg.data = std::to_string(i);
         sink.log(log_msg);
         if (i != rotation_days) {
@@ -173,12 +173,12 @@ TEST_F(TestDailyFileSink, create_when_param_invalid)
     std::string const base_file = join_paths({dir_, get_logger_name(test_info_) + ".log"});
     EXPECT_THROW(DailyFileSink(""), std::invalid_argument);
 
-    EXPECT_THROW(DailyFileSink(base_file, MAX_HOUR + 1, 0, DailyFileSink::kDefaultMaxFiles),
+    EXPECT_THROW(DailyFileSink(base_file, kMaxHour + 1, 0, DailyFileSink::kDefaultMaxFiles),
                  std::out_of_range);
 
-    EXPECT_THROW(DailyFileSink(base_file, 0, MAX_MINUTE + 1, DailyFileSink::kDefaultMaxFiles),
+    EXPECT_THROW(DailyFileSink(base_file, 0, kMaxMinute + 1, DailyFileSink::kDefaultMaxFiles),
                  std::out_of_range);
-    EXPECT_THROW(DailyFileSink(base_file, 0, MAX_MINUTE + 1, DailyFileSink::kMaxFiles + 1),
+    EXPECT_THROW(DailyFileSink(base_file, 0, kMaxMinute + 1, DailyFileSink::kMaxFiles + 1),
                  std::out_of_range);
 }
 
@@ -192,7 +192,7 @@ TEST_F(TestDailyFileSink, init_with_existing_files)
     const TimestampMs now = get_now_timestamp_ms();
     std::vector<std::string> valid_files;
     for (int32_t i = 10; i >= 0; --i) {
-        const auto timestamp = now - i * MILLIS_PER_DAY;
+        const auto timestamp = now - i * kMillisPerDay;
         const std::string file = calc_log_file(base_file, timestamp);
         (void)create_file(file);
         valid_files.push_back(file);
@@ -235,8 +235,8 @@ TEST_F(TestDailyFileSink, rotate_day_interval)
 
 TEST_F(TestDailyFileSink, rotate_when_rotating_after_now)
 {
-    constexpr uint32_t kRotationHour = MAX_HOUR;
-    constexpr uint32_t kRotationMinute = MAX_MINUTE;
+    constexpr uint32_t kRotationHour = kMaxHour;
+    constexpr uint32_t kRotationMinute = kMaxMinute;
     constexpr uint32_t kDays = 10;
 
     test_rotate(test_info_, kRotationHour, kRotationMinute, kDays);
@@ -244,8 +244,8 @@ TEST_F(TestDailyFileSink, rotate_when_rotating_after_now)
 
 TEST_F(TestDailyFileSink, rotate_when_existing_files)
 {
-    constexpr uint32_t kRotationHour = MAX_HOUR;
-    constexpr uint32_t kRotationMinute = MAX_MINUTE;
+    constexpr uint32_t kRotationHour = kMaxHour;
+    constexpr uint32_t kRotationMinute = kMaxMinute;
     constexpr uint32_t kDays = 10;
 
     test_rotate(test_info_, kRotationHour, kRotationMinute, kDays);

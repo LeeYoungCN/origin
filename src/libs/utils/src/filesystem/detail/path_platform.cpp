@@ -165,9 +165,9 @@ bool is_path_too_long_utf8(std::string_view path)
         // 无法转换的路径不可能被 Windows API 使用，按“过长”处理。
         return true;
     }
-    return static_cast<size_t>(wide_length) > MAX_PATH_LONG;
+    return static_cast<size_t>(wide_length) > kMaxPathLong;
 #else
-    return path.length() > MAX_PATH_STD;
+    return path.length() > kMaxPathStd;
 #endif
 }
 

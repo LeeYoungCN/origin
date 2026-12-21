@@ -26,10 +26,10 @@ ErrorCode va_list_to_string(const char* format, va_list args, std::string& out)
         return ERR_COMM_PARAM_NULL;
     }
 
-    va_list argsCopy;
-    va_copy(argsCopy, args);
-    int const len = vsnprintf(nullptr, 0, format, argsCopy);
-    va_end(argsCopy);
+    va_list args_copy;
+    va_copy(args_copy, args);
+    int const len = vsnprintf(nullptr, 0, format, args_copy);
+    va_end(args_copy);
 
     if (len < 0) {
         return ERR_COMM_SYSTEM_ERROR;

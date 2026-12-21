@@ -124,7 +124,7 @@ TEST_F(TestFilesystemPath, JoinPathsUnc)
 TEST_F(TestFilesystemPath, NormalizePathAbsolute)
 {
     const std::string base_name = get_filename(process_);
-    const std::string test_path = process_parent_ + PATH_SEP + "." + PATH_SEP + base_name;
+    const std::string test_path = process_parent_ + kPathSep + "." + kPathSep + base_name;
     std::string out;
     EXPECT_EQ(normalize_path(test_path, out), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, process_);
@@ -134,8 +134,8 @@ TEST_F(TestFilesystemPath, NormalizePathAbsolute)
 TEST_F(TestFilesystemPath, NormalizePathWithDots)
 {
     const std::string test = "a/b/../c/./d";
-    std::string expect(MAX_PATH_STD, '\0');
-    const auto len = snprintf(expect.data(), MAX_PATH_STD, "a%sc%sd", PATH_SEP, PATH_SEP);
+    std::string expect(kMaxPathStd, '\0');
+    const auto len = snprintf(expect.data(), kMaxPathStd, "a%sc%sd", kPathSep, kPathSep);
     expect.resize(static_cast<size_t>(len));
     std::string out = "dirty";
     EXPECT_EQ(normalize_path(test, out), ERR_COMM_SUCCESS);
@@ -172,8 +172,8 @@ TEST_F(TestFilesystemPath, JoinPathsEmptyList)
 TEST_F(TestFilesystemPath, JoinPathsSegments)
 {
     const std::vector<std::string> parts = {"a", "b", "c"};
-    std::string expect(MAX_PATH_STD, '\0');
-    const auto len = snprintf(expect.data(), MAX_PATH_STD, "a%sb%sc", PATH_SEP, PATH_SEP);
+    std::string expect(kMaxPathStd, '\0');
+    const auto len = snprintf(expect.data(), kMaxPathStd, "a%sb%sc", kPathSep, kPathSep);
     expect.resize(static_cast<size_t>(len));
 
     std::string out = "dirty";
@@ -214,8 +214,8 @@ TEST_F(TestFilesystemPath, JoinPathsAbsoluteSegmentReplacesPrevious)
 
 TEST_F(TestFilesystemPath, JoinPathsEmptySegments)
 {
-    std::string expect(MAX_PATH_STD, '\0');
-    const auto len = snprintf(expect.data(), MAX_PATH_STD, "a%sb", PATH_SEP);
+    std::string expect(kMaxPathStd, '\0');
+    const auto len = snprintf(expect.data(), kMaxPathStd, "a%sb", kPathSep);
     expect.resize(static_cast<size_t>(len));
 
     std::string out = "dirty";
@@ -245,16 +245,16 @@ TEST_F(TestFilesystemPath, IsPathTooLongUsesPlatformNativeUnits)
 {
 #if OS_WINDOWS
     // 20000 个三字节 UTF-8 字符 = 60000 字节，但只有 20000 个 UTF-16 码元。
-    std::string utf8Path;
-    utf8Path.reserve(60000);
+    std::string utf8_path;
+    utf8_path.reserve(60000);
     for (int i = 0; i < 20000; ++i) {
-        utf8Path += "\xE4\xB8\xAD";
+        utf8_path += "\xE4\xB8\xAD";
     }
-    EXPECT_FALSE(is_path_too_long(utf8Path));
-    EXPECT_TRUE(is_path_too_long(std::string(MAX_PATH_LONG + 1, 'a')));
+    EXPECT_FALSE(is_path_too_long(utf8_path));
+    EXPECT_TRUE(is_path_too_long(std::string(kMaxPathLong + 1, 'a')));
 #else
     EXPECT_FALSE(is_path_too_long("short"));
-    EXPECT_TRUE(is_path_too_long(std::string(MAX_PATH_STD + 1, 'a')));
+    EXPECT_TRUE(is_path_too_long(std::string(kMaxPathStd + 1, 'a')));
 #endif
 }
 

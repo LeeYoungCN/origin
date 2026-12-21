@@ -82,12 +82,12 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
         throw std::invalid_argument("base_file empty.");
     }
 
-    if (hour_ < MIN_HOUR || hour_ > MAX_HOUR) {
+    if (hour_ < kMinHour || hour_ > kMaxHour) {
         ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. hour invalid: {}.", hour_);
         throw std::out_of_range("hour out of range.");
     }
 
-    if (minute_ < MIN_MINUTE || minute_ > MAX_MINUTE) {
+    if (minute_ < kMinMinute || minute_ > kMaxMinute) {
         ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. minute invalid: {}.", hour);
         throw std::out_of_range("minute out of range.");
     }
@@ -106,9 +106,9 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
     rotate_time_ = date_time_to_timestamp(date_time);
 
     if (rotate_time_ < now) {
-        rotate_time_ += MILLIS_PER_DAY;
+        rotate_time_ += kMillisPerDay;
     }
-    file_time_ = rotate_time_ - MILLIS_PER_DAY;
+    file_time_ = rotate_time_ - kMillisPerDay;
 
     init_file_queue();
     enforce_max_files();
@@ -137,9 +137,9 @@ void DailyFileSinkImpl::log_it(const LogMsg& log_msg)
             rotate(new_file);
         }
         while (rotate_time_ < log_msg.timestamp) {
-            rotate_time_ += MILLIS_PER_DAY;
+            rotate_time_ += kMillisPerDay;
         }
-        file_time_ = rotate_time_ - MILLIS_PER_DAY;
+        file_time_ = rotate_time_ - kMillisPerDay;
     }
 
     std::string content;

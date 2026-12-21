@@ -34,24 +34,24 @@ struct DateTimeSt {
     uint32_t yday = 0;    // 年内天数，0-365
 };
 
-typedef enum {
-    UTC,    // 世界协调时间
-    LOCAL,  // 本地时区
-} TimeZone;
+enum class TimeZone {
+    Utc,    // 世界协调时间
+    Local,  // 本地时区
+};
 ```
 
 ## 常用常量（`origin::date_time`）
 
 | 常量 | 值 | 说明 |
 |---|---|---|
-| `DEFAULT_TIME_FMT` | `"%Y-%m-%d %H:%M:%S"` | 常用格式，需显式传给格式化接口 |
-| `DEFAULT_TIME_FMT_MS` | `"%Y-%m-%d %H:%M:%S.%3f"` | 带毫秒的常用格式，需显式传入 |
-| `MAX_TIME_STR_LEN` | `256` | 时间字符串建议缓冲长度 |
-| `MILLIS_PER_SEC` | `1000` | 单位换算 |
-| `UNIX_EPOCH_MS` | `0` | Unix epoch 毫秒值 |
+| `kDefaultTimeFmt` | `"%Y-%m-%d %H:%M:%S"` | 常用格式，需显式传给格式化接口 |
+| `kDefaultTimeFmtMs` | `"%Y-%m-%d %H:%M:%S.%3f"` | 带毫秒的常用格式，需显式传入 |
+| `kMaxTimeStrLen` | `256` | 时间字符串建议缓冲长度 |
+| `kMillisPerSec` | `1000` | 单位换算 |
+| `kUnixEpochMs` | `0` | Unix epoch 毫秒值 |
 
-其余换算常量（`MILLIS_PER_MINUTE`、`MILLIS_PER_HOUR`、`MILLIS_PER_DAY` 等）
-与范围常量（`MIN_MONTH`、`MAX_MONTH`、`MIN_WEEKDAY`、`MAX_WEEKDAY` 等）见头文件。
+其余换算常量（`kMillisPerMinute`、`kMillisPerHour`、`kMillisPerDay` 等）
+与范围常量（`kMinMonth`、`kMaxMonth`、`kMinWeekday`、`kMaxWeekday` 等）见头文件。
 
 ## 接口
 
@@ -73,7 +73,7 @@ typedef enum {
 |---|---|
 | `ErrorCode local_date_time(TimestampMs, DateTimeSt& out)` | 时间戳 → 本地时间组件 |
 | `ErrorCode utc_date_time(TimestampMs, DateTimeSt& out)` | 时间戳 → UTC 时间组件 |
-| `ErrorCode timestamp_to_date_time(TimestampMs, TimeZone, DateTimeSt& out)` | 指定时区转换（`timeZone` 无默认值） |
+| `ErrorCode timestamp_to_date_time(TimestampMs, TimeZone, DateTimeSt& out)` | 指定时区转换（`time_zone` 无默认值） |
 | `ErrorCode date_time_to_timestamp(const DateTimeSt&, TimestampMs& out)` | 本地时间组件 → 时间戳；失败时 `out = -1` |
 
 **值返回重载（忽略错误码，定义在 `.cpp`）**：
@@ -82,8 +82,8 @@ typedef enum {
 DateTimeSt local_date_time(TimestampMs timestamp);                       // 失败: 字段全 0
 DateTimeSt utc_date_time(TimestampMs timestamp);                         // 失败: 字段全 0
 DateTimeSt timestamp_to_date_time(TimestampMs timestamp,
-                                  TimeZone timeZone = TimeZone::LOCAL);  // 失败: 字段全 0
-TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);          // 失败: -1
+                                  TimeZone time_zone = TimeZone::Local);  // 失败: 字段全 0
+TimestampMs date_time_to_timestamp(const DateTimeSt& date_time);           // 失败: -1
 ```
 
 ### 计算与等待
@@ -109,39 +109,39 @@ TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime);          // 失�
 ### 格式化
 
 **值返回版（忽略错误码，定义在 `.cpp`）**：直接拿结果，失败时返回空串 / `0`；
-`format` 默认 `DEFAULT_TIME_FMT`，`timeZone` 默认 `LOCAL`：
+`format` 默认 `kDefaultTimeFmt`，`time_zone` 默认 `TimeZone::Local`：
 
 ```cpp
 std::string format_time_string(TimestampMs timestamp,
-                               const std::string_view& format = DEFAULT_TIME_FMT,
-                               TimeZone timeZone = LOCAL);
-std::string format_time_string(const DateTimeSt& dateTime,
-                               const std::string_view& format = DEFAULT_TIME_FMT);
+                               const std::string_view& format = kDefaultTimeFmt,
+                               TimeZone time_zone = TimeZone::Local);
+std::string format_time_string(const DateTimeSt& date_time,
+                               const std::string_view& format = kDefaultTimeFmt);
 
-size_t format_time_buffer(char* buffer, size_t bufferSize, TimestampMs timestamp,
-                          const std::string_view& format = DEFAULT_TIME_FMT,
-                          TimeZone timeZone = LOCAL);
-size_t format_time_buffer(char* buffer, size_t bufferSize, const DateTimeSt& dateTime,
-                          const std::string_view& format = DEFAULT_TIME_FMT);
+size_t format_time_buffer(char* buffer, size_t buffer_size, TimestampMs timestamp,
+                          const std::string_view& format = kDefaultTimeFmt,
+                          TimeZone time_zone = TimeZone::Local);
+size_t format_time_buffer(char* buffer, size_t buffer_size, const DateTimeSt& date_time,
+                          const std::string_view& format = kDefaultTimeFmt);
 ```
 
 **ErrorCode 版（需要区分错误原因时）**：没有默认参数，所有参数必须显式传入：
 
 ```cpp
 ErrorCode format_time_string(TimestampMs timestamp, const std::string_view& format,
-                             TimeZone timeZone, std::string& out);
-ErrorCode format_time_string(const DateTimeSt& dateTime, const std::string_view& format,
+                             TimeZone time_zone, std::string& out);
+ErrorCode format_time_string(const DateTimeSt& date_time, const std::string_view& format,
                              std::string& out);
 
-ErrorCode append_time_string(std::string& timeString, TimestampMs timestamp,
-                             const std::string_view& format, TimeZone timeZone);
-ErrorCode append_time_string(std::string& timeString, const DateTimeSt& dateTime,
+ErrorCode append_time_string(std::string& time_string, TimestampMs timestamp,
+                             const std::string_view& format, TimeZone time_zone);
+ErrorCode append_time_string(std::string& time_string, const DateTimeSt& date_time,
                              const std::string_view& format);
 
-ErrorCode format_time_buffer(char* buffer, size_t bufferSize, TimestampMs timestamp,
-                             const std::string_view& format, TimeZone timeZone, size_t& outLen);
-ErrorCode format_time_buffer(char* buffer, size_t bufferSize, const DateTimeSt& dateTime,
-                             const std::string_view& format, size_t& outLen);
+ErrorCode format_time_buffer(char* buffer, size_t buffer_size, TimestampMs timestamp,
+                             const std::string_view& format, TimeZone time_zone, size_t& out_len);
+ErrorCode format_time_buffer(char* buffer, size_t buffer_size, const DateTimeSt& date_time,
+                             const std::string_view& format, size_t& out_len);
 ```
 
 > 选择建议：只想要结果就用值返回版；需要区分“参数错误 / 缓冲区不足”时用 ErrorCode 版。
@@ -185,7 +185,7 @@ int main()
     // 默认格式 + 本地时区
     std::string text;
     if (origin::date_time::format_time_string(
-            dt, origin::date_time::DEFAULT_TIME_FMT, origin::date_time::TimeZone::LOCAL, text) !=
+            dt, origin::date_time::kDefaultTimeFmt, origin::date_time::TimeZone::Local, text) !=
         ERR_COMM_SUCCESS) {
         return 1;
     }
@@ -194,14 +194,14 @@ int main()
     // 指定带毫秒的格式
     std::string textMs;
     if (origin::date_time::format_time_string(
-            dt, origin::date_time::DEFAULT_TIME_FMT_MS, origin::date_time::TimeZone::LOCAL, textMs) !=
+            dt, origin::date_time::kDefaultTimeFmtMs, origin::date_time::TimeZone::Local, textMs) !=
         ERR_COMM_SUCCESS) {
         return 1;
     }
     std::printf("%s\n", textMs.c_str());
 
     // 写入缓冲区（需要区分参数错误 / 缓冲区不足时）
-    char buffer[origin::date_time::MAX_TIME_STR_LEN];
+    char buffer[origin::date_time::kMaxTimeStrLen];
     size_t len = 0;
     const ErrorCode bufRc = origin::date_time::format_time_buffer(
         buffer, sizeof(buffer), dt, "%Y/%m/%d %H:%M", len);
@@ -222,8 +222,8 @@ int main()
   ErrorCode 版（所有参数显式传入）；
 - ErrorCode 版格式化失败返回具体错误码（如 `ERR_COMM_BUFFER_OVERFLOW`、
   `ERR_COMM_PARAM_INVALID`）；值返回版失败时返回空串 / `0`，无法区分原因；
-- `format_time_buffer` 的 `buffer` 不能为 `nullptr`，`bufferSize` 必须大于 0，
-  建议至少 `MAX_TIME_STR_LEN`；
+- `format_time_buffer` 的 `buffer` 不能为 `nullptr`，`buffer_size` 必须大于 0，
+  建议至少 `kMaxTimeStrLen`；
 - `local_date_time` 转换失败返回 `ERR_UTILS_TIMESTAMP_INVALID`，`out` 字段全为 0
   （`year == 0` 可判定）；值返回版此时返回全 0 结构；
 - 日期名称固定为英文，不做本地化；

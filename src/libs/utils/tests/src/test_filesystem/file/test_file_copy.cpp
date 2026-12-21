@@ -21,46 +21,46 @@ class TestFilesystemFileCopy : public TestFilesystemFileBase {};
 
 TEST_F(TestFilesystemFileCopy, CopyFileSuccess)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
 
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, new_file), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(read_text_file(test_file_), read_text_file(newFile));
-    EXPECT_EQ(get_file_size(test_file_), get_file_size(newFile));
+    EXPECT_EQ(read_text_file(test_file_), read_text_file(new_file));
+    EXPECT_EQ(get_file_size(test_file_), get_file_size(new_file));
 
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileCopy, CopyFileOverwriteSuccess)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, new_file), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(read_text_file(newFile), "");
-    EXPECT_EQ(get_file_size(newFile), 0);
+    EXPECT_EQ(read_text_file(new_file), "");
+    EXPECT_EQ(get_file_size(new_file), 0);
 
     std::string text = "12345";
     EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(test_file_, newFile, true), ERR_COMM_SUCCESS);
-    EXPECT_EQ(read_text_file(test_file_), read_text_file(newFile));
-    EXPECT_EQ(get_file_size(test_file_), get_file_size(newFile));
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, new_file, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), read_text_file(new_file));
+    EXPECT_EQ(get_file_size(test_file_), get_file_size(new_file));
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileCopy, CopyFileSrcNonexistent)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
-    EXPECT_EQ(copy_file(test_file_, newFile), ERR_UTILS_NOT_FOUND);
+    std::string new_file = process_parent_ + kPathSep + "file2";
+    EXPECT_EQ(copy_file(test_file_, new_file), ERR_UTILS_NOT_FOUND);
 }
 
 TEST_F(TestFilesystemFileCopy, CopyFileSrcInvalid)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
-    EXPECT_EQ(copy_file(process_parent_, newFile), ERR_UTILS_NOT_FILE);
+    std::string new_file = process_parent_ + kPathSep + "file2";
+    EXPECT_EQ(copy_file(process_parent_, new_file), ERR_UTILS_NOT_FILE);
 }
 
 TEST_F(TestFilesystemFileCopy, CopyFileDstInvalid)
@@ -103,18 +103,18 @@ TEST_F(TestFilesystemFileCopy, CopyFileUnicodePath)
 
 TEST_F(TestFilesystemFileCopy, CopyFileDstAlreadyExists)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(test_file_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(copy_file(test_file_, new_file), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(read_text_file(newFile), "");
-    EXPECT_EQ(get_file_size(newFile), 0);
+    EXPECT_EQ(read_text_file(new_file), "");
+    EXPECT_EQ(get_file_size(new_file), 0);
     std::string text = "1234";
     EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
-    EXPECT_NE(copy_file(test_file_, newFile, false), ERR_COMM_SUCCESS);
-    EXPECT_NE(read_text_file(test_file_), read_text_file(newFile));
-    EXPECT_NE(get_file_size(test_file_), get_file_size(newFile));
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(copy_file(test_file_, new_file, false), ERR_COMM_SUCCESS);
+    EXPECT_NE(read_text_file(test_file_), read_text_file(new_file));
+    EXPECT_NE(get_file_size(test_file_), get_file_size(new_file));
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 }  // namespace utils_test::filesystem_test

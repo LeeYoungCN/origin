@@ -14,17 +14,19 @@
 
 namespace utils_test::date_time_test {
 
-std::tm TimestampToTimeInfo(TimestampMs ts);
+std::tm timestamp_to_time_info(TimestampMs ts);
 
-void TestTimeBuffer(const std::string_view& format, uint32_t length, TimestampMs timestamp);
+void test_time_buffer(const std::string_view& format, uint32_t length, TimestampMs timestamp);
 
-void TestTimeBuffer(const std::string_view& format,
-                    uint32_t length,
-                    std::tm timeInfo,
-                    const DateTimeSt& dateTime);
+void test_time_buffer(const std::string_view& format,
+                      uint32_t length,
+                      std::tm time_info,
+                      const DateTimeSt& date_time);
 
-void TestTimeString(const std::string_view& format, TimestampMs timestamp);
+void test_time_string(const std::string_view& format, TimestampMs timestamp);
 
-void TestTimeString(const std::string_view& format, std::tm timeInfo, const DateTimeSt& dateTime);
+void test_time_string(const std::string_view& format,
+                      std::tm time_info,
+                      const DateTimeSt& date_time);
 }  // namespace utils_test::date_time_test
 #endif  // TEST_UTILS_TEST_DATE_TIME_UTILS_COMMON_H

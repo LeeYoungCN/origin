@@ -58,7 +58,7 @@
   `ERR_UTILS_IO_ERROR` 且不修改出参；打开失败且 `errno` 为 0 时也返回 `ERR_UTILS_IO_ERROR`，
   不再返回成功。
 - `utils`：`FileWriter` 内部 `size()` / `get_file_size_it()` 补 `const`；`reopen()` / `close()`
-  保持非 const（二者会修改文件状态）。`LF_LENGTH` 保留原语义，仍表示平台文本模式换行长度。
+  保持非 const（二者会修改文件状态）。`kLfLength` 保留原语义，仍表示平台文本模式换行长度。
 - **BREAKING** `utils`：`get_directory()` 重命名为 `get_parent_path()`，并新增
   `ErrorCode get_parent_path(std::string_view, std::string&)` 重载；输入非法 UTF-8
   返回 `ERR_UTILS_PATH_UTF8_INVALID`，父目录无法编码返回
@@ -99,6 +99,20 @@
   改为 `kConcurrentBlockingQueueDefaultTimeout` / `kConcurrentBlockingQueueDefaultCapacity`；
   头文件参数名、私有成员与宏参数同步对齐（`duration_ms`、`queue_mtx_`、`err_id` 等），
   `CTN_ERR_ID_OVERFLOW` 注释修正为“溢出”。C ABI 与错误码不变。
+- **BREAKING** `common`：按编码规范统一公共类型与常量命名：`EntryType` 枚举值改为
+  PascalCase（`Nonexistent` / `File` / `Directory` / `SymbolLink` / `CharacterDevice` /
+  `BlockDevice` / `Fifo` / `Socket` / `Unknown`），`FileInfo::modifyTime` 改为
+  `modify_time`；`TimeZone` 由 C 风格枚举改为 `enum class TimeZone { Utc, Local }`，
+  `GetTimeZoneString` 改为 `get_time_zone_string`；`date_time_constants.h` /
+  `filesystem_constants.h` 中的编译期常量改为 `kPascalCase`（如 `DEFAULT_TIME_FMT` →
+  `kDefaultTimeFmt`、`MAX_PATH_STD` → `kMaxPathStd`、`PATH_SEP` → `kPathSep` 等）。
+  枚举显示名、错误码与 C ABI 不受影响。
+- **BREAKING** `utils`：公共头参数名按编码规范改为 `snake_case`：`date_time.h` 的
+  `timeZone` / `dateTime` / `timeString` / `bufferSize` / `outLen` 改为
+  `time_zone` / `date_time` / `time_string` / `buffer_size` / `out_len`；
+  `utils_error_code.h` 的 `get_utils_err_msg` 参数 `errCode` 改为 `err_code`，
+  `MAKE_DATE_TIME_ERROR` / `MAKE_FILESYS_ERROR` 宏参数 `errId` 改为 `err_id`；
+  `FileWriter` 私有成员 `_pimpl` 改为 `p_impl_`。行为与 ABI 不变。
 
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留
   `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `<源码>/third_party`），随后
@@ -153,7 +167,7 @@
 - `process` / `strings` 的可失败接口改为 `ErrorCode` + 出参：`get_proc_*`、
   `va_list_to_string`。
 - `date_time` / `filesystem` / `process` / `strings` 的数据返回接口补充
-  值返回便捷重载：直接返回结果，失败时返回空串 / `0` / `UNKNOWN`，不需要写
+  值返回便捷重载：直接返回结果，失败时返回空串 / `0` / `Unknown`，不需要写
   `ErrorCode` + 出参；需要区分错误原因时仍用原接口。`thread` 名称接口已直接返回值。
   `date_time` 的值返回重载定义已从头文件移到 `.cpp`，头文件只保留声明。
 - `logging` 内部继续使用 utils 的值返回便捷接口（`format_time_string`、`join_paths`
@@ -223,7 +237,7 @@
 - `utils`：`detail::get_entry_type` 新增返回 `ErrorCode` 的内部重载作为主实现，并新增公共
   接口 `get_entry_type(std::string_view, EntryType&)` 对外暴露该错误码（查询失败返回映射后的
   原始错误码，如权限不足 `ERR_UTILS_PERMISSION_DENIED`，且 `out` 不变），不再一律返回
-  `EntryType::UNKNOWN`；文件读写校验、`FileWriter` 构造、目录接口及 `is_file` /
+  `EntryType::Unknown`；文件读写校验、`FileWriter` 构造、目录接口及 `is_file` /
   `is_directory` 的 ErrorCode 重载改为透传该错误，不再误报为 `ERR_UTILS_NOT_FILE` /
   `ERR_UTILS_NOT_DIRECTORY`（#3）。
 - `utils`：`get_file_modify_time` 统一通过 `utf8_to_path` 转换路径：Windows 改用
@@ -348,7 +362,7 @@
    `if (delete_file(p))` 改成 `if (delete_file(p) == ERR_COMM_SUCCESS)`。
 5. **移除的接口**：公共 `get_thread_last_err*`（线程局部错误状态）已删除，错误码只随返回值传递。
 6. **date_time 默认参数**：`ErrorCode` 版格式化接口没有默认参数，需显式传 `format` / `timeZone`；
-   不想写这些参数时用值返回重载（保留 `format = DEFAULT_TIME_FMT`、`timeZone = LOCAL`）。
+   不想写这些参数时用值返回重载（保留 `format = kDefaultTimeFmt`、`timeZone = TimeZone::Local`）。
 7. **并发队列只读访问**：`ConcurrentBlockingQueue::at` / `operator[]` 改为返回元素拷贝，
    不再返回 `const T&`；原先用 `auto&` 绑定的代码改为 `auto`，大对象请改用 `dequeue`。
 8. **FileWriter 写接口**：构造即打开，路径/打开失败抛异常；`write` / `write_line` /

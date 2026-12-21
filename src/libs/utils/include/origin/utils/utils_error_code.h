@@ -21,8 +21,8 @@ typedef enum {
     DT_ERR_ID_TIMESTAMP_INVALID
 } DateTimeErrId;
 
-#define MAKE_DATE_TIME_ERROR(errId) \
-    MAKE_ERROR(ERR_SEV_ERROR, UTILS_MODULE_ID, UTILS_ERR_TYPE_DATE_TIME, DateTimeErrId::errId)
+#define MAKE_DATE_TIME_ERROR(err_id) \
+    MAKE_ERROR(ERR_SEV_ERROR, UTILS_MODULE_ID, UTILS_ERR_TYPE_DATE_TIME, DateTimeErrId::err_id)
 // datetime
 #define ERR_UTILS_MONTH_INVALID     MAKE_DATE_TIME_ERROR(DT_ERR_ID_MONTH_INVALID)
 #define ERR_UTILS_WEEKDAY_INVALID   MAKE_DATE_TIME_ERROR(DT_ERR_ID_WEEKDAY_INVALID)
@@ -46,8 +46,8 @@ typedef enum {
     FS_ERR_ID_PATH_ENCODE_FAILED,  ///< 原生路径无法编码为 UTF-8
 } FileSysErrId;
 
-#define MAKE_FILESYS_ERROR(errId) \
-    MAKE_ERROR(ERR_SEV_ERROR, UTILS_MODULE_ID, UTILS_ERR_TYPE_FILESYSTEM, FileSysErrId::errId)
+#define MAKE_FILESYS_ERROR(err_id) \
+    MAKE_ERROR(ERR_SEV_ERROR, UTILS_MODULE_ID, UTILS_ERR_TYPE_FILESYSTEM, FileSysErrId::err_id)
 
 #define ERR_UTILS_NOT_FOUND          MAKE_FILESYS_ERROR(FS_ERR_ID_NOT_FOUND)
 #define ERR_UTILS_PERMISSION_DENIED  MAKE_FILESYS_ERROR(FS_ERR_ID_PERMISSION_DENIED)
@@ -64,9 +64,9 @@ typedef enum {
 #define ERR_UTILS_PATH_UTF8_INVALID  MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_UTF8_INVALID)
 #define ERR_UTILS_PATH_ENCODE_FAILED MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_ENCODE_FAILED)
 
-static inline const char* get_utils_err_msg(ErrorCode errCode)
+static inline const char* get_utils_err_msg(ErrorCode err_code)
 {
-    switch (errCode) {
+    switch (err_code) {
         // Date time error code.
         case ERR_UTILS_MONTH_INVALID:
             return "Month invalid";
@@ -106,7 +106,7 @@ static inline const char* get_utils_err_msg(ErrorCode errCode)
         case ERR_UTILS_PATH_ENCODE_FAILED:
             return "Path cannot be encoded as UTF-8";
         default:
-            return get_comm_err_msg(errCode);
+            return get_comm_err_msg(err_code);
     };
 }
 

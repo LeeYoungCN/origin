@@ -33,11 +33,11 @@
 
 namespace {
 // 从 index 解码一个 UTF-8 码点。成功时 index 前进；失败时 index 不变，并记录原因。
-bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
+bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
 {
     const auto lead = static_cast<unsigned char>(utf8[index]);
     if (lead < 0x80U) {  // ASCII：单字节，直接前进。
-        codePoint = lead;
+        code_point = lead;
         ++index;
         return true;
     }
@@ -45,19 +45,19 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
     // 由 lead 的高位确定序列长度，并取出低位的初始码点。
     size_t length = 0;
     char32_t value = 0;
-    char32_t minValue = 0;
+    char32_t min_value = 0;
     if ((lead & 0xE0U) == 0xC0U) {
         length = 2;
         value = lead & 0x1FU;
-        minValue = 0x80U;
+        min_value = 0x80U;
     } else if ((lead & 0xF0U) == 0xE0U) {
         length = 3;
         value = lead & 0x0FU;
-        minValue = 0x800U;
+        min_value = 0x800U;
     } else if ((lead & 0xF8U) == 0xF0U) {
         length = 4;
         value = lead & 0x07U;
-        minValue = 0x10000U;
+        min_value = 0x10000U;
     } else {
         // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
         if (lead >= 0x80U && lead <= 0xBFU) {
@@ -101,9 +101,9 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
         value = (value << 6) | (continuation & 0x3FU);
     }
 
-    // minValue 是当前字节数能表示的最小码点。value 小于它，说明这个码点
+    // min_value 是当前字节数能表示的最小码点。value 小于它，说明这个码点
     // 本可以用更少的字节表示，例如 C0 80 把 U+0000 编成了 2 字节。
-    if (value < minValue) {
+    if (value < min_value) {
         ORIGIN_DEBUG_ERR(
             "Invalid UTF-8. Overlong encoding. offset: {}, code point: U+{:04X}, size: {}.",
             index,
@@ -132,29 +132,29 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& codePoint)
             utf8.size());
         return false;
     }
-    codePoint = value;
+    code_point = value;
     index += length;
     return true;
 }
 
 #if !OS_WINDOWS
 // 将一个 Unicode 码点编码为 UTF-8 并追加到 out。
-void append_utf8(char32_t codePoint, std::string& out)
+void append_utf8(char32_t code_point, std::string& out)
 {
-    if (codePoint < 0x80U) {
-        out.push_back(static_cast<char>(codePoint));
-    } else if (codePoint < 0x800U) {
-        out.push_back(static_cast<char>(0xC0U | (codePoint >> 6)));
-        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
-    } else if (codePoint < 0x10000U) {
-        out.push_back(static_cast<char>(0xE0U | (codePoint >> 12)));
-        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
-        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+    if (code_point < 0x80U) {
+        out.push_back(static_cast<char>(code_point));
+    } else if (code_point < 0x800U) {
+        out.push_back(static_cast<char>(0xC0U | (code_point >> 6)));
+        out.push_back(static_cast<char>(0x80U | (code_point & 0x3FU)));
+    } else if (code_point < 0x10000U) {
+        out.push_back(static_cast<char>(0xE0U | (code_point >> 12)));
+        out.push_back(static_cast<char>(0x80U | ((code_point >> 6) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | (code_point & 0x3FU)));
     } else {
-        out.push_back(static_cast<char>(0xF0U | (codePoint >> 18)));
-        out.push_back(static_cast<char>(0x80U | ((codePoint >> 12) & 0x3FU)));
-        out.push_back(static_cast<char>(0x80U | ((codePoint >> 6) & 0x3FU)));
-        out.push_back(static_cast<char>(0x80U | (codePoint & 0x3FU)));
+        out.push_back(static_cast<char>(0xF0U | (code_point >> 18)));
+        out.push_back(static_cast<char>(0x80U | ((code_point >> 12) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | ((code_point >> 6) & 0x3FU)));
+        out.push_back(static_cast<char>(0x80U | (code_point & 0x3FU)));
     }
 }
 #endif
@@ -173,8 +173,8 @@ bool is_valid_utf8(std::string_view utf8) noexcept
 {
     size_t i = 0;
     while (i < utf8.size()) {
-        char32_t codePoint = 0;
-        if (!decode_one(utf8, i, codePoint)) {
+        char32_t code_point = 0;
+        if (!decode_one(utf8, i, code_point)) {
             return false;
         }
     }
@@ -285,11 +285,11 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
     result.reserve(utf8.size());
     size_t i = 0;
     while (i < utf8.size()) {
-        char32_t codePoint = 0;
-        if (!decode_one(utf8, i, codePoint)) {
+        char32_t code_point = 0;
+        if (!decode_one(utf8, i, code_point)) {
             return false;
         }
-        result.push_back(static_cast<wchar_t>(codePoint));
+        result.push_back(static_cast<wchar_t>(code_point));
     }
     out = std::move(result);
     return true;
@@ -306,27 +306,27 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     std::string result;
     result.reserve(wide.size());
     for (size_t i = 0; i < wide.size(); ++i) {
-        const auto codePoint = static_cast<char32_t>(wide[i]);
+        const auto code_point = static_cast<char32_t>(wide[i]);
 
-        if (codePoint >= 0xD800U && codePoint <= 0xDFFFU) {
+        if (code_point >= 0xD800U && code_point <= 0xDFFFU) {
             ORIGIN_DEBUG_ERR(
                 "Wide to utf8 failed. Surrogate code point. offset: {}, U+{:04X}, size: {}.",
                 i,
-                static_cast<unsigned>(codePoint),
+                static_cast<unsigned>(code_point),
                 wide.size());
             return false;
         }
 
-        if (codePoint > 0x10FFFFU) {
+        if (code_point > 0x10FFFFU) {
             ORIGIN_DEBUG_ERR(
                 "Wide to utf8 failed. Code point out of range. offset: {}, U+{:04X}, size: {}.",
                 i,
-                static_cast<unsigned>(codePoint),
+                static_cast<unsigned>(code_point),
                 wide.size());
             return false;
         }
 
-        append_utf8(codePoint, result);
+        append_utf8(code_point, result);
     }
     out = std::move(result);
     return true;

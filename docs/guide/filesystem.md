@@ -21,8 +21,8 @@
 enum class PathType { Nonexistent, File, Directory };
 
 enum class EntryType {
-    NONEXISTENT = 0, FILE, DIRECTORY, SYMBOL_LINK,
-    CHARACTER_DEVICE, BLOCK_DEVICE, FIFO, SOCKET, UNKNOWN
+    Nonexistent = 0, File, Directory, SymbolLink,
+    CharacterDevice, BlockDevice, Fifo, Socket, Unknown
 };
 
 enum class Permission { None = 0, Read = 1 << 0, Write = 1 << 1,
@@ -37,7 +37,7 @@ struct FileInfo {
     std::string path;      // 传入的路径（与 get_file_info 的 path 参数一致）
     FileSize size;         // 文件大小（字节）
     EntryType type;        // 条目类型
-    TimestampMs modifyTime;// 最后修改时间戳（Unix 纪元基准，毫秒）
+    TimestampMs modify_time;  // 最后修改时间戳（Unix 纪元基准，毫秒）
 };
 ```
 
@@ -45,11 +45,11 @@ struct FileInfo {
 
 | 常量 | Windows | Unix |
 |---|---|---|
-| `MAX_PATH_STD` | 260 | 4096 |
-| `MAX_PATH_LONG` | 32767 | 65536 |
-| `MAX_FILENAME` | 256 | 255 |
-| `PATH_SEP` | `"\\"` | `"/"` |
-| `ALT_PATH_SEP` | `"/"` | `""` |
+| `kMaxPathStd` | 260 | 4096 |
+| `kMaxPathLong` | 32767 | 65536 |
+| `kMaxFilename` | 256 | 255 |
+| `kPathSep` | `"\\"` | `"/"` |
+| `kAltPathSep` | `"/"` | `""` |
 
 ## 接口
 
@@ -63,8 +63,8 @@ struct FileInfo {
 
 | 接口 | 说明 |
 |---|---|
-| `get_entry_type(path, out)` | 查询条目类型；成功返回 `ERR_COMM_SUCCESS`，不存在时 `out` 为 `NONEXISTENT`，无法识别的类型为 `UNKNOWN`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；查询失败返回原始错误码且 `out` 不变；符号链接返回链接本身 |
-| `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `NONEXISTENT`，转换失败或查询失败返回 `UNKNOWN`；符号链接返回链接本身 |
+| `get_entry_type(path, out)` | 查询条目类型；成功返回 `ERR_COMM_SUCCESS`，不存在时 `out` 为 `Nonexistent`，无法识别的类型为 `Unknown`；路径非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；查询失败返回原始错误码且 `out` 不变；符号链接返回链接本身 |
+| `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `Nonexistent`，转换失败或查询失败返回 `Unknown`；符号链接返回链接本身 |
 | `get_entry_type_name(type)` | 枚举转字符串 |
 | `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_UTILS_PATH_ENCODE_FAILED` |
 | `join_paths(parts, out)` | 拼接路径；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
@@ -82,7 +82,7 @@ struct FileInfo {
 | `get_extension(path)` | 含点的扩展名；失败或空路径返回空串 |
 | `is_absolute_path(path, out)` | 纯词法判断是否绝对路径；Windows 下 UNC、`\\?\` 扩展长度路径和 `\\.\` 设备路径按绝对路径处理；非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID` |
 | `is_absolute_path(path)` | 是否绝对路径；Windows 特判同上；非法 UTF-8 返回 `false` |
-| `is_path_too_long(path)` | 按平台原生单位预检：Windows 转 UTF-16 后比较码元数与 `MAX_PATH_LONG`（非法 UTF-8 按过长处理），POSIX 比较 UTF-8 字节数与 `MAX_PATH_STD` |
+| `is_path_too_long(path)` | 按平台原生单位预检：Windows 转 UTF-16 后比较码元数与 `kMaxPathLong`（非法 UTF-8 按过长处理），POSIX 比较 UTF-8 字节数与 `kMaxPathStd` |
 
 ### 文件操作
 
@@ -174,7 +174,7 @@ public:
 | `std::vector<uint8_t> read_binary_file(path)` | 空容器 |
 | `FileSize get_file_size(path)` | `0` |
 | `TimestampMs get_file_modify_time(path)` | `0` |
-| `FileInfo get_file_info(path)` | 默认构造的 `FileInfo`（`path` 为空、`type` 为 `NONEXISTENT`、`size`/`modifyTime` 为 `0`） |
+| `FileInfo get_file_info(path)` | 默认构造的 `FileInfo`（`path` 为空、`type` 为 `Nonexistent`、`size`/`modify_time` 为 `0`） |
 
 > 注意：路径辅助函数的 ErrorCode 版本会返回错误码；值返回版本在非法 UTF-8 /
 > 无法编码时返回空串或 `false`，无法区分具体错误原因，需要错误详情时用

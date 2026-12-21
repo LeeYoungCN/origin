@@ -46,8 +46,8 @@ namespace origin::filesystem {
  *
  * @param path UTF-8 编码的路径字符串（支持相对路径和绝对路径）
  * @param[out] out 成功时写入条目类型；失败时保持不变
- * @return 成功返回 ERR_COMM_SUCCESS（路径不存在时 out 为 NONEXISTENT；
- *         无法识别的具体文件类型时 out 为 UNKNOWN）；path 不是合法 UTF-8 返回
+ * @return 成功返回 ERR_COMM_SUCCESS（路径不存在时 out 为 Nonexistent；
+ *         无法识别的具体文件类型时 out 为 Unknown）；path 不是合法 UTF-8 返回
  *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
  * @note 返回链接本身的类型，而非链接指向的目标类型。如需获取目标类型，需先解析链接。
  */
@@ -57,8 +57,8 @@ namespace origin::filesystem {
  * @brief 判断指定路径的文件系统条目类型
  *
  * @param path UTF-8 编码的路径字符串（支持相对路径和绝对路径）
- * @return 条目类型；路径不存在返回 EntryType::NONEXISTENT；
- *         路径无法转换为原生路径，或查询失败（如权限不足）时返回 EntryType::UNKNOWN
+ * @return 条目类型；路径不存在返回 EntryType::Nonexistent；
+ *         路径无法转换为原生路径，或查询失败（如权限不足）时返回 EntryType::Unknown
  * @note 返回链接本身的类型，而非链接指向的目标类型。如需获取目标类型，需先解析链接。
  */
 [[nodiscard]] UTILS_API EntryType get_entry_type(std::string_view path);
@@ -282,9 +282,9 @@ inline const char* get_file_mode_str(bool overwrite)
  * @brief 判断路径长度是否超过系统限制
  * @param path 待检查的路径（UTF-8）
  * @return 超过限制返回true，否则返回false
- * @note 按平台原生单位计算：Windows 先转为 UTF-16，比较码元数与 MAX_PATH_LONG
+ * @note 按平台原生单位计算：Windows 先转为 UTF-16，比较码元数与 kMaxPathLong
  *       （无法转换的非法 UTF-8 按过长处理）；POSIX 直接比较 UTF-8 字节数与
- *       MAX_PATH_STD。仅作快速预检。
+ *       kMaxPathStd。仅作快速预检。
  */
 [[nodiscard]] UTILS_API bool is_path_too_long(std::string_view path);
 
@@ -512,7 +512,7 @@ UTILS_API bool is_file(std::string_view path);
  *          需要区分错误原因时改用 ErrorCode 版本。
  * @param path 文件路径（UTF-8）
  * @return 成功返回文件信息；失败返回默认构造的 FileInfo（path 为空、type 为
- *         NONEXISTENT、size 与 modifyTime 为 0）
+ *         Nonexistent、size 与 modify_time 为 0）
  */
 [[nodiscard]] UTILS_API FileInfo get_file_info(std::string_view path);
 

@@ -18,70 +18,70 @@ using detail::FileWriterImpl;
 
 FileWriter::~FileWriter()
 {
-    if (_pimpl == nullptr) {
+    if (p_impl_ == nullptr) {
         return;
     }
     (void)close();
 }
 
 FileWriter::FileWriter(std::string_view file, bool overwrite)
-    : _pimpl(std::make_unique<FileWriterImpl>(file, overwrite))
+    : p_impl_(std::make_unique<FileWriterImpl>(file, overwrite))
 {
 }
 
 ErrorCode FileWriter::reopen(bool overwrite)
 {
-    return _pimpl->reopen(overwrite);
+    return p_impl_->reopen(overwrite);
 }
 
 ErrorCode FileWriter::close()
 {
-    return _pimpl->close();
+    return p_impl_->close();
 }
 
 ErrorCode FileWriter::write(std::string_view str)
 {
-    return _pimpl->write(str);
+    return p_impl_->write(str);
 }
 
 ErrorCode FileWriter::write_line(std::string_view str)
 {
-    return _pimpl->write_line(str);
+    return p_impl_->write_line(str);
 }
 
 ErrorCode FileWriter::flush()
 {
-    return _pimpl->flush();
+    return p_impl_->flush();
 }
 
 FileSize FileWriter::size() const
 {
-    return _pimpl->size();
+    return p_impl_->size();
 }
 
 std::string FileWriter::filename_stem() const
 {
-    return _pimpl->filename_stem();
+    return p_impl_->filename_stem();
 }
 
 std::string FileWriter::filename() const
 {
-    return _pimpl->filename();
+    return p_impl_->filename();
 }
 
 std::string FileWriter::directory() const
 {
-    return _pimpl->directory();
+    return p_impl_->directory();
 }
 
 std::string FileWriter::full_path() const
 {
-    return _pimpl->full_path();
+    return p_impl_->full_path();
 }
 
 std::string FileWriter::extension() const
 {
-    return _pimpl->extension();
+    return p_impl_->extension();
 }
 
 }  // namespace origin::filesystem

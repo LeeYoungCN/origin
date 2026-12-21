@@ -49,11 +49,11 @@ using namespace origin::filesystem;
 ErrorCode get_executable_path(std::string& out)
 {
 #if OS_WINDOWS
-    // 常见路径在 MAX_PATH_STD 内，先按标准长度查询；不够时一次性扩到长路径上限，
+    // 常见路径在 kMaxPathStd 内，先按标准长度查询；不够时一次性扩到长路径上限，
     // 避免按 260 → 520 → 1040… 多次翻倍调用。
-    std::wstring widePath(MAX_PATH_STD, L'\0');
+    std::wstring wide_path(kMaxPathStd, L'\0');
     DWORD length =
-        GetModuleFileNameW(nullptr, widePath.data(), static_cast<DWORD>(widePath.size()));
+        GetModuleFileNameW(nullptr, wide_path.data(), static_cast<DWORD>(wide_path.size()));
     if (length == 0) {
         const DWORD error = GetLastError();
         ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed, error: {}", error);
@@ -61,10 +61,11 @@ ErrorCode get_executable_path(std::string& out)
             std::error_code(static_cast<int>(error), std::system_category()));
         return ec == ERR_COMM_SUCCESS ? ERR_COMM_SYSTEM_ERROR : ec;
     }
-    if (length >= widePath.size()) {
-        // MAX_PATH_LONG 是路径字符数上限，缓冲区再多留一个 NUL 的位置。
-        widePath.resize(MAX_PATH_LONG + 1);
-        length = GetModuleFileNameW(nullptr, widePath.data(), static_cast<DWORD>(widePath.size()));
+    if (length >= wide_path.size()) {
+        // kMaxPathLong 是路径字符数上限，缓冲区再多留一个 NUL 的位置。
+        wide_path.resize(kMaxPathLong + 1);
+        length =
+            GetModuleFileNameW(nullptr, wide_path.data(), static_cast<DWORD>(wide_path.size()));
         if (length == 0) {
             const DWORD error = GetLastError();
             ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed, error: {}", error);
@@ -72,20 +73,20 @@ ErrorCode get_executable_path(std::string& out)
                 std::error_code(static_cast<int>(error), std::system_category()));
             return ec == ERR_COMM_SUCCESS ? ERR_COMM_SYSTEM_ERROR : ec;
         }
-        if (length >= widePath.size()) {
+        if (length >= wide_path.size()) {
             ORIGIN_DEBUG_ERR("[WIN32] Get executable path is too long.");
             return ERR_UTILS_PATH_TOO_LONG;
         }
     }
 
-    if (!origin::utf8::wide_to_utf8(std::wstring_view(widePath.data(), length), out)) {
+    if (!origin::utf8::wide_to_utf8(std::wstring_view(wide_path.data(), length), out)) {
         ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed. {}.",
                          get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
         return ERR_UTILS_PATH_ENCODE_FAILED;
     }
 #elif OS_LINUX
-    char path[MAX_PATH_STD] = {'\0'};
-    auto length = readlink("/proc/self/exe", path, MAX_PATH_STD - 1);
+    char path[kMaxPathStd] = {'\0'};
+    auto length = readlink("/proc/self/exe", path, kMaxPathStd - 1);
     if (length == -1) {
         ORIGIN_DEBUG_ERR("[Linux] Get executable path failed.");
         return ERR_COMM_SYSTEM_ERROR;
@@ -94,7 +95,7 @@ ErrorCode get_executable_path(std::string& out)
     out = path;
     ORIGIN_DEBUG_TRACE("Get executable path: {}", path);
 #elif OS_MACOS
-    char path[MAX_PATH_STD] = {'\0'};
+    char path[kMaxPathStd] = {'\0'};
     uint32_t size = sizeof(path);
     if (_NSGetExecutablePath(path, &size) != 0) {
         ORIGIN_DEBUG_ERR("[Macos] Get executable path failed.");

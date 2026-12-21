@@ -32,9 +32,9 @@
 
 namespace {
 
-thread_local std::string g_threadName;
+thread_local std::string g_thread_name;
 
-ThreadId GetCurrentThreadIdInternal()
+ThreadId get_current_thread_id_internal()
 {
 #if OS_WINDOWS
     return static_cast<ThreadId>(GetCurrentThreadId());
@@ -54,18 +54,18 @@ namespace origin::thread {
 
 ThreadId get_curr_thread_id()
 {
-    thread_local ThreadId const tid = GetCurrentThreadIdInternal();
+    thread_local ThreadId const tid = get_current_thread_id_internal();
     return tid;
 }
 
 void set_curr_thread_name(const char* name)
 {
-    g_threadName = name == nullptr ? "" : name;
+    g_thread_name = name == nullptr ? "" : name;
 }
 
 std::string get_curr_thread_name()
 {
-    return g_threadName;
+    return g_thread_name;
 }
 
 }  // namespace origin::thread

@@ -37,11 +37,11 @@ using namespace origin::date_time;
 #if OS_WINDOWS
 #endif  // OS_WINDOWS
 
-bool safe_localtime(time_t timer, tm& timeInfo)
+bool safe_localtime(time_t timer, tm& time_info)
 {
 #if OS_WINDOWS
     // Windows 使用 localtime_s
-    if (auto err = localtime_s(&timeInfo, &timer); err != 0) {
+    if (auto err = localtime_s(&time_info, &timer); err != 0) {
         // 特别处理负数时间戳的错误提示
         if (timer < 0) {
             ORIGIN_DEBUG_WARN(
@@ -53,7 +53,7 @@ bool safe_localtime(time_t timer, tm& timeInfo)
     }
 #else
     // Linux/macOS 使用 localtime_r
-    if (localtime_r(&timer, &timeInfo) == nullptr) {
+    if (localtime_r(&timer, &time_info) == nullptr) {
         ORIGIN_DEBUG_ERR("localtime_r time failed. {}, errno: {}", timer, errno);
         return false;
     }
@@ -61,11 +61,11 @@ bool safe_localtime(time_t timer, tm& timeInfo)
     return true;
 }
 
-bool safe_gmtime(time_t timer, tm& timeInfo)
+bool safe_gmtime(time_t timer, tm& time_info)
 {
 #if OS_WINDOWS
     // Windows下使用gmtime_s，增加负数时间戳检查
-    if (errno_t err = gmtime_s(&timeInfo, &timer); err != 0) {
+    if (errno_t err = gmtime_s(&time_info, &timer); err != 0) {
         // 针对负数时间戳的错误做特殊提示
         if (timer < 0) {
             ORIGIN_DEBUG_WARN("gmtime_s may not support negative time: {}, err: {}", timer, err);
@@ -76,7 +76,7 @@ bool safe_gmtime(time_t timer, tm& timeInfo)
     }
 #else
     // Linux/macOS使用gmtime_r（对负数时间戳支持更完善）
-    if (gmtime_r(&timer, &timeInfo) == nullptr) {
+    if (gmtime_r(&timer, &time_info) == nullptr) {
         ORIGIN_DEBUG_ERR("gmtime_r time failed. {}, errno: {}.", timer, errno);
         return false;
     }
@@ -84,29 +84,29 @@ bool safe_gmtime(time_t timer, tm& timeInfo)
     return true;
 }
 
-void std_tm_2_date_time_st(const std::tm timeInfo, int32_t millis, DateTimeSt& dateTime)
+void std_tm_2_date_time_st(const std::tm time_info, int32_t millis, DateTimeSt& date_time)
 {
-    dateTime.year = static_cast<uint32_t>(DATE_TIME_START_YEAR + timeInfo.tm_year);
-    dateTime.month = static_cast<uint32_t>(DATE_TIME_START_MONTH + timeInfo.tm_mon);
-    dateTime.day = static_cast<uint32_t>(timeInfo.tm_mday);
-    dateTime.hour = static_cast<uint32_t>(timeInfo.tm_hour);
-    dateTime.minute = static_cast<uint32_t>(timeInfo.tm_min);
-    dateTime.second = static_cast<uint32_t>(timeInfo.tm_sec);
-    dateTime.millis = static_cast<uint32_t>(millis);
-    dateTime.wday = static_cast<uint32_t>(timeInfo.tm_wday);
-    dateTime.yday = static_cast<uint32_t>(timeInfo.tm_yday);
+    date_time.year = static_cast<uint32_t>(kDateTimeStartYear + time_info.tm_year);
+    date_time.month = static_cast<uint32_t>(kDateTimeStartMonth + time_info.tm_mon);
+    date_time.day = static_cast<uint32_t>(time_info.tm_mday);
+    date_time.hour = static_cast<uint32_t>(time_info.tm_hour);
+    date_time.minute = static_cast<uint32_t>(time_info.tm_min);
+    date_time.second = static_cast<uint32_t>(time_info.tm_sec);
+    date_time.millis = static_cast<uint32_t>(millis);
+    date_time.wday = static_cast<uint32_t>(time_info.tm_wday);
+    date_time.yday = static_cast<uint32_t>(time_info.tm_yday);
 }
 
-void date_time_st_to_std_tm(const DateTimeSt& dateTime, std::tm& timeInfo)
+void date_time_st_to_std_tm(const DateTimeSt& date_time, std::tm& time_info)
 {
-    timeInfo.tm_year = static_cast<int32_t>(dateTime.year - DATE_TIME_START_YEAR);
-    timeInfo.tm_mon = static_cast<int32_t>(dateTime.month - DATE_TIME_START_MONTH);
-    timeInfo.tm_mday = static_cast<int32_t>(dateTime.day);
-    timeInfo.tm_hour = static_cast<int32_t>(dateTime.hour);
-    timeInfo.tm_min = static_cast<int32_t>(dateTime.minute);
-    timeInfo.tm_sec = static_cast<int32_t>(dateTime.second);
-    timeInfo.tm_wday = static_cast<int32_t>(dateTime.wday);
-    timeInfo.tm_yday = static_cast<int32_t>(dateTime.yday);
+    time_info.tm_year = static_cast<int32_t>(date_time.year - kDateTimeStartYear);
+    time_info.tm_mon = static_cast<int32_t>(date_time.month - kDateTimeStartMonth);
+    time_info.tm_mday = static_cast<int32_t>(date_time.day);
+    time_info.tm_hour = static_cast<int32_t>(date_time.hour);
+    time_info.tm_min = static_cast<int32_t>(date_time.minute);
+    time_info.tm_sec = static_cast<int32_t>(date_time.second);
+    time_info.tm_wday = static_cast<int32_t>(date_time.wday);
+    time_info.tm_yday = static_cast<int32_t>(date_time.yday);
 }
 
 }  // namespace
@@ -121,15 +121,15 @@ TimestampMs get_now_timestamp_ms()
     GetSystemTimeAsFileTime(&ft);
 
     // 将FILETIME的高低位 DWORD 合并为64位无符号整数，得到完整的100纳秒单位时间戳
-    constexpr int FILETIME_HIGH_SHIFT_BITS = 32;  // FILETIME高32位左移位数
+    constexpr int kFiletimeHighShiftBits = 32;  // FILETIME高32位左移位数
     int64_t const file_time =
-        (static_cast<int64_t>(ft.dwHighDateTime) << FILETIME_HIGH_SHIFT_BITS) | ft.dwLowDateTime;
+        (static_cast<int64_t>(ft.dwHighDateTime) << kFiletimeHighShiftBits) | ft.dwLowDateTime;
 
     // 转换为Unix时间戳（毫秒级）：
     // 1. 先将100纳秒单位转换为毫秒（除以10000，因1毫秒=10000×100纳秒）
     // 2. 减去Windows纪元到Unix纪元（1970-01-01 00:00:00）的毫秒差值，得到标准Unix时间戳
-    return file_time / HUNDRED_NANOSECONDS_PER_MILLISECOND  // 转换为毫秒
-           - WINDOWS_EPOCH_TO_UNIX_EPOCH_MS;                // 校正到Unix纪元
+    return file_time / kHundredNanosecondsPerMillisecond  // 转换为毫秒
+           - kWindowsEpochToUnixEpochMs;                  // 校正到Unix纪元
 
 #else
     std::chrono::time_point const now = std::chrono::system_clock::now();
@@ -140,7 +140,7 @@ TimestampMs get_now_timestamp_ms()
 
 ErrorCode get_now_date_time(DateTimeSt& out)
 {
-    return timestamp_to_date_time(get_now_timestamp_ms(), TimeZone::LOCAL, out);
+    return timestamp_to_date_time(get_now_timestamp_ms(), TimeZone::Local, out);
 }
 
 DateTimeSt get_now_date_time()
@@ -152,53 +152,53 @@ DateTimeSt get_now_date_time()
 
 ErrorCode local_date_time(TimestampMs timestamp, DateTimeSt& out)
 {
-    return timestamp_to_date_time(timestamp, TimeZone::LOCAL, out);
+    return timestamp_to_date_time(timestamp, TimeZone::Local, out);
 }
 
 ErrorCode utc_date_time(TimestampMs timestamp, DateTimeSt& out)
 {
-    return timestamp_to_date_time(timestamp, TimeZone::UTC, out);
+    return timestamp_to_date_time(timestamp, TimeZone::Utc, out);
 }
 
-ErrorCode timestamp_to_date_time(TimestampMs timestamp, TimeZone timeZone, DateTimeSt& out)
+ErrorCode timestamp_to_date_time(TimestampMs timestamp, TimeZone time_zone, DateTimeSt& out)
 {
-    const auto timer = static_cast<std::time_t>(timestamp / MILLIS_PER_SEC);
-    const auto millis = static_cast<int32_t>(timestamp % MILLIS_PER_SEC);
+    const auto timer = static_cast<std::time_t>(timestamp / kMillisPerSec);
+    const auto millis = static_cast<int32_t>(timestamp % kMillisPerSec);
 
-    std::tm timeInfo{};
-    bool rst = false;
-    switch (timeZone) {
-        case TimeZone::UTC:
-            rst = safe_gmtime(timer, timeInfo);
+    std::tm time_info{};
+    bool result = false;
+    switch (time_zone) {
+        case TimeZone::Utc:
+            result = safe_gmtime(timer, time_info);
             break;
-        case TimeZone::LOCAL:
+        case TimeZone::Local:
         default:
-            rst = safe_localtime(timer, timeInfo);
+            result = safe_localtime(timer, time_info);
     }
 
-    if (!rst) {
+    if (!result) {
         const ErrorCode code = ERR_UTILS_TIMESTAMP_INVALID;
         ORIGIN_DEBUG_ERR("Get time info failed. zone: {}, msg: {}.",
-                         GetTimeZoneString(timeZone),
+                         get_time_zone_string(time_zone),
                          get_utils_err_msg(code));
         out = DateTimeSt{};
         return code;
     }
 
-    std_tm_2_date_time_st(timeInfo, millis, out);
+    std_tm_2_date_time_st(time_info, millis, out);
     return ERR_COMM_SUCCESS;
 }
 
-ErrorCode date_time_to_timestamp(const DateTimeSt& dateTime, TimestampMs& out)
+ErrorCode date_time_to_timestamp(const DateTimeSt& date_time, TimestampMs& out)
 {
     std::tm tm{};
-    date_time_st_to_std_tm(dateTime, tm);
-    std::time_t const secStamp = std::mktime(&tm);
-    if (secStamp == -1) {
+    date_time_st_to_std_tm(date_time, tm);
+    std::time_t const sec_stamp = std::mktime(&tm);
+    if (sec_stamp == -1) {
         out = -1;
         return ERR_UTILS_TIMESTAMP_INVALID;
     }
-    out = static_cast<TimestampMs>(secStamp) * MILLIS_PER_SEC + dateTime.millis;
+    out = static_cast<TimestampMs>(sec_stamp) * kMillisPerSec + date_time.millis;
     return ERR_COMM_SUCCESS;
 }
 
@@ -216,17 +216,17 @@ DateTimeSt utc_date_time(TimestampMs timestamp)
     return out;
 }
 
-DateTimeSt timestamp_to_date_time(TimestampMs timestamp, TimeZone timeZone)
+DateTimeSt timestamp_to_date_time(TimestampMs timestamp, TimeZone time_zone)
 {
     DateTimeSt out{};
-    (void)timestamp_to_date_time(timestamp, timeZone, out);
+    (void)timestamp_to_date_time(timestamp, time_zone, out);
     return out;
 }
 
-TimestampMs date_time_to_timestamp(const DateTimeSt& dateTime)
+TimestampMs date_time_to_timestamp(const DateTimeSt& date_time)
 {
     TimestampMs out = -1;
-    (void)date_time_to_timestamp(dateTime, out);
+    (void)date_time_to_timestamp(date_time, out);
     return out;
 }
 
@@ -237,13 +237,13 @@ DurationMs diff_timestamp(TimestampMs x, TimestampMs y)
 
 DurationMs diff_date_time(const DateTimeSt& x, const DateTimeSt& y)
 {
-    TimestampMs xTimestamp = 0;
-    TimestampMs yTimestamp = 0;
-    if (date_time_to_timestamp(x, xTimestamp) != ERR_COMM_SUCCESS ||
-        date_time_to_timestamp(y, yTimestamp) != ERR_COMM_SUCCESS) {
+    TimestampMs x_timestamp = 0;
+    TimestampMs y_timestamp = 0;
+    if (date_time_to_timestamp(x, x_timestamp) != ERR_COMM_SUCCESS ||
+        date_time_to_timestamp(y, y_timestamp) != ERR_COMM_SUCCESS) {
         return 0;
     }
-    return xTimestamp - yTimestamp;
+    return x_timestamp - y_timestamp;
 }
 
 void sleep_ms(DurationMs ms)

@@ -42,17 +42,17 @@ struct DateTimeSt {
 /**
  * @brief 时区类型（预定义常用时区）
  */
-typedef enum {
-    UTC,    // 世界协调时间
-    LOCAL,  // 本地时区（跟随系统）
-} TimeZone;
+enum class TimeZone {
+    Utc,    // 世界协调时间
+    Local,  // 本地时区（跟随系统）
+};
 
-inline const char* GetTimeZoneString(TimeZone zone)
+inline const char* get_time_zone_string(TimeZone zone)
 {
     switch (zone) {
-        case TimeZone::UTC:
+        case TimeZone::Utc:
             return "UTC";
-        case TimeZone::LOCAL:
+        case TimeZone::Local:
         default:
             return "LOCAL";
     }

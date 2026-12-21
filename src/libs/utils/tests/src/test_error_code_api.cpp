@@ -38,7 +38,7 @@ struct ATTR_ALIGNED(16) AlignedProbe {
 };
 static_assert(alignof(AlignedProbe) == 16, "ATTR_ALIGNED must affect type alignment");
 
-ErrorCode FormatViaVaListCode(const char* format, std::string* out, ...)
+ErrorCode format_via_va_list_code(const char* format, std::string* out, ...)
 {
     va_list args;
     va_start(args, out);
@@ -61,17 +61,17 @@ TEST(CommonErrorCodeApi, MessagesAndMasking)
 TEST(StringsErrorCodeApi, VaListFormatting)
 {
     std::string out;
-    EXPECT_EQ(FormatViaVaListCode("value=%d", &out, 42), ERR_COMM_SUCCESS);
+    EXPECT_EQ(format_via_va_list_code("value=%d", &out, 42), ERR_COMM_SUCCESS);
     EXPECT_EQ(out, "value=42");
 
-    EXPECT_EQ(FormatViaVaListCode("", &out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(format_via_va_list_code("", &out), ERR_COMM_SUCCESS);
     EXPECT_TRUE(out.empty());
 
-    EXPECT_EQ(FormatViaVaListCode(nullptr, &out), ERR_COMM_PARAM_NULL);
+    EXPECT_EQ(format_via_va_list_code(nullptr, &out), ERR_COMM_PARAM_NULL);
 
-    const std::string longText(5000, 'x');
-    EXPECT_EQ(FormatViaVaListCode("%s", &out, longText.c_str()), ERR_COMM_SUCCESS);
-    EXPECT_EQ(out, longText);
+    const std::string long_text(5000, 'x');
+    EXPECT_EQ(format_via_va_list_code("%s", &out, long_text.c_str()), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, long_text);
 }
 
 static_assert(origin::type_traits::is_convertible_to_string_v<const std::string&>);
@@ -99,17 +99,17 @@ TEST(DateTimeErrorCodeApi, Conversions)
     ASSERT_EQ(local_date_time(0, local), ERR_COMM_SUCCESS);
     EXPECT_EQ(local.year, 1970u);
 
-    DateTimeSt viaZone{};
-    ASSERT_EQ(timestamp_to_date_time(0, TimeZone::UTC, viaZone), ERR_COMM_SUCCESS);
-    EXPECT_EQ(viaZone.year, 1970u);
+    DateTimeSt via_zone{};
+    ASSERT_EQ(timestamp_to_date_time(0, TimeZone::Utc, via_zone), ERR_COMM_SUCCESS);
+    EXPECT_EQ(via_zone.year, 1970u);
 
     // date_time_to_timestamp 按本地时区解释，用往返验证
-    constexpr TimestampMs knownTimestamp = 1234567890000;
+    constexpr TimestampMs kKnownTimestamp = 1234567890000;
     DateTimeSt known{};
-    ASSERT_EQ(local_date_time(knownTimestamp, known), ERR_COMM_SUCCESS);
-    TimestampMs roundTrip = 0;
-    ASSERT_EQ(date_time_to_timestamp(known, roundTrip), ERR_COMM_SUCCESS);
-    EXPECT_EQ(roundTrip, knownTimestamp);
+    ASSERT_EQ(local_date_time(kKnownTimestamp, known), ERR_COMM_SUCCESS);
+    TimestampMs round_trip = 0;
+    ASSERT_EQ(date_time_to_timestamp(known, round_trip), ERR_COMM_SUCCESS);
+    EXPECT_EQ(round_trip, kKnownTimestamp);
 }
 
 TEST(DateTimeErrorCodeApi, NamesAndFormatting)
@@ -137,37 +137,38 @@ TEST(DateTimeErrorCodeApi, NamesAndFormatting)
     EXPECT_EQ(length, 4u);
     EXPECT_STREQ(buffer, "1970");
 
-    char tinyBuffer[2] = {};
-    size_t smallLength = 0;
-    EXPECT_EQ(format_time_buffer(tinyBuffer, sizeof(tinyBuffer), utc, "%Y", smallLength),
+    char tiny_buffer[2] = {};
+    size_t small_length = 0;
+    EXPECT_EQ(format_time_buffer(tiny_buffer, sizeof(tiny_buffer), utc, "%Y", small_length),
               ERR_COMM_BUFFER_OVERFLOW);
 }
 
 TEST(DateTimeErrorCodeApi, ValueReturningOverloads)
 {
-    constexpr TimestampMs timestamp = 0;  // 1970-01-01 00:00:00 UTC
+    constexpr TimestampMs kTimestamp = 0;  // 1970-01-01 00:00:00 UTC
     DateTimeSt utc{};
-    ASSERT_EQ(utc_date_time(timestamp, utc), ERR_COMM_SUCCESS);
+    ASSERT_EQ(utc_date_time(kTimestamp, utc), ERR_COMM_SUCCESS);
 
     // 值返回版：直接拿结果，不关心错误码
     EXPECT_EQ(format_time_string(utc), "1970-01-01 00:00:00");
-    EXPECT_EQ(format_time_string(timestamp),
-              format_time_string(timestamp, origin::date_time::DEFAULT_TIME_FMT, TimeZone::LOCAL));
-    EXPECT_EQ(format_time_string(timestamp, "%Y", TimeZone::UTC), "1970");
+    EXPECT_EQ(format_time_string(kTimestamp),
+              format_time_string(kTimestamp, origin::date_time::kDefaultTimeFmt, TimeZone::Local));
+    EXPECT_EQ(format_time_string(kTimestamp, "%Y", TimeZone::Utc), "1970");
     EXPECT_EQ(format_time_string(utc, "%Y/%m/%d"), "1970/01/01");
 
-    char buffer[origin::date_time::MAX_TIME_STR_LEN] = {};
+    char buffer[origin::date_time::kMaxTimeStrLen] = {};
     EXPECT_EQ(format_time_buffer(buffer, sizeof(buffer), utc),
               std::string("1970-01-01 00:00:00").size());
     EXPECT_STREQ(buffer, "1970-01-01 00:00:00");
 
-    char utcBuffer[origin::date_time::MAX_TIME_STR_LEN] = {};
-    EXPECT_EQ(format_time_buffer(utcBuffer, sizeof(utcBuffer), timestamp, "%Y", TimeZone::UTC), 4u);
-    EXPECT_STREQ(utcBuffer, "1970");
+    char utc_buffer[origin::date_time::kMaxTimeStrLen] = {};
+    EXPECT_EQ(format_time_buffer(utc_buffer, sizeof(utc_buffer), kTimestamp, "%Y", TimeZone::Utc),
+              4u);
+    EXPECT_STREQ(utc_buffer, "1970");
 
     // 缓冲区不足时值返回版返回 0（错误码版会返回 ERR_COMM_BUFFER_OVERFLOW）
-    char tinyBuffer[2] = {};
-    EXPECT_EQ(format_time_buffer(tinyBuffer, sizeof(tinyBuffer), utc), 0u);
+    char tiny_buffer[2] = {};
+    EXPECT_EQ(format_time_buffer(tiny_buffer, sizeof(tiny_buffer), utc), 0u);
 }
 
 }  // namespace

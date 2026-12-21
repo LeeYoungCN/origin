@@ -21,98 +21,98 @@ class TestFilesystemFileRename : public TestFilesystemFileBase {};
 
 TEST_F(TestFilesystemFileRename, RenameFileSuccess)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(rename_file(test_file_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(rename_file(test_file_, new_file), ERR_COMM_SUCCESS);
 
     EXPECT_FALSE(is_file(test_file_));
-    EXPECT_TRUE(is_file(newFile));
+    EXPECT_TRUE(is_file(new_file));
 
-    EXPECT_EQ(read_text_file(newFile), text);
-    EXPECT_EQ(get_file_size(newFile), text.size());
+    EXPECT_EQ(read_text_file(new_file), text);
+    EXPECT_EQ(get_file_size(new_file), text.size());
 
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileRename, RenameFileDestAlreadyExists)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
-    EXPECT_EQ(create_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(new_file), ERR_COMM_SUCCESS);
 
     EXPECT_TRUE(is_file(test_file_));
-    EXPECT_TRUE(is_file(newFile));
+    EXPECT_TRUE(is_file(new_file));
 
     EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_NE(rename_file(test_file_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(test_file_, new_file), ERR_COMM_SUCCESS);
 
     EXPECT_TRUE(is_file(test_file_));
 
-    EXPECT_EQ(read_text_file(newFile), "");
-    EXPECT_EQ(get_file_size(newFile), 0);
+    EXPECT_EQ(read_text_file(new_file), "");
+    EXPECT_EQ(get_file_size(new_file), 0);
 
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileRename, RenameFileOverwrite)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
-    EXPECT_EQ(create_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(create_file(new_file), ERR_COMM_SUCCESS);
 
     EXPECT_TRUE(is_file(test_file_));
-    EXPECT_TRUE(is_file(newFile));
+    EXPECT_TRUE(is_file(new_file));
 
     EXPECT_EQ(write_text_file(test_file_, text), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(rename_file(test_file_, newFile, true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(rename_file(test_file_, new_file, true), ERR_COMM_SUCCESS);
 
     EXPECT_FALSE(is_file(test_file_));
-    EXPECT_TRUE(is_file(newFile));
+    EXPECT_TRUE(is_file(new_file));
 
-    EXPECT_EQ(read_text_file(newFile), text);
-    EXPECT_EQ(get_file_size(newFile), text.size());
+    EXPECT_EQ(read_text_file(new_file), text);
+    EXPECT_EQ(get_file_size(new_file), text.size());
 
-    EXPECT_EQ(delete_file(newFile), ERR_COMM_SUCCESS);
+    EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileRename, RenameFileSrcNonexistent)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
 
-    EXPECT_NE(rename_file(test_file_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(test_file_, new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileRename, RenameFileSrcInvalid)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
 
-    EXPECT_NE(rename_file(process_parent_, newFile), ERR_COMM_SUCCESS);
+    EXPECT_NE(rename_file(process_parent_, new_file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(TestFilesystemFileRename, RenameFileSrcInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
 
-    EXPECT_EQ(rename_file(invalid, newFile), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(rename_file(invalid, new_file), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
 TEST_F(TestFilesystemFileRename, RenameFileDestInvalid)
 {
-    std::string newFile = process_parent_ + PATH_SEP + "file2";
+    std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
 
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);

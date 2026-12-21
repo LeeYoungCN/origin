@@ -75,7 +75,7 @@ Common 现在有独立 `test_Common`；涉及 Common 的用例优先放在 `src/
 3. `origin_add_component_tests` 会生成 `test_<lib>` 和 `test_<lib>_obj`，并 `add_test(... --gtest_shuffle)`；
 4. 聚合目标会自动带上所有 `test_<lib>_obj`，不需要再改 `src/tests/CMakeLists.txt`。
 
-测试文件命名沿用 `test_<主题>.cpp`；涉及平台差异时用仓库已有的 `COMPILER_*` / `OS_*` 宏，不要用 `#ifdef _MSVC`（该宏不存在，条件恒假）。
+测试文件命名沿用 `test_<主题>.cpp`；同一主题区分单线程与并发用例时用 `_st` / `_mt` 后缀（如 `test_file_writer_st.cpp` / `test_file_writer_mt.cpp`）；涉及平台差异时用仓库已有的 `COMPILER_*` / `OS_*` 宏，不要用 `#ifdef _MSVC`（该宏不存在，条件恒假）。
 
 ### 3.3 覆盖要求
 

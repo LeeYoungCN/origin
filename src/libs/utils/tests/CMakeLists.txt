@@ -12,7 +12,7 @@ set(SRC_LIST
     src/test_filesystem/file/test_file_write.cpp
     src/test_filesystem/file/test_file_copy.cpp
     src/test_filesystem/file/test_file_rename.cpp
-    src/test_filesystem/file/test_file_writer.cpp
+    src/test_filesystem/file/test_file_writer_st.cpp
     src/test_filesystem/file/test_file_writer_mt.cpp
     src/test_filesystem/path/test_path.cpp
     src/test_filesystem/path/test_make_absolute_path.cpp

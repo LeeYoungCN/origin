@@ -11,7 +11,7 @@
 | `add_subdirectory` | 直接 vendor 源码到仓库 | 由目录内容决定 | 是 |
 | vcpkg / Conan / 制品库 | 统一依赖管理 | 各自 recipe / manifest | 否 |
 
-同一个下游工程里**不要混用** `find_package` 和 `FetchContent`/`add_subdirectory`：两套都会定义 `Origin::Common` 等目标，第二次定义会直接报 `target already exists`。
+同一个下游工程里**不要混用** `find_package` 和 `FetchContent`/`add_subdirectory`：两套都会定义 `Origin::common` 等目标，第二次定义会直接报 `target already exists`。
 
 ---
 
@@ -37,7 +37,7 @@ cpack --preset=win_msvc_x64_debug_pkg
 ```cmake
 find_package(Origin 2.0.0 CONFIG REQUIRED)
 
-target_link_libraries(app PRIVATE Origin::Logging)
+target_link_libraries(app PRIVATE Origin::logging)
 ```
 
 安装树里包含 `lib/cmake/Origin/OriginConfig.cmake` 和 `OriginConfigVersion.cmake`，所以：
@@ -94,7 +94,7 @@ set(ORIGIN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(origin)
 
 add_executable(app main.cpp)
-target_link_libraries(app PRIVATE Origin::Logging)
+target_link_libraries(app PRIVATE Origin::logging)
 ```
 
 本地调试时把 `GIT_TAG` 换成源码目录：
@@ -140,7 +140,7 @@ Origin 通过 `ORIGIN_TOP_LEVEL`（`CMAKE_SOURCE_DIR == PROJECT_SOURCE_DIR`）�
 ```cmake
 set(ORIGIN_BUILD_TESTS OFF)
 add_subdirectory(third_party/origin)
-target_link_libraries(app PRIVATE Origin::Logging)
+target_link_libraries(app PRIVATE Origin::logging)
 ```
 
 注意事项与 FetchContent 相同。适合"不想让构建过程联网"的场景，代价是源码进入你的仓库、升级要手动同步。
@@ -196,8 +196,8 @@ if (std::string_view(origin::version()).find("-dev") != std::string_view::npos) 
 |---|---|
 | `C4819` / `#if/#endif` 不匹配的 `C1070` | MSVC 缺 `/utf-8`，给下游 target 加 `add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/utf-8>)` |
 | `find_package` 找不到 `OriginConfig.cmake` | 设置 `CMAKE_PREFIX_PATH` 或 `Origin_DIR` |
-| `target already exists: Origin::Common` | 同时用了 `find_package` 和 `FetchContent`/`add_subdirectory`，只保留一种 |
+| `target already exists: Origin::common` | 同时用了 `find_package` 和 `FetchContent`/`add_subdirectory`，只保留一种 |
 | `LNK2038: RuntimeLibrary mismatch` | Debug / Release 库混链，或 CRT 设置不一致 |
-| 运行时报找不到 `OriginLogging.dll` | DLL 不在 exe 目录或 PATH 中，用 `$<TARGET_RUNTIME_DLLS>` 拷贝 |
+| 运行时报找不到 `origin_logging.dll` | DLL 不在 exe 目录或 PATH 中，用 `$<TARGET_RUNTIME_DLLS>` 拷贝 |
 | 版本显示 `2.0.0-dev+g...` | 从源码嵌入且工作区有改动；发布构建请钉 tag 并用干净工作区 |
 | 下游是 C++17 | Origin 头文件需要 C++20，无法降级使用 |

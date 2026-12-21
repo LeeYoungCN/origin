@@ -5,4 +5,4 @@ set(SRC_LIST
     concurrent_blocking_queue_st_test.cpp
 )
 
-origin_add_component_tests(${LIB_NAME} LIBRARIES Common Utils)
+origin_add_component_tests(${LIB_NAME} LIBRARIES common utils)

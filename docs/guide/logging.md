@@ -8,8 +8,8 @@
 
 | 项 | 值 |
 |---|---|
-| CMake 目标名 | `Logging` |
-| 产物名 | `OriginLogging`（Debug 构建带 `d` 后缀，如 `OriginLoggingd.dll`） |
+| CMake 目标名 | `logging`（导出名 `Origin::logging`） |
+| 产物名 | `origin_logging`（Debug 构建带 `d` 后缀，如 `origin_loggingd.dll`） |
 | 语言标准 | C++20（消息格式化使用 `std::format`） |
 | 对外头文件 | `#include "origin/logging/logging.hpp"` |
 | C 接口 | `#include "origin/logging/c/logging_c.h"` |
@@ -53,7 +53,7 @@ int main()
 CMake 里链接组件即可（头文件路径由组件自动带出）：
 
 ```cmake
-target_link_libraries(your_target PRIVATE Origin::Logging)
+target_link_libraries(your_target PRIVATE Origin::logging)
 ```
 
 ## 3. 核心概念

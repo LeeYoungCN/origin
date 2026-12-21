@@ -1,4 +1,4 @@
-set(LIB_NAME Logging)
+set(LIB_NAME logging)
 
 # 显式源文件清单：新增/删除源文件时同步改这里。
 set(SRC_LIST
@@ -48,7 +48,7 @@ target_compile_definitions(${LIB_NAME} PRIVATE LOGGING_BUILD_SHARED)
 
 origin_add_component(${LIB_NAME})
 
-target_link_libraries(${LIB_NAME} PUBLIC Common Container Utils)
+target_link_libraries(${LIB_NAME} PUBLIC common container utils)
 
 
 if (ORIGIN_BUILD_TESTS)

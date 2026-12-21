@@ -28,6 +28,22 @@
 - 测试相关命名（测试套、夹具、用例、参数化前缀、测试命名空间）见下方“测试命名”。
 - 常量、枚举、宏的最终判定以声明关键字为准（`constexpr` / `const` / `enum` / `#define`），命名只是可读性约定。
 
+### 构建产物命名
+
+| 对象 | 风格 | 示例 |
+|---|---|---|
+| 动态库产物名 | 全小写 `snake_case`，`origin_<component>`；Debug 加 `d` 后缀 | `origin_common`、`origin_utilsd` |
+| Windows DLL / 导入库 | 去 `lib` 前缀 | `origin_common.dll`、`origin_common.lib` |
+| Linux / macOS 共享库 | 工具链自动加 `lib` 前缀与版本后缀 | `liborigin_common.so.2`、`liborigin_common.2.dylib` |
+| CMake 本地 target 名 | 全小写 `snake_case`，与产物名一致 | `common`、`utils`、`container` |
+| 导出 target 名 | 包命名空间 `Origin::` + 本地 target 名 | `Origin::common`、`Origin::utils`、`find_package(Origin)` |
+
+补充约定：
+
+- 产物名由 `cmake/origin_component.cmake` 的 `OUTPUT_NAME` 统一生成，各组件不要单独覆盖；本地 target 名、导出 target 名与产物名保持一致（`common` ↔ `Origin::common` ↔ `origin_common`）。
+- `find_package(Origin)` 包名与组件 target 名解耦：下游只使用 `Origin::common` 等导出名，旧的大驼峰 target 名 `Common` / `Origin::Common` 已移除，不保留兼容 alias。
+- Windows 与 Unix 使用同一个 `OUTPUT_NAME`，只在 Windows 去掉 MinGW 默认的 `lib` 前缀，保证 MSVC / MinGW 产物名一致。
+
 ### 测试命名
 
 以 GoogleTest 生态的通行做法为准：套名和用例名都用 `PascalCase`、**不含下划线**，用例名写成“场景 + 预期结果”的行为描述。
@@ -75,4 +91,4 @@
 
 ## 存量偏差与迁移
 
-新代码和新增文件直接按本规范执行；修改旧文件时只对齐本次改动涉及的部分，不做纯命名的大批量重构提交。当前无已知待迁移项；测试命名（套名、夹具、用例名、命名空间）已于 2026-12-21 统一为 `PascalCase` 套名/用例名和 `<module>_test` 命名空间，测试文件与目录于 2026-12-21 统一为 `tests/<area>/` 与 `<name>_test.cpp`。
+新代码和新增文件直接按本规范执行；修改旧文件时只对齐本次改动涉及的部分，不做纯命名的大批量重构提交。当前无已知待迁移项；测试命名（套名、夹具、用例名、命名空间）已于 2026-12-21 统一为 `PascalCase` 套名/用例名和 `<module>_test` 命名空间，测试文件与目录于 2026-12-21 统一为 `tests/<area>/` 与 `<name>_test.cpp`，动态库产物名于 2026-12-21 统一为全小写 `origin_<component>`。

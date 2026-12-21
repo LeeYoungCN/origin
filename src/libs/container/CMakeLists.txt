@@ -1,10 +1,10 @@
-set(LIB_NAME Container)
+set(LIB_NAME container)
 
 set_property(GLOBAL APPEND PROPERTY ORIGIN_LIB_LIST ${LIB_NAME})
 
 add_library(${LIB_NAME} INTERFACE)
 
-# 构建树也提供 Origin::Container，和安装树导出的目标名保持一致
+# 构建树与安装树使用同一套小写 target 名，导出为 Origin::container
 add_library(${PROJECT_NAME}::${LIB_NAME} ALIAS ${LIB_NAME})
 
 target_include_directories(${LIB_NAME}
@@ -18,7 +18,7 @@ target_compile_features(${LIB_NAME} INTERFACE cxx_std_20)
 
 # 分层依赖：Container 的公共头会 include origin/common/*，把 Common 的
 # include 路径一并传给消费者，避免下游只链 Container 时找不到 common 头。
-target_link_libraries(${LIB_NAME} INTERFACE Common)
+target_link_libraries(${LIB_NAME} INTERFACE common)
 
 if (ORIGIN_INSTALL)
     install(DIRECTORY include/

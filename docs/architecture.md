@@ -7,16 +7,16 @@
 
 | 模块 | CMake 目标 | 类型 | 命名空间 | 公共头文件 |
 |---|---|---|---|---|
-| Common | `Origin::Common` | `SHARED` | `origin::common`；C ABI 在全局 | `src/libs/common/include/origin/common/` |
-| Container | `Origin::Container` | `INTERFACE`（纯头文件） | `origin::container` | `src/libs/container/include/origin/container/` |
-| Utils | `Origin::Utils` | `SHARED` | `origin::filesystem` / `date_time` / `strings` / `thread` / `process` | `src/libs/utils/include/origin/` |
-| Logging | `Origin::Logging` | `SHARED` | `origin::logging`；C ABI 在全局 | `src/libs/logging/include/origin/logging/` |
+| Common | `Origin::common` | `SHARED` | `origin::common`；C ABI 在全局 | `src/libs/common/include/origin/common/` |
+| Container | `Origin::container` | `INTERFACE`（纯头文件） | `origin::container` | `src/libs/container/include/origin/container/` |
+| Utils | `Origin::utils` | `SHARED` | `origin::filesystem` / `date_time` / `strings` / `thread` / `process` | `src/libs/utils/include/origin/` |
+| Logging | `Origin::logging` | `SHARED` | `origin::logging`；C ABI 在全局 | `src/libs/logging/include/origin/logging/` |
 
 要点：
 
-- 实际输出名是 `OriginCommon` / `OriginUtils` / `OriginLogging`，**不是** `Origin::Common`；后者只是 CMake alias。
+- 实际输出名是 `origin_common` / `origin_utils` / `origin_logging`，本地 target 名是 `common` / `container` / `utils` / `logging`，导出 target 名是 `Origin::common` / `Origin::utils` / `Origin::logging`。
 - Container 没有二进制，也没有导出宏；`BlockingQueue` / `ConcurrentBlockingQueue` 都是头文件实现。
-- Debug 构建带 `d` 后缀（`OriginUtilsd`），安装导出仍使用 alias；版本 `2.0.0`，`SOVERSION` 为 `2`，没有静态库产物。
+- Debug 构建带 `d` 后缀（`origin_utilsd`），导出名仍是 `Origin::utils`；版本 `2.0.0`，`SOVERSION` 为 `2`，没有静态库产物。
 
 依赖方向固定，低层不能 include 高层：
 

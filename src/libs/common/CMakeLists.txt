@@ -1,4 +1,4 @@
-set(LIB_NAME Common)
+set(LIB_NAME common)
 
 # 显式源文件清单：新增/删除源文件时同步改这里。
 # 不用 file(GLOB)，避免新增文件不触发重配导致漏编，也避免把临时/备份文件带进目标。

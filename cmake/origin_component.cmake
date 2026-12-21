@@ -79,9 +79,12 @@ endfunction()
 # 配置组件的库目标：include 路径、Threads、C++ 标准、编译/链接选项、产物名、版本资源、安装规则。
 # 源文件由各组件目录自己 add_library，再调用本函数。
 function(origin_add_component lib)
-    set(origin_output_name "${PROJECT_NAME}${lib}")
+    # 库产物名统一全小写 snake_case（origin_common / origin_utils / origin_logging），
+    # 与 C++ 命名空间 origin::*、头文件目录和测试进程保持一致；Windows 与 Unix 同名。
+    string(TOLOWER "${PROJECT_NAME}_${lib}" origin_output_name)
 
-    # 构建树与安装树使用同一套目标名（安装树导出 Origin::xxx）
+    # 本地 target 名与导出名统一为全小写（common → Origin::common），
+    # 与产物名 origin_common 及 C++ 命名空间 origin::* 保持一致
     add_library(${PROJECT_NAME}::${lib} ALIAS ${lib})
 
     # 只负责配置组件；源文件由各组件目录自己 glob 后交给 add_library。
@@ -114,7 +117,7 @@ function(origin_add_component lib)
     origin_apply_compile_options(${lib})
     origin_apply_link_options(${lib})
 
-    # MinGW 默认给 DLL 加 lib 前缀（libOriginLoggingd.dll），与 MSVC 的命名不一致；
+    # MinGW 默认给 DLL 加 lib 前缀（liborigin_loggingd.dll），与 MSVC 的命名不一致；
     # Windows 上统一去掉，保证两种工具链的产物名一致
     if (WIN32)
         set_target_properties(${lib} PROPERTIES PREFIX "")

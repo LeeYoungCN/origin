@@ -1,4 +1,4 @@
-set(LIB_NAME Utils)
+set(LIB_NAME utils)
 
 # 显式源文件清单：新增/删除源文件时同步改这里。
 set(SRC_LIST
@@ -27,7 +27,7 @@ target_compile_definitions(${LIB_NAME} PRIVATE UTILS_BUILD_SHARED)
 
 origin_add_component(${LIB_NAME})
 
-target_link_libraries(${LIB_NAME} PUBLIC Common)
+target_link_libraries(${LIB_NAME} PUBLIC common)
 
 if (ORIGIN_BUILD_TESTS)
     add_subdirectory(tests)

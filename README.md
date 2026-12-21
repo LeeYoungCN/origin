@@ -24,10 +24,10 @@
 
 | 组件 | 目标 | 内容 |
 |---|---|---|
-| Common | `Origin::Common` | 版本信息、错误码体系、调试日志、平台/编译器宏、公共类型与常量、C ABI 版本 |
-| Container | `Origin::Container` | 阻塞队列（`BlockingQueue` 本身不保证线程安全；`ConcurrentBlockingQueue` 提供并发封装） |
-| Utils | `Origin::Utils` | 文件系统（`origin/filesystem`）、时间（`origin/date_time`）、字符串（`origin/strings`）、线程（`origin/thread`）、进程（`origin/process`） |
-| Logging | `Origin::Logging` | 同步/异步 logger、pattern formatter、文件 sink（basic / daily / rotating）、C API |
+| Common | `Origin::common` | 版本信息、错误码体系、调试日志、平台/编译器宏、公共类型与常量、C ABI 版本 |
+| Container | `Origin::container` | 阻塞队列（`BlockingQueue` 本身不保证线程安全；`ConcurrentBlockingQueue` 提供并发封装） |
+| Utils | `Origin::utils` | 文件系统（`origin/filesystem`）、时间（`origin/date_time`）、字符串（`origin/strings`）、线程（`origin/thread`）、进程（`origin/process`） |
+| Logging | `Origin::logging` | 同步/异步 logger、pattern formatter、文件 sink（basic / daily / rotating）、C API |
 
 每个组件都有对应的 C++ 命名空间和公共头文件目录，例如：
 
@@ -160,12 +160,12 @@ cmake --install out/build/<preset> --prefix <install-prefix>
 ├── bin/                        # DLL（Windows）与 PDB
 ├── include/origin/...          # 公共头文件
 └── lib/
-    ├── libOrigin<Module>.so/.dylib   # Linux/macOS 共享库；Debug 带 d 后缀
-    ├── Origin<Module>.lib            # Windows 导入库（无静态库）
+    ├── liborigin_<module>.so/.dylib  # Linux/macOS 共享库；Debug 带 d 后缀
+    ├── origin_<module>.lib           # Windows 导入库（无静态库）
     └── cmake/Origin/                 # OriginConfig.cmake 与导出目标
 ```
 
-Container 是 `INTERFACE` 目标（纯头文件），没有对应二进制。Debug 构建输出名带 `d`（如 `OriginUtilsd`），安装导出仍使用 `Origin::Utils` alias。
+Container 是 `INTERFACE` 目标（纯头文件），没有对应二进制。Debug 构建输出名带 `d`（如 `origin_utilsd`），导出名仍是 `Origin::utils`。
 
 Windows 下 DLL 与可执行文件同在 `bin/`；Linux/macOS 需要可执行文件带 RPATH
 （`$ORIGIN/../lib`），或把 `<prefix>/lib` 加入 `LD_LIBRARY_PATH`。
@@ -176,7 +176,7 @@ Windows 下 DLL 与可执行文件同在 `bin/`；Linux/macOS 需要可执行文
 
 ```cmake
 find_package(Origin 2.0.0 CONFIG REQUIRED)
-target_link_libraries(app PRIVATE Origin::Logging)
+target_link_libraries(app PRIVATE Origin::logging)
 ```
 
 **源码方式（FetchContent，适合联调）**：
@@ -190,7 +190,7 @@ FetchContent_Declare(origin
 set(ORIGIN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(origin)
 
-target_link_libraries(app PRIVATE Origin::Logging)
+target_link_libraries(app PRIVATE Origin::logging)
 ```
 
 完整说明（版本锁定、部署、常见问题）见 [docs/integration.md](docs/integration.md)。

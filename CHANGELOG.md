@@ -233,6 +233,12 @@
 - 测试目标与进程统一改用 `_test` 后缀：`test_Common` → `common_test`、`test_Container` → `container_test`、
   `test_Utils` → `utils_test`、`test_Logging` → `logging_test`、`test_origin` → `origin_test`；
   OBJECT 目标同步改为 `<module>_test_obj`，`cmake_tools.sh --gtest-target` 默认值改为 `origin_test`。
+- 动态库产物名统一改为全小写 snake_case：`OriginCommon` → `origin_common`、`OriginUtils` → `origin_utils`、
+  `OriginLogging` → `origin_logging`（Debug 仍带 `d` 后缀，如 `origin_commond.dll`、`liborigin_common.so.2`）；
+  下游 `find_package(Origin)` 包名不变。
+- CMake 本地 target 与导出 target 名统一改为全小写：`Common` → `common`、`Container` → `container`、
+  `Utils` → `utils`、`Logging` → `logging`，导出名相应变为 `Origin::common` / `Origin::container` /
+  `Origin::utils` / `Origin::logging`；旧名直接移除，不保留兼容 alias，下游需同步更新链接名。
 - MSVC C++ 目标补 `/EHsc`；缺少异常展开语义会让 `std::lock_guard` 析构不执行，异常路径残留互斥锁。
 
 ### 修复

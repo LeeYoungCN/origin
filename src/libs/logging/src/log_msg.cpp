@@ -16,27 +16,27 @@
 
 namespace origin::logging {
 LogMsg create_log_msg(const LogSource& source,
-                      const std::string_view loggerName,
+                      const std::string_view logger_name,
                       const LogLevel level,
                       const std::string_view message)
 {
     LogMsg msg{};
-    init_log_msg(source, loggerName, level, message, msg);
+    init_log_msg(source, logger_name, level, message, msg);
     return msg;
 }
 
 void init_log_msg(const LogSource& source,
-                  const std::string_view loggerName,
+                  const std::string_view logger_name,
                   const LogLevel level,
                   const std::string_view message,
                   LogMsg& msg)
 {
-    msg.loggerName = loggerName;
+    msg.logger_name = logger_name;
     msg.level = level;
     msg.data = message;
     msg.source = source;
     msg.timestamp = date_time::get_now_timestamp_ms();
-    msg.threadId = thread::get_curr_thread_id();
-    msg.procId = process::get_curr_proc_id();
+    msg.thread_id = thread::get_curr_thread_id();
+    msg.proc_id = process::get_curr_proc_id();
 }
 }  // namespace origin::logging

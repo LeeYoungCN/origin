@@ -71,7 +71,7 @@ TEST_F(TestPatternFormatter, logger_name)
 {
     PatternFormatter formatter("%n");
     LogMsg msg;
-    msg.loggerName = test_info_->name();
+    msg.logger_name = test_info_->name();
     std::string content;
     formatter.format(msg, content);
     EXPECT_EQ(content, test_info_->name());
@@ -147,7 +147,7 @@ TEST_F(TestPatternFormatter, thread_id)
 {
     PatternFormatter formatter("%t");
     LogMsg msg;
-    msg.threadId = get_curr_thread_id();
+    msg.thread_id = get_curr_thread_id();
     std::string content;
     formatter.format(msg, content);
     EXPECT_EQ(content, std::to_string(get_curr_thread_id()));
@@ -157,7 +157,7 @@ TEST_F(TestPatternFormatter, process_id)
 {
     PatternFormatter formatter("%P");
     LogMsg msg;
-    msg.procId = get_curr_proc_id();
+    msg.proc_id = get_curr_proc_id();
     std::string content;
     formatter.format(msg, content);
     EXPECT_EQ(content, std::to_string(get_curr_proc_id()));

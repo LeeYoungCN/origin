@@ -25,7 +25,7 @@ void TidMsgMapSink::log_it(const LogMsg& logMsg)
         _formatter->format(logMsg, content);
         std::cout << content << std::endl;
     }
-    _buffer[logMsg.threadId].push_back(logMsg);
+    _buffer[logMsg.thread_id].push_back(logMsg);
 }
 
 const std::map<ThreadId, std::vector<LogMsg>>& TidMsgMapSink::buffer()

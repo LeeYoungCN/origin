@@ -173,12 +173,12 @@ TEST_F(TestDailyFileSink, create_when_param_invalid)
     std::string const baseFile = join_paths({_dir, get_logger_name(test_info_) + ".log"});
     EXPECT_THROW(DailyFileSink(""), std::invalid_argument);
 
-    EXPECT_THROW(DailyFileSink(baseFile, MAX_HOUR + 1, 0, DailyFileSink::DEFAULT_MAX_FILES),
+    EXPECT_THROW(DailyFileSink(baseFile, MAX_HOUR + 1, 0, DailyFileSink::kDefaultMaxFiles),
                  std::out_of_range);
 
-    EXPECT_THROW(DailyFileSink(baseFile, 0, MAX_MINUTE + 1, DailyFileSink::DEFAULT_MAX_FILES),
+    EXPECT_THROW(DailyFileSink(baseFile, 0, MAX_MINUTE + 1, DailyFileSink::kDefaultMaxFiles),
                  std::out_of_range);
-    EXPECT_THROW(DailyFileSink(baseFile, 0, MAX_MINUTE + 1, DailyFileSink::MAX_FILES + 1),
+    EXPECT_THROW(DailyFileSink(baseFile, 0, MAX_MINUTE + 1, DailyFileSink::kMaxFiles + 1),
                  std::out_of_range);
 }
 

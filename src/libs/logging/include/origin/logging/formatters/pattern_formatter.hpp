@@ -35,11 +35,11 @@ namespace origin::logging {
  */
 class LOGGING_API PatternFormatter : public FormatterBase {
 public:
-    static constexpr const char* DEFAULT_PATTERN =
+    static constexpr const char* kDefaultPattern =
         PATTERN_FORMATTER_DEFAULT_PATTERN;  // 默认日志格式[时间戳][等级缩写][文件名:行号]: 日志内容
 
 public:
-    /// @brief 使用 DEFAULT_PATTERN 构造。
+    /// @brief 使用 kDefaultPattern 构造。
     PatternFormatter();
     ~PatternFormatter() override = default;
 

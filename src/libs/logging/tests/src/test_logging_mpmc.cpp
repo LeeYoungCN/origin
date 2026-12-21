@@ -129,9 +129,9 @@ void TestLoggingMPMC::run_test(uint32_t producerCnt, uint32_t logCnt)
         });
         for (uint32_t i = 0; i < logCnt; i++) {
             const LogMsg& logMsg = logMsgs.at(i);
-            EXPECT_EQ(logMsg.threadId, tid);
+            EXPECT_EQ(logMsg.thread_id, tid);
             EXPECT_EQ(logMsg.data, format_log_msg(idx, i));
-            EXPECT_EQ(logMsg.loggerName, _logger->name());
+            EXPECT_EQ(logMsg.logger_name, _logger->name());
             EXPECT_EQ(logMsg.level, TEST_LOG_LEVEL);
             EXPECT_EQ(logMsg.source.file, TEST_LOG_SRC.file);
             EXPECT_EQ(logMsg.source.line, TEST_LOG_SRC.line);

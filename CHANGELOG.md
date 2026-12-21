@@ -83,6 +83,16 @@
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase
   （`Trace`/`Debug`/`Info`/`Warn`/`Error`/`Fatal`/`Off`），避免与 Windows SDK 的
   `ERROR` 等宏冲突；C ABI 的 `LOG_LEVEL_C_*` 和日志文本 `TRACE`/`ERROR` 等不变。
+- **BREAKING** `logging`：公共头与 `LogMsg` 按编码规范改名：`LogMsg` 字段
+  `loggerName` / `threadId` / `procId` 改为 `logger_name` / `thread_id` / `proc_id`，
+  `create_log_msg` / `init_log_msg` 的 `loggerName` 参数改为 `logger_name`；
+  `PatternFormatter::DEFAULT_PATTERN` 改为 `kDefaultPattern`；
+  `DailyFileSink::DEFAULT_ROTATION_HOUR` / `DEFAULT_ROTATION_MINUTE` /
+  `DEFAULT_MAX_FILES` / `MAX_FILES` 改为 `kDefaultRotationHour` /
+  `kDefaultRotationMinute` / `kDefaultMaxFiles` / `kMaxFiles`；
+  `RotatingFileSink::DEFAULT_MAX_FILE_SIZE` / `DEFAULT_MAX_FILES` / `MAX_FILES` /
+  `MIN_INDEX` / `MAX_INDEX` 改为 `kDefaultMaxFileSize` / `kDefaultMaxFiles` /
+  `kMaxFiles` / `kMinIndex` / `kMaxIndex`。C ABI 不受影响。
 
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留
   `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `<源码>/third_party`），随后

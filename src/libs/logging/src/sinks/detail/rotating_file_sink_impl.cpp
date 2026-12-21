@@ -59,8 +59,8 @@ RotatingFileSinkImpl::RotatingFileSinkImpl() : RotatingFileSinkImpl(get_default_
 
 RotatingFileSinkImpl::RotatingFileSinkImpl(const std::string_view file, const bool rotate_on_open)
     : RotatingFileSinkImpl(file,
-                           RotatingFileSink::DEFAULT_MAX_FILE_SIZE,
-                           RotatingFileSink::DEFAULT_MAX_FILES,
+                           RotatingFileSink::kDefaultMaxFileSize,
+                           RotatingFileSink::kDefaultMaxFiles,
                            rotate_on_open)
 {
 }
@@ -85,7 +85,7 @@ RotatingFileSinkImpl::RotatingFileSinkImpl(const std::string_view file,
         throw std::invalid_argument("max_file_size is 0.");
     }
 
-    if (max_files > RotatingFileSink::MAX_FILES) {
+    if (max_files > RotatingFileSink::kMaxFiles) {
         ORIGIN_DEBUG_ERR("Create RotatingFileSinkImpl failed. max_files out of range.");
         throw std::out_of_range("max_files out of range.");
     }
@@ -116,12 +116,12 @@ uint32_t RotatingFileSinkImpl::max_file_size() const
 
 void RotatingFileSinkImpl::set_max_files(const uint32_t max_files)
 {
-    if (max_files <= RotatingFileSink::MAX_FILES) {
+    if (max_files <= RotatingFileSink::kMaxFiles) {
         set_max_files_it(max_files);
     } else {
         ORIGIN_DEBUG_ERR("max_files invalid: {}. max_files should be less than or equal to {}.",
                          max_files,
-                         RotatingFileSink::MAX_FILES);
+                         RotatingFileSink::kMaxFiles);
     }
 }
 
@@ -151,7 +151,7 @@ void RotatingFileSinkImpl::init_file_queue()
 
         uint32_t const idx = parse_log_index(entry.path().filename().string());
 
-        if (idx < RotatingFileSink::MIN_INDEX || idx > RotatingFileSink::MAX_INDEX) {
+        if (idx < RotatingFileSink::kMinIndex || idx > RotatingFileSink::kMaxIndex) {
             continue;
         }
 
@@ -167,7 +167,7 @@ void RotatingFileSinkImpl::init_file_queue()
             };
         });
 
-    set_next_idx(log_list.empty() ? RotatingFileSink::MIN_INDEX : log_list.back().idx + 1);
+    set_next_idx(log_list.empty() ? RotatingFileSink::kMinIndex : log_list.back().idx + 1);
     for (const auto& log_info : log_list) {
         ORIGIN_DEBUG_DBG("Find rotating log file. {}", log_info.to_string());
         push_back_file(log_info.file);
@@ -183,8 +183,8 @@ std::string RotatingFileSinkImpl::get_next_file()
 void RotatingFileSinkImpl::set_next_idx(const uint32_t idx)
 {
     next_idx_ = idx;
-    if (next_idx_ > RotatingFileSink::MAX_INDEX) {
-        next_idx_ = RotatingFileSink::MIN_INDEX;
+    if (next_idx_ > RotatingFileSink::kMaxIndex) {
+        next_idx_ = RotatingFileSink::kMinIndex;
         ORIGIN_DEBUG_DBG("Rotate log file wrap around. next_idx: {}.", next_idx_);
     }
 }
@@ -193,8 +193,8 @@ uint32_t RotatingFileSinkImpl::get_next_idx()
 {
     uint32_t const idx = next_idx_++;
 
-    if (next_idx_ > RotatingFileSink::MAX_INDEX) {
-        next_idx_ = RotatingFileSink::MIN_INDEX;
+    if (next_idx_ > RotatingFileSink::kMaxIndex) {
+        next_idx_ = RotatingFileSink::kMinIndex;
         ORIGIN_DEBUG_DBG("Rotate log file wrap around. next_idx: {}.", next_idx_);
     }
     return idx;

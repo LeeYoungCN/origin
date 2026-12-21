@@ -74,7 +74,7 @@ void PatternFormatterImpl::log_msg_to_content(char symbol,
             format_time(log_msg, log_content);
             break;
         case 'n':  // logger name
-            log_content.append(log_msg.loggerName);
+            log_content.append(log_msg.logger_name);
             break;
         case 'l':  // lower level abbr name
             log_content.append(log_level_abbr_name(log_msg.level));
@@ -96,10 +96,10 @@ void PatternFormatterImpl::log_msg_to_content(char symbol,
             log_content.append(log_msg.source.func.empty() ? "Function" : log_msg.source.func);
             break;
         case 't':  // thread id
-            log_content.append(std::to_string(log_msg.threadId));
+            log_content.append(std::to_string(log_msg.thread_id));
             break;
         case 'P':  // process id
-            log_content.append(std::to_string(log_msg.procId));
+            log_content.append(std::to_string(log_msg.proc_id));
             break;
         case 'v':  // message
             log_content.append(log_msg.data);

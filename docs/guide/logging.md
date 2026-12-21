@@ -322,7 +322,7 @@ log_all(LOG_SRC_LOCAL, LogLevel::Info, std::string_view("already formatted"));  
 注意两点：
 
 - 消息只格式化一次，再分发给每个 logger，不会 N 个 logger 格式化 N 遍；
-- 若多个 logger 共享同一个 sink，这个 sink 会收到多条（每个 logger 各一条，`loggerName` 不同）。
+- 若多个 logger 共享同一个 sink，这个 sink 会收到多条（每个 logger 各一条，`logger_name` 不同）。
 
 注册表相关：
 

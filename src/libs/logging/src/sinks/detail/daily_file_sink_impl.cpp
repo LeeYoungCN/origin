@@ -35,18 +35,18 @@ using namespace origin::date_time;
 
 DailyFileSinkImpl::DailyFileSinkImpl()
     : DailyFileSinkImpl(get_default_log_file(),
-                        DailyFileSink::DEFAULT_ROTATION_HOUR,
-                        DailyFileSink::DEFAULT_ROTATION_MINUTE,
-                        DailyFileSink::DEFAULT_MAX_FILES,
+                        DailyFileSink::kDefaultRotationHour,
+                        DailyFileSink::kDefaultRotationMinute,
+                        DailyFileSink::kDefaultMaxFiles,
                         false)
 {
 }
 
 DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file, const bool overwrite)
     : DailyFileSinkImpl(file,
-                        DailyFileSink::DEFAULT_ROTATION_HOUR,
-                        DailyFileSink::DEFAULT_ROTATION_MINUTE,
-                        DailyFileSink::DEFAULT_MAX_FILES,
+                        DailyFileSink::kDefaultRotationHour,
+                        DailyFileSink::kDefaultRotationMinute,
+                        DailyFileSink::kDefaultMaxFiles,
                         overwrite)
 {
 }
@@ -55,7 +55,7 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
                                      const uint32_t hour,
                                      const uint32_t minute,
                                      const bool overwrite)
-    : DailyFileSinkImpl(file, hour, minute, DailyFileSink::DEFAULT_MAX_FILES, overwrite)
+    : DailyFileSinkImpl(file, hour, minute, DailyFileSink::kDefaultMaxFiles, overwrite)
 {
 }
 
@@ -92,7 +92,7 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
         throw std::out_of_range("minute out of range.");
     }
 
-    if (max_files > DailyFileSink::MAX_FILES) {
+    if (max_files > DailyFileSink::kMaxFiles) {
         ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. max_files out of range: {}.", max_files);
         throw std::out_of_range("max_files out of range.");
     }
@@ -116,12 +116,12 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
 
 void DailyFileSinkImpl::set_max_files(const uint32_t max_files)
 {
-    if (max_files <= DailyFileSink::MAX_FILES) {
+    if (max_files <= DailyFileSink::kMaxFiles) {
         set_max_files_it(max_files);
     } else {
         ORIGIN_DEBUG_ERR("max_files invalid: {}. max_files should be less than or equal to {}.",
                          max_files,
-                         DailyFileSink::MAX_FILES);
+                         DailyFileSink::kMaxFiles);
     }
 }
 uint32_t DailyFileSinkImpl::max_files() const

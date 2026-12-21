@@ -43,7 +43,7 @@ private:
     static void log_msg_to_content(char symbol, const LogMsg& log_msg, std::string& log_content);
     static void format_time(const LogMsg& log_msg, std::string& log_content);
 
-    const std::string pattern_{PatternFormatter::DEFAULT_PATTERN};
+    const std::string pattern_{PatternFormatter::kDefaultPattern};
 };
 }  // namespace origin::logging::detail
 

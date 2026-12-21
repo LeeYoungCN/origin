@@ -22,13 +22,13 @@ namespace origin::logging {
  */
 class LOGGING_API DailyFileSink : public SinkBase {
 public:
-    static constexpr uint32_t DEFAULT_ROTATION_HOUR =
+    static constexpr uint32_t kDefaultRotationHour =
         DAILY_FILE_SINK_DEFAULT_ROTATION_HOUR;  // 默认滚动时间每天00:00
-    static constexpr uint32_t DEFAULT_ROTATION_MINUTE =
+    static constexpr uint32_t kDefaultRotationMinute =
         DAILY_FILE_SINK_DEFAULT_ROTATION_MINUTE;  // 默认滚动时间每天00:00
-    static constexpr uint32_t DEFAULT_MAX_FILES =
+    static constexpr uint32_t kDefaultMaxFiles =
         DAILY_FILE_SINK_DEFAULT_MAX_FILES;                            // 默认最大保留30天日志文件
-    static constexpr uint32_t MAX_FILES = DAILY_FILE_SINK_MAX_FILES;  // 最大保留20000个日志文件
+    static constexpr uint32_t kMaxFiles = DAILY_FILE_SINK_MAX_FILES;  // 最大保留20000个日志文件
 
 public:
     /**
@@ -65,7 +65,7 @@ public:
      * @param file 基准文件路径（UTF-8）
      * @param hour 每日滚动小时，取值 [0, 23]
      * @param minute 每日滚动分钟，取值 [0, 59]
-     * @param max_files 最多保留的日志文件数，取值 [1, MAX_FILES]
+     * @param max_files 最多保留的日志文件数，取值 [1, kMaxFiles]
      * @param overwrite true 覆盖当天已有内容，false 追加
      * @note 文件为空抛 `std::invalid_argument`；hour/minute/max_files 越界抛
      * `std::out_of_range`
@@ -87,7 +87,7 @@ public:
      * @brief 设置保留文件数。
      *
      * @param max_files 保留数量
-     * @note 超过 `MAX_FILES` 时只记错误日志，不抛异常，也不生效
+     * @note 超过 `kMaxFiles` 时只记错误日志，不抛异常，也不生效
      */
     void set_max_files(uint32_t max_files);
 

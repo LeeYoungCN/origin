@@ -24,14 +24,14 @@ namespace origin::logging {
  */
 class LOGGING_API RotatingFileSink : public SinkBase {
 public:
-    static constexpr uint32_t DEFAULT_MAX_FILE_SIZE =
+    static constexpr uint32_t kDefaultMaxFileSize =
         ROTATING_FILE_SINK_DEFAULT_MAX_FILE_SIZE;  // 默认日志文件大小10MB
-    static constexpr uint32_t DEFAULT_MAX_FILES =
+    static constexpr uint32_t kDefaultMaxFiles =
         ROTATING_FILE_SINK_DEFAULT_MAX_FILES;  // 默认最大保留100个日志文件
-    static constexpr uint32_t MAX_FILES = ROTATING_FILE_SINK_MAX_FILES;  // 最大保留2000个日志文件
-    static constexpr uint32_t MIN_INDEX =
+    static constexpr uint32_t kMaxFiles = ROTATING_FILE_SINK_MAX_FILES;  // 最大保留2000个日志文件
+    static constexpr uint32_t kMinIndex =
         ROTATING_FILE_SINK_MIN_INDEX;  // 日志文件索引号 [1, 20000]
-    static constexpr uint32_t MAX_INDEX =
+    static constexpr uint32_t kMaxIndex =
         ROTATING_FILE_SINK_MAX_INDEX;  // 日志文件索引号 [1, 20000]
 
     /**
@@ -55,7 +55,7 @@ public:
      *
      * @param file 基准文件路径（UTF-8）
      * @param max_file_size 单文件最大字节数，不能为 0
-     * @param max_files 最多保留的日志文件数，取值 [1, MAX_FILES]
+     * @param max_files 最多保留的日志文件数，取值 [1, kMaxFiles]
      * @param rotate_on_open true 时构造后立即切换到新文件
      * @note `max_file_size == 0` 抛 `std::invalid_argument`；max_files 越界抛
      * `std::out_of_range`
@@ -84,7 +84,7 @@ public:
     /**
      * @brief 设置保留文件数。
      *
-     * @param max_files 保留数量；超过 `MAX_FILES` 时只记错误日志，不生效
+     * @param max_files 保留数量；超过 `kMaxFiles` 时只记错误日志，不生效
      */
     void set_max_files(uint32_t max_files) const;
 

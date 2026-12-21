@@ -87,8 +87,8 @@ void TestRotatingFileSink::InitLogFileList(std::vector<std::uint32_t>& existFile
 {
     for (uint32_t i = 0; i < existFileCount; ++i) {
         uint32_t nextIdx = startIdx + i;
-        if (nextIdx > RotatingFileSink::MAX_INDEX) {
-            nextIdx -= RotatingFileSink::MAX_INDEX;
+        if (nextIdx > RotatingFileSink::kMaxIndex) {
+            nextIdx -= RotatingFileSink::kMaxIndex;
         }
         existFileIdx.push_back(nextIdx);
     }
@@ -99,8 +99,8 @@ void TestRotatingFileSink::AppendLogFileList(std::vector<std::uint32_t>& existFi
 {
     for (uint32_t i = 0; i < appendCount; ++i) {
         uint32_t nextIdx = (existFileIdx.empty() ? 0 : existFileIdx.back()) + 1;
-        if (nextIdx > RotatingFileSink::MAX_INDEX) {
-            nextIdx -= RotatingFileSink::MAX_INDEX;
+        if (nextIdx > RotatingFileSink::kMaxIndex) {
+            nextIdx -= RotatingFileSink::kMaxIndex;
         }
         existFileIdx.push_back(nextIdx);
     }
@@ -146,7 +146,7 @@ void TestRotatingFileSink::TestRotate(const testing::TestInfo* test_info,
     CreateLogFiles(existFileIdx, 10);
 
     constexpr uint32_t maxFileSize = 1024;
-    RotatingFileSink sink(logFile, maxFileSize, RotatingFileSink::DEFAULT_MAX_FILES, false);
+    RotatingFileSink sink(logFile, maxFileSize, RotatingFileSink::kDefaultMaxFiles, false);
 
     InsertLogMsg(sink, maxFileSize, rotateCount);
     AppendLogFileList(existFileIdx, rotateCount);
@@ -213,11 +213,11 @@ TEST_F(TestRotatingFileSink, invalid_param)
 {
     std::string const logFile = join_paths({_dir, get_logger_name(test_info_) + _extension});
     EXPECT_THROW(RotatingFileSink(""), std::invalid_argument);
-    EXPECT_THROW(RotatingFileSink(logFile, 0, RotatingFileSink::DEFAULT_MAX_FILES),
+    EXPECT_THROW(RotatingFileSink(logFile, 0, RotatingFileSink::kDefaultMaxFiles),
                  std::invalid_argument);
     EXPECT_THROW(
         RotatingFileSink(
-            logFile, RotatingFileSink::DEFAULT_MAX_FILE_SIZE, RotatingFileSink::MAX_INDEX + 1),
+            logFile, RotatingFileSink::kDefaultMaxFileSize, RotatingFileSink::kMaxIndex + 1),
         std::out_of_range);
 }
 
@@ -231,13 +231,13 @@ TEST_F(TestRotatingFileSink, init_with_existing_files)
     // valid file
     std::vector<std::uint32_t> validFileIdx;
 
-    for (uint32_t i = RotatingFileSink::MIN_INDEX; i <= 100; ++i) {
+    for (uint32_t i = RotatingFileSink::kMinIndex; i <= 100; ++i) {
         validFileIdx.emplace_back(i);
     }
 
     constexpr uint32_t startIdx = 200;
     constexpr uint32_t step = 200;
-    for (uint32_t i = startIdx; i <= RotatingFileSink::MAX_INDEX; i += step) {
+    for (uint32_t i = startIdx; i <= RotatingFileSink::kMaxIndex; i += step) {
         validFileIdx.emplace_back(i);
     }
 
@@ -250,10 +250,10 @@ TEST_F(TestRotatingFileSink, init_with_existing_files)
     (void)create_file(calc_log_file("01"));
     (void)create_file(calc_log_file(""));
     (void)create_file(calc_log_file("a"));
-    (void)create_file(calc_log_file(RotatingFileSink::MAX_INDEX + 1));
+    (void)create_file(calc_log_file(RotatingFileSink::kMaxIndex + 1));
 
     const RotatingFileSink sink(logFile,
-                                RotatingFileSink::DEFAULT_MAX_FILE_SIZE,
+                                RotatingFileSink::kDefaultMaxFileSize,
                                 static_cast<uint32_t>(validFileIdx.size()),
                                 false);
 
@@ -288,7 +288,7 @@ TEST_F(TestRotatingFileSink, set_and_get_max_files)
     sink.set_max_files(maxFiles);
     EXPECT_EQ(sink.max_files(), maxFiles);
 
-    sink.set_max_files(RotatingFileSink::MAX_FILES + 1);
+    sink.set_max_files(RotatingFileSink::kMaxFiles + 1);
     EXPECT_EQ(sink.max_files(), maxFiles);
 }
 
@@ -299,7 +299,7 @@ TEST_F(TestRotatingFileSink, rotate_with_no_existing_files)
 
 TEST_F(TestRotatingFileSink, rotate_with_existing_files)
 {
-    constexpr uint32_t startIdx = RotatingFileSink::MAX_INDEX - 3;
+    constexpr uint32_t startIdx = RotatingFileSink::kMaxIndex - 3;
     constexpr uint32_t fileCount = 8;
     constexpr uint32_t rotateCount = 5;
 
@@ -308,7 +308,7 @@ TEST_F(TestRotatingFileSink, rotate_with_existing_files)
 
 TEST_F(TestRotatingFileSink, rotate_with_existing_files_wrap_around)
 {
-    constexpr uint32_t startIdx = RotatingFileSink::MAX_INDEX - 1;
+    constexpr uint32_t startIdx = RotatingFileSink::kMaxIndex - 1;
     constexpr uint32_t fileCount = 8;
     constexpr uint32_t rotateCount = 6;
 
@@ -317,7 +317,7 @@ TEST_F(TestRotatingFileSink, rotate_with_existing_files_wrap_around)
 
 TEST_F(TestRotatingFileSink, rotate_with_existing_files_wrap_around_large)
 {
-    constexpr uint32_t startIdx = RotatingFileSink::MAX_INDEX - 5;
+    constexpr uint32_t startIdx = RotatingFileSink::kMaxIndex - 5;
     constexpr uint32_t fileCount = 3;
     constexpr uint32_t rotateCount = 10;
 
@@ -329,7 +329,7 @@ TEST_F(TestRotatingFileSink, rotate_and_delete_with_no_existing_files)
     constexpr uint32_t maxFiles = 3;
     constexpr uint32_t rotateCnt = 5;
 
-    constexpr uint32_t startIdx = RotatingFileSink::MIN_INDEX;
+    constexpr uint32_t startIdx = RotatingFileSink::kMinIndex;
     constexpr uint32_t existFileCount = 0;
 
     TestRotateAndDelete(test_info_, maxFiles, startIdx, existFileCount, rotateCnt);
@@ -340,7 +340,7 @@ TEST_F(TestRotatingFileSink, rotate_and_delete_with_existing_files)
     constexpr uint32_t maxFiles = 3;
     constexpr uint32_t rotateCnt = 5;
 
-    constexpr uint32_t startIdx = RotatingFileSink::MIN_INDEX;
+    constexpr uint32_t startIdx = RotatingFileSink::kMinIndex;
     constexpr uint32_t existFileCount = 3;
 
     TestRotateAndDelete(test_info_, maxFiles, startIdx, existFileCount, rotateCnt);
@@ -351,7 +351,7 @@ TEST_F(TestRotatingFileSink, rotate_and_delete_with_existing_files_wrap_around)
     constexpr uint32_t maxFiles = 5;
     constexpr uint32_t rotateCnt = 10;
 
-    constexpr uint32_t startIdx = RotatingFileSink::MAX_INDEX - 1;
+    constexpr uint32_t startIdx = RotatingFileSink::kMaxIndex - 1;
     constexpr uint32_t existFileCount = 3;
 
     TestRotateAndDelete(test_info_, maxFiles, startIdx, existFileCount, rotateCnt);
@@ -362,7 +362,7 @@ TEST_F(TestRotatingFileSink, rotate_and_delete_with_existing_files_wrap_around_l
     constexpr uint32_t maxFiles = 5;
     constexpr uint32_t rotateCnt = 10;
 
-    constexpr uint32_t startIdx = RotatingFileSink::MAX_INDEX - 3;
+    constexpr uint32_t startIdx = RotatingFileSink::kMaxIndex - 3;
     constexpr uint32_t existFileCount = 3;
 
     TestRotateAndDelete(test_info_, maxFiles, startIdx, existFileCount, rotateCnt);
@@ -373,7 +373,7 @@ TEST_F(TestRotatingFileSink, rotate_and_delete_with_zero_max_files)
     constexpr uint32_t maxFiles = 0;
     constexpr uint32_t rotateCnt = 10;
 
-    constexpr uint32_t startIdx = RotatingFileSink::MIN_INDEX;
+    constexpr uint32_t startIdx = RotatingFileSink::kMinIndex;
     constexpr uint32_t existFileCount = 3;
 
     TestRotateAndDelete(test_info_, maxFiles, startIdx, existFileCount, rotateCnt);

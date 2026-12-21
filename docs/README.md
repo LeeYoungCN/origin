@@ -33,6 +33,7 @@
 
 ## 项目记录
 
+- [编码规范](coding-style.md)：命名、格式与写法约定，以及存量待迁移项
 - [文件头规范](header-conventions.md)：`@file` / `@brief` 模板和不写入的元数据
 - [待办任务](backlog.md)：尚未开始的工程任务和优先级
 - [审计记录](audit/README.md)：问题清单、证据和修复状态

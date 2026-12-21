@@ -30,7 +30,7 @@ using namespace origin::date_time;
 using namespace origin::logging;
 using namespace origin::filesystem;
 
-class TestDailyFileSink : public ::testing::Test {
+class DailyFileSinkTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -53,19 +53,19 @@ protected:
     std::string dir_ = get_log_dir();
 };
 
-void TestDailyFileSink::SetUp()
+void DailyFileSinkTest::SetUp()
 {
     (void)delete_directory(dir_);
     EXPECT_FALSE(is_directory(dir_));
 }
 
-void TestDailyFileSink::TearDown()
+void DailyFileSinkTest::TearDown()
 {
     (void)delete_directory(dir_);
     EXPECT_FALSE(is_directory(dir_));
 }
 
-std::string TestDailyFileSink::calc_log_file(const std::string_view base_file, TimestampMs time)
+std::string DailyFileSinkTest::calc_log_file(const std::string_view base_file, TimestampMs time)
 {
     std::string filename_stem = get_stem(base_file);
     std::string extension = get_extension(base_file);
@@ -74,7 +74,7 @@ std::string TestDailyFileSink::calc_log_file(const std::string_view base_file, T
     return join_paths({dir_, filename});
 }
 
-void TestDailyFileSink::test_rotate(const testing::TestInfo* test_info,
+void DailyFileSinkTest::test_rotate(const testing::TestInfo* test_info,
                                     uint32_t hour,
                                     uint32_t minute,
                                     uint32_t rotation_days,
@@ -114,7 +114,7 @@ void TestDailyFileSink::test_rotate(const testing::TestInfo* test_info,
     }
 }
 
-void TestDailyFileSink::test_rotate_and_delete(const testing::TestInfo* test_info,
+void DailyFileSinkTest::test_rotate_and_delete(const testing::TestInfo* test_info,
                                                uint32_t max_files,
                                                uint32_t exist_files,
                                                uint32_t rotation_days)
@@ -160,7 +160,7 @@ void TestDailyFileSink::test_rotate_and_delete(const testing::TestInfo* test_inf
     }
 }
 
-TEST_F(TestDailyFileSink, create_normal)
+TEST_F(DailyFileSinkTest, CreateNormal)
 {
     std::string const log_file = join_paths({dir_, get_logger_name(test_info_) + ".log"});
     DailyFileSink const sink(log_file);
@@ -168,7 +168,7 @@ TEST_F(TestDailyFileSink, create_normal)
     EXPECT_EQ(sink.file(), log_file);
 }
 
-TEST_F(TestDailyFileSink, create_when_param_invalid)
+TEST_F(DailyFileSinkTest, CreateWhenParamInvalid)
 {
     std::string const base_file = join_paths({dir_, get_logger_name(test_info_) + ".log"});
     EXPECT_THROW(DailyFileSink(""), std::invalid_argument);
@@ -182,7 +182,7 @@ TEST_F(TestDailyFileSink, create_when_param_invalid)
                  std::out_of_range);
 }
 
-TEST_F(TestDailyFileSink, init_with_existing_files)
+TEST_F(DailyFileSinkTest, InitWithExistingFiles)
 {
     (void)create_directory(dir_);
     EXPECT_TRUE(is_directory(dir_));
@@ -214,7 +214,7 @@ TEST_F(TestDailyFileSink, init_with_existing_files)
     }
 }
 
-TEST_F(TestDailyFileSink, rotate_normal)
+TEST_F(DailyFileSinkTest, RotateNormal)
 {
     constexpr uint32_t kRotationHour = 0;
     constexpr uint32_t kRotationMinute = 0;
@@ -223,7 +223,7 @@ TEST_F(TestDailyFileSink, rotate_normal)
     test_rotate(test_info_, kRotationHour, kRotationMinute, kDays);
 }
 
-TEST_F(TestDailyFileSink, rotate_day_interval)
+TEST_F(DailyFileSinkTest, RotateDayInterval)
 {
     constexpr uint32_t kRotationHour = 0;
     constexpr uint32_t kRotationMinute = 0;
@@ -233,7 +233,7 @@ TEST_F(TestDailyFileSink, rotate_day_interval)
     test_rotate(test_info_, kRotationHour, kRotationMinute, kDays, kInterval);
 }
 
-TEST_F(TestDailyFileSink, rotate_when_rotating_after_now)
+TEST_F(DailyFileSinkTest, RotateWhenRotatingAfterNow)
 {
     constexpr uint32_t kRotationHour = kMaxHour;
     constexpr uint32_t kRotationMinute = kMaxMinute;
@@ -242,7 +242,7 @@ TEST_F(TestDailyFileSink, rotate_when_rotating_after_now)
     test_rotate(test_info_, kRotationHour, kRotationMinute, kDays);
 }
 
-TEST_F(TestDailyFileSink, rotate_when_existing_files)
+TEST_F(DailyFileSinkTest, RotateWhenExistingFiles)
 {
     constexpr uint32_t kRotationHour = kMaxHour;
     constexpr uint32_t kRotationMinute = kMaxMinute;
@@ -251,7 +251,7 @@ TEST_F(TestDailyFileSink, rotate_when_existing_files)
     test_rotate(test_info_, kRotationHour, kRotationMinute, kDays);
 }
 
-TEST_F(TestDailyFileSink, delete_when_no_existing_files)
+TEST_F(DailyFileSinkTest, DeleteWhenNoExistingFiles)
 {
     constexpr uint32_t kMaxFiles = 5;
     constexpr uint32_t kExistFiles = 0;
@@ -260,7 +260,7 @@ TEST_F(TestDailyFileSink, delete_when_no_existing_files)
     test_rotate_and_delete(test_info_, kMaxFiles, kExistFiles, kRotationDays);
 }
 
-TEST_F(TestDailyFileSink, delete_when_existing_files)
+TEST_F(DailyFileSinkTest, DeleteWhenExistingFiles)
 {
     constexpr uint32_t kMaxFiles = 5;
     constexpr uint32_t kExistFiles = 5;

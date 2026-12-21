@@ -21,18 +21,18 @@
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 
-class TestFilesystemFileBase : public TestFilesystemBase {
+class FilesystemFileTestBase : public FilesystemTestBase {
 protected:
     void SetUp() override
     {
-        TestFilesystemBase::SetUp();
+        FilesystemTestBase::SetUp();
         EXPECT_EQ(make_absolute_path(test_filename_, process_parent_, test_file_),
                   ERR_COMM_SUCCESS);
     }
 
     void TearDown() override
     {
-        TestFilesystemBase::TearDown();
+        FilesystemTestBase::TearDown();
         EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
     }
 

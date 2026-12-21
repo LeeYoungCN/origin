@@ -9,12 +9,12 @@
 
 #include "origin/thread/thread.h"
 using namespace origin::thread;
-TEST(TestThreadUtils, ThreadId)
+TEST(ThreadUtilsTest, ThreadId)
 {
     EXPECT_NE(get_curr_thread_id(), 0);
 }
 
-TEST(TestThreadUtils, ThreadName)
+TEST(ThreadUtilsTest, ThreadName)
 {
     EXPECT_EQ(get_curr_thread_name(), "");
     set_curr_thread_name("main");

@@ -20,14 +20,14 @@ using namespace origin::logging;
 
 namespace logging_test {
 
-class TestLoggerStApi : public ::testing::Test {
+class LoggerStApiTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
     void SetUp() override;
     void TearDown() override;
 
-    std::string_view logger_name_ = "TestLoggerStApi";
+    std::string_view logger_name_ = "LoggerStApiTest";
     std::shared_ptr<LogContentBufferSink> sink_ = std::make_shared<LogContentBufferSink>();
     SinkSt* sink_st_ = create_mock_sink_st(sink_);
     LoggerSt* null_logger_ = create_mock_logger_st(nullptr);
@@ -36,14 +36,14 @@ protected:
     LoggerSt* logger_st_ = origin_create_sync_logger(logger_name_.data(), sinks_, 1);
 };
 
-void TestLoggerStApi::SetUp()
+void LoggerStApiTest::SetUp()
 {
     ASSERT_NE(logger_st_, nullptr);
     sink_->set_level(LogLevel::Trace);
     sink_->enable_debug_info(false);
 }
 
-void TestLoggerStApi::TearDown()
+void LoggerStApiTest::TearDown()
 {
     destroy_mock_logger_st(null_logger_);
     destroy_mock_sink_st(sink_st_);
@@ -51,18 +51,18 @@ void TestLoggerStApi::TearDown()
     origin_destroy_logger(logger_st_);
 }
 
-TEST_F(TestLoggerStApi, get_name)
+TEST_F(LoggerStApiTest, GetName)
 {
     EXPECT_STREQ(origin_logger_name(logger_st_), logger_name_.data());
 }
 
-TEST_F(TestLoggerStApi, get_name_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, GetNameFailedWhenLoggerNullptr)
 {
     EXPECT_STREQ(origin_logger_name(nullptr), "");
     EXPECT_STREQ(origin_logger_name(null_logger_), "");
 }
 
-TEST_F(TestLoggerStApi, set_level)
+TEST_F(LoggerStApiTest, SetLevel)
 {
     for (const LogLevelC filter_level : c_log_levels) {
         origin_logger_set_level(logger_st_, filter_level);
@@ -81,37 +81,37 @@ TEST_F(TestLoggerStApi, set_level)
     }
 }
 
-TEST_F(TestLoggerStApi, set_level_failed_when_level_invalid)
+TEST_F(LoggerStApiTest, SetLevelFailedWhenLevelInvalid)
 {
     origin_logger_set_level(logger_st_, LOG_LEVEL_C_TRACE);
     origin_logger_set_level(logger_st_, kInvalidLevelC);
     EXPECT_EQ(origin_logger_level(logger_st_), LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestLoggerStApi, set_level_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, SetLevelFailedWhenLoggerNullptr)
 {
     origin_logger_set_level(nullptr, LOG_LEVEL_C_TRACE);
     origin_logger_set_level(null_logger_, LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestLoggerStApi, get_level_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, GetLevelFailedWhenLoggerNullptr)
 {
     EXPECT_EQ(origin_logger_level(nullptr), LOG_LEVEL_C_OFF);
     EXPECT_EQ(origin_logger_level(null_logger_), LOG_LEVEL_C_OFF);
 }
 
-TEST_F(TestLoggerStApi, should_log_false_when_logger_nullptr)
+TEST_F(LoggerStApiTest, ShouldLogFalseWhenLoggerNullptr)
 {
     EXPECT_FALSE(origin_logger_should_log(nullptr, LOG_LEVEL_C_ERROR));
     EXPECT_FALSE(origin_logger_should_log(null_logger_, LOG_LEVEL_C_ERROR));
 }
 
-TEST_F(TestLoggerStApi, should_log_false_when_level_invalid)
+TEST_F(LoggerStApiTest, ShouldLogFalseWhenLevelInvalid)
 {
     EXPECT_FALSE(origin_logger_should_log(logger_st_, kInvalidLevelC));
 }
 
-TEST_F(TestLoggerStApi, flush_on)
+TEST_F(LoggerStApiTest, FlushOn)
 {
     for (const LogLevelC flush_level : c_log_levels) {
         origin_logger_flush_on(logger_st_, flush_level);
@@ -130,7 +130,7 @@ TEST_F(TestLoggerStApi, flush_on)
     }
 }
 
-TEST_F(TestLoggerStApi, flush_on_failed_when_level_invalid)
+TEST_F(LoggerStApiTest, FlushOnFailedWhenLevelInvalid)
 {
     origin_logger_flush_on(logger_st_, LOG_LEVEL_C_TRACE);
     EXPECT_EQ(origin_logger_flush_level(logger_st_), LOG_LEVEL_C_TRACE);
@@ -139,30 +139,30 @@ TEST_F(TestLoggerStApi, flush_on_failed_when_level_invalid)
     EXPECT_EQ(origin_logger_flush_level(logger_st_), LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestLoggerStApi, flush_on_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, FlushOnFailedWhenLoggerNullptr)
 {
     origin_logger_flush_on(nullptr, LOG_LEVEL_C_TRACE);
     origin_logger_flush_on(null_logger_, LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestLoggerStApi, get_flush_level_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, GetFlushLevelFailedWhenLoggerNullptr)
 {
     EXPECT_EQ(origin_logger_flush_level(nullptr), LOG_LEVEL_C_OFF);
     EXPECT_EQ(origin_logger_flush_level(null_logger_), LOG_LEVEL_C_OFF);
 }
 
-TEST_F(TestLoggerStApi, should_flush_false_when_logger_nullptr)
+TEST_F(LoggerStApiTest, ShouldFlushFalseWhenLoggerNullptr)
 {
     EXPECT_FALSE(origin_logger_should_flush(nullptr, LOG_LEVEL_C_ERROR));
     EXPECT_FALSE(origin_logger_should_flush(null_logger_, LOG_LEVEL_C_ERROR));
 }
 
-TEST_F(TestLoggerStApi, should_flush_false_when_level_invalid)
+TEST_F(LoggerStApiTest, ShouldFlushFalseWhenLevelInvalid)
 {
     EXPECT_FALSE(origin_logger_should_flush(logger_st_, kInvalidLevelC));
 }
 
-TEST_F(TestLoggerStApi, set_pattern)
+TEST_F(LoggerStApiTest, SetPattern)
 {
     origin_logger_set_level(logger_st_, LOG_LEVEL_C_TRACE);
 
@@ -173,27 +173,27 @@ TEST_F(TestLoggerStApi, set_pattern)
     }
 }
 
-TEST_F(TestLoggerStApi, set_pattern_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, SetPatternFailedWhenLoggerNullptr)
 {
     origin_logger_set_pattern(nullptr, "%v");
     origin_logger_set_pattern(null_logger_, "%v");
 }
 
-TEST_F(TestLoggerStApi, set_pattern_failed_when_pattern_nullptr)
+TEST_F(LoggerStApiTest, SetPatternFailedWhenPatternNullptr)
 {
     origin_logger_set_pattern(logger_st_, nullptr);
     ORIGIN_LOGGER_ERROR(logger_st_, "test");
     EXPECT_NE("test", sink_->buffer()[0]);
 }
 
-TEST_F(TestLoggerStApi, set_pattern_failed_when_pattern_empty)
+TEST_F(LoggerStApiTest, SetPatternFailedWhenPatternEmpty)
 {
     origin_logger_set_pattern(logger_st_, "");
     ORIGIN_LOGGER_ERROR(logger_st_, "test");
     EXPECT_NE("test", sink_->buffer()[0]);
 }
 
-TEST_F(TestLoggerStApi, set_formatter)
+TEST_F(LoggerStApiTest, SetFormatter)
 {
     origin_logger_set_level(logger_st_, LOG_LEVEL_C_TRACE);
 
@@ -207,7 +207,7 @@ TEST_F(TestLoggerStApi, set_formatter)
     }
 }
 
-TEST_F(TestLoggerStApi, set_formatter_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, SetFormatterFailedWhenLoggerNullptr)
 {
     FormatterSt* formatter = origin_create_pattern_formatter("%v");
     origin_logger_set_formatter(nullptr, formatter);
@@ -215,31 +215,31 @@ TEST_F(TestLoggerStApi, set_formatter_failed_when_logger_nullptr)
     origin_destroy_formatter(formatter);
 }
 
-TEST_F(TestLoggerStApi, set_formatter_failed_when_formatter_nullptr)
+TEST_F(LoggerStApiTest, SetFormatterFailedWhenFormatterNullptr)
 {
     origin_logger_set_formatter(logger_st_, nullptr);
     origin_logger_set_formatter(logger_st_, null_formatter_);
 }
 
-TEST_F(TestLoggerStApi, log_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, LogFailedWhenLoggerNullptr)
 {
     ORIGIN_LOGGER_LOG(nullptr, LOG_LEVEL_C_ERROR, "Test LoggerSt public api.");
     ORIGIN_LOGGER_LOG(null_logger_, LOG_LEVEL_C_ERROR, "Test LoggerSt public api.");
 }
 
-TEST_F(TestLoggerStApi, log_failed_when_level_invalid)
+TEST_F(LoggerStApiTest, LogFailedWhenLevelInvalid)
 {
     ORIGIN_LOGGER_LOG(logger_st_, kInvalidLevelC, "Test LoggerSt public api.");
     EXPECT_EQ(sink_->buffer().size(), 0);
 }
 
-TEST_F(TestLoggerStApi, log_failed_when_formtat_nullptr)
+TEST_F(LoggerStApiTest, LogFailedWhenFormatNullptr)
 {
     ORIGIN_LOGGER_ERROR(logger_st_, nullptr);
     EXPECT_EQ(sink_->buffer().size(), 0);
 }
 
-TEST_F(TestLoggerStApi, flush_failed_when_logger_nullptr)
+TEST_F(LoggerStApiTest, FlushFailedWhenLoggerNullptr)
 {
     ORIGIN_LOGGER_ERROR(logger_st_, "Test LoggerSt public api.");
     EXPECT_EQ(sink_->buffer().size(), 1);

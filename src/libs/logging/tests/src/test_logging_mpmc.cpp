@@ -46,7 +46,7 @@ LogSource test_log_src = {__FILE__, __LINE__, "function"};
 }  // namespace
 
 namespace logging_test {
-class TestLoggingMPMC : public ::testing::Test {
+class LoggingMPMCTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -71,7 +71,7 @@ protected:
     std::vector<std::thread> threads_;
 };
 
-void TestLoggingMPMC::SetUp()
+void LoggingMPMCTest::SetUp()
 {
     (void)delete_directory(dir_);
     EXPECT_FALSE(is_directory(dir_));
@@ -79,7 +79,7 @@ void TestLoggingMPMC::SetUp()
     sink_->enable_debug_info(false);
 }
 
-void TestLoggingMPMC::TearDown()
+void LoggingMPMCTest::TearDown()
 {
     logger_.reset();
     task_pool_.reset();
@@ -87,12 +87,12 @@ void TestLoggingMPMC::TearDown()
     EXPECT_FALSE(is_directory(dir_));
 }
 
-std::string TestLoggingMPMC::format_log_msg(uint32_t producer_idx, uint32_t msg_idx)
+std::string LoggingMPMCTest::format_log_msg(uint32_t producer_idx, uint32_t msg_idx)
 {
     return std::format("Producer {}: {:04}.", producer_idx, msg_idx);
 }
 
-void TestLoggingMPMC::producer_loop(uint32_t idx, uint32_t producer_cnt, uint32_t log_cnt)
+void LoggingMPMCTest::producer_loop(uint32_t idx, uint32_t producer_cnt, uint32_t log_cnt)
 {
     {
         const std::lock_guard lock(tids_lock_);
@@ -105,11 +105,11 @@ void TestLoggingMPMC::producer_loop(uint32_t idx, uint32_t producer_cnt, uint32_
     ORIGIN_DEBUG_DBG("Producer stop. [{}/{}]", idx, producer_cnt);
 }
 
-void TestLoggingMPMC::run_test(uint32_t producer_cnt, uint32_t log_cnt)
+void LoggingMPMCTest::run_test(uint32_t producer_cnt, uint32_t log_cnt)
 {
     tids_ = std::vector<ThreadId>(producer_cnt);
     for (uint32_t i = 0; i < producer_cnt; i++) {
-        threads_.emplace_back(&TestLoggingMPMC::producer_loop, this, i, producer_cnt, log_cnt);
+        threads_.emplace_back(&LoggingMPMCTest::producer_loop, this, i, producer_cnt, log_cnt);
     }
 
     for (auto& thread : threads_) {
@@ -140,7 +140,7 @@ void TestLoggingMPMC::run_test(uint32_t producer_cnt, uint32_t log_cnt)
     }
 }
 
-void TestLoggingMPMC::wait_flush_complete(uint32_t producer_cnt,
+void LoggingMPMCTest::wait_flush_complete(uint32_t producer_cnt,
                                           uint32_t log_cnt,
                                           uint32_t interval_ms,
                                           uint32_t max_wait_time_ms) const
@@ -167,7 +167,7 @@ void TestLoggingMPMC::wait_flush_complete(uint32_t producer_cnt,
     }
 }
 
-void TestLoggingMPMC::init_logger(const testing::TestInfo* test_info, uint32_t consumer_cnt)
+void LoggingMPMCTest::init_logger(const testing::TestInfo* test_info, uint32_t consumer_cnt)
 {
     const std::string name = get_logger_name(test_info);
     const std::string log_file = join_paths({dir_, name + ".log"});
@@ -184,7 +184,7 @@ void TestLoggingMPMC::init_logger(const testing::TestInfo* test_info, uint32_t c
     logger_->set_level(LogLevel::Trace);
 }
 
-TEST_F(TestLoggingMPMC, sync_spsc)
+TEST_F(LoggingMPMCTest, SyncSpsc)
 {
     constexpr uint32_t kLogCnt = 2048;
     constexpr uint32_t kProducerCnt = 1;
@@ -193,7 +193,7 @@ TEST_F(TestLoggingMPMC, sync_spsc)
     run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, async_spsc)
+TEST_F(LoggingMPMCTest, AsyncSpsc)
 {
     constexpr uint32_t kLogCnt = 2048;
     constexpr uint32_t kProducerCnt = 1;
@@ -202,7 +202,7 @@ TEST_F(TestLoggingMPMC, async_spsc)
     run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, sync_mpsc)
+TEST_F(LoggingMPMCTest, SyncMpsc)
 {
     constexpr uint32_t kLogCnt = 2048;
     constexpr uint32_t kProducerCnt = 5;
@@ -211,7 +211,7 @@ TEST_F(TestLoggingMPMC, sync_mpsc)
     run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, async_mpsc)
+TEST_F(LoggingMPMCTest, AsyncMpsc)
 {
     constexpr uint32_t kLogCnt = 2048;
     constexpr uint32_t kProducerCnt = 5;
@@ -220,7 +220,7 @@ TEST_F(TestLoggingMPMC, async_mpsc)
     run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, async_spmc)
+TEST_F(LoggingMPMCTest, AsyncSpmc)
 {
     constexpr uint32_t kLogCnt = 2048;
     constexpr uint32_t kProducerCnt = 1;
@@ -229,7 +229,7 @@ TEST_F(TestLoggingMPMC, async_spmc)
     run_test(kProducerCnt, kLogCnt);
 }
 
-TEST_F(TestLoggingMPMC, async_mpmc)
+TEST_F(LoggingMPMCTest, AsyncMpmc)
 {
     constexpr uint32_t kLogCnt = 2048;
     constexpr uint32_t kProducerCnt = 5;

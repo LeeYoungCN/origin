@@ -52,7 +52,7 @@ public:
 };
 }  // namespace
 
-class TestSinkApi : public ::testing::Test {
+class SinkApiTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -67,7 +67,7 @@ protected:
     OriginDbgLvl level_ = origin_get_debug_logger_level();
 };
 
-void TestSinkApi::init_sink(const testing::TestInfo* test_info_)
+void SinkApiTest::init_sink(const testing::TestInfo* test_info_)
 {
     name_ = get_logger_name(test_info_);
     file_ = join_paths({dir_, name_ + ".log"});
@@ -76,13 +76,13 @@ void TestSinkApi::init_sink(const testing::TestInfo* test_info_)
     EXPECT_TRUE(is_file(file_));
 }
 
-void TestSinkApi::SetUp()
+void SinkApiTest::SetUp()
 {
     EXPECT_EQ(delete_directory(dir_, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(is_directory(dir_));
 }
 
-void TestSinkApi::TearDown()
+void SinkApiTest::TearDown()
 {
     // 用例只临时调整级别，结束时恢复到进入测试前的值。
     origin_set_debug_logger_level(level_);
@@ -91,13 +91,13 @@ void TestSinkApi::TearDown()
     EXPECT_FALSE(is_directory(dir_));
 }
 
-TEST_F(TestSinkApi, param_string)
+TEST_F(SinkApiTest, ParamString)
 {
     init_sink(test_info_);
     EXPECT_FALSE(sink_->param_string().empty());
 }
 
-TEST_F(TestSinkApi, set_pattern)
+TEST_F(SinkApiTest, SetPattern)
 {
     init_sink(test_info_);
 
@@ -114,13 +114,13 @@ TEST_F(TestSinkApi, set_pattern)
     EXPECT_EQ(read_text_file(file_), expected + '\n');
 }
 
-TEST_F(TestSinkApi, set_pattern_failed_when_pattern_empty)
+TEST_F(SinkApiTest, SetPatternFailedWhenPatternEmpty)
 {
     init_sink(test_info_);
     EXPECT_THROW(sink_->set_pattern(""), std::invalid_argument);
 }
 
-TEST_F(TestSinkApi, set_formatter)
+TEST_F(SinkApiTest, SetFormatter)
 {
     init_sink(test_info_);
 
@@ -136,7 +136,7 @@ TEST_F(TestSinkApi, set_formatter)
     EXPECT_EQ(read_text_file(file_), expected + '\n');
 }
 
-TEST_F(TestSinkApi, log_failure_is_reported)
+TEST_F(SinkApiTest, LogFailureIsReported)
 {
     init_sink(test_info_);
     sink_->set_formatter(std::make_unique<ThrowingFormatter>());
@@ -157,7 +157,7 @@ TEST_F(TestSinkApi, log_failure_is_reported)
     EXPECT_NE(captured.str().find("Sink log failed"), std::string::npos);
 }
 
-TEST_F(TestSinkApi, non_std_exception_is_reported)
+TEST_F(SinkApiTest, NonStdExceptionIsReported)
 {
     init_sink(test_info_);
     sink_->set_formatter(std::make_unique<ThrowingNonStdFormatter>());
@@ -178,7 +178,7 @@ TEST_F(TestSinkApi, non_std_exception_is_reported)
     EXPECT_NE(captured.str().find("unknown exception"), std::string::npos);
 }
 
-TEST_F(TestSinkApi, log_level_filter)
+TEST_F(SinkApiTest, LogLevelFilter)
 {
     init_sink(test_info_);
 

@@ -17,9 +17,9 @@ namespace utils_test::filesystem_test {
 
 using namespace origin::filesystem;
 
-class TestFilesystemFilename : public TestFilesystemBase {};
+class FilesystemFilenameTest : public FilesystemTestBase {};
 
-TEST_F(TestFilesystemFilename, GetFilenameBasic)
+TEST_F(FilesystemFilenameTest, GetFilenameBasic)
 {
     std::string out = "sentinel";
     EXPECT_EQ(get_filename("a/b/c.txt", out), ERR_COMM_SUCCESS);
@@ -35,7 +35,7 @@ TEST_F(TestFilesystemFilename, GetFilenameBasic)
     EXPECT_EQ(get_filename(""), "");
 }
 
-TEST_F(TestFilesystemFilename, GetFilenameInvalidUtf8)
+TEST_F(FilesystemFilenameTest, GetFilenameInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
@@ -44,13 +44,13 @@ TEST_F(TestFilesystemFilename, GetFilenameInvalidUtf8)
     EXPECT_EQ(get_filename(invalid), "");
 }
 
-TEST_F(TestFilesystemFilename, GetFilenameMatchesStemAndExtension)
+TEST_F(FilesystemFilenameTest, GetFilenameMatchesStemAndExtension)
 {
     const std::string file_with_ext = get_stem(process_) + get_extension(process_);
     EXPECT_EQ(get_filename(process_), file_with_ext);
 }
 
-TEST_F(TestFilesystemFilename, GetStemBasic)
+TEST_F(FilesystemFilenameTest, GetStemBasic)
 {
     std::string out = "sentinel";
     EXPECT_EQ(get_stem("archive.tar.gz", out), ERR_COMM_SUCCESS);
@@ -69,7 +69,7 @@ TEST_F(TestFilesystemFilename, GetStemBasic)
     EXPECT_EQ(get_stem(""), "");
 }
 
-TEST_F(TestFilesystemFilename, GetStemInvalidUtf8)
+TEST_F(FilesystemFilenameTest, GetStemInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
@@ -78,7 +78,7 @@ TEST_F(TestFilesystemFilename, GetStemInvalidUtf8)
     EXPECT_EQ(get_stem(invalid), "");
 }
 
-TEST_F(TestFilesystemFilename, GetExtensionBasic)
+TEST_F(FilesystemFilenameTest, GetExtensionBasic)
 {
     std::string out = "sentinel";
     EXPECT_EQ(get_extension("a/b/c.txt", out), ERR_COMM_SUCCESS);
@@ -101,7 +101,7 @@ TEST_F(TestFilesystemFilename, GetExtensionBasic)
     EXPECT_EQ(get_extension(""), "");
 }
 
-TEST_F(TestFilesystemFilename, GetExtensionInvalidUtf8)
+TEST_F(FilesystemFilenameTest, GetExtensionInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";

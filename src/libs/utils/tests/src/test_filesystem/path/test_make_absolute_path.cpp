@@ -21,10 +21,10 @@ namespace utils_test::filesystem_test {
 
 using namespace origin::filesystem;
 
-class TestMakeAbsolutePath : public TestFilesystemBase {};
+class MakeAbsolutePathTest : public FilesystemTestBase {};
 
 // relPath、baseDir 都为空，直接返回当前工作目录。
-TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesCwd)
+TEST_F(MakeAbsolutePathTest, EmptyRelPathUsesCwd)
 {
     const std::string rel_path;
     const std::string base_dir;
@@ -38,7 +38,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesCwd)
 }
 
 // relPath 为空但给了 baseDir，返回 baseDir 的绝对形式。
-TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesBase)
+TEST_F(MakeAbsolutePathTest, EmptyRelPathUsesBase)
 {
     const std::string rel_path;
     const std::string base_dir = join_paths({cwd_, "test.log"});
@@ -50,7 +50,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathUsesBase)
 }
 
 // relPath 为空、baseDir 是相对路径，先把 baseDir 按当前工作目录解析。
-TEST_F(TestMakeAbsolutePath, EmptyRelPathWithRelativeBase)
+TEST_F(MakeAbsolutePathTest, EmptyRelPathWithRelativeBase)
 {
     const std::string rel_path;
     const std::string base_dir = "test";
@@ -62,7 +62,7 @@ TEST_F(TestMakeAbsolutePath, EmptyRelPathWithRelativeBase)
 }
 
 // 相对 relPath 拼到 baseDir；baseDir 为空时用当前工作目录。
-TEST_F(TestMakeAbsolutePath, RelativeRelPathJoinedToBase)
+TEST_F(MakeAbsolutePathTest, RelativeRelPathJoinedToBase)
 {
     const std::string rel_path = "sub/a.txt";
     const std::string base_dir;
@@ -76,7 +76,7 @@ TEST_F(TestMakeAbsolutePath, RelativeRelPathJoinedToBase)
 }
 
 // 相对 baseDir 先解析成绝对路径，再和 relPath 拼接。
-TEST_F(TestMakeAbsolutePath, RelativeBaseResolvedFromCwd)
+TEST_F(MakeAbsolutePathTest, RelativeBaseResolvedFromCwd)
 {
     const std::string rel_path = "a.txt";
     const std::string base_dir = "sub";
@@ -88,7 +88,7 @@ TEST_F(TestMakeAbsolutePath, RelativeBaseResolvedFromCwd)
 }
 
 // 绝对 relPath 原样返回，baseDir 被忽略。
-TEST_F(TestMakeAbsolutePath, AbsoluteRelPathIgnoresBase)
+TEST_F(MakeAbsolutePathTest, AbsoluteRelPathIgnoresBase)
 {
     const std::string rel_path = process_;
     const std::string base_dir = cwd_;
@@ -102,7 +102,7 @@ TEST_F(TestMakeAbsolutePath, AbsoluteRelPathIgnoresBase)
 }
 
 // 路径里的 . 和 .. 按词法折叠。
-TEST_F(TestMakeAbsolutePath, DotSegmentsFolded)
+TEST_F(MakeAbsolutePathTest, DotSegmentsFolded)
 {
     const std::string rel_path = "a/./b/../c.txt";
     const std::string base_dir;
@@ -116,7 +116,7 @@ TEST_F(TestMakeAbsolutePath, DotSegmentsFolded)
 }
 
 // 以 .. 开头的相对路径从 baseDir 往上跳。
-TEST_F(TestMakeAbsolutePath, DotDotSegmentsFolded)
+TEST_F(MakeAbsolutePathTest, DotDotSegmentsFolded)
 {
     const std::string rel_path = "../a.txt";
     const std::string base_dir = join_paths({cwd_, "sub"});
@@ -128,7 +128,7 @@ TEST_F(TestMakeAbsolutePath, DotDotSegmentsFolded)
 }
 
 // 中文路径绝对化后保持 UTF-8。
-TEST_F(TestMakeAbsolutePath, ChinesePathKeepsUtf8)
+TEST_F(MakeAbsolutePathTest, ChinesePathKeepsUtf8)
 {
     const std::string rel_path = "中文/目录/文件.txt";
     const std::string base_dir = join_paths({cwd_, "中文基"});
@@ -140,7 +140,7 @@ TEST_F(TestMakeAbsolutePath, ChinesePathKeepsUtf8)
 }
 
 // 4 字节 UTF-8（emoji）路径绝对化后保持原字节。
-TEST_F(TestMakeAbsolutePath, EmojiPathKeepsUtf8)
+TEST_F(MakeAbsolutePathTest, EmojiPathKeepsUtf8)
 {
     const std::string rel_path = "\xF0\x9F\x98\x80";
     const std::string base_dir;
@@ -154,7 +154,7 @@ TEST_F(TestMakeAbsolutePath, EmojiPathKeepsUtf8)
 }
 
 // U+10FFFF 边界码点路径保持原字节。
-TEST_F(TestMakeAbsolutePath, MaxCodePointPathKeepsUtf8)
+TEST_F(MakeAbsolutePathTest, MaxCodePointPathKeepsUtf8)
 {
     const std::string rel_path = "\xF4\x8F\xBF\xBF";
     const std::string base_dir;
@@ -168,7 +168,7 @@ TEST_F(TestMakeAbsolutePath, MaxCodePointPathKeepsUtf8)
 }
 
 // relPath 不是合法 UTF-8 时返回错误，out 保持不变。
-TEST_F(TestMakeAbsolutePath, OutUnchangedWhenRelPathInvalidUtf8)
+TEST_F(MakeAbsolutePathTest, OutUnchangedWhenRelPathInvalidUtf8)
 {
     const std::string rel_path(1, static_cast<char>(0xFF));
     const std::string base_dir;
@@ -183,7 +183,7 @@ TEST_F(TestMakeAbsolutePath, OutUnchangedWhenRelPathInvalidUtf8)
 }
 
 // baseDir 不是合法 UTF-8 时返回错误，out 保持不变。
-TEST_F(TestMakeAbsolutePath, OutUnchangedWhenBaseDirInvalidUtf8)
+TEST_F(MakeAbsolutePathTest, OutUnchangedWhenBaseDirInvalidUtf8)
 {
     const std::string rel_path = "a.txt";
     const std::string base_dir(1, static_cast<char>(0xFF));
@@ -195,7 +195,7 @@ TEST_F(TestMakeAbsolutePath, OutUnchangedWhenBaseDirInvalidUtf8)
 }
 
 // relPath 末尾的分隔符会保留在结果里。
-TEST_F(TestMakeAbsolutePath, TrailingSeparatorInRelPathPreserved)
+TEST_F(MakeAbsolutePathTest, TrailingSeparatorInRelPathPreserved)
 {
     const std::string rel_path = std::string("sub") + kPathSep;
     const std::string base_dir = cwd_;
@@ -209,7 +209,7 @@ TEST_F(TestMakeAbsolutePath, TrailingSeparatorInRelPathPreserved)
 }
 
 // baseDir 末尾的分隔符不影响拼接结果。
-TEST_F(TestMakeAbsolutePath, TrailingSeparatorInBaseDirIgnored)
+TEST_F(MakeAbsolutePathTest, TrailingSeparatorInBaseDirIgnored)
 {
     const std::string rel_path = "a.txt";
     const std::string base_dir = join_paths({cwd_, "sub"}) + kPathSep;
@@ -221,7 +221,7 @@ TEST_F(TestMakeAbsolutePath, TrailingSeparatorInBaseDirIgnored)
 }
 
 // overlong、代理区、截断、越界等非法 UTF-8 都会被拒绝，out 保持不变。
-TEST_F(TestMakeAbsolutePath, InvalidUtf8VariantsRejected)
+TEST_F(MakeAbsolutePathTest, InvalidUtf8VariantsRejected)
 {
     const std::array<std::pair<const char*, std::string>, 4> cases = {{
         {"overlong", std::string("\xC0\x80", 2)},
@@ -243,7 +243,7 @@ TEST_F(TestMakeAbsolutePath, InvalidUtf8VariantsRejected)
 
 #if OS_WINDOWS
 // Windows 下，盘根相对路径按当前盘根解析。
-TEST_F(TestMakeAbsolutePath, RootRelativePathUsesCurrentDriveRoot)
+TEST_F(MakeAbsolutePathTest, RootRelativePathUsesCurrentDriveRoot)
 {
     const std::string rel_path = "\\foo";
     const std::string base_dir = cwd_;
@@ -258,7 +258,7 @@ TEST_F(TestMakeAbsolutePath, RootRelativePathUsesCurrentDriveRoot)
 }
 
 // Windows 下，盘符相对路径按该盘当前目录解析。
-TEST_F(TestMakeAbsolutePath, DriveRelativePathUsesDriveCwd)
+TEST_F(MakeAbsolutePathTest, DriveRelativePathUsesDriveCwd)
 {
     const std::string rel_path = "C:foo";
     const std::string base_dir = cwd_;
@@ -273,7 +273,7 @@ TEST_F(TestMakeAbsolutePath, DriveRelativePathUsesDriveCwd)
 }
 
 // Windows 下，其他盘的绝对路径忽略 baseDir。
-TEST_F(TestMakeAbsolutePath, AbsoluteRelPathFromOtherDriveIgnoresBase)
+TEST_F(MakeAbsolutePathTest, AbsoluteRelPathFromOtherDriveIgnoresBase)
 {
     const std::string rel_path = "D:\\data\\x.txt";
     const std::string base_dir = cwd_;
@@ -287,7 +287,7 @@ TEST_F(TestMakeAbsolutePath, AbsoluteRelPathFromOtherDriveIgnoresBase)
 }
 
 // Windows 下，反斜杠 UNC 路径原样返回。
-TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
+TEST_F(MakeAbsolutePathTest, UncAbsolutePathIgnoresBase)
 {
     const std::string rel_path = R"(\\server\share\dir\x.txt)";
     const std::string base_dir = cwd_;
@@ -299,7 +299,7 @@ TEST_F(TestMakeAbsolutePath, UncAbsolutePathIgnoresBase)
 }
 
 // Windows 下，正斜杠 UNC 路径按 Win32 规则规范为反斜杠，并忽略 baseDir。
-TEST_F(TestMakeAbsolutePath, ForwardSlashUncAbsolutePathIgnoresBase)
+TEST_F(MakeAbsolutePathTest, ForwardSlashUncAbsolutePathIgnoresBase)
 {
     const std::string rel_path = "//server/share/dir/x.txt";
     const std::string base_dir = cwd_;

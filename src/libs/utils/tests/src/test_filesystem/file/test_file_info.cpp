@@ -27,24 +27,24 @@
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 
-class TestFilesystemFileInfo : public TestFilesystemFileBase {};
+class FilesystemFileInfoTest : public FilesystemFileTestBase {};
 
-TEST_F(TestFilesystemFileInfo, IsFile)
+TEST_F(FilesystemFileInfoTest, IsFile)
 {
     EXPECT_TRUE(is_file(process_));
 }
 
-TEST_F(TestFilesystemFileInfo, IsFileNonexistent)
+TEST_F(FilesystemFileInfoTest, IsFileNonexistent)
 {
     EXPECT_FALSE(is_file(test_file_));
 }
 
-TEST_F(TestFilesystemFileInfo, IsFileTypeInvalid)
+TEST_F(FilesystemFileInfoTest, IsFileTypeInvalid)
 {
     EXPECT_FALSE(is_file(process_parent_));
 }
 
-TEST_F(TestFilesystemFileInfo, IsFileErrorCode)
+TEST_F(FilesystemFileInfoTest, IsFileErrorCode)
 {
     bool out = false;
     EXPECT_EQ(is_file(process_, out), ERR_COMM_SUCCESS);
@@ -63,7 +63,7 @@ TEST_F(TestFilesystemFileInfo, IsFileErrorCode)
     EXPECT_FALSE(out);
 }
 
-TEST_F(TestFilesystemFileInfo, IsFileInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileInfoTest, IsFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     bool out = true;
@@ -71,7 +71,7 @@ TEST_F(TestFilesystemFileInfo, IsFileInvalidUtf8ReturnsPathInvalid)
     EXPECT_TRUE(out);
 }
 
-TEST_F(TestFilesystemFileInfo, QueryErrorPropagates)
+TEST_F(FilesystemFileInfoTest, QueryErrorPropagates)
 {
 #if OS_WINDOWS
     GTEST_SKIP() << "Cannot trigger symlink_status failure on Windows without ACL changes";
@@ -101,7 +101,7 @@ TEST_F(TestFilesystemFileInfo, QueryErrorPropagates)
 #endif
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileSizeSuccess)
+TEST_F(FilesystemFileInfoTest, GetFileSizeSuccess)
 {
     const std::string text = "1234";
     ASSERT_FALSE(is_file(test_file_));
@@ -112,7 +112,7 @@ TEST_F(TestFilesystemFileInfo, GetFileSizeSuccess)
     EXPECT_EQ(size, text.size());
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileSizeMissing)
+TEST_F(FilesystemFileInfoTest, GetFileSizeMissing)
 {
     ASSERT_FALSE(is_file(test_file_));
 
@@ -121,14 +121,14 @@ TEST_F(TestFilesystemFileInfo, GetFileSizeMissing)
     EXPECT_EQ(size, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileSizeDirectory)
+TEST_F(FilesystemFileInfoTest, GetFileSizeDirectory)
 {
     FileSize size = 42;
     EXPECT_EQ(get_file_size(process_parent_, size), ERR_UTILS_NOT_FILE);
     EXPECT_EQ(size, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileSizeInvalidUtf8)
+TEST_F(FilesystemFileInfoTest, GetFileSizeInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     FileSize size = 42;
@@ -136,7 +136,7 @@ TEST_F(TestFilesystemFileInfo, GetFileSizeInvalidUtf8)
     EXPECT_EQ(size, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileModifyTimeUsesLastWrite)
+TEST_F(FilesystemFileInfoTest, GetFileModifyTimeUsesLastWrite)
 {
     ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     ASSERT_EQ(write_text_file(test_file_, "a"), ERR_COMM_SUCCESS);
@@ -153,7 +153,7 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeUsesLastWrite)
     EXPECT_GT(second, first);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileModifyTimeInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileInfoTest, GetFileModifyTimeInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     TimestampMs time = 42;
@@ -162,7 +162,7 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeInvalidUtf8ReturnsPathInvalid)
     EXPECT_EQ(time, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileModifyTimeMissing)
+TEST_F(FilesystemFileInfoTest, GetFileModifyTimeMissing)
 {
     TimestampMs time = 42;
 
@@ -170,7 +170,7 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeMissing)
     EXPECT_EQ(time, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileModifyTimeDirectory)
+TEST_F(FilesystemFileInfoTest, GetFileModifyTimeDirectory)
 {
     TimestampMs time = 42;
 
@@ -178,7 +178,7 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeDirectory)
     EXPECT_EQ(time, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileModifyTimeUnicodePath)
+TEST_F(FilesystemFileInfoTest, GetFileModifyTimeUnicodePath)
 {
     const std::string file = join_paths({process_parent_, "文件_修改时间"});
     ASSERT_FALSE(file.empty());
@@ -192,14 +192,14 @@ TEST_F(TestFilesystemFileInfo, GetFileModifyTimeUnicodePath)
     EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileModifyTimeValueOverloadFailure)
+TEST_F(FilesystemFileInfoTest, GetFileModifyTimeValueOverloadFailure)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
 
     EXPECT_EQ(get_file_modify_time(invalid), 0);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileInfoSuccess)
+TEST_F(FilesystemFileInfoTest, GetFileInfoSuccess)
 {
     ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     ASSERT_EQ(write_text_file(test_file_, "hello", true), ERR_COMM_SUCCESS);
@@ -212,7 +212,7 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoSuccess)
     EXPECT_GT(info.modify_time, 0);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileInfoMissing)
+TEST_F(FilesystemFileInfoTest, GetFileInfoMissing)
 {
     FileInfo info{};
     info.path = "keep";
@@ -227,7 +227,7 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoMissing)
     EXPECT_EQ(info.modify_time, 42);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileInfoDirectory)
+TEST_F(FilesystemFileInfoTest, GetFileInfoDirectory)
 {
     FileInfo info{};
     info.path = "keep";
@@ -236,7 +236,7 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoDirectory)
     EXPECT_EQ(info.path, "keep");
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileInfoInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileInfoTest, GetFileInfoInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     FileInfo info{};
@@ -246,7 +246,7 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoInvalidUtf8ReturnsPathInvalid)
     EXPECT_EQ(info.path, "keep");
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileInfoUnicodePath)
+TEST_F(FilesystemFileInfoTest, GetFileInfoUnicodePath)
 {
     const std::string file = join_paths({process_parent_, "文件_信息"});
     ASSERT_FALSE(file.empty());
@@ -263,7 +263,7 @@ TEST_F(TestFilesystemFileInfo, GetFileInfoUnicodePath)
     EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileInfo, GetFileInfoValueOverloadFailure)
+TEST_F(FilesystemFileInfoTest, GetFileInfoValueOverloadFailure)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
 

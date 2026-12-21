@@ -47,7 +47,7 @@ ErrorCode format_via_va_list_code(const char* format, std::string* out, ...)
     return code;
 }
 
-TEST(CommonErrorCodeApi, MessagesAndMasking)
+TEST(CommonErrorCodeApiTest, MessagesAndMasking)
 {
     EXPECT_STREQ(get_comm_err_msg(ERR_COMM_PARAM_OUT_OF_RANGE), "Input param out of range");
     EXPECT_STREQ(get_comm_err_msg(ERR_COMM_UNKNOWN_ERROR), "Unknown error");
@@ -58,7 +58,7 @@ TEST(CommonErrorCodeApi, MessagesAndMasking)
     EXPECT_EQ((code & ERR_ID_MASK) >> ERR_ID_SHIFT, 3u);
 }
 
-TEST(StringsErrorCodeApi, VaListFormatting)
+TEST(StringsErrorCodeApiTest, VaListFormatting)
 {
     std::string out;
     EXPECT_EQ(format_via_va_list_code("value=%d", &out, 42), ERR_COMM_SUCCESS);
@@ -77,7 +77,7 @@ TEST(StringsErrorCodeApi, VaListFormatting)
 static_assert(origin::type_traits::is_convertible_to_string_v<const std::string&>);
 static_assert(origin::type_traits::is_convertible_to_string_v<int>);
 
-TEST(DateTimeErrorCodeApi, GetNowDateTime)
+TEST(DateTimeErrorCodeApiTest, GetNowDateTime)
 {
     DateTimeSt now{};
     ASSERT_EQ(get_now_date_time(now), ERR_COMM_SUCCESS);
@@ -87,7 +87,7 @@ TEST(DateTimeErrorCodeApi, GetNowDateTime)
     EXPECT_GT(value.year, 1970u);
 }
 
-TEST(DateTimeErrorCodeApi, Conversions)
+TEST(DateTimeErrorCodeApiTest, Conversions)
 {
     DateTimeSt utc{};
     ASSERT_EQ(utc_date_time(0, utc), ERR_COMM_SUCCESS);
@@ -112,7 +112,7 @@ TEST(DateTimeErrorCodeApi, Conversions)
     EXPECT_EQ(round_trip, kKnownTimestamp);
 }
 
-TEST(DateTimeErrorCodeApi, NamesAndFormatting)
+TEST(DateTimeErrorCodeApiTest, NamesAndFormatting)
 {
     EXPECT_TRUE(get_month_full_name(0).empty());
     EXPECT_EQ(get_month_full_name(1), "January");
@@ -143,7 +143,7 @@ TEST(DateTimeErrorCodeApi, NamesAndFormatting)
               ERR_COMM_BUFFER_OVERFLOW);
 }
 
-TEST(DateTimeErrorCodeApi, ValueReturningOverloads)
+TEST(DateTimeErrorCodeApiTest, ValueReturningOverloads)
 {
     constexpr TimestampMs kTimestamp = 0;  // 1970-01-01 00:00:00 UTC
     DateTimeSt utc{};

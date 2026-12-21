@@ -9,7 +9,7 @@
 
 #include "origin/container/blocking_queue.hpp"
 
-namespace test::test_container::test_blocking_queue {
+namespace container_test::blocking_queue_test {
 using namespace origin::container;
 
 class TestEmplaceEntry {
@@ -60,7 +60,7 @@ private:
     int32_t x = 0;
 };
 
-class TestBlockingQueue : public ::testing::Test {
+class BlockingQueueTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -68,7 +68,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_F(TestBlockingQueue, create_default)
+TEST_F(BlockingQueueTest, CreateDefault)
 {
     auto q = BlockingQueue<uint32_t>();
     EXPECT_EQ(q.size(), 0);
@@ -76,7 +76,7 @@ TEST_F(TestBlockingQueue, create_default)
     EXPECT_TRUE(q.empty());
 }
 
-TEST_F(TestBlockingQueue, create_capacity)
+TEST_F(BlockingQueueTest, CreateCapacity)
 {
     auto q = BlockingQueue<uint32_t>(1024);
     EXPECT_EQ(q.size(), 0);
@@ -84,12 +84,12 @@ TEST_F(TestBlockingQueue, create_capacity)
     EXPECT_TRUE(q.empty());
 }
 
-TEST_F(TestBlockingQueue, create_capacity_invalid)
+TEST_F(BlockingQueueTest, CreateCapacityInvalid)
 {
     EXPECT_THROW(BlockingQueue<uint32_t>(0), std::invalid_argument);
 }
 
-TEST_F(TestBlockingQueue, out_of_range)
+TEST_F(BlockingQueueTest, OutOfRange)
 {
     uint32_t capacity = 5;
     auto queue = BlockingQueue<uint32_t>(capacity);
@@ -103,7 +103,7 @@ TEST_F(TestBlockingQueue, out_of_range)
     }
 }
 
-TEST_F(TestBlockingQueue, enqueue)
+TEST_F(BlockingQueueTest, Enqueue)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<uint32_t>(capacity);
@@ -121,7 +121,7 @@ TEST_F(TestBlockingQueue, enqueue)
     EXPECT_TRUE(queue.full());
 }
 
-TEST_F(TestBlockingQueue, emplace_back)
+TEST_F(BlockingQueueTest, EmplaceBack)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<TestEmplaceEntry>(capacity);
@@ -139,7 +139,7 @@ TEST_F(TestBlockingQueue, emplace_back)
     EXPECT_TRUE(queue.full());
 }
 
-TEST_F(TestBlockingQueue, clear)
+TEST_F(BlockingQueueTest, Clear)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<uint32_t>(capacity);
@@ -159,7 +159,7 @@ TEST_F(TestBlockingQueue, clear)
     EXPECT_EQ(queue.size(), 0);
 }
 
-TEST_F(TestBlockingQueue, enqueue_overrun)
+TEST_F(BlockingQueueTest, EnqueueOverrun)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<uint32_t>(capacity);
@@ -182,7 +182,7 @@ TEST_F(TestBlockingQueue, enqueue_overrun)
     }
 }
 
-TEST_F(TestBlockingQueue, emplace_back_overrun)
+TEST_F(BlockingQueueTest, EmplaceBackOverrun)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<TestEmplaceEntry>(capacity);
@@ -205,7 +205,7 @@ TEST_F(TestBlockingQueue, emplace_back_overrun)
     }
 }
 
-TEST_F(TestBlockingQueue, dequeue)
+TEST_F(BlockingQueueTest, Dequeue)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<uint32_t>(capacity);
@@ -229,7 +229,7 @@ TEST_F(TestBlockingQueue, dequeue)
     }
 }
 
-TEST_F(TestBlockingQueue, queue_and_dequeue)
+TEST_F(BlockingQueueTest, QueueAndDequeue)
 {
     uint32_t capacity = 100;
     auto queue = BlockingQueue<uint32_t>(capacity);
@@ -252,7 +252,7 @@ TEST_F(TestBlockingQueue, queue_and_dequeue)
     }
 }
 
-TEST_F(TestBlockingQueue, non_default_constructible)
+TEST_F(BlockingQueueTest, NonDefaultConstructible)
 {
     BlockingQueue<NoDefaultEntry> queue(2);
     EXPECT_TRUE(queue.emplace_back(42));
@@ -264,7 +264,7 @@ TEST_F(TestBlockingQueue, non_default_constructible)
     EXPECT_TRUE(queue.empty());
 }
 
-TEST_F(TestBlockingQueue, lifecycle_with_clear_and_overrun)
+TEST_F(BlockingQueueTest, LifecycleWithClearAndOverrun)
 {
     LifecycleEntry::alive = 0;
     {
@@ -287,4 +287,4 @@ TEST_F(TestBlockingQueue, lifecycle_with_clear_and_overrun)
     EXPECT_EQ(LifecycleEntry::alive, 0);
 }
 
-}  // namespace test::test_container::test_blocking_queue
+}  // namespace container_test::blocking_queue_test

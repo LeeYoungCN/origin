@@ -24,7 +24,7 @@ using namespace origin::logging;
 using namespace origin::filesystem;
 
 namespace logging_test {
-class TestSinkStApi : public ::testing::Test {
+class SinkStApiTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -41,7 +41,7 @@ protected:
     const char* pattern_ = "[%s:%!][%g:%#][%n][%L][Tid: %t][%l]Pid: %P]: %v";
 };
 
-void TestSinkStApi::init_sink(const testing::TestInfo* test_info_)
+void SinkStApiTest::init_sink(const testing::TestInfo* test_info_)
 {
     name_ = get_logger_name(test_info_);
     file_ = join_paths({dir_, name_ + ".log"});
@@ -52,13 +52,13 @@ void TestSinkStApi::init_sink(const testing::TestInfo* test_info_)
     EXPECT_TRUE(is_file(file_));
 }
 
-void TestSinkStApi::SetUp()
+void SinkStApiTest::SetUp()
 {
     EXPECT_EQ(delete_directory(dir_, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(is_directory(dir_));
 }
 
-void TestSinkStApi::TearDown()
+void SinkStApiTest::TearDown()
 {
     origin_destroy_logger(logger_);
     origin_destroy_sink(sink_);
@@ -67,7 +67,7 @@ void TestSinkStApi::TearDown()
     EXPECT_FALSE(is_directory(dir_));
 }
 
-TEST_F(TestSinkStApi, set_pattern)
+TEST_F(SinkStApiTest, SetPattern)
 {
     init_sink(test_info_);
 
@@ -88,25 +88,25 @@ TEST_F(TestSinkStApi, set_pattern)
     EXPECT_EQ(read_text_file(file_), expected + '\n');
 }
 
-TEST_F(TestSinkStApi, set_pattern_failed_when_pattern_empty)
+TEST_F(SinkStApiTest, SetPatternFailedWhenPatternEmpty)
 {
     init_sink(test_info_);
     origin_sink_set_pattern(sink_, "");
 }
 
-TEST_F(TestSinkStApi, set_pattern_failed_when_pattern_nullptr)
+TEST_F(SinkStApiTest, SetPatternFailedWhenPatternNullptr)
 {
     init_sink(test_info_);
     origin_sink_set_pattern(sink_, nullptr);
 }
 
-TEST_F(TestSinkStApi, set_pattern_failed_when_sink_nullptr)
+TEST_F(SinkStApiTest, SetPatternFailedWhenSinkNullptr)
 {
     origin_sink_set_pattern(nullptr, pattern_);
     origin_sink_set_pattern(null_sink_, pattern_);
 }
 
-TEST_F(TestSinkStApi, set_formatter)
+TEST_F(SinkStApiTest, SetFormatter)
 {
     init_sink(test_info_);
 
@@ -130,7 +130,7 @@ TEST_F(TestSinkStApi, set_formatter)
     EXPECT_EQ(read_text_file(file_), expected + '\n');
 }
 
-TEST_F(TestSinkStApi, set_formatter_failed_when_sink_nullptr)
+TEST_F(SinkStApiTest, SetFormatterFailedWhenSinkNullptr)
 {
     init_sink(test_info_);
     auto formatter_st = origin_create_pattern_formatter(pattern_);
@@ -139,7 +139,7 @@ TEST_F(TestSinkStApi, set_formatter_failed_when_sink_nullptr)
     origin_destroy_formatter(formatter_st);
 }
 
-TEST_F(TestSinkStApi, set_formatter_failed_when_formatter_nullptr)
+TEST_F(SinkStApiTest, SetFormatterFailedWhenFormatterNullptr)
 {
     init_sink(test_info_);
     origin_sink_set_formatter(sink_, nullptr);
@@ -148,7 +148,7 @@ TEST_F(TestSinkStApi, set_formatter_failed_when_formatter_nullptr)
     origin_destroy_formatter(null_formatter);
 }
 
-TEST_F(TestSinkStApi, log_level_filter)
+TEST_F(SinkStApiTest, LogLevelFilter)
 {
     init_sink(test_info_);
 
@@ -167,27 +167,27 @@ TEST_F(TestSinkStApi, log_level_filter)
     }
 }
 
-TEST_F(TestSinkStApi, set_level_failed_when_sink_nullptr)
+TEST_F(SinkStApiTest, SetLevelFailedWhenSinkNullptr)
 {
     init_sink(test_info_);
     origin_sink_set_level(nullptr, LOG_LEVEL_C_INFO);
     origin_sink_set_level(null_sink_, LOG_LEVEL_C_INFO);
 }
 
-TEST_F(TestSinkStApi, set_level_failed_when_level_invalid)
+TEST_F(SinkStApiTest, SetLevelFailedWhenLevelInvalid)
 {
     init_sink(test_info_);
     origin_sink_set_level(sink_, kInvalidLevelC);
 }
 
-TEST_F(TestSinkStApi, should_log_failed_when_sink_nullptr)
+TEST_F(SinkStApiTest, ShouldLogFailedWhenSinkNullptr)
 {
     init_sink(test_info_);
     EXPECT_FALSE(origin_sink_should_log(nullptr, LOG_LEVEL_C_INFO));
     EXPECT_FALSE(origin_sink_should_log(null_sink_, LOG_LEVEL_C_INFO));
 }
 
-TEST_F(TestSinkStApi, level_failed_when_sink_nullptr)
+TEST_F(SinkStApiTest, LevelFailedWhenSinkNullptr)
 {
     init_sink(test_info_);
     EXPECT_EQ(origin_sink_level(nullptr), LOG_LEVEL_C_OFF);

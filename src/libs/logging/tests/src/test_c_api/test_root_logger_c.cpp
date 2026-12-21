@@ -19,7 +19,7 @@ using namespace origin::logging;
 
 namespace logging_test {
 
-class TestRootLoggerC : public ::testing::Test {
+class RootLoggerCTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -35,14 +35,14 @@ protected:
     FormatterSt* null_formatter_ = create_mock_formatter_st(nullptr);
 };
 
-void TestRootLoggerC::SetUp()
+void RootLoggerCTest::SetUp()
 {
     sink_->set_level(LogLevel::Trace);
     sink_->enable_debug_info(false);
     origin_logging_shutdown();
 }
 
-void TestRootLoggerC::TearDown()
+void RootLoggerCTest::TearDown()
 {
     destroy_mock_sink_st(sink_st_);
     origin_destroy_logger(logger_st_);
@@ -51,7 +51,7 @@ void TestRootLoggerC::TearDown()
     origin_logging_shutdown();
 }
 
-void TestRootLoggerC::init_root_logger(const testing::TestInfo* test_info)
+void RootLoggerCTest::init_root_logger(const testing::TestInfo* test_info)
 {
     const std::string name = get_logger_name(test_info);
     logger_st_ = origin_create_sync_logger(name.data(), sinks_, 1);
@@ -60,7 +60,7 @@ void TestRootLoggerC::init_root_logger(const testing::TestInfo* test_info)
     origin_logging_set_level(LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestRootLoggerC, set_and_get_root_logger)
+TEST_F(RootLoggerCTest, SetAndGetRootLogger)
 {
     const std::string name = get_logger_name(test_info_);
     logger_st_ = origin_create_sync_logger(name.data(), sinks_, 1);
@@ -72,7 +72,7 @@ TEST_F(TestRootLoggerC, set_and_get_root_logger)
     origin_destroy_logger(root_logger);
 }
 
-TEST_F(TestRootLoggerC, set_root_logger_failed_when_logger_nullptr)
+TEST_F(RootLoggerCTest, SetRootLoggerFailedWhenLoggerNullptr)
 {
     init_root_logger(test_info_);
 
@@ -83,7 +83,7 @@ TEST_F(TestRootLoggerC, set_root_logger_failed_when_logger_nullptr)
     origin_destroy_logger(root_logger);
 }
 
-TEST_F(TestRootLoggerC, set_root_logger_failed_when_logger_ptr_nullptr)
+TEST_F(RootLoggerCTest, SetRootLoggerFailedWhenLoggerPtrNullptr)
 {
     init_root_logger(test_info_);
 
@@ -94,12 +94,12 @@ TEST_F(TestRootLoggerC, set_root_logger_failed_when_logger_ptr_nullptr)
     origin_destroy_logger(root_logger);
 }
 
-TEST_F(TestRootLoggerC, get_root_logger_failed_when_nonexist)
+TEST_F(RootLoggerCTest, GetRootLoggerFailedWhenNonexist)
 {
     EXPECT_EQ(origin_logging_root_logger(), nullptr);
 }
 
-TEST_F(TestRootLoggerC, log_macros)
+TEST_F(RootLoggerCTest, LogMacros)
 {
     init_root_logger(test_info_);
 
@@ -124,7 +124,7 @@ TEST_F(TestRootLoggerC, log_macros)
     EXPECT_EQ(sink_->disk().size(), kLogCount * (log_levels.size() - 1));
 }
 
-TEST_F(TestRootLoggerC, log_flush)
+TEST_F(RootLoggerCTest, LogFlush)
 {
     init_root_logger(test_info_);
     constexpr uint32_t kMaxItemCnt = 100;
@@ -138,7 +138,7 @@ TEST_F(TestRootLoggerC, log_flush)
     EXPECT_EQ(sink_->disk().size(), kMaxItemCnt);
 }
 
-TEST_F(TestRootLoggerC, log_level_filter)
+TEST_F(RootLoggerCTest, LogLevelFilter)
 {
     init_root_logger(test_info_);
 
@@ -159,7 +159,7 @@ TEST_F(TestRootLoggerC, log_level_filter)
     }
 }
 
-TEST_F(TestRootLoggerC, flush_level_filter)
+TEST_F(RootLoggerCTest, FlushLevelFilter)
 {
     init_root_logger(test_info_);
 
@@ -188,7 +188,7 @@ TEST_F(TestRootLoggerC, flush_level_filter)
     }
 }
 
-TEST_F(TestRootLoggerC, set_and_get_level)
+TEST_F(RootLoggerCTest, SetAndGetLevel)
 {
     init_root_logger(test_info_);
     for (const LogLevelC filter_level : c_log_levels) {
@@ -208,35 +208,35 @@ TEST_F(TestRootLoggerC, set_and_get_level)
     }
 }
 
-TEST_F(TestRootLoggerC, set_level_failed_when_level_invalid)
+TEST_F(RootLoggerCTest, SetLevelFailedWhenLevelInvalid)
 {
     init_root_logger(test_info_);
     origin_logging_set_level(kInvalidLevelC);
     EXPECT_EQ(origin_logging_level(), LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestRootLoggerC, set_level_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, SetLevelFailedWhenRootLoggerNullptr)
 {
     origin_logging_set_level(LOG_LEVEL_C_INFO);
 }
 
-TEST_F(TestRootLoggerC, get_level_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, GetLevelFailedWhenRootLoggerNullptr)
 {
     EXPECT_EQ(origin_logging_level(), LOG_LEVEL_C_OFF);
 }
 
-TEST_F(TestRootLoggerC, should_log_false_when_level_invalid)
+TEST_F(RootLoggerCTest, ShouldLogFalseWhenLevelInvalid)
 {
     init_root_logger(test_info_);
     EXPECT_FALSE(origin_logging_should_log(kInvalidLevelC));
 }
 
-TEST_F(TestRootLoggerC, should_log_false_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, ShouldLogFalseWhenRootLoggerNullptr)
 {
     EXPECT_FALSE(origin_logging_should_log(LOG_LEVEL_C_OFF));
 }
 
-TEST_F(TestRootLoggerC, flush_on)
+TEST_F(RootLoggerCTest, FlushOn)
 {
     init_root_logger(test_info_);
     for (const LogLevelC filter_level : c_log_levels) {
@@ -256,12 +256,12 @@ TEST_F(TestRootLoggerC, flush_on)
     }
 }
 
-TEST_F(TestRootLoggerC, flush_on_failed_when_level_invalid)
+TEST_F(RootLoggerCTest, FlushOnFailedWhenLevelInvalid)
 {
     origin_logging_flush_on(LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestRootLoggerC, flush_on_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, FlushOnFailedWhenRootLoggerNullptr)
 {
     init_root_logger(test_info_);
     origin_logging_flush_on(LOG_LEVEL_C_TRACE);
@@ -271,23 +271,23 @@ TEST_F(TestRootLoggerC, flush_on_failed_when_root_logger_nullptr)
     EXPECT_EQ(origin_logging_flush_level(), LOG_LEVEL_C_TRACE);
 }
 
-TEST_F(TestRootLoggerC, should_flush_false_when_level_invalid)
+TEST_F(RootLoggerCTest, ShouldFlushFalseWhenLevelInvalid)
 {
     init_root_logger(test_info_);
     EXPECT_FALSE(origin_logging_should_flush(kInvalidLevelC));
 }
 
-TEST_F(TestRootLoggerC, should_flush_false_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, ShouldFlushFalseWhenRootLoggerNullptr)
 {
     EXPECT_FALSE(origin_logging_should_flush(kInvalidLevelC));
 }
 
-TEST_F(TestRootLoggerC, fluash_level_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, FlushLevelFailedWhenRootLoggerNullptr)
 {
     EXPECT_EQ(origin_logging_flush_level(), LOG_LEVEL_C_OFF);
 }
 
-TEST_F(TestRootLoggerC, set_pattern)
+TEST_F(RootLoggerCTest, SetPattern)
 {
     init_root_logger(test_info_);
 
@@ -298,7 +298,7 @@ TEST_F(TestRootLoggerC, set_pattern)
     }
 }
 
-TEST_F(TestRootLoggerC, set_pattern_failed_when_pattern_nullptr)
+TEST_F(RootLoggerCTest, SetPatternFailedWhenPatternNullptr)
 {
     init_root_logger(test_info_);
     origin_logging_set_pattern(nullptr);
@@ -306,7 +306,7 @@ TEST_F(TestRootLoggerC, set_pattern_failed_when_pattern_nullptr)
     EXPECT_NE("test", sink_->buffer()[0]);
 }
 
-TEST_F(TestRootLoggerC, set_pattern_failed_when_pattern_empty)
+TEST_F(RootLoggerCTest, SetPatternFailedWhenPatternEmpty)
 {
     init_root_logger(test_info_);
     origin_logging_set_pattern("");
@@ -314,12 +314,12 @@ TEST_F(TestRootLoggerC, set_pattern_failed_when_pattern_empty)
     EXPECT_NE("test", sink_->buffer()[0]);
 }
 
-TEST_F(TestRootLoggerC, set_pattern_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, SetPatternFailedWhenRootLoggerNullptr)
 {
     origin_logging_set_pattern("%v");
 }
 
-TEST_F(TestRootLoggerC, set_formatter)
+TEST_F(RootLoggerCTest, SetFormatter)
 {
     init_root_logger(test_info_);
 
@@ -333,56 +333,56 @@ TEST_F(TestRootLoggerC, set_formatter)
     }
 }
 
-TEST_F(TestRootLoggerC, set_formatter_failed_when_formatter_nullptr)
+TEST_F(RootLoggerCTest, SetFormatterFailedWhenFormatterNullptr)
 {
     init_root_logger(test_info_);
     origin_logging_set_formatter(nullptr);
     origin_logging_set_formatter(null_formatter_);
 }
 
-TEST_F(TestRootLoggerC, set_formatter_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, SetFormatterFailedWhenRootLoggerNullptr)
 {
     FormatterSt* formatter = origin_create_pattern_formatter("%v");
     origin_logging_set_formatter(formatter);
     origin_destroy_formatter(formatter);
 }
 
-TEST_F(TestRootLoggerC, log_failed_when_level_invalid)
+TEST_F(RootLoggerCTest, LogFailedWhenLevelInvalid)
 {
     init_root_logger(test_info_);
     origin_logging_log(__FILE__,
                        __LINE__,
                        __FUNCTION__,
                        kInvalidLevelC,
-                       "TestRootLoggerC.log_failed_when_level_invalid");
+                       "RootLoggerCTest.log_failed_when_level_invalid");
     EXPECT_EQ(sink_->buffer().size(), 0);
 }
 
-TEST_F(TestRootLoggerC, log_failed_when_formtat_nullptr)
+TEST_F(RootLoggerCTest, LogFailedWhenFormatNullptr)
 {
     init_root_logger(test_info_);
     origin_logging_log(__FILE__, __LINE__, __FUNCTION__, LOG_LEVEL_C_ERROR, nullptr);
     EXPECT_EQ(sink_->buffer().size(), 0);
 }
 
-TEST_F(TestRootLoggerC, log_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, LogFailedWhenRootLoggerNullptr)
 {
     origin_logging_log(
         __FILE__, __LINE__, __FUNCTION__, LOG_LEVEL_C_ERROR, "log_failed_when_root_logger_nullptr");
 }
 
-TEST_F(TestRootLoggerC, flush_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerCTest, FlushFailedWhenRootLoggerNullptr)
 {
     origin_logging_flush();
 }
 
-TEST_F(TestRootLoggerC, level_names_when_level_invalid)
+TEST_F(RootLoggerCTest, LevelNamesWhenLevelInvalid)
 {
     EXPECT_STREQ(origin_log_level_full_name(kInvalidLevelC), "UNKNOWN");
     EXPECT_STREQ(origin_log_level_abbr_name(kInvalidLevelC), "UNK");
 }
 
-TEST_F(TestRootLoggerC, set_level_all_failed_when_level_invalid)
+TEST_F(RootLoggerCTest, SetLevelAllFailedWhenLevelInvalid)
 {
     init_root_logger(test_info_);
     const LogLevelC level = origin_logging_level();
@@ -390,7 +390,7 @@ TEST_F(TestRootLoggerC, set_level_all_failed_when_level_invalid)
     EXPECT_EQ(origin_logging_level(), level);
 }
 
-TEST_F(TestRootLoggerC, flush_on_all_failed_when_level_invalid)
+TEST_F(RootLoggerCTest, FlushOnAllFailedWhenLevelInvalid)
 {
     init_root_logger(test_info_);
     const LogLevelC level = origin_logging_flush_level();

@@ -80,7 +80,7 @@ bool is_expected_errc(ErrorCode errc)
 }
 }  // namespace
 
-class TestFileWriterMt : public ::testing::Test {
+class FileWriterMtTest : public ::testing::Test {
 protected:
     void SetUp() override
     {
@@ -140,7 +140,7 @@ protected:
 // (writer, seq)，writer 必须落在 [1, 4]、seq 必须落在 [1, 64]，且每个 (writer, seq) 恰好
 // 出现一次；半行/交错串会被 parse_line 拒绝，丢失或重复由集合大小兜住；flush/close 后
 // size() 与文件字节数一致。断言放在所有线程 join 之后，避免把并发瞬间的中间状态误判为失败。
-TEST_F(TestFileWriterMt, ConcurrentWriteAndFlushKeepsLinesIntact)
+TEST_F(FileWriterMtTest, ConcurrentWriteAndFlushKeepsLinesIntact)
 {
     FileWriter writer(test_file_);
     ASSERT_EQ(writer.size(), 0U);
@@ -208,7 +208,7 @@ TEST_F(TestFileWriterMt, ConcurrentWriteAndFlushKeepsLinesIntact)
 // （1..256），校验时逐行解析：writer 必须为 1、seq 必须在范围内且不重复；合法失败导致部分
 // seq 缺失是允许的，因此不校验总数（完整性计数由上一个用例负责）。交错期的
 // ORIGIN_DEBUG_ERR 会正常输出，不做抑制。
-TEST_F(TestFileWriterMt, CloseReopenInterleavedWithWriteNoDeadlock)
+TEST_F(FileWriterMtTest, CloseReopenInterleavedWithWriteNoDeadlock)
 {
     // 三个工作线程 + 主线程；close/reopen 持锁 sleep 10ms，起跑对齐后交错更稳定。
     std::latch start_gate{4};

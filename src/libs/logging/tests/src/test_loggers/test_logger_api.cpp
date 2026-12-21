@@ -24,7 +24,7 @@ using namespace origin::logging;
 
 namespace logging_test {
 
-class TestLoggerApi : public ::testing::Test {
+class LoggerApiTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -36,13 +36,13 @@ protected:
     std::shared_ptr<LogContentBufferSink> sink_ = std::make_shared<LogContentBufferSink>();
 };
 
-void TestLoggerApi::init_logger(const testing::TestInfo* test_info)
+void LoggerApiTest::init_logger(const testing::TestInfo* test_info)
 {
     const std::string name = get_logger_name(test_info);
     logger_ = std::make_shared<SyncLogger>(name, sink_);
 }
 
-TEST_F(TestLoggerApi, log_level)
+TEST_F(LoggerApiTest, LogLevel)
 {
     init_logger(test_info_);
     for (const LogLevel filter_level : log_levels) {
@@ -62,7 +62,7 @@ TEST_F(TestLoggerApi, log_level)
     }
 }
 
-TEST_F(TestLoggerApi, flush_level)
+TEST_F(LoggerApiTest, FlushLevel)
 {
     init_logger(test_info_);
     for (const LogLevel flush_level : log_levels) {
@@ -82,7 +82,7 @@ TEST_F(TestLoggerApi, flush_level)
     }
 }
 
-TEST_F(TestLoggerApi, set_pattern)
+TEST_F(LoggerApiTest, SetPattern)
 {
     init_logger(test_info_);
     logger_->set_pattern("%v");
@@ -92,7 +92,7 @@ TEST_F(TestLoggerApi, set_pattern)
     }
 }
 
-TEST_F(TestLoggerApi, message_uses_string_view)
+TEST_F(LoggerApiTest, MessageUsesStringView)
 {
     init_logger(test_info_);
     logger_->set_pattern("%v");
@@ -102,7 +102,7 @@ TEST_F(TestLoggerApi, message_uses_string_view)
     EXPECT_EQ("view", sink_->buffer()[1]);
 }
 
-TEST_F(TestLoggerApi, set_pattern_failed_when_empty)
+TEST_F(LoggerApiTest, SetPatternFailedWhenEmpty)
 {
     init_logger(test_info_);
     logger_->set_pattern("%v");
@@ -113,7 +113,7 @@ TEST_F(TestLoggerApi, set_pattern_failed_when_empty)
     EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
-TEST_F(TestLoggerApi, set_formatter)
+TEST_F(LoggerApiTest, SetFormatter)
 {
     init_logger(test_info_);
     sink_->set_level(LogLevel::Trace);
@@ -126,7 +126,7 @@ TEST_F(TestLoggerApi, set_formatter)
     }
 }
 
-TEST_F(TestLoggerApi, set_formatter_failed_when_nullptr)
+TEST_F(LoggerApiTest, SetFormatterFailedWhenNullptr)
 {
     init_logger(test_info_);
     logger_->set_pattern("%v");

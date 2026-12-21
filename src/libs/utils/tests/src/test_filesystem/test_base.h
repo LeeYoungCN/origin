@@ -16,7 +16,7 @@ namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 using namespace origin::process;
 
-class TestFilesystemBase : public ::testing::Test {
+class FilesystemTestBase : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}

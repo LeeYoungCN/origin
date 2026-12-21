@@ -25,8 +25,30 @@
 - 命名空间全小写、按模块命名，不对外使用缩写（如 `origin::fs`）；头文件中禁止 `using namespace`。
 - 同一枚举内部不要混用风格：`enum class` 内的值统一 `PascalCase`，C 风格枚举统一全大写带前缀。
 - 全局/`thread_local` 可变状态尽量避免；确实需要时放在匿名命名空间，名称用 `snake_case`（可选 `g_` 前缀提示共享状态），不得随意增加新的可变全局。
-- 测试夹具类名用 `Test` 前缀 + 被测对象（`TestFileWriterMt`）；测试用例名按模块沿用现有风格：`logging` / `common` / `container` 用 `snake_case`，`utils` 用 `PascalCase`，新模块默认 `snake_case`。
+- 测试相关命名（测试套、夹具、用例、参数化前缀、测试命名空间）见下方“测试命名”。
 - 常量、枚举、宏的最终判定以声明关键字为准（`constexpr` / `const` / `enum` / `#define`），命名只是可读性约定。
+
+### 测试命名
+
+以 GoogleTest 生态的通行做法为准：套名和用例名都用 `PascalCase`、**不含下划线**，用例名写成“场景 + 预期结果”的行为描述。
+
+| 对象 | 风格 | 示例 |
+|---|---|---|
+| 测试套名（`TEST` / `TEST_F` / `TEST_P` 第一个参数） | `PascalCase`，`<被测对象或主题>Test` | `FileWriterStTest`、`RootLoggerCTest`、`LoggingApiTest` |
+| 夹具类名 | 与测试套名完全一致；共享基类夹具用 `<主题>TestBase` | `FileWriterStTest`、`FilesystemTestBase` |
+| 测试用例名（第二个参数） | `PascalCase`，描述“场景 + 预期结果” | `OpenEmptyPathThrowsInvalidArgument`、`WriteAfterCloseReturnsNotOpen` |
+| 参数化实例前缀（`INSTANTIATE_TEST_SUITE_P` 第一个参数） | `PascalCase` 语义名，不用编号；平台限定加平台前缀 | `Day`、`Format`、`LinuxAndAppleMonth` |
+| 测试命名空间 | `<module>_test`；按区域细分用 `<module>_test::<area>_test` | `common_test`、`container_test::blocking_queue_test`、`utils_test::date_time_test` |
+| 禁用用例 / 死亡测试 | 禁用用例加 `DISABLED_` 前缀；死亡测试套名以 `DeathTest` 结尾 | `DISABLED_OpenFailsOnReadOnlyDir`、`LoggerDeathTest` |
+
+补充约定：
+
+- 套名和用例名不写 `_`：GoogleTest 会把 `TEST(Suite, Name)` 展开成 `Suite_Name_Test` 类名，含 `_` 容易触发 C++ 保留标识符或重名冲突（GoogleTest FAQ 明确建议避免）。测试**文件名**和**命名空间**仍用 `snake_case`。
+- `TEST_F` / `TEST_P` 的套名必须与夹具类名一致；改套名时同步改夹具类、基类继承、`INSTANTIATE_TEST_SUITE_P` 的套名参数。
+- 用例名不要以 `Test` 开头或结尾（套名已含 `Test`）；避免 `case`、`Works`、`Basic`、`Test1` 这类无信息量名称；不要把被测函数名原样搬过来。
+- 缩写按单词处理（`C Api` → `CApi`、`Mpmc`），除非是既有类型名（如 `LoggingMPMCTest` 保留 `MPMC`）。
+- 参数化实例前缀会拼在套名前显示（`Prefix/SuiteName.CaseName`），必须全局唯一；`CaseName` 由 `PrintToStringParamName` 或自定义 `name_generator` 生成，同样保持可读。
+- 测试文件与目录命名（`test_<topic>.cpp`、`_st` / `_mt` 后缀）见 [`testing.md`](testing.md) 3.2 节。
 
 ## 格式与文件
 
@@ -47,4 +69,4 @@
 
 ## 存量偏差与迁移
 
-新代码和新增文件直接按本规范执行；修改旧文件时只对齐本次改动涉及的部分，不做纯命名的大批量重构提交。当前无已知待迁移项。
+新代码和新增文件直接按本规范执行；修改旧文件时只对齐本次改动涉及的部分，不做纯命名的大批量重构提交。当前无已知待迁移项；测试命名（套名、夹具、用例名、命名空间）已于 2026-12-21 统一为 `PascalCase` 套名/用例名和 `<module>_test` 命名空间。

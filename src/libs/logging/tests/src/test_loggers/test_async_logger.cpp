@@ -32,7 +32,7 @@ using namespace origin::logging;
 
 namespace logging_test {
 
-class TestAsyncLogger : public ::testing::Test {
+class AsyncLoggerTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -56,7 +56,7 @@ protected:
     const uint32_t max_wait_time_ms_ = 5000;
 };
 
-void TestAsyncLogger::init_logger(const testing::TestInfo* test_info,
+void AsyncLoggerTest::init_logger(const testing::TestInfo* test_info,
                                   uint32_t capacity,
                                   uint32_t thread_cnt)
 {
@@ -66,7 +66,7 @@ void TestAsyncLogger::init_logger(const testing::TestInfo* test_info,
     logger_->set_level(LogLevel::Trace);
 }
 
-void TestAsyncLogger::wait_log_complete(uint32_t expected_count) const
+void AsyncLoggerTest::wait_log_complete(uint32_t expected_count) const
 {
     uint32_t waited_time_ms = 0;
     while (sink_->buffer().size() < expected_count) {
@@ -83,7 +83,7 @@ void TestAsyncLogger::wait_log_complete(uint32_t expected_count) const
     }
 }
 
-void TestAsyncLogger::wait_flush_complete(uint32_t expected_count) const
+void AsyncLoggerTest::wait_flush_complete(uint32_t expected_count) const
 {
     uint32_t waited_time_ms = 0;
     while (sink_->disk().size() < expected_count) {
@@ -100,7 +100,7 @@ void TestAsyncLogger::wait_flush_complete(uint32_t expected_count) const
     }
 }
 
-TEST_F(TestAsyncLogger, create_single_sink)
+TEST_F(AsyncLoggerTest, CreateSingleSink)
 {
     const std::string name = get_logger_name(test_info_);
     logger_ = std::make_shared<AsyncLogger>(name, sink_, task_pool_);
@@ -111,7 +111,7 @@ TEST_F(TestAsyncLogger, create_single_sink)
     EXPECT_EQ(sink_ptr->buffer().size(), 0);
 }
 
-TEST_F(TestAsyncLogger, create_initializer_list)
+TEST_F(AsyncLoggerTest, CreateInitializerList)
 {
     const std::string name = get_logger_name(test_info_);
     auto sinks = std::initializer_list<std::shared_ptr<Sink>>{sink_, sink_, sink_};
@@ -121,7 +121,7 @@ TEST_F(TestAsyncLogger, create_initializer_list)
     EXPECT_EQ(sink_.use_count(), 2 * sinks.size() + 1);
 }
 
-TEST_F(TestAsyncLogger, create_vector)
+TEST_F(AsyncLoggerTest, CreateVector)
 {
     const std::string name = get_logger_name(test_info_);
     auto sinks = std::vector<std::shared_ptr<Sink>>{sink_, sink_};
@@ -132,13 +132,13 @@ TEST_F(TestAsyncLogger, create_vector)
     EXPECT_EQ(sink_.use_count(), 2 * sinks.size() + 1);
 }
 
-TEST_F(TestAsyncLogger, create_failed_when_name_empty)
+TEST_F(AsyncLoggerTest, CreateFailedWhenNameEmpty)
 {
     EXPECT_THROW(logger_ = std::make_shared<AsyncLogger>("", sink_, task_pool_),
                  std::invalid_argument);
 }
 
-TEST_F(TestAsyncLogger, create_failed_when_sink_nullptr)
+TEST_F(AsyncLoggerTest, CreateFailedWhenSinkNullptr)
 {
     const std::string name = get_logger_name(test_info_);
     EXPECT_THROW(logger_ = std::make_shared<AsyncLogger>(name, nullptr, task_pool_),
@@ -151,7 +151,7 @@ TEST_F(TestAsyncLogger, create_failed_when_sink_nullptr)
                  std::invalid_argument);
 }
 
-TEST_F(TestAsyncLogger, create_failed_when_sinks_empty)
+TEST_F(AsyncLoggerTest, CreateFailedWhenSinksEmpty)
 {
     const std::string name = get_logger_name(test_info_);
     auto sink_vector = std::vector<std::shared_ptr<Sink>>();
@@ -163,13 +163,13 @@ TEST_F(TestAsyncLogger, create_failed_when_sinks_empty)
                  std::invalid_argument);
 }
 
-TEST_F(TestAsyncLogger, create_failed_when_task_pool_not_registered)
+TEST_F(AsyncLoggerTest, CreateFailedWhenTaskPoolNotRegistered)
 {
     const std::string name = get_logger_name(test_info_);
     EXPECT_THROW(logger_ = std::make_shared<AsyncLogger>(name, sink_), std::runtime_error);
 }
 
-TEST_F(TestAsyncLogger, create_failed_when_task_pool_nullptr)
+TEST_F(AsyncLoggerTest, CreateFailedWhenTaskPoolNullptr)
 {
     const std::string name = get_logger_name(test_info_);
     task_pool_.reset();
@@ -177,7 +177,7 @@ TEST_F(TestAsyncLogger, create_failed_when_task_pool_nullptr)
                  std::invalid_argument);
 }
 
-TEST_F(TestAsyncLogger, log_filter)
+TEST_F(AsyncLoggerTest, LogFilter)
 {
     init_logger(test_info_);
 
@@ -205,7 +205,7 @@ TEST_F(TestAsyncLogger, log_filter)
     }
 }
 
-TEST_F(TestAsyncLogger, log_flush)
+TEST_F(AsyncLoggerTest, LogFlush)
 {
     init_logger(test_info_);
 
@@ -220,7 +220,7 @@ TEST_F(TestAsyncLogger, log_flush)
     wait_flush_complete(kLogCount);
 }
 
-TEST_F(TestAsyncLogger, log_flush_on)
+TEST_F(AsyncLoggerTest, LogFlushOn)
 {
     init_logger(test_info_);
 
@@ -250,7 +250,7 @@ TEST_F(TestAsyncLogger, log_flush_on)
     }
 }
 
-TEST_F(TestAsyncLogger, log_function)
+TEST_F(AsyncLoggerTest, LogFunction)
 {
     init_logger(test_info_);
     constexpr uint32_t kLogCount = 50;
@@ -291,7 +291,7 @@ TEST_F(TestAsyncLogger, log_function)
     wait_log_complete(kLogCount * static_cast<uint32_t>(log_levels.size() - 1) * 4);
 }
 
-TEST_F(TestAsyncLogger, log_after_task_pool_destroyed_falls_back_sync)
+TEST_F(AsyncLoggerTest, LogAfterTaskPoolDestroyedFallsBackSync)
 {
     init_logger(test_info_);
     task_pool_.reset();
@@ -301,7 +301,7 @@ TEST_F(TestAsyncLogger, log_after_task_pool_destroyed_falls_back_sync)
     EXPECT_EQ(sink_->buffer().size(), 1);
 }
 
-TEST_F(TestAsyncLogger, log_reaches_sink_with_multi_worker)
+TEST_F(AsyncLoggerTest, LogReachesSinkWithMultiWorker)
 {
     init_logger(test_info_, 1024, 3);
     constexpr uint32_t kLogCount = 200;

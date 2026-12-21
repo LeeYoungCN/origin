@@ -31,27 +31,27 @@ namespace utils_test::filesystem_test {
 
 using namespace origin::filesystem;
 
-class TestFilesystemEntryType : public TestFilesystemBase {};
+class FilesystemEntryTypeTest : public FilesystemTestBase {};
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeProcessFile)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeProcessFile)
 {
     EXPECT_FALSE(process_.empty());
     EXPECT_EQ(get_entry_type(process_), EntryType::File);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeProcessDirectory)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeProcessDirectory)
 {
     EXPECT_FALSE(process_parent_.empty());
     EXPECT_EQ(get_entry_type(process_parent_), EntryType::Directory);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeWorkingDirectory)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeWorkingDirectory)
 {
     EXPECT_FALSE(cwd_.empty());
     EXPECT_EQ(get_entry_type(cwd_), EntryType::Directory);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeDirectory)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeDirectory)
 {
     const std::string dir = join_paths({cwd_, "origin_entry_type_test_dir"});
     ASSERT_FALSE(dir.empty());
@@ -61,12 +61,12 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeDirectory)
     EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPath)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeMissingPath)
 {
     EXPECT_EQ(get_entry_type("origin_ec_test_missing_file"), EntryType::Nonexistent);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPathUnderFileComponent)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeMissingPathUnderFileComponent)
 {
     const std::string dir = join_paths({cwd_, "origin_ec_test_under_file"});
     (void)delete_directory(dir, true);
@@ -81,7 +81,7 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeMissingPathUnderFileComponent)
     EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeSymlinkAndSpecialFiles)
 {
     const std::string dir = join_paths({cwd_, "origin_ec_test_special_dir"});
     (void)delete_directory(dir, true);
@@ -128,7 +128,7 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeSymlinkAndSpecialFiles)
     (void)delete_directory(dir, true);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeErrorCode)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeErrorCode)
 {
     EntryType type = EntryType::Socket;
     EXPECT_EQ(get_entry_type(process_, type), ERR_COMM_SUCCESS);
@@ -143,7 +143,7 @@ TEST_F(TestFilesystemEntryType, GetEntryTypeErrorCode)
     EXPECT_EQ(type, EntryType::Nonexistent);
 }
 
-TEST_F(TestFilesystemEntryType, GetEntryTypeInvalidUtf8)
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_EQ(get_entry_type(invalid), EntryType::Unknown);

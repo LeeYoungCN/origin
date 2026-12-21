@@ -16,24 +16,24 @@
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 
-class TestFilesystemFileLifecycle : public TestFilesystemFileBase {};
+class FilesystemFileLifecycleTest : public FilesystemFileTestBase {};
 
-TEST_F(TestFilesystemFileLifecycle, CreateFileAlreadyExists)
+TEST_F(FilesystemFileLifecycleTest, CreateFileAlreadyExists)
 {
     EXPECT_EQ(create_file(process_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, CreateFileTypeInvalid)
+TEST_F(FilesystemFileLifecycleTest, CreateFileTypeInvalid)
 {
     EXPECT_NE(create_file(process_parent_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, CreateFileSuccess)
+TEST_F(FilesystemFileLifecycleTest, CreateFileSuccess)
 {
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, CreateFileDirectoryNonexistent)
+TEST_F(FilesystemFileLifecycleTest, CreateFileDirectoryNonexistent)
 {
     std::string new_file;
     EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", new_file),
@@ -41,13 +41,13 @@ TEST_F(TestFilesystemFileLifecycle, CreateFileDirectoryNonexistent)
     EXPECT_NE(create_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, CreateFileInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileLifecycleTest, CreateFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_EQ(create_file(invalid), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
-TEST_F(TestFilesystemFileLifecycle, DeleteFileDirectoryNonexistent)
+TEST_F(FilesystemFileLifecycleTest, DeleteFileDirectoryNonexistent)
 {
     std::string new_file;
     EXPECT_EQ(make_absolute_path(test_filename_, process_parent_ + "/nonexistent", new_file),
@@ -55,25 +55,25 @@ TEST_F(TestFilesystemFileLifecycle, DeleteFileDirectoryNonexistent)
     EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, DeleteFileTypeInvalid)
+TEST_F(FilesystemFileLifecycleTest, DeleteFileTypeInvalid)
 {
     EXPECT_NE(delete_file(process_parent_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, DeleteFileInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileLifecycleTest, DeleteFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_EQ(delete_file(invalid), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
-TEST_F(TestFilesystemFileLifecycle, DeleteFileIdempotent)
+TEST_F(FilesystemFileLifecycleTest, DeleteFileIdempotent)
 {
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileLifecycle, CreateAndDeleteFileUnicodePath)
+TEST_F(FilesystemFileLifecycleTest, CreateAndDeleteFileUnicodePath)
 {
     const std::string file = join_paths({process_parent_, "文件_测试"});
     ASSERT_FALSE(file.empty());

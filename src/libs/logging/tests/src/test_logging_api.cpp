@@ -22,7 +22,7 @@
 namespace logging_test {
 using namespace origin::logging;
 
-class TestLoggingApi : public ::testing::Test {
+class LoggingApiTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -30,12 +30,12 @@ protected:
     void TearDown() override;
 };
 
-void TestLoggingApi::TearDown()
+void LoggingApiTest::TearDown()
 {
     shutdown();
 }
 
-TEST_F(TestLoggingApi, register_logger)
+TEST_F(LoggingApiTest, RegisterLogger)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger, StdoutSink>(name);
@@ -43,12 +43,12 @@ TEST_F(TestLoggingApi, register_logger)
     EXPECT_TRUE(is_logger_exists(name));
 }
 
-TEST_F(TestLoggingApi, register_logger_failed_when_logger_is_nullptr)
+TEST_F(LoggingApiTest, RegisterLoggerFailedWhenLoggerIsNullptr)
 {
     EXPECT_FALSE(register_logger(nullptr));
 }
 
-TEST_F(TestLoggingApi, register_logger_failed_when_logger_already_exists)
+TEST_F(LoggingApiTest, RegisterLoggerFailedWhenLoggerAlreadyExists)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger, StdoutSink>(name);
@@ -57,7 +57,7 @@ TEST_F(TestLoggingApi, register_logger_failed_when_logger_already_exists)
     EXPECT_FALSE(register_logger(logger2));
 }
 
-TEST_F(TestLoggingApi, get_logger)
+TEST_F(LoggingApiTest, GetLogger)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger, StdoutSink>(name);
@@ -66,14 +66,14 @@ TEST_F(TestLoggingApi, get_logger)
     EXPECT_EQ(logger, logger2);
 }
 
-TEST_F(TestLoggingApi, get_logger_when_logger_not_exist)
+TEST_F(LoggingApiTest, GetLoggerWhenLoggerNotExist)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = get_logger(name);
     EXPECT_EQ(nullptr, logger);
 }
 
-TEST_F(TestLoggingApi, remove_logger_when_logger_exist)
+TEST_F(LoggingApiTest, RemoveLoggerWhenLoggerExist)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger, StdoutSink>(name);
@@ -88,7 +88,7 @@ TEST_F(TestLoggingApi, remove_logger_when_logger_exist)
     EXPECT_FALSE(is_logger_exists(name));
 }
 
-TEST_F(TestLoggingApi, remove_logger_when_logger_is_root_logger)
+TEST_F(LoggingApiTest, RemoveLoggerWhenLoggerIsRootLogger)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger, StdoutSink>(name);
@@ -103,7 +103,7 @@ TEST_F(TestLoggingApi, remove_logger_when_logger_is_root_logger)
     EXPECT_FALSE(is_logger_exists(name));
 }
 
-TEST_F(TestLoggingApi, remove_logger_when_logger_not_exist)
+TEST_F(LoggingApiTest, RemoveLoggerWhenLoggerNotExist)
 {
     const std::string name = get_logger_name(test_info_);
     EXPECT_FALSE(is_logger_exists(name));
@@ -113,7 +113,7 @@ TEST_F(TestLoggingApi, remove_logger_when_logger_not_exist)
     EXPECT_FALSE(is_logger_exists(name));
 }
 
-TEST_F(TestLoggingApi, is_logger_exist)
+TEST_F(LoggingApiTest, IsLoggerExist)
 {
     const std::string name = get_logger_name(test_info_);
     auto logger = create_logger<SyncLogger, StdoutSink>(name);
@@ -122,13 +122,13 @@ TEST_F(TestLoggingApi, is_logger_exist)
     EXPECT_TRUE(is_logger_exists(name));
 }
 
-TEST_F(TestLoggingApi, is_logger_exist_when_logger_not_exist)
+TEST_F(LoggingApiTest, IsLoggerExistWhenLoggerNotExist)
 {
     const std::string name = get_logger_name(test_info_);
     EXPECT_FALSE(is_logger_exists(name));
 }
 
-TEST_F(TestLoggingApi, register_or_replace_logger)
+TEST_F(LoggingApiTest, RegisterOrReplaceLogger)
 {
     const std::string name = get_logger_name(test_info_);
 
@@ -142,7 +142,7 @@ TEST_F(TestLoggingApi, register_or_replace_logger)
     EXPECT_EQ(logger2, logger3);
 }
 
-TEST_F(TestLoggingApi, remove_all_loggers)
+TEST_F(LoggingApiTest, RemoveAllLoggers)
 {
     const std::string name1 = get_logger_name(test_info_);
     auto logger1 = create_logger<SyncLogger, StdoutSink>(name1);
@@ -161,7 +161,7 @@ TEST_F(TestLoggingApi, remove_all_loggers)
     EXPECT_FALSE(is_logger_exists(name2));
 }
 
-TEST_F(TestLoggingApi, set_root_task_pool)
+TEST_F(LoggingApiTest, SetRootTaskPool)
 {
     constexpr uint32_t kCapacity = 10;
     constexpr uint32_t kThreadCnt = 1;
@@ -171,14 +171,14 @@ TEST_F(TestLoggingApi, set_root_task_pool)
     EXPECT_EQ(task_pool, task_pool1);
 }
 
-TEST_F(TestLoggingApi, set_root_task_pool_failed_when_task_pool_is_nullptr)
+TEST_F(LoggingApiTest, SetRootTaskPoolFailedWhenTaskPoolIsNullptr)
 {
     EXPECT_FALSE(set_root_task_pool(nullptr));
     auto task_pool1 = root_task_pool();
     EXPECT_EQ(nullptr, task_pool1);
 }
 
-TEST_F(TestLoggingApi, set_root_task_pool_failed_when_task_pool_already_exists)
+TEST_F(LoggingApiTest, SetRootTaskPoolFailedWhenTaskPoolAlreadyExists)
 {
     constexpr uint32_t kCapacity = 10;
     constexpr uint32_t kThreadCnt = 1;
@@ -192,25 +192,25 @@ TEST_F(TestLoggingApi, set_root_task_pool_failed_when_task_pool_already_exists)
     EXPECT_EQ(task_pool2, task_pool);
 }
 
-TEST_F(TestLoggingApi, get_root_task_pool_failed_when_not_set)
+TEST_F(LoggingApiTest, GetRootTaskPoolFailedWhenNotSet)
 {
     auto task_pool = root_task_pool();
     EXPECT_EQ(nullptr, task_pool);
 }
 
-TEST_F(TestLoggingApi, create_task_pool_with_defaults)
+TEST_F(LoggingApiTest, CreateTaskPoolWithDefaults)
 {
     auto task_pool = create_task_pool();
     ASSERT_NE(nullptr, task_pool);
 }
 
-TEST_F(TestLoggingApi, create_task_pool_rejects_invalid_args)
+TEST_F(LoggingApiTest, CreateTaskPoolRejectsInvalidArgs)
 {
     EXPECT_THROW(static_cast<void>(create_task_pool(0, 1)), std::invalid_argument);
     EXPECT_THROW(static_cast<void>(create_task_pool(1, 0)), std::invalid_argument);
 }
 
-TEST_F(TestLoggingApi, create_task_pool_rejects_out_of_range_args)
+TEST_F(LoggingApiTest, CreateTaskPoolRejectsOutOfRangeArgs)
 {
     EXPECT_THROW(static_cast<void>(create_task_pool(TASK_POOL_MAX_CAPACITY + 1u, 1)),
                  std::out_of_range);
@@ -218,7 +218,7 @@ TEST_F(TestLoggingApi, create_task_pool_rejects_out_of_range_args)
                  std::out_of_range);
 }
 
-TEST_F(TestLoggingApi, log_all_writes_to_every_registered_logger)
+TEST_F(LoggingApiTest, LogAllWritesToEveryRegisteredLogger)
 {
     remove_all();  // 去掉进程启动时默认创建的 root logger，保证计数确定
     const std::string name1 = get_logger_name(test_info_);
@@ -247,7 +247,7 @@ TEST_F(TestLoggingApi, log_all_writes_to_every_registered_logger)
     EXPECT_EQ(sink2->buffer()[0], name2 + "=hello 1");
 }
 
-TEST_F(TestLoggingApi, log_all_skips_logger_below_level)
+TEST_F(LoggingApiTest, LogAllSkipsLoggerBelowLevel)
 {
     remove_all();
     const std::string name1 = get_logger_name(test_info_);
@@ -274,13 +274,13 @@ TEST_F(TestLoggingApi, log_all_skips_logger_below_level)
     EXPECT_EQ(sink2->buffer().size(), 0u);
 }
 
-TEST_F(TestLoggingApi, log_all_returns_zero_when_registry_empty)
+TEST_F(LoggingApiTest, LogAllReturnsZeroWhenRegistryEmpty)
 {
     remove_all();
     EXPECT_EQ(log_all(LOG_SRC_LOCAL, LogLevel::Info, "nobody"), 0u);
 }
 
-TEST_F(TestLoggingApi, log_all_accepts_plain_string_without_recursion)
+TEST_F(LoggingApiTest, LogAllAcceptsPlainStringWithoutRecursion)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
@@ -300,7 +300,7 @@ TEST_F(TestLoggingApi, log_all_accepts_plain_string_without_recursion)
     EXPECT_EQ(sink->buffer()[0], text);
 }
 
-TEST_F(TestLoggingApi, log_all_accepts_formatted_and_string_view_message)
+TEST_F(LoggingApiTest, LogAllAcceptsFormattedAndStringViewMessage)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
@@ -323,7 +323,7 @@ TEST_F(TestLoggingApi, log_all_accepts_formatted_and_string_view_message)
     EXPECT_EQ(sink->buffer()[0], text);
 }
 
-TEST_F(TestLoggingApi, log_all_treats_bare_literal_as_message)
+TEST_F(LoggingApiTest, LogAllTreatsBareLiteralAsMessage)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
@@ -341,7 +341,7 @@ TEST_F(TestLoggingApi, log_all_treats_bare_literal_as_message)
     EXPECT_EQ(sink->buffer()[0], "{plain}");
 }
 
-TEST_F(TestLoggingApi, set_level_all_applies_to_all_loggers)
+TEST_F(LoggingApiTest, SetLevelAllAppliesToAllLoggers)
 {
     remove_all();
     const std::string name1 = get_logger_name(test_info_);
@@ -362,7 +362,7 @@ TEST_F(TestLoggingApi, set_level_all_applies_to_all_loggers)
     EXPECT_EQ(logger3->level(), LogLevel::Warn);
 }
 
-TEST_F(TestLoggingApi, flush_on_all_applies_to_all_loggers)
+TEST_F(LoggingApiTest, FlushOnAllAppliesToAllLoggers)
 {
     remove_all();
     const std::string name1 = get_logger_name(test_info_);
@@ -378,7 +378,7 @@ TEST_F(TestLoggingApi, flush_on_all_applies_to_all_loggers)
     EXPECT_EQ(logger2->flush_level(), LogLevel::Error);
 }
 
-TEST_F(TestLoggingApi, flush_all_flushes_every_sink)
+TEST_F(LoggingApiTest, FlushAllFlushesEverySink)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();
@@ -400,7 +400,7 @@ TEST_F(TestLoggingApi, flush_all_flushes_every_sink)
     EXPECT_EQ(sink->disk().size(), 1u);
 }
 
-TEST_F(TestLoggingApi, set_pattern_all_applies_to_all_loggers)
+TEST_F(LoggingApiTest, SetPatternAllAppliesToAllLoggers)
 {
     remove_all();
     auto sink = std::make_shared<LogContentBufferSink>();

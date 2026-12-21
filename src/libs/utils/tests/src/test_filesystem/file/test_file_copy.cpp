@@ -17,9 +17,9 @@
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 
-class TestFilesystemFileCopy : public TestFilesystemFileBase {};
+class FilesystemFileCopyTest : public FilesystemFileTestBase {};
 
-TEST_F(TestFilesystemFileCopy, CopyFileSuccess)
+TEST_F(FilesystemFileCopyTest, CopyFileSuccess)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
@@ -34,7 +34,7 @@ TEST_F(TestFilesystemFileCopy, CopyFileSuccess)
     EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileOverwriteSuccess)
+TEST_F(FilesystemFileCopyTest, CopyFileOverwriteSuccess)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
@@ -51,38 +51,38 @@ TEST_F(TestFilesystemFileCopy, CopyFileOverwriteSuccess)
     EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileSrcNonexistent)
+TEST_F(FilesystemFileCopyTest, CopyFileSrcNonexistent)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     EXPECT_EQ(copy_file(test_file_, new_file), ERR_UTILS_NOT_FOUND);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileSrcInvalid)
+TEST_F(FilesystemFileCopyTest, CopyFileSrcInvalid)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     EXPECT_EQ(copy_file(process_parent_, new_file), ERR_UTILS_NOT_FILE);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileDstInvalid)
+TEST_F(FilesystemFileCopyTest, CopyFileDstInvalid)
 {
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_NE(copy_file(test_file_, process_parent_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileSrcInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileCopyTest, CopyFileSrcInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_EQ(copy_file(invalid, test_file_), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileDstInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileCopyTest, CopyFileDstInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_EQ(copy_file(test_file_, invalid), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileUnicodePath)
+TEST_F(FilesystemFileCopyTest, CopyFileUnicodePath)
 {
     const std::string src = join_paths({process_parent_, "文件_复制源"});
     const std::string dest = join_paths({process_parent_, "文件_复制目标"});
@@ -101,7 +101,7 @@ TEST_F(TestFilesystemFileCopy, CopyFileUnicodePath)
     EXPECT_EQ(delete_file(dest), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileCopy, CopyFileDstAlreadyExists)
+TEST_F(FilesystemFileCopyTest, CopyFileDstAlreadyExists)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     EXPECT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);

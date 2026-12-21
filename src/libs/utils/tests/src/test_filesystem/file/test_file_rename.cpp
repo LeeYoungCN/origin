@@ -17,9 +17,9 @@
 namespace utils_test::filesystem_test {
 using namespace origin::filesystem;
 
-class TestFilesystemFileRename : public TestFilesystemFileBase {};
+class FilesystemFileRenameTest : public FilesystemFileTestBase {};
 
-TEST_F(TestFilesystemFileRename, RenameFileSuccess)
+TEST_F(FilesystemFileRenameTest, RenameFileSuccess)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
@@ -39,7 +39,7 @@ TEST_F(TestFilesystemFileRename, RenameFileSuccess)
     EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileDestAlreadyExists)
+TEST_F(FilesystemFileRenameTest, RenameFileDestAlreadyExists)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
@@ -63,7 +63,7 @@ TEST_F(TestFilesystemFileRename, RenameFileDestAlreadyExists)
     EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileOverwrite)
+TEST_F(FilesystemFileRenameTest, RenameFileOverwrite)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
@@ -88,21 +88,21 @@ TEST_F(TestFilesystemFileRename, RenameFileOverwrite)
     EXPECT_EQ(delete_file(new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileSrcNonexistent)
+TEST_F(FilesystemFileRenameTest, RenameFileSrcNonexistent)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
 
     EXPECT_NE(rename_file(test_file_, new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileSrcInvalid)
+TEST_F(FilesystemFileRenameTest, RenameFileSrcInvalid)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
 
     EXPECT_NE(rename_file(process_parent_, new_file), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileSrcInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileRenameTest, RenameFileSrcInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string new_file = process_parent_ + kPathSep + "file2";
@@ -110,7 +110,7 @@ TEST_F(TestFilesystemFileRename, RenameFileSrcInvalidUtf8ReturnsPathInvalid)
     EXPECT_EQ(rename_file(invalid, new_file), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileDestInvalid)
+TEST_F(FilesystemFileRenameTest, RenameFileDestInvalid)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
     std::string text = "12345";
@@ -121,7 +121,7 @@ TEST_F(TestFilesystemFileRename, RenameFileDestInvalid)
     EXPECT_NE(rename_file(test_file_, process_parent_), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileDestInvalidUtf8ReturnsPathInvalid)
+TEST_F(FilesystemFileRenameTest, RenameFileDestInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
 
@@ -129,7 +129,7 @@ TEST_F(TestFilesystemFileRename, RenameFileDestInvalidUtf8ReturnsPathInvalid)
     EXPECT_EQ(rename_file(test_file_, invalid), ERR_UTILS_PATH_UTF8_INVALID);
 }
 
-TEST_F(TestFilesystemFileRename, RenameFileUnicodePath)
+TEST_F(FilesystemFileRenameTest, RenameFileUnicodePath)
 {
     const std::string src = join_paths({process_parent_, "文件_重命名源"});
     const std::string dest = join_paths({process_parent_, "文件_重命名目标"});

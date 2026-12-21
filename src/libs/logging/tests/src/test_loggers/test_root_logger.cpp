@@ -23,7 +23,7 @@ using namespace logging_test;
 using namespace origin::logging;
 
 namespace logging_test {
-class TestRootLogger : public ::testing::Test {
+class RootLoggerTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -36,19 +36,19 @@ protected:
     std::shared_ptr<LogContentBufferSink> sink_ = create_sink<LogContentBufferSink>();
 };
 
-void TestRootLogger::SetUp()
+void RootLoggerTest::SetUp()
 {
     remove_all();
     sink_->enable_debug_info(false);
 }
 
-void TestRootLogger::TearDown()
+void RootLoggerTest::TearDown()
 {
     sink_->clear();
     remove_all();
 }
 
-void TestRootLogger::init_logger(const testing::TestInfo* test_info_)
+void RootLoggerTest::init_logger(const testing::TestInfo* test_info_)
 {
     name_ = get_logger_name(test_info_);
     logger_ = create_logger<SyncLogger>(name_, sink_);
@@ -57,7 +57,7 @@ void TestRootLogger::init_logger(const testing::TestInfo* test_info_)
     sink_->set_level(LogLevel::Trace);
 }
 
-TEST_F(TestRootLogger, set_and_get_root_logger)
+TEST_F(RootLoggerTest, SetAndGetRootLogger)
 {
     init_logger(test_info_);
     EXPECT_EQ(root_logger()->name(), logger_->name());
@@ -65,12 +65,12 @@ TEST_F(TestRootLogger, set_and_get_root_logger)
     EXPECT_EQ(root_logger()->level(), logger_->level());
 }
 
-TEST_F(TestRootLogger, get_root_logger_failed_when_nullptr)
+TEST_F(RootLoggerTest, GetRootLoggerFailedWhenNullptr)
 {
     EXPECT_EQ(root_logger(), nullptr);
 }
 
-TEST_F(TestRootLogger, log_level_filter)
+TEST_F(RootLoggerTest, LogLevelFilter)
 {
     init_logger(test_info_);
     for (const LogLevel filter_level : log_levels) {
@@ -92,7 +92,7 @@ TEST_F(TestRootLogger, log_level_filter)
     }
 }
 
-TEST_F(TestRootLogger, flush_level_filter)
+TEST_F(RootLoggerTest, FlushLevelFilter)
 {
     init_logger(test_info_);
     for (const LogLevel flush_level : log_levels) {
@@ -116,7 +116,7 @@ TEST_F(TestRootLogger, flush_level_filter)
     }
 }
 
-TEST_F(TestRootLogger, flush)
+TEST_F(RootLoggerTest, Flush)
 {
     init_logger(test_info_);
     constexpr uint32_t kMaxItemCnt = 100;
@@ -130,7 +130,7 @@ TEST_F(TestRootLogger, flush)
     EXPECT_EQ(sink_->disk().size(), kMaxItemCnt);
 }
 
-TEST_F(TestRootLogger, log_function)
+TEST_F(RootLoggerTest, LogFunction)
 {
     init_logger(test_info_);
     constexpr uint32_t kLogCount = 100;
@@ -172,7 +172,7 @@ TEST_F(TestRootLogger, log_function)
     EXPECT_EQ(sink_->disk().size(), kLogCount * (log_levels.size() - 1) * 4);
 }
 
-TEST_F(TestRootLogger, log_level)
+TEST_F(RootLoggerTest, LogLevel)
 {
     init_logger(test_info_);
     for (const LogLevel filter_level : log_levels) {
@@ -192,22 +192,22 @@ TEST_F(TestRootLogger, log_level)
     }
 }
 
-TEST_F(TestRootLogger, set_level_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, SetLevelFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(set_level(LogLevel::Info), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, level_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, LevelFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(level(), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, should_log_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, ShouldLogFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(should_log(LogLevel::Info), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, flush_on)
+TEST_F(RootLoggerTest, FlushOn)
 {
     init_logger(test_info_);
     for (const LogLevel flush_level : log_levels) {
@@ -227,22 +227,22 @@ TEST_F(TestRootLogger, flush_on)
     }
 }
 
-TEST_F(TestRootLogger, flush_on_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, FlushOnFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(flush_on(LogLevel::Info), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, flush_level_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, FlushLevelFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(flush_level(), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, should_flush_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, ShouldFlushFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(should_flush(LogLevel::Info), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, set_pattern)
+TEST_F(RootLoggerTest, SetPattern)
 {
     init_logger(test_info_);
     set_pattern("%v");
@@ -252,7 +252,7 @@ TEST_F(TestRootLogger, set_pattern)
     }
 }
 
-TEST_F(TestRootLogger, set_pattern_failed_when_empty)
+TEST_F(RootLoggerTest, SetPatternFailedWhenEmpty)
 {
     init_logger(test_info_);
     set_pattern("%v");
@@ -263,12 +263,12 @@ TEST_F(TestRootLogger, set_pattern_failed_when_empty)
     EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
-TEST_F(TestRootLogger, set_pattern_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, SetPatternFailedWhenRootLoggerNullptr)
 {
     EXPECT_THROW(set_pattern("%v"), std::runtime_error);
 }
 
-TEST_F(TestRootLogger, set_formatter)
+TEST_F(RootLoggerTest, SetFormatter)
 {
     init_logger(test_info_);
     const std::unique_ptr<Formatter> formatter = std::make_unique<PatternFormatter>("%v");
@@ -279,7 +279,7 @@ TEST_F(TestRootLogger, set_formatter)
     }
 }
 
-TEST_F(TestRootLogger, set_formatter_failed_when_formatter_nullptr)
+TEST_F(RootLoggerTest, SetFormatterFailedWhenFormatterNullptr)
 {
     init_logger(test_info_);
     set_pattern("%v");
@@ -290,7 +290,7 @@ TEST_F(TestRootLogger, set_formatter_failed_when_formatter_nullptr)
     EXPECT_EQ("test", sink_->buffer()[1]);
 }
 
-TEST_F(TestRootLogger, set_formatter_failed_when_root_logger_nullptr)
+TEST_F(RootLoggerTest, SetFormatterFailedWhenRootLoggerNullptr)
 {
     const std::unique_ptr<Formatter> formatter = std::make_unique<PatternFormatter>("%v");
     EXPECT_THROW(set_formatter(formatter), std::runtime_error);

@@ -35,7 +35,7 @@ using TestStringParam = std::tuple<std::string_view, uint32_t, uint32_t>;
 
 using namespace origin::date_time;
 
-class TestDateTimeUtilsFmtTimeCompBuffer : public ::testing::TestWithParam<TestBufferParam> {
+class DateTimeUtilsFmtTimeCompBufferTest : public ::testing::TestWithParam<TestBufferParam> {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -43,7 +43,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_P(TestDateTimeUtilsFmtTimeCompBuffer, DateTimeSt)
+TEST_P(DateTimeUtilsFmtTimeCompBufferTest, DateTimeSt)
 {
     auto format = std::get<0>(GetParam());
     auto length = std::get<1>(GetParam());
@@ -63,7 +63,7 @@ TEST_P(TestDateTimeUtilsFmtTimeCompBuffer, DateTimeSt)
 }
 
 INSTANTIATE_TEST_SUITE_P(Length,
-                         TestDateTimeUtilsFmtTimeCompBuffer,
+                         DateTimeUtilsFmtTimeCompBufferTest,
                          testing::Combine(testing::Values("%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%b-%h",
                                                           "111"),
                                           testing::Range(1U, 50U, 5U),
@@ -72,14 +72,14 @@ INSTANTIATE_TEST_SUITE_P(Length,
 
 #if defined(__linux__) || defined(__APPLE__)
 INSTANTIATE_TEST_SUITE_P(LinuxAndAppleMonth,
-                         TestDateTimeUtilsFmtTimeCompBuffer,
+                         DateTimeUtilsFmtTimeCompBufferTest,
                          testing::Combine(testing::ValuesIn(month_test_format),
                                           testing::Values(kMaxTimeStrLen),
                                           testing::Range(0U, 15U),
                                           testing::Values(2)));
 
 INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
-                         TestDateTimeUtilsFmtTimeCompBuffer,
+                         DateTimeUtilsFmtTimeCompBufferTest,
                          testing::Combine(testing::ValuesIn(weekday_test_format),
                                           testing::Values(kMaxTimeStrLen),
                                           testing::Values(10U),
@@ -87,7 +87,7 @@ INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
 #endif
 
 #if defined(__linux__) || defined(__APPLE__)
-class TestDateTimeUtilsTimeCompStr : public ::testing::TestWithParam<TestStringParam> {
+class DateTimeUtilsTimeCompStrTest : public ::testing::TestWithParam<TestStringParam> {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -95,7 +95,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_P(TestDateTimeUtilsTimeCompStr, DateTimeSt)
+TEST_P(DateTimeUtilsTimeCompStrTest, DateTimeSt)
 {
     auto format = std::get<0>(GetParam());
     auto month = std::get<1>(GetParam());
@@ -114,13 +114,13 @@ TEST_P(TestDateTimeUtilsTimeCompStr, DateTimeSt)
 }
 
 INSTANTIATE_TEST_SUITE_P(LinuxAndAppleMonth,
-                         TestDateTimeUtilsTimeCompStr,
+                         DateTimeUtilsTimeCompStrTest,
                          testing::Combine(testing::ValuesIn(month_test_format),
                                           testing::Range(0U, 15U),
                                           testing::Values(2)));
 
 INSTANTIATE_TEST_SUITE_P(LinuxAndAppleWeekday,
-                         TestDateTimeUtilsTimeCompStr,
+                         DateTimeUtilsTimeCompStrTest,
                          testing::Combine(testing::ValuesIn(weekday_test_format),
                                           testing::Values(10U),
                                           testing::Range(0U, 10U)));

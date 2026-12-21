@@ -19,7 +19,7 @@ using namespace origin::logging;
 
 namespace logging_test {
 
-class TestSyncLoggerSt : public ::testing::Test {
+class SyncLoggerStTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -33,27 +33,27 @@ protected:
     SinkSt const* sinks_[1] = {sink_st_};
 };
 
-void TestSyncLoggerSt::SetUp()
+void SyncLoggerStTest::SetUp()
 {
     sink_->set_pattern("%v");
     sink_->set_level(LogLevel::Trace);
     sink_->enable_debug_info(false);
 }
 
-void TestSyncLoggerSt::TearDown()
+void SyncLoggerStTest::TearDown()
 {
     destroy_mock_sink_st(sink_st_);
     origin_destroy_logger(logger_st_);
 }
 
-void TestSyncLoggerSt::init_logger(const testing::TestInfo* test_info)
+void SyncLoggerStTest::init_logger(const testing::TestInfo* test_info)
 {
     const std::string name = get_logger_name(test_info);
     logger_st_ = origin_create_sync_logger(name.c_str(), sinks_, 1);
     ASSERT_NE(logger_st_, nullptr);
 }
 
-TEST_F(TestSyncLoggerSt, create_failed_when_param_invalid)
+TEST_F(SyncLoggerStTest, CreateFailedWhenParamInvalid)
 {
     const std::string name = get_logger_name(test_info_);
     logger_st_ = origin_create_sync_logger(nullptr, sinks_, 1);
@@ -69,7 +69,7 @@ TEST_F(TestSyncLoggerSt, create_failed_when_param_invalid)
     EXPECT_EQ(logger_st_, nullptr);
 }
 
-TEST_F(TestSyncLoggerSt, create_single_sink)
+TEST_F(SyncLoggerStTest, CreateSingleSink)
 {
     const std::string name = get_logger_name(test_info_);
     logger_st_ = origin_create_sync_logger(name.c_str(), sinks_, 1);
@@ -80,7 +80,7 @@ TEST_F(TestSyncLoggerSt, create_single_sink)
     EXPECT_EQ(sink_->buffer().size(), 0);
 }
 
-TEST_F(TestSyncLoggerSt, create_multi_sinks)
+TEST_F(SyncLoggerStTest, CreateMultiSinks)
 {
     const std::string name = get_logger_name(test_info_);
     constexpr uint32_t kSinkCnt = 3;
@@ -94,7 +94,7 @@ TEST_F(TestSyncLoggerSt, create_multi_sinks)
     EXPECT_EQ(sink_.use_count(), kSinkCnt + 2);
 }
 
-TEST_F(TestSyncLoggerSt, log_filter)
+TEST_F(SyncLoggerStTest, LogFilter)
 {
     init_logger(test_info_);
     for (const LogLevelC filter_level : c_log_levels) {
@@ -116,7 +116,7 @@ TEST_F(TestSyncLoggerSt, log_filter)
     }
 }
 
-TEST_F(TestSyncLoggerSt, log_flush)
+TEST_F(SyncLoggerStTest, LogFlush)
 {
     init_logger(test_info_);
 
@@ -131,7 +131,7 @@ TEST_F(TestSyncLoggerSt, log_flush)
     EXPECT_EQ(sink_->disk().size(), kMaxItemCnt);
 }
 
-TEST_F(TestSyncLoggerSt, log_flush_on)
+TEST_F(SyncLoggerStTest, LogFlushOn)
 {
     init_logger(test_info_);
 
@@ -163,7 +163,7 @@ TEST_F(TestSyncLoggerSt, log_flush_on)
     }
 }
 
-TEST_F(TestSyncLoggerSt, log_macros)
+TEST_F(SyncLoggerStTest, LogMacros)
 {
     init_logger(test_info_);
 

@@ -17,7 +17,7 @@
 using namespace origin::date_time;
 
 namespace utils_test::date_time_test {
-TEST(TestDateTimeUtilsMonthName, case)
+TEST(DateTimeUtilsMonthNameTest, MonthNameRange)
 {
     for (uint32_t i = kMinMonth - 1; i < kMaxMonth + 2; i++) {
         const std::string_view full = get_month_full_name(i);
@@ -32,7 +32,7 @@ TEST(TestDateTimeUtilsMonthName, case)
     }
 }
 
-TEST(TestDateTimeUtilsWeekdayName, case)
+TEST(DateTimeUtilsWeekdayNameTest, WeekdayNameRange)
 {
     for (uint32_t i = kMinWeekday; i < kMaxWeekday + 2; i++) {
         const std::string_view full = get_weekday_full_name(i);
@@ -47,7 +47,7 @@ TEST(TestDateTimeUtilsWeekdayName, case)
     }
 }
 
-TEST(TestTimestampAndDateTimeSt, case)
+TEST(TimestampAndDateTimeStTest, TimestampRoundTrip)
 {
     for (uint32_t i = 0; i < 100; i++) {
         TimestampMs now_time = get_now_timestamp_ms();

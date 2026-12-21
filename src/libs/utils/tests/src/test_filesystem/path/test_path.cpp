@@ -22,9 +22,9 @@ namespace utils_test::filesystem_test {
 
 using namespace origin::filesystem;
 
-class TestFilesystemPath : public TestFilesystemBase {};
+class FilesystemPathTest : public FilesystemTestBase {};
 
-TEST_F(TestFilesystemPath, IsAbsolutePathFixturePaths)
+TEST_F(FilesystemPathTest, IsAbsolutePathFixturePaths)
 {
     bool out = false;
     EXPECT_EQ(is_absolute_path(process_, out), ERR_COMM_SUCCESS);
@@ -39,7 +39,7 @@ TEST_F(TestFilesystemPath, IsAbsolutePathFixturePaths)
     EXPECT_TRUE(out);
 }
 
-TEST_F(TestFilesystemPath, IsAbsolutePathEmptyAndRelative)
+TEST_F(FilesystemPathTest, IsAbsolutePathEmptyAndRelative)
 {
     bool out = true;
     EXPECT_EQ(is_absolute_path("", out), ERR_COMM_SUCCESS);
@@ -53,7 +53,7 @@ TEST_F(TestFilesystemPath, IsAbsolutePathEmptyAndRelative)
     EXPECT_FALSE(is_absolute_path("a/b"));
 }
 
-TEST_F(TestFilesystemPath, IsAbsolutePathInvalidUtf8)
+TEST_F(FilesystemPathTest, IsAbsolutePathInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     bool out = true;
@@ -63,7 +63,7 @@ TEST_F(TestFilesystemPath, IsAbsolutePathInvalidUtf8)
 }
 
 #if OS_WINDOWS
-TEST_F(TestFilesystemPath, IsAbsolutePathWindows)
+TEST_F(FilesystemPathTest, IsAbsolutePathWindows)
 {
     bool out = false;
     EXPECT_EQ(is_absolute_path(R"(\\server\share\dir)", out), ERR_COMM_SUCCESS);
@@ -86,7 +86,7 @@ TEST_F(TestFilesystemPath, IsAbsolutePathWindows)
     EXPECT_TRUE(out);
 }
 
-TEST_F(TestFilesystemPath, NormalizePathUnc)
+TEST_F(FilesystemPathTest, NormalizePathUnc)
 {
     std::string out = "dirty";
     EXPECT_EQ(normalize_path(R"(\\server\share\dir\.\sub\..)", out), ERR_COMM_SUCCESS);
@@ -100,7 +100,7 @@ TEST_F(TestFilesystemPath, NormalizePathUnc)
     EXPECT_EQ(out, R"(\\server\share\dir)");
 }
 
-TEST_F(TestFilesystemPath, JoinPathsUnc)
+TEST_F(FilesystemPathTest, JoinPathsUnc)
 {
     std::string out = "dirty";
     EXPECT_EQ(join_paths({R"(\\server\share)", "dir"}, out), ERR_COMM_SUCCESS);
@@ -121,7 +121,7 @@ TEST_F(TestFilesystemPath, JoinPathsUnc)
 }
 #endif
 
-TEST_F(TestFilesystemPath, NormalizePathAbsolute)
+TEST_F(FilesystemPathTest, NormalizePathAbsolute)
 {
     const std::string base_name = get_filename(process_);
     const std::string test_path = process_parent_ + kPathSep + "." + kPathSep + base_name;
@@ -131,7 +131,7 @@ TEST_F(TestFilesystemPath, NormalizePathAbsolute)
     EXPECT_TRUE(is_absolute_path(out));
 }
 
-TEST_F(TestFilesystemPath, NormalizePathWithDots)
+TEST_F(FilesystemPathTest, NormalizePathWithDots)
 {
     const std::string test = "a/b/../c/./d";
     std::string expect(kMaxPathStd, '\0');
@@ -142,7 +142,7 @@ TEST_F(TestFilesystemPath, NormalizePathWithDots)
     EXPECT_EQ(out, expect);
 }
 
-TEST_F(TestFilesystemPath, NormalizePathEmpty)
+TEST_F(FilesystemPathTest, NormalizePathEmpty)
 {
     std::string out = "dirty";
     EXPECT_EQ(normalize_path("", out), ERR_COMM_SUCCESS);
@@ -151,7 +151,7 @@ TEST_F(TestFilesystemPath, NormalizePathEmpty)
     EXPECT_EQ(normalize_path(""), "");
 }
 
-TEST_F(TestFilesystemPath, NormalizePathInvalidUtf8)
+TEST_F(FilesystemPathTest, NormalizePathInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
@@ -160,7 +160,7 @@ TEST_F(TestFilesystemPath, NormalizePathInvalidUtf8)
     EXPECT_EQ(normalize_path(invalid), "");
 }
 
-TEST_F(TestFilesystemPath, JoinPathsEmptyList)
+TEST_F(FilesystemPathTest, JoinPathsEmptyList)
 {
     std::string out = "dirty";
     EXPECT_EQ(join_paths({}, out), ERR_COMM_SUCCESS);
@@ -169,7 +169,7 @@ TEST_F(TestFilesystemPath, JoinPathsEmptyList)
     EXPECT_EQ(join_paths({}), "");
 }
 
-TEST_F(TestFilesystemPath, JoinPathsSegments)
+TEST_F(FilesystemPathTest, JoinPathsSegments)
 {
     const std::vector<std::string> parts = {"a", "b", "c"};
     std::string expect(kMaxPathStd, '\0');
@@ -183,7 +183,7 @@ TEST_F(TestFilesystemPath, JoinPathsSegments)
     EXPECT_EQ(join_paths(parts), expect);
 }
 
-TEST_F(TestFilesystemPath, JoinPathsAbsoluteSegmentReplacesPrevious)
+TEST_F(FilesystemPathTest, JoinPathsAbsoluteSegmentReplacesPrevious)
 {
 #if OS_WINDOWS
     std::string out = "dirty";
@@ -212,7 +212,7 @@ TEST_F(TestFilesystemPath, JoinPathsAbsoluteSegmentReplacesPrevious)
 #endif
 }
 
-TEST_F(TestFilesystemPath, JoinPathsEmptySegments)
+TEST_F(FilesystemPathTest, JoinPathsEmptySegments)
 {
     std::string expect(kMaxPathStd, '\0');
     const auto len = snprintf(expect.data(), kMaxPathStd, "a%sb", kPathSep);
@@ -232,7 +232,7 @@ TEST_F(TestFilesystemPath, JoinPathsEmptySegments)
     EXPECT_EQ(join_paths({"a", "", "b"}), expect);
 }
 
-TEST_F(TestFilesystemPath, JoinPathsInvalidUtf8)
+TEST_F(FilesystemPathTest, JoinPathsInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
@@ -241,7 +241,7 @@ TEST_F(TestFilesystemPath, JoinPathsInvalidUtf8)
     EXPECT_EQ(join_paths({invalid}), "");
 }
 
-TEST_F(TestFilesystemPath, IsPathTooLongUsesPlatformNativeUnits)
+TEST_F(FilesystemPathTest, IsPathTooLongUsesPlatformNativeUnits)
 {
 #if OS_WINDOWS
     // 20000 个三字节 UTF-8 字符 = 60000 字节，但只有 20000 个 UTF-16 码元。

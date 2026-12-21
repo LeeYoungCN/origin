@@ -24,7 +24,7 @@ using namespace origin::logging;
 using namespace origin::filesystem;
 
 namespace logging_test {
-class TestBasicFileSink : public ::testing::Test {
+class BasicFileSinkTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -35,37 +35,37 @@ protected:
     std::string dir_ = get_log_dir();
 };
 
-void TestBasicFileSink::SetUp()
+void BasicFileSinkTest::SetUp()
 {
     EXPECT_EQ(delete_directory(dir_, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(is_directory(dir_));
 }
 
-void TestBasicFileSink::TearDown()
+void BasicFileSinkTest::TearDown()
 {
     EXPECT_EQ(delete_directory(dir_, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(is_directory(dir_));
 }
 
-TEST_F(TestBasicFileSink, create_file_empty)
+TEST_F(BasicFileSinkTest, CreateFileEmpty)
 {
     EXPECT_THROW(const BasicFileSink sink(""), std::invalid_argument);
 }
 
-TEST_F(TestBasicFileSink, create_file_invalid_path)
+TEST_F(BasicFileSinkTest, CreateFileInvalidPath)
 {
     (void)create_directory(dir_);
     EXPECT_THROW(const BasicFileSink sink(dir_), std::runtime_error);
 }
 
-TEST_F(TestBasicFileSink, create_file_success)
+TEST_F(BasicFileSinkTest, CreateFileSuccess)
 {
     const std::string log_file = join_paths({dir_, get_logger_name(test_info_) + ".log"});
     const BasicFileSink sink(log_file);
     EXPECT_TRUE(is_file(log_file));
 }
 
-TEST_F(TestBasicFileSink, sink_log_level)
+TEST_F(BasicFileSinkTest, SinkLogLevel)
 {
     const std::string log_file = join_paths({dir_, get_logger_name(test_info_) + ".log"});
     BasicFileSink sink(log_file);
@@ -86,7 +86,7 @@ TEST_F(TestBasicFileSink, sink_log_level)
     }
 }
 
-TEST_F(TestBasicFileSink, sink_log_and_flush)
+TEST_F(BasicFileSinkTest, SinkLogAndFlush)
 {
     const std::string log_file = join_paths({dir_, get_logger_name(test_info_) + ".log"});
     BasicFileSink sink(log_file);

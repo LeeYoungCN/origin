@@ -10,10 +10,10 @@
 
 #include "origin/container/concurrent_blocking_queue.hpp"
 
-namespace test::test_container::test_concurrent_queue {
+namespace container_test::concurrent_queue_test {
 using namespace origin::container;
 
-class TestConcurrentBlockingQueueSt : public ::testing::Test {
+class ConcurrentBlockingQueueStTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -21,7 +21,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_F(TestConcurrentBlockingQueueSt, create_default)
+TEST_F(ConcurrentBlockingQueueStTest, CreateDefault)
 {
     auto q = ConcurrentBlockingQueue<uint32_t>();
     EXPECT_EQ(q.size(), 0);
@@ -29,7 +29,7 @@ TEST_F(TestConcurrentBlockingQueueSt, create_default)
     EXPECT_TRUE(q.empty());
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, create_capacity)
+TEST_F(ConcurrentBlockingQueueStTest, CreateCapacity)
 {
     auto q = ConcurrentBlockingQueue<uint32_t>(1024);
     EXPECT_EQ(q.size(), 0);
@@ -37,12 +37,12 @@ TEST_F(TestConcurrentBlockingQueueSt, create_capacity)
     EXPECT_TRUE(q.empty());
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, create_capacity_invalid)
+TEST_F(ConcurrentBlockingQueueStTest, CreateCapacityInvalid)
 {
     EXPECT_THROW(ConcurrentBlockingQueue<uint32_t>(0), std::invalid_argument);
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, out_of_range)
+TEST_F(ConcurrentBlockingQueueStTest, OutOfRange)
 {
     uint32_t capacity = 4;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
@@ -57,7 +57,7 @@ TEST_F(TestConcurrentBlockingQueueSt, out_of_range)
     }
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, exception_releases_lock)
+TEST_F(ConcurrentBlockingQueueStTest, ExceptionReleasesLock)
 {
     auto queue = ConcurrentBlockingQueue<uint32_t>(2);
 
@@ -66,7 +66,7 @@ TEST_F(TestConcurrentBlockingQueueSt, exception_releases_lock)
     EXPECT_EQ(queue.size(), 1);
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, enqueue)
+TEST_F(ConcurrentBlockingQueueStTest, Enqueue)
 {
     uint32_t capacity = 100;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
@@ -84,7 +84,7 @@ TEST_F(TestConcurrentBlockingQueueSt, enqueue)
     EXPECT_TRUE(queue.full());
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, at_returns_snapshot)
+TEST_F(ConcurrentBlockingQueueStTest, AtReturnsSnapshot)
 {
     ConcurrentBlockingQueue<std::string> queue(4);
     ASSERT_TRUE(queue.enqueue("first"));
@@ -101,7 +101,7 @@ TEST_F(TestConcurrentBlockingQueueSt, at_returns_snapshot)
     EXPECT_THROW(static_cast<void>(queue.at(0)), std::out_of_range);
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, enqueue_overrun)
+TEST_F(ConcurrentBlockingQueueStTest, EnqueueOverrun)
 {
     uint32_t capacity = 100;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
@@ -124,7 +124,7 @@ TEST_F(TestConcurrentBlockingQueueSt, enqueue_overrun)
     }
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, enqueue_discard_counter)
+TEST_F(ConcurrentBlockingQueueStTest, EnqueueDiscardCounter)
 {
     uint32_t capacity = 100;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
@@ -145,7 +145,7 @@ TEST_F(TestConcurrentBlockingQueueSt, enqueue_discard_counter)
     }
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, dequeue)
+TEST_F(ConcurrentBlockingQueueStTest, Dequeue)
 {
     uint32_t capacity = 100;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
@@ -169,7 +169,7 @@ TEST_F(TestConcurrentBlockingQueueSt, dequeue)
     }
 }
 
-TEST_F(TestConcurrentBlockingQueueSt, queue_and_dequeue_wait_for)
+TEST_F(ConcurrentBlockingQueueStTest, QueueAndDequeueWaitFor)
 {
     uint32_t capacity = kConcurrentBlockingQueueDefaultCapacity;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
@@ -192,7 +192,7 @@ TEST_F(TestConcurrentBlockingQueueSt, queue_and_dequeue_wait_for)
     }
 }
 // 验证 dequeue_try 在队列为空时返回 false，有元素时成功出队。
-TEST_F(TestConcurrentBlockingQueueSt, dequeue_try)
+TEST_F(ConcurrentBlockingQueueStTest, DequeueTry)
 {
     auto queue = ConcurrentBlockingQueue<uint32_t>(2);
     uint32_t item = 0;
@@ -205,4 +205,4 @@ TEST_F(TestConcurrentBlockingQueueSt, dequeue_try)
     EXPECT_TRUE(queue.empty());
 }
 
-}  // namespace test::test_container::test_concurrent_queue
+}  // namespace container_test::concurrent_queue_test

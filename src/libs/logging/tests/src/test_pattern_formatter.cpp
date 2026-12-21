@@ -29,7 +29,7 @@ using namespace origin::date_time;
 using namespace origin::process;
 using namespace origin::filesystem;
 
-class TestPatternFormatter : public ::testing::Test {
+class PatternFormatterTest : public ::testing::Test {
 protected:
     static constexpr std::string_view kFormatterDefaultTimePattern = "%Y-%m-%d %H:%M:%S.%3f";
     static void SetUpTestSuite() {}
@@ -52,12 +52,12 @@ protected:
  * v: Log message;
  */
 
-TEST_F(TestPatternFormatter, create_failed_when_pattern_empty)
+TEST_F(PatternFormatterTest, CreateFailedWhenPatternEmpty)
 {
     EXPECT_THROW(PatternFormatter(""), std::invalid_argument);
 }
 
-TEST_F(TestPatternFormatter, date_time)
+TEST_F(PatternFormatterTest, DateTime)
 {
     PatternFormatter formatter("%d");
     LogMsg msg;
@@ -67,7 +67,7 @@ TEST_F(TestPatternFormatter, date_time)
     EXPECT_EQ(content, format_time_string(msg.timestamp, kFormatterDefaultTimePattern));
 }
 
-TEST_F(TestPatternFormatter, logger_name)
+TEST_F(PatternFormatterTest, LoggerName)
 {
     PatternFormatter formatter("%n");
     LogMsg msg;
@@ -77,7 +77,7 @@ TEST_F(TestPatternFormatter, logger_name)
     EXPECT_EQ(content, test_info_->name());
 }
 
-TEST_F(TestPatternFormatter, abbr_log_level)
+TEST_F(PatternFormatterTest, AbbrLogLevel)
 {
     PatternFormatter formatter("%l");
     LogMsg msg;
@@ -89,7 +89,7 @@ TEST_F(TestPatternFormatter, abbr_log_level)
     }
 }
 
-TEST_F(TestPatternFormatter, full_log_level)
+TEST_F(PatternFormatterTest, FullLogLevel)
 {
     PatternFormatter formatter("%L");
     LogMsg msg;
@@ -101,7 +101,7 @@ TEST_F(TestPatternFormatter, full_log_level)
     }
 }
 
-TEST_F(TestPatternFormatter, file_name)
+TEST_F(PatternFormatterTest, FileName)
 {
     PatternFormatter formatter("%s");
     LogMsg msg;
@@ -111,7 +111,7 @@ TEST_F(TestPatternFormatter, file_name)
     EXPECT_EQ(content, get_filename(__FILE__));
 }
 
-TEST_F(TestPatternFormatter, file_path)
+TEST_F(PatternFormatterTest, FilePath)
 {
     PatternFormatter formatter("%g");
     LogMsg msg;
@@ -121,7 +121,7 @@ TEST_F(TestPatternFormatter, file_path)
     EXPECT_EQ(content, __FILE__);
 }
 
-TEST_F(TestPatternFormatter, line_number)
+TEST_F(PatternFormatterTest, LineNumber)
 {
     PatternFormatter formatter("%#");
     LogMsg msg;
@@ -133,7 +133,7 @@ TEST_F(TestPatternFormatter, line_number)
     }
 }
 
-TEST_F(TestPatternFormatter, function_name)
+TEST_F(PatternFormatterTest, FunctionName)
 {
     PatternFormatter formatter("%!");
     LogMsg msg;
@@ -143,7 +143,7 @@ TEST_F(TestPatternFormatter, function_name)
     EXPECT_EQ(content, __func__);
 }
 
-TEST_F(TestPatternFormatter, thread_id)
+TEST_F(PatternFormatterTest, ThreadId)
 {
     PatternFormatter formatter("%t");
     LogMsg msg;
@@ -153,7 +153,7 @@ TEST_F(TestPatternFormatter, thread_id)
     EXPECT_EQ(content, std::to_string(get_curr_thread_id()));
 }
 
-TEST_F(TestPatternFormatter, process_id)
+TEST_F(PatternFormatterTest, ProcessId)
 {
     PatternFormatter formatter("%P");
     LogMsg msg;
@@ -163,7 +163,7 @@ TEST_F(TestPatternFormatter, process_id)
     EXPECT_EQ(content, std::to_string(get_curr_proc_id()));
 }
 
-TEST_F(TestPatternFormatter, log_message)
+TEST_F(PatternFormatterTest, LogMessage)
 {
     PatternFormatter formatter("%v");
     LogMsg msg;
@@ -174,7 +174,7 @@ TEST_F(TestPatternFormatter, log_message)
     EXPECT_EQ(content, msg.data);
 }
 
-TEST_F(TestPatternFormatter, percent)
+TEST_F(PatternFormatterTest, Percent)
 {
     PatternFormatter formatter("%%");
     const LogMsg msg;
@@ -184,7 +184,7 @@ TEST_F(TestPatternFormatter, percent)
     EXPECT_EQ(content, "%");
 }
 
-TEST_F(TestPatternFormatter, default_pattern)
+TEST_F(PatternFormatterTest, DefaultPattern)
 {
     PatternFormatter formatter;
     LogMsg msg = create_log_msg(LOG_SRC_LOCAL, test_info_->name(), LogLevel::Error, "test message");

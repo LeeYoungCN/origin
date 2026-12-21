@@ -25,7 +25,7 @@ namespace {
 constexpr uint32_t kMaxNum = 2048;
 }
 
-namespace test::test_container::test_concurrent_queue {
+namespace container_test::concurrent_queue_test {
 using namespace origin::container;
 using namespace origin::date_time;
 using namespace origin::thread;
@@ -38,7 +38,7 @@ struct TestEntry {
     explicit TestEntry(uint32_t n) : num(n), tid(get_curr_thread_id()) {}
 };
 
-class TestConcurrentBlockingQueueMt : public ::testing::Test {
+class ConcurrentBlockingQueueMtTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -68,14 +68,14 @@ protected:
                   uint32_t capacity = kConcurrentBlockingQueueDefaultCapacity);
 };
 
-void TestConcurrentBlockingQueueMt::TearDown()
+void ConcurrentBlockingQueueMtTest::TearDown()
 {
     for (auto& t : threads_) {
         t.join();
     }
 }
 
-void TestConcurrentBlockingQueueMt::producer_loop()
+void ConcurrentBlockingQueueMtTest::producer_loop()
 {
     ORIGIN_DEBUG_TRACE("Producer thread start. curr: {}, max: {}.",
                        total_consume_item_cnt_.load(),
@@ -88,7 +88,7 @@ void TestConcurrentBlockingQueueMt::producer_loop()
                        total_produce_item_cnt_);
 }
 
-void TestConcurrentBlockingQueueMt::consumer_loop_wait()
+void ConcurrentBlockingQueueMtTest::consumer_loop_wait()
 {
     ORIGIN_DEBUG_TRACE("Consumer thread start. Curr total consume: {}, max: {}.",
                        total_consume_item_cnt_.load(),
@@ -107,7 +107,7 @@ void TestConcurrentBlockingQueueMt::consumer_loop_wait()
                        total_produce_item_cnt_);
 }
 
-void TestConcurrentBlockingQueueMt::consumer_loop_wait_for()
+void ConcurrentBlockingQueueMtTest::consumer_loop_wait_for()
 {
     ORIGIN_DEBUG_TRACE("Consumer thread start. curr total consume: {}, max: {}.",
                        total_consume_item_cnt_.load(),
@@ -127,22 +127,22 @@ void TestConcurrentBlockingQueueMt::consumer_loop_wait_for()
                        total_produce_item_cnt_);
 }
 
-void TestConcurrentBlockingQueueMt::start_thread(uint32_t producer_cnt, uint32_t consumer_cnt)
+void ConcurrentBlockingQueueMtTest::start_thread(uint32_t producer_cnt, uint32_t consumer_cnt)
 {
     for (uint32_t i = 0; i < producer_cnt; i++) {
-        threads_.emplace_back(&TestConcurrentBlockingQueueMt::producer_loop, this);
+        threads_.emplace_back(&ConcurrentBlockingQueueMtTest::producer_loop, this);
     }
 
     if (producer_cnt > 1) {
         for (uint32_t i = 0; i < consumer_cnt; i++) {
-            threads_.emplace_back(&TestConcurrentBlockingQueueMt::consumer_loop_wait_for, this);
+            threads_.emplace_back(&ConcurrentBlockingQueueMtTest::consumer_loop_wait_for, this);
         }
     } else {
-        threads_.emplace_back(&TestConcurrentBlockingQueueMt::consumer_loop_wait, this);
+        threads_.emplace_back(&ConcurrentBlockingQueueMtTest::consumer_loop_wait, this);
     }
 }
 
-void TestConcurrentBlockingQueueMt::wait_finish()
+void ConcurrentBlockingQueueMtTest::wait_finish()
 {
     while (total_consume_item_cnt_ < total_produce_item_cnt_) {
         sleep_ms(1);
@@ -150,7 +150,7 @@ void TestConcurrentBlockingQueueMt::wait_finish()
     is_running_ = false;
 }
 
-void TestConcurrentBlockingQueueMt::test_result()
+void ConcurrentBlockingQueueMtTest::test_result()
 {
     EXPECT_EQ(item_map_.size(), producer_cnt_);
     for (auto& [tid, entries] : item_map_) {
@@ -162,7 +162,7 @@ void TestConcurrentBlockingQueueMt::test_result()
     }
 }
 
-void TestConcurrentBlockingQueueMt::run_test(uint32_t producer_cnt,
+void ConcurrentBlockingQueueMtTest::run_test(uint32_t producer_cnt,
                                              uint32_t consumer_cnt,
                                              uint32_t capacity)
 {
@@ -175,27 +175,27 @@ void TestConcurrentBlockingQueueMt::run_test(uint32_t producer_cnt,
     test_result();
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, spsc)
+TEST_F(ConcurrentBlockingQueueMtTest, Spsc)
 {
     run_test(1, 1);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, mpsc)
+TEST_F(ConcurrentBlockingQueueMtTest, Mpsc)
 {
     run_test(5, 1);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, spmc)
+TEST_F(ConcurrentBlockingQueueMtTest, Spmc)
 {
     run_test(1, 5);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, mpmc)
+TEST_F(ConcurrentBlockingQueueMtTest, Mpmc)
 {
     run_test(5, 5);
 }
 
-TEST_F(TestConcurrentBlockingQueueMt, clear_wakes_blocked_producer)
+TEST_F(ConcurrentBlockingQueueMtTest, ClearWakesBlockedProducer)
 {
     queue_ = std::make_shared<ConcurrentBlockingQueue<TestEntry>>(1);
     ASSERT_TRUE(queue_->enqueue(TestEntry(0)));
@@ -236,7 +236,7 @@ struct CountedEntry {
 };
 }  // namespace
 
-TEST_F(TestConcurrentBlockingQueueMt, non_trivial_entry_lifecycle)
+TEST_F(ConcurrentBlockingQueueMtTest, NonTrivialEntryLifecycle)
 {
     CountedEntry::alive = 0;
     {
@@ -251,4 +251,4 @@ TEST_F(TestConcurrentBlockingQueueMt, non_trivial_entry_lifecycle)
     EXPECT_EQ(CountedEntry::alive, 0);
 }
 
-}  // namespace test::test_container::test_concurrent_queue
+}  // namespace container_test::concurrent_queue_test

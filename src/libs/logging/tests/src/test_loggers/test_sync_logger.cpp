@@ -24,7 +24,7 @@ using namespace origin::logging;
 
 namespace logging_test {
 
-class TestSyncLogger : public ::testing::Test {
+class SyncLoggerTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -36,13 +36,13 @@ protected:
     std::shared_ptr<LogContentBufferSink> sink_ = std::make_shared<LogContentBufferSink>();
 };
 
-void TestSyncLogger::init_logger(const testing::TestInfo* test_info)
+void SyncLoggerTest::init_logger(const testing::TestInfo* test_info)
 {
     const std::string name = get_logger_name(test_info);
     logger_ = std::make_shared<SyncLogger>(name, sink_);
 }
 
-TEST_F(TestSyncLogger, create_single_sink)
+TEST_F(SyncLoggerTest, CreateSingleSink)
 {
     const std::string name = get_logger_name(test_info_);
     logger_ = std::make_shared<SyncLogger>(name, sink_);
@@ -53,7 +53,7 @@ TEST_F(TestSyncLogger, create_single_sink)
     EXPECT_EQ(sink_ptr->buffer().size(), 0);
 }
 
-TEST_F(TestSyncLogger, create_initializer_list)
+TEST_F(SyncLoggerTest, CreateInitializerList)
 {
     const std::string name = get_logger_name(test_info_);
     auto sinks = std::initializer_list<std::shared_ptr<Sink>>{sink_, sink_, sink_};
@@ -63,7 +63,7 @@ TEST_F(TestSyncLogger, create_initializer_list)
     EXPECT_EQ(sink_.use_count(), 2 * sinks.size() + 1);
 }
 
-TEST_F(TestSyncLogger, create_vector)
+TEST_F(SyncLoggerTest, CreateVector)
 {
     const std::string name = get_logger_name(test_info_);
     auto sinks = std::vector<std::shared_ptr<Sink>>{sink_, sink_, sink_};
@@ -73,12 +73,12 @@ TEST_F(TestSyncLogger, create_vector)
     EXPECT_EQ(sink_.use_count(), 2 * sinks.size() + 1);
 }
 
-TEST_F(TestSyncLogger, create_failed_when_name_empty)
+TEST_F(SyncLoggerTest, CreateFailedWhenNameEmpty)
 {
     EXPECT_THROW(logger_ = std::make_shared<SyncLogger>("", sink_), std::invalid_argument);
 }
 
-TEST_F(TestSyncLogger, create_failed_when_sink_nullptr)
+TEST_F(SyncLoggerTest, CreateFailedWhenSinkNullptr)
 {
     const std::string name = get_logger_name(test_info_);
     EXPECT_THROW(logger_ = std::make_shared<SyncLogger>(name, nullptr), std::invalid_argument);
@@ -88,7 +88,7 @@ TEST_F(TestSyncLogger, create_failed_when_sink_nullptr)
     EXPECT_THROW(logger_ = std::make_shared<SyncLogger>(name, sink_list), std::invalid_argument);
 }
 
-TEST_F(TestSyncLogger, create_failed_when_sinks_empty)
+TEST_F(SyncLoggerTest, CreateFailedWhenSinksEmpty)
 {
     const std::string name = get_logger_name(test_info_);
     auto sink_vector = std::vector<std::shared_ptr<Sink>>();
@@ -98,7 +98,7 @@ TEST_F(TestSyncLogger, create_failed_when_sinks_empty)
     EXPECT_THROW(logger_ = std::make_shared<SyncLogger>(name, sink_list), std::invalid_argument);
 }
 
-TEST_F(TestSyncLogger, log_level_filter)
+TEST_F(SyncLoggerTest, LogLevelFilter)
 {
     init_logger(test_info_);
     sink_->set_level(LogLevel::Trace);
@@ -117,7 +117,7 @@ TEST_F(TestSyncLogger, log_level_filter)
     }
 }
 
-TEST_F(TestSyncLogger, flush_level_filter)
+TEST_F(SyncLoggerTest, FlushLevelFilter)
 {
     init_logger(test_info_);
     sink_->set_level(LogLevel::Trace);
@@ -144,7 +144,7 @@ TEST_F(TestSyncLogger, flush_level_filter)
     }
 }
 
-TEST_F(TestSyncLogger, log_flush)
+TEST_F(SyncLoggerTest, LogFlush)
 {
     init_logger(test_info_);
     sink_->set_level(LogLevel::Trace);
@@ -159,7 +159,7 @@ TEST_F(TestSyncLogger, log_flush)
     EXPECT_EQ(sink_->disk().size(), kMaxItemCnt);
 }
 
-TEST_F(TestSyncLogger, log_function)
+TEST_F(SyncLoggerTest, LogFunction)
 {
     init_logger(test_info_);
     sink_->set_level(LogLevel::Trace);

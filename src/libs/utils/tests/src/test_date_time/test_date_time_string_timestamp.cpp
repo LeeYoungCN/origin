@@ -29,7 +29,7 @@ const std::vector<std::string_view> test_millis_formats = {
     "%3f%3f%3f%3f",
     "%3f3f3f3f%3f"};
 
-class TestDateTimeUtilsTimestampBuffer : public ::testing::TestWithParam<TestBufferParam> {
+class DateTimeUtilsTimestampBufferTest : public ::testing::TestWithParam<TestBufferParam> {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -37,7 +37,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_P(TestDateTimeUtilsTimestampBuffer, TimestampMs)
+TEST_P(DateTimeUtilsTimestampBufferTest, TimestampMs)
 {
     const auto& format = std::get<0>(GetParam());
     auto day = std::get<1>(GetParam());
@@ -47,18 +47,18 @@ TEST_P(TestDateTimeUtilsTimestampBuffer, TimestampMs)
 }
 
 INSTANTIATE_TEST_SUITE_P(Day,
-                         TestDateTimeUtilsTimestampBuffer,
+                         DateTimeUtilsTimestampBufferTest,
                          testing::Combine(testing::Values("%Y-%y-%m-%d %H:%M:%S %A %a %B %b"),
                                           testing::Range(0, 365, 10)));
 
 #ifdef __linux__
 INSTANTIATE_TEST_SUITE_P(Linux,
-                         TestDateTimeUtilsTimestampBuffer,
+                         DateTimeUtilsTimestampBufferTest,
                          testing::Combine(testing::ValuesIn(test_millis_formats),
                                           testing::Values(0)));
 #endif
 
-class TestDateTimeUtilsTimestampStr : public ::testing::TestWithParam<std::string_view> {
+class DateTimeUtilsTimestampStrTest : public ::testing::TestWithParam<std::string_view> {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -66,7 +66,7 @@ protected:
     void TearDown() override {};
 };
 
-TEST_P(TestDateTimeUtilsTimestampStr, TimestampMs)
+TEST_P(DateTimeUtilsTimestampStrTest, TimestampMs)
 {
     const auto& format = GetParam();
     TimestampMs const curr_ts = get_now_timestamp_ms();
@@ -74,7 +74,7 @@ TEST_P(TestDateTimeUtilsTimestampStr, TimestampMs)
 }
 
 INSTANTIATE_TEST_SUITE_P(Format,
-                         TestDateTimeUtilsTimestampStr,
+                         DateTimeUtilsTimestampStrTest,
                          testing::Values(kDefaultTimeFmt,
                                          "%Y-%m-%d %H:%M:%S %B",
                                          "%Y-%m-%d %H:%M:%S %b",

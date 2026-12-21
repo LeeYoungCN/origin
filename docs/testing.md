@@ -77,6 +77,8 @@ Common 现在有独立 `test_Common`；涉及 Common 的用例优先放在 `src/
 
 测试文件命名沿用 `test_<主题>.cpp`；同一主题区分单线程与并发用例时用 `_st` / `_mt` 后缀（如 `test_file_writer_st.cpp` / `test_file_writer_mt.cpp`）；涉及平台差异时用仓库已有的 `COMPILER_*` / `OS_*` 宏，不要用 `#ifdef _MSVC`（该宏不存在，条件恒假）。
 
+测试套名、夹具类名、用例名、参数化实例前缀和测试命名空间的命名规则见 [`coding-style.md`](coding-style.md#测试命名)：套名和用例名统一 `PascalCase` 且不含下划线，套名为 `<被测对象>Test`。
+
 ### 3.3 覆盖要求
 
 按 `AGENTS.md` 的完成标准，以下改动必须补失败路径或并发用例：
@@ -115,7 +117,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 - `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；测试步骤统一运行 `ctest --preset=<preset>_ctest`（四个组件测试），同时校验 tag 与版本一致。MinGW 的测试进程依赖 System32 之外的 GCC 运行时 DLL，测试步骤会先解析编译器目录并加入 `PATH`；缺少该目录时进程起不来，表现为 `127` / `0xC0000135`，不是用例失败。
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
 - `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
-- `TestAsyncLogger` 默认用单消费者池（`init_logger` 的 `thread_cnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`log_flush` / `log_flush_on` 依赖这一点；多 worker 下 `flush()` 只投递任务、不保证此前日志已落盘（与 spdlog 异步 logger 语义一致），`log_reaches_sink_with_multi_worker` 只覆盖多消费者下“不丢日志”。
+- `AsyncLoggerTest` 默认用单消费者池（`init_logger` 的 `thread_cnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`LogFlush` / `LogFlushOn` 依赖这一点；多 worker 下 `flush()` 只投递任务、不保证此前日志已落盘（与 spdlog 异步 logger 语义一致），`LogReachesSinkWithMultiWorker` 只覆盖多消费者下“不丢日志”。
 - MSVC ASan 与 googletest：MSVC STL 会给 `std::string` / `vector` / `optional` 的 ASan 注解打 `detect_mismatch` 标记，预编译的 `gtest.lib` 是 0、带 `/fsanitize=address` 的测试对象是 1，混链直接 `LNK1319`。因此 `ORIGIN_ENABLE_ASAN=ON` 且编译器为 MSVC 时，`src/CMakeLists.txt` 跳过预编译包，改由 `cmake/fetch_gtest.cmake` 源码构建并为 `gtest` 补同样的 ASan 选项；Linux/macOS 没有这套机制，仍用预编译包。
 
 CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x64 Debug 与 MinGW Debug 各一次。

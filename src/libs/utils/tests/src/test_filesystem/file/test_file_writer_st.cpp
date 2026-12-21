@@ -23,7 +23,7 @@ namespace utils_test::file_writer_st_test {
 using namespace origin::filesystem;
 using namespace origin::process;
 
-class TestFileWriterSt : public ::testing::Test {
+class FileWriterStTest : public ::testing::Test {
 protected:
     static void SetUpTestSuite() {}
     static void TearDownTestSuite() {}
@@ -38,7 +38,7 @@ protected:
     std::shared_ptr<FileWriter> file_writer_;
 };
 
-void TestFileWriterSt::SetUp()
+void FileWriterStTest::SetUp()
 {
     std::string proc_dir;
     (void)get_executable_directory(proc_dir);
@@ -46,7 +46,7 @@ void TestFileWriterSt::SetUp()
     test_file_ = join_paths({directory_, filename_ + suffix_});
 }
 
-void TestFileWriterSt::TearDown()
+void FileWriterStTest::TearDown()
 {
     if (file_writer_) {
         (void)file_writer_->close();
@@ -54,12 +54,12 @@ void TestFileWriterSt::TearDown()
     (void)delete_directory(directory_);
 }
 
-TEST_F(TestFileWriterSt, file_name_empty)
+TEST_F(FileWriterStTest, FileNameEmpty)
 {
     EXPECT_THROW(FileWriter(""), std::invalid_argument);
 }
 
-TEST_F(TestFileWriterSt, file_name_process)
+TEST_F(FileWriterStTest, FileNameProcess)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_EQ(file_writer_->filename(), filename_ + suffix_);
@@ -67,13 +67,13 @@ TEST_F(TestFileWriterSt, file_name_process)
     EXPECT_EQ(file_writer_->directory(), directory_);
 }
 
-TEST_F(TestFileWriterSt, open_success)
+TEST_F(FileWriterStTest, OpenSuccess)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_TRUE(is_file(test_file_));
 }
 
-TEST_F(TestFileWriterSt, append_size)
+TEST_F(FileWriterStTest, AppendSize)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_EQ(file_writer_->size(), 0);
@@ -92,7 +92,7 @@ TEST_F(TestFileWriterSt, append_size)
     EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
 }
 
-TEST_F(TestFileWriterSt, append_line_size)
+TEST_F(FileWriterStTest, AppendLineSize)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_EQ(file_writer_->size(), 0);
@@ -112,7 +112,7 @@ TEST_F(TestFileWriterSt, append_line_size)
     EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
 }
 
-TEST_F(TestFileWriterSt, append_line_with_internal_newline_size)
+TEST_F(FileWriterStTest, AppendLineWithInternalNewlineSize)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     ASSERT_EQ(file_writer_->write_line("a\nb"), ERR_COMM_SUCCESS);
@@ -120,7 +120,7 @@ TEST_F(TestFileWriterSt, append_line_with_internal_newline_size)
     EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
 }
 
-TEST_F(TestFileWriterSt, append_mode)
+TEST_F(FileWriterStTest, AppendMode)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_EQ(file_writer_->size(), 0);
@@ -142,14 +142,14 @@ TEST_F(TestFileWriterSt, append_mode)
     EXPECT_EQ(file_writer_->size(), utils_test::filesystem_test::get_file_size(test_file_));
 }
 
-TEST_F(TestFileWriterSt, constructor_reports_open_failure)
+TEST_F(FileWriterStTest, ConstructorReportsOpenFailure)
 {
     ASSERT_EQ(create_directory(directory_, true), ERR_COMM_SUCCESS);
     ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
     EXPECT_THROW(FileWriter(test_file_ + "/child"), std::runtime_error);
 }
 
-TEST_F(TestFileWriterSt, write_after_close_reports_not_open)
+TEST_F(FileWriterStTest, WriteAfterCloseReportsNotOpen)
 {
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
@@ -158,7 +158,7 @@ TEST_F(TestFileWriterSt, write_after_close_reports_not_open)
     EXPECT_EQ(file_writer_->flush(), ERR_UTILS_FILE_NOT_OPEN);
 }
 
-TEST_F(TestFileWriterSt, unicode_path_open_and_write)
+TEST_F(FileWriterStTest, UnicodePathOpenAndWrite)
 {
     const std::string dir = join_paths({directory_, "目录_测试"});
     const std::string file = join_paths({dir, "文件_写入.log"});
@@ -177,7 +177,7 @@ TEST_F(TestFileWriterSt, unicode_path_open_and_write)
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
 }
 
-TEST_F(TestFileWriterSt, invalid_utf8_path_throws_invalid_argument)
+TEST_F(FileWriterStTest, InvalidUtf8PathThrowsInvalidArgument)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     EXPECT_THROW(FileWriter{invalid}, std::invalid_argument);

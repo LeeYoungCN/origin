@@ -12,7 +12,7 @@
 #include "origin/common/version.h"
 #include "origin/version.h"
 
-namespace origin_test {
+namespace common_test {
 
 /**
  * @brief 单版本策略：版本信息只由 Common 提供一套
@@ -23,7 +23,7 @@ namespace origin_test {
  * 3) C ABI 的版本号与 getter 与 C++ 侧一致。
  */
 
-TEST(Version, compiled_version_matches_macros)
+TEST(VersionTest, CompiledVersionMatchesMacros)
 {
     constexpr auto v = origin::compiled_version();
     EXPECT_EQ(v.major, ORIGIN_VERSION_MAJOR);
@@ -32,25 +32,25 @@ TEST(Version, compiled_version_matches_macros)
     EXPECT_EQ(v.string, std::string_view(ORIGIN_VERSION_STRING));
 }
 
-TEST(Version, runtime_version_is_not_empty)
+TEST(VersionTest, RuntimeVersionIsNotEmpty)
 {
     EXPECT_FALSE(origin::version().empty());
 }
 
-TEST(Version, headers_match_binary)
+TEST(VersionTest, HeadersMatchBinary)
 {
     // 头文件与链接到的库来自同一次构建，必须一致；不一致说明装错了包。
     EXPECT_TRUE(origin::headers_match_binary())
         << "headers=" << origin::compiled_version().string << " binary=" << origin::version();
 }
 
-TEST(Version, c_api_abi_version_matches_header)
+TEST(VersionTest, CApiAbiVersionMatchesHeader)
 {
     // 绑定在加载库后应先比对 ABI 版本，避免签名/布局不匹配时直接崩溃
     EXPECT_EQ(origin_c_abi_version(), ORIGIN_C_ABI_VERSION);
 }
 
-TEST(Version, build_info_matches_version)
+TEST(VersionTest, BuildInfoMatchesVersion)
 {
     const auto info = origin::build_info();
     EXPECT_EQ(info.version, origin::version());
@@ -64,7 +64,7 @@ TEST(Version, build_info_matches_version)
     }
 }
 
-TEST(Version, header_version_is_plain_semver)
+TEST(VersionTest, HeaderVersionIsPlainSemver)
 {
     // version.h 只放语义化版本，构建元数据在 build_info.h：
     // 这样每次提交都不会改动 version.h，避免全量重编。
@@ -73,7 +73,7 @@ TEST(Version, header_version_is_plain_semver)
     EXPECT_EQ(v.find("-dev"), std::string_view::npos) << v;
 }
 
-TEST(Version, c_api_getters_match_cpp)
+TEST(VersionTest, CApiGettersMatchCpp)
 {
     const auto cpp = origin::build_info();
 
@@ -84,4 +84,4 @@ TEST(Version, c_api_getters_match_cpp)
     EXPECT_EQ(std::string_view(origin_version_commit()), cpp.commit);
 }
 
-}  // namespace origin_test
+}  // namespace common_test

@@ -27,7 +27,7 @@ public:
     }
 
 protected:
-    void log_it(const LogMsg& logMsg) override;
+    void log_it(const LogMsg& log_msg) override;
     void flush_it() override;
 };
 }  // namespace origin::logging::detail

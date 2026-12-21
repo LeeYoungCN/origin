@@ -48,27 +48,27 @@ struct FormatterSt {
 struct TaskPoolSt {
     std::shared_ptr<origin::logging::TaskPool> ptr;
 
-    explicit TaskPoolSt(std::shared_ptr<origin::logging::TaskPool> taskPool)
-        : ptr(std::move(taskPool))
+    explicit TaskPoolSt(std::shared_ptr<origin::logging::TaskPool> task_pool)
+        : ptr(std::move(task_pool))
     {
     }
-    explicit TaskPoolSt(origin::logging::TaskPool* taskPool) : ptr(taskPool) {}
+    explicit TaskPoolSt(origin::logging::TaskPool* task_pool) : ptr(task_pool) {}
 };
 
-#define PTR_INVALID(stPtr) ((stPtr) == nullptr || (stPtr)->ptr == nullptr)
+#define PTR_INVALID(st_ptr) ((st_ptr) == nullptr || (st_ptr)->ptr == nullptr)
 
-constexpr std::string_view LOGGER_NULL_LOG = "logger nullptr or logger->ptr nullptr.";
-constexpr std::string_view SINK_NULL_LOG = "sink nullptr or sink->ptr nullptr.";
-constexpr std::string_view ROOT_LOGGER_NULL_LOG = "root logger nullptr.";
-constexpr std::string_view FORMATTER_NULL_LOG = "formatter nullptr or formatter->ptr nullptr.";
-constexpr std::string_view LOG_LEVEL_C_INVALID_LOG = "log level c invalid.";
+constexpr std::string_view kLoggerNullLog = "logger nullptr or logger->ptr nullptr.";
+constexpr std::string_view kSinkNullLog = "sink nullptr or sink->ptr nullptr.";
+constexpr std::string_view kRootLoggerNullLog = "root logger nullptr.";
+constexpr std::string_view kFormatterNullLog = "formatter nullptr or formatter->ptr nullptr.";
+constexpr std::string_view kLogLevelCInvalidLog = "log level c invalid.";
 
 namespace origin::logging::c_api {
 bool log_level_c_invalid(LogLevelC level);
 LogLevel c_to_cpp_log_level(LogLevelC level);
 LogLevelC cpp_to_c_log_level(LogLevel level);
 std::vector<std::shared_ptr<origin::logging::Sink>> sink_ptr_vector(const SinkSt* const sinks[],
-                                                                    uint32_t sinkCnt);
+                                                                    uint32_t sink_cnt);
 
 void origin_log_it(const std::shared_ptr<origin::logging::Logger>& logger,
                    const char* file,

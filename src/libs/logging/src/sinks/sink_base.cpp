@@ -31,10 +31,10 @@ SinkBase::SinkBase(std::unique_ptr<Sink> pImpl) : _pImpl(std::move(pImpl))
     ORIGIN_DEBUG_DBG("Create Sink. {}", _pImpl->param_string());
 }
 
-void SinkBase::log(const LogMsg& logMsg)
+void SinkBase::log(const LogMsg& log_msg)
 {
     throw_if_pimpl_null();
-    _pImpl->log(logMsg);
+    _pImpl->log(log_msg);
 }
 
 void SinkBase::flush()

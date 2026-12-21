@@ -19,21 +19,21 @@ class RotatingFileSinkImpl : public RotatingFileSinkImplBase {
 public:
     RotatingFileSinkImpl();
     ~RotatingFileSinkImpl() override = default;
-    explicit RotatingFileSinkImpl(std::string_view file, bool rotateOnOpen = false);
+    explicit RotatingFileSinkImpl(std::string_view file, bool rotate_on_open = false);
     RotatingFileSinkImpl(std::string_view file,
-                         uint32_t maxFileSize,
-                         uint32_t maxFiles,
-                         bool rotateOnOpen = false);
+                         uint32_t max_file_size,
+                         uint32_t max_files,
+                         bool rotate_on_open = false);
 
 public:
-    void set_max_file_size(uint32_t maxFileSize);
+    void set_max_file_size(uint32_t max_file_size);
     [[nodiscard]] uint32_t max_file_size() const;
 
-    void set_max_files(uint32_t maxFiles);
+    void set_max_files(uint32_t max_files);
     [[nodiscard]] uint32_t max_files() const;
 
 protected:
-    void log_it(const LogMsg& logMsg) override;
+    void log_it(const LogMsg& log_msg) override;
 
 private:
     std::string get_next_file();
@@ -43,8 +43,8 @@ private:
     void init_file_queue() override;
 
 private:
-    std::atomic<uint32_t> _maxFileSize{0};
-    uint32_t _nextIdx{0};
+    std::atomic<uint32_t> max_file_size_{0};
+    uint32_t next_idx_{0};
 };
 }  // namespace origin::logging::detail
 #endif  // ORIGIN_LOGGING_SINKS_DETAIL_ROTATING_FILE_SINK_IMPL_HPP

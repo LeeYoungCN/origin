@@ -27,7 +27,7 @@ public:
     template <typename It>
     AsyncLoggerImpl(std::string_view name, It begin, It end)
         // NOLINTNEXTLINE(performance-unnecessary-value-param): 迭代器按值传递更符合惯例
-        : LoggerImplBase(name, begin, end), _taskPool(REGISTRY.root_task_pool())
+        : LoggerImplBase(name, begin, end), task_pool_(REGISTRY.root_task_pool())
     {
         throw_if_task_pool_invalid(true);
     }
@@ -39,18 +39,18 @@ public:
     template <typename It>
     AsyncLoggerImpl(std::string_view name, It begin, It end, const std::weak_ptr<TaskPool>& pool)
         // NOLINTNEXTLINE(performance-unnecessary-value-param): 迭代器按值传递更符合惯例
-        : LoggerImplBase(name, begin, end), _taskPool(pool)
+        : LoggerImplBase(name, begin, end), task_pool_(pool)
     {
         throw_if_task_pool_invalid(false);
     }
 
 protected:
-    void log_it(const LogMsg& logMsg) override;
+    void log_it(const LogMsg& log_msg) override;
     void flush_it() override;
-    void throw_if_task_pool_invalid(bool useRoot);
+    void throw_if_task_pool_invalid(bool use_root);
 
 private:
-    std::weak_ptr<TaskPool> _taskPool;
+    std::weak_ptr<TaskPool> task_pool_;
 };
 }  // namespace origin::logging::detail
 

@@ -26,35 +26,35 @@ using namespace origin::filesystem;
 
 namespace origin::logging::detail {
 
-PatternFormatterImpl::PatternFormatterImpl(const std::string_view pattern) : _pattern(pattern)
+PatternFormatterImpl::PatternFormatterImpl(const std::string_view pattern) : pattern_(pattern)
 {
-    if (_pattern.empty()) {
+    if (pattern_.empty()) {
         ORIGIN_DEBUG_ERR("PatternFormatter create failed. pattern is empty.");
         throw std::invalid_argument("pattern is empty.");
     }
 }
 
-void PatternFormatterImpl::format(const LogMsg& logMsg, std::string& content)
+void PatternFormatterImpl::format(const LogMsg& log_msg, std::string& content)
 {
-    constexpr uint32_t LOG_CONTENT_DEFAULT_LEN = 256;
-    content.reserve(LOG_CONTENT_DEFAULT_LEN);
-    bool needTrans = false;
-    for (const char& c : _pattern) {
-        if (needTrans) {
-            log_msg_to_content(c, logMsg, content);
-            needTrans = false;
+    constexpr uint32_t kLogContentDefaultLen = 256;
+    content.reserve(kLogContentDefaultLen);
+    bool need_trans = false;
+    for (const char& c : pattern_) {
+        if (need_trans) {
+            log_msg_to_content(c, log_msg, content);
+            need_trans = false;
         } else if (c == '%') {
-            needTrans = true;
+            need_trans = true;
         } else {
             content.push_back(c);
         }
     }
 }
 
-void PatternFormatterImpl::format_time(const LogMsg& logMsg, std::string& logContent)
+void PatternFormatterImpl::format_time(const LogMsg& log_msg, std::string& log_content)
 {
-    DateTimeSt datetime = timestamp_to_date_time(logMsg.timestamp);
-    std::format_to(std::back_insert_iterator(logContent),
+    DateTimeSt datetime = timestamp_to_date_time(log_msg.timestamp);
+    std::format_to(std::back_insert_iterator(log_content),
                    "{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03}",
                    datetime.year,
                    datetime.month,
@@ -66,56 +66,56 @@ void PatternFormatterImpl::format_time(const LogMsg& logMsg, std::string& logCon
 }
 
 void PatternFormatterImpl::log_msg_to_content(char symbol,
-                                              const LogMsg& logMsg,
-                                              std::string& logContent)
+                                              const LogMsg& log_msg,
+                                              std::string& log_content)
 {
     switch (symbol) {
         case 'd':  // datetime
-            format_time(logMsg, logContent);
+            format_time(log_msg, log_content);
             break;
         case 'n':  // logger name
-            logContent.append(logMsg.loggerName);
+            log_content.append(log_msg.loggerName);
             break;
         case 'l':  // lower level abbr name
-            logContent.append(log_level_abbr_name(logMsg.level));
+            log_content.append(log_level_abbr_name(log_msg.level));
             break;
         case 'L':  // upper level full name
-            logContent.append(log_level_full_name(logMsg.level));
+            log_content.append(log_level_full_name(log_msg.level));
             break;
         case 's':  // file name
-            logContent.append(
-                (logMsg.source.file.empty() ? "Filename" : get_filename(logMsg.source.file)));
+            log_content.append(
+                (log_msg.source.file.empty() ? "Filename" : get_filename(log_msg.source.file)));
             break;
         case 'g':  // file path
-            logContent.append(logMsg.source.file.empty() ? "FilePath" : logMsg.source.file);
+            log_content.append(log_msg.source.file.empty() ? "FilePath" : log_msg.source.file);
             break;
         case '#':  // lineNumber
-            logContent.append(std::to_string(logMsg.source.line));
+            log_content.append(std::to_string(log_msg.source.line));
             break;
         case '!':  // function name
-            logContent.append(logMsg.source.func.empty() ? "Function" : logMsg.source.func);
+            log_content.append(log_msg.source.func.empty() ? "Function" : log_msg.source.func);
             break;
         case 't':  // thread id
-            logContent.append(std::to_string(logMsg.threadId));
+            log_content.append(std::to_string(log_msg.threadId));
             break;
         case 'P':  // process id
-            logContent.append(std::to_string(logMsg.procId));
+            log_content.append(std::to_string(log_msg.procId));
             break;
         case 'v':  // message
-            logContent.append(logMsg.data);
+            log_content.append(log_msg.data);
             break;
         case '%':
-            logContent.push_back('%');
+            log_content.push_back('%');
             break;
         default:
-            logContent.push_back('%');
-            logContent.push_back(symbol);
+            log_content.push_back('%');
+            log_content.push_back(symbol);
             break;
     }
 }
 
 std::unique_ptr<Formatter> PatternFormatterImpl::clone() const
 {
-    return std::make_unique<PatternFormatterImpl>(_pattern);
+    return std::make_unique<PatternFormatterImpl>(pattern_);
 }
 }  // namespace origin::logging::detail

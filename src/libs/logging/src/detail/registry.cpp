@@ -26,49 +26,49 @@
 
 namespace origin::logging::detail {
 
-Registry::Registry() : _globalFormatter(new PatternFormatter())
+Registry::Registry() : global_formatter_(new PatternFormatter())
 {
-    _rootLogger =
+    root_logger_ =
         std::make_shared<SyncLogger>(LOGGING_ROOT_LOGGER_NAME, std::make_shared<StdoutSink>());
-    _loggers[_rootLogger->name()] = _rootLogger;
+    loggers_[root_logger_->name()] = root_logger_;
 }
 
 #pragma region root logger
 std::shared_ptr<Logger> Registry::root_logger()
 {
-    std::lock_guard const lock(_loggerMapMtx);
-    if (_rootLogger == nullptr) {
+    std::lock_guard const lock(logger_map_mtx_);
+    if (root_logger_ == nullptr) {
         ORIGIN_DEBUG_ERR("Root logger is nullptr.");
         return nullptr;
     }
-    return _rootLogger;
+    return root_logger_;
 }
 
 void Registry::set_root_logger(std::shared_ptr<Logger> logger)
 {
     if (logger == nullptr) {
-        ORIGIN_DEBUG_ERR("Set root logger failed. newLogger nullptr.");
+        ORIGIN_DEBUG_ERR("Set root logger failed. new_logger nullptr.");
         return;
     }
-    std::lock_guard const lock(_loggerMapMtx);
+    std::lock_guard const lock(logger_map_mtx_);
     register_or_replace_logger_it(logger);
-    _rootLogger = std::move(logger);
+    root_logger_ = std::move(logger);
 }
 #pragma endregion
 
 #pragma region logging manager
-void Registry::initialize_logger(const std::shared_ptr<Logger>& logger, const bool autoRegister)
+void Registry::initialize_logger(const std::shared_ptr<Logger>& logger, const bool auto_register)
 {
     if (logger == nullptr) {
         ORIGIN_DEBUG_ERR("Initialize logger failed. logger nullptr.");
         return;
     }
-    std::lock_guard const lock(_loggerMapMtx);
-    logger->set_formatter(_globalFormatter->clone());
-    logger->set_level(_globalLevel);
-    logger->flush_on(_globalFlushLevel);
+    std::lock_guard const lock(logger_map_mtx_);
+    logger->set_formatter(global_formatter_->clone());
+    logger->set_level(global_level_);
+    logger->flush_on(global_flush_level_);
 
-    if (autoRegister) {
+    if (auto_register) {
         register_or_replace_logger_it(logger);
     }
 }
@@ -76,8 +76,8 @@ void Registry::initialize_logger(const std::shared_ptr<Logger>& logger, const bo
 void Registry::set_level_all(const LogLevel level)
 {
     {
-        std::lock_guard const lock(_loggerMapMtx);
-        _globalLevel = level;
+        std::lock_guard const lock(logger_map_mtx_);
+        global_level_ = level;
     }
 
     apply_all([level](const std::shared_ptr<Logger>& logger) { logger->set_level(level); });
@@ -86,8 +86,8 @@ void Registry::set_level_all(const LogLevel level)
 void Registry::flush_on_all(const LogLevel level)
 {
     {
-        std::lock_guard const lock(_loggerMapMtx);
-        _globalFlushLevel = level;
+        std::lock_guard const lock(logger_map_mtx_);
+        global_flush_level_ = level;
     }
 
     apply_all([level](const std::shared_ptr<Logger>& logger) { logger->flush_on(level); });
@@ -105,15 +105,15 @@ void Registry::set_formatter_all(std::unique_ptr<Formatter> formatter)
         return;
     }
 
-    std::unique_ptr<Formatter> formatterSnapshot;
+    std::unique_ptr<Formatter> formatter_snapshot;
     {
-        std::lock_guard const lock(_loggerMapMtx);
-        _globalFormatter = std::move(formatter);
-        formatterSnapshot = _globalFormatter->clone();
+        std::lock_guard const lock(logger_map_mtx_);
+        global_formatter_ = std::move(formatter);
+        formatter_snapshot = global_formatter_->clone();
     }
 
-    apply_all([&formatterSnapshot](const std::shared_ptr<Logger>& logger) {
-        logger->set_formatter(formatterSnapshot);
+    apply_all([&formatter_snapshot](const std::shared_ptr<Logger>& logger) {
+        logger->set_formatter(formatter_snapshot);
     });
 }
 
@@ -128,9 +128,9 @@ void Registry::shutdown()
 {
     remove_all();
     {
-        std::lock_guard<std::recursive_mutex> const lock(_taskPoolMtx);
-        if (_rootTaskPool != nullptr) {
-            _rootTaskPool.reset();
+        std::lock_guard<std::recursive_mutex> const lock(task_pool_mtx_);
+        if (root_task_pool_ != nullptr) {
+            root_task_pool_.reset();
         }
     }
     ORIGIN_DEBUG_DBG("Logging module shutdown.");
@@ -145,7 +145,7 @@ bool Registry::register_logger(std::shared_ptr<Logger> logger)
         ORIGIN_DEBUG_ERR("Register logger failed. logger nullptr.");
         return false;
     }
-    std::lock_guard const lock(_loggerMapMtx);
+    std::lock_guard const lock(logger_map_mtx_);
     return register_logger_it(std::move(logger));
 }
 
@@ -155,17 +155,17 @@ void Registry::register_or_replace_logger(std::shared_ptr<Logger> logger)
         ORIGIN_DEBUG_ERR("Register or replace logger failed. logger nullptr.");
         return;
     }
-    std::lock_guard const lock(_loggerMapMtx);
+    std::lock_guard const lock(logger_map_mtx_);
     register_or_replace_logger_it(std::move(logger));
 }
 
 void Registry::remove_logger(const std::string_view name)
 {
-    std::lock_guard const lock(_loggerMapMtx);
-    const bool isDefaultLogger = _rootLogger != nullptr && _rootLogger->name() == name;
-    _loggers.erase(name);
-    if (isDefaultLogger) {
-        _rootLogger.reset();
+    std::lock_guard const lock(logger_map_mtx_);
+    const bool is_default_logger = root_logger_ != nullptr && root_logger_->name() == name;
+    loggers_.erase(name);
+    if (is_default_logger) {
+        root_logger_.reset();
         ORIGIN_DEBUG_DBG("Remove root logger. Name: {}.", name);
     }
 }
@@ -173,62 +173,62 @@ void Registry::remove_logger(const std::string_view name)
 void Registry::remove_all()
 {
     {
-        std::lock_guard const lock(_loggerMapMtx);
-        if (_rootLogger != nullptr) {
-            _rootLogger.reset();
+        std::lock_guard const lock(logger_map_mtx_);
+        if (root_logger_ != nullptr) {
+            root_logger_.reset();
         }
-        _loggers.clear();
+        loggers_.clear();
     }
     ORIGIN_DEBUG_DBG("Remove all loggers.");
 }
 
 std::shared_ptr<Logger> Registry::get_logger(const std::string_view name)
 {
-    std::lock_guard const lock(_loggerMapMtx);
-    const auto it = _loggers.find(name);
-    return it == _loggers.end() ? nullptr : it->second;
+    std::lock_guard const lock(logger_map_mtx_);
+    const auto it = loggers_.find(name);
+    return it == loggers_.end() ? nullptr : it->second;
 }
 
 bool Registry::exists(const std::string_view name)
 {
-    std::lock_guard const lock(_loggerMapMtx);
+    std::lock_guard const lock(logger_map_mtx_);
     return exist_it(name);
 }
 
 std::vector<std::shared_ptr<Logger>> Registry::snapshot_loggers()
 {
-    std::lock_guard const lock(_loggerMapMtx);
+    std::lock_guard const lock(logger_map_mtx_);
     std::vector<std::shared_ptr<Logger>> loggers;
-    loggers.reserve(_loggers.size());
-    for (const auto& logger : _loggers | std::views::values) {
+    loggers.reserve(loggers_.size());
+    for (const auto& logger : loggers_ | std::views::values) {
         loggers.push_back(logger);
     }
     return loggers;
 }
 
-bool Registry::set_root_task_pool(std::shared_ptr<TaskPool> taskPool)
+bool Registry::set_root_task_pool(std::shared_ptr<TaskPool> task_pool)
 {
-    if (taskPool == nullptr) {
-        ORIGIN_DEBUG_ERR("Set root task pool failed. taskPool nullptr.");
+    if (task_pool == nullptr) {
+        ORIGIN_DEBUG_ERR("Set root task pool failed. task_pool nullptr.");
         return false;
     }
-    std::lock_guard<std::recursive_mutex> const lock(_taskPoolMtx);
-    if (_rootTaskPool != nullptr) {
+    std::lock_guard<std::recursive_mutex> const lock(task_pool_mtx_);
+    if (root_task_pool_ != nullptr) {
         ORIGIN_DEBUG_ERR("Set root task pool failed. Root task pool already exists.");
         return false;
     }
-    _rootTaskPool = std::move(taskPool);
+    root_task_pool_ = std::move(task_pool);
     return true;
 }
 
 std::shared_ptr<TaskPool> Registry::root_task_pool()
 {
-    std::lock_guard const lock(_taskPoolMtx);
-    if (_rootTaskPool == nullptr) {
+    std::lock_guard const lock(task_pool_mtx_);
+    if (root_task_pool_ == nullptr) {
         ORIGIN_DEBUG_ERR("Root task pool is nullptr.");
         return nullptr;
     }
-    return _rootTaskPool;
+    return root_task_pool_;
 }
 #pragma endregion
 
@@ -239,18 +239,18 @@ bool Registry::register_logger_it(std::shared_ptr<Logger> logger)
         ORIGIN_DEBUG_ERR("Register logger failed. Already exist. Name: {}.", logger->name());
         return false;
     }
-    _loggers[logger->name()] = std::move(logger);
+    loggers_[logger->name()] = std::move(logger);
     return true;
 }
 
 void Registry::register_or_replace_logger_it(std::shared_ptr<Logger> logger)
 {
-    _loggers[logger->name()] = std::move(logger);
+    loggers_[logger->name()] = std::move(logger);
 }
 
 bool Registry::exist_it(const std::string_view name) const
 {
-    return (_loggers.contains(name));
+    return (loggers_.contains(name));
 }
 #pragma endregion
 }  // namespace origin::logging::detail

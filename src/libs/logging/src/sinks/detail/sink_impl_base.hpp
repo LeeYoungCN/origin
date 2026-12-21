@@ -22,9 +22,9 @@ class SinkImplBase : public Sink {
 public:
     SinkImplBase() = default;
     ~SinkImplBase() override = default;
-    explicit SinkImplBase(std::string_view paramString);
+    explicit SinkImplBase(std::string_view param_string);
 
-    void log(const LogMsg& logMsg) override;
+    void log(const LogMsg& log_msg) override;
     void flush() override;
 
     void set_pattern(std::string_view pattern) override;
@@ -37,13 +37,13 @@ public:
     [[nodiscard]] std::string_view param_string() const override;
 
 protected:
-    virtual void log_it(const LogMsg& logMsg) = 0;
+    virtual void log_it(const LogMsg& log_msg) = 0;
     virtual void flush_it() = 0;
 
-    std::atomic<LogLevel> _level{LogLevel::Trace};  // 默认不按级别过滤，由 logger 决定
-    std::unique_ptr<Formatter> _formatter{std::make_unique<PatternFormatter>()};
-    mutable std::mutex _sinkMtx;
-    const std::string _paramStr{"unknown"};
+    std::atomic<LogLevel> level_{LogLevel::Trace};  // 默认不按级别过滤，由 logger 决定
+    std::unique_ptr<Formatter> formatter_{std::make_unique<PatternFormatter>()};
+    mutable std::mutex sink_mtx_;
+    const std::string param_str_{"unknown"};
 
 private:
     // Sink 位于日志链路末端，不能再把异常抛回调用方；失败信息用强制日志输出，

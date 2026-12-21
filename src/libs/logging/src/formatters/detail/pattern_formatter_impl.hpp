@@ -36,14 +36,14 @@ public:
 
     explicit PatternFormatterImpl(std::string_view pattern);
 
-    void format(const LogMsg& logMsg, std::string& logContent) override;
+    void format(const LogMsg& log_msg, std::string& log_content) override;
     [[nodiscard]] std::unique_ptr<Formatter> clone() const override;
 
 private:
-    static void log_msg_to_content(char symbol, const LogMsg& logMsg, std::string& logContent);
-    static void format_time(const LogMsg& logMsg, std::string& logContent);
+    static void log_msg_to_content(char symbol, const LogMsg& log_msg, std::string& log_content);
+    static void format_time(const LogMsg& log_msg, std::string& log_content);
 
-    const std::string _pattern{PatternFormatter::DEFAULT_PATTERN};
+    const std::string pattern_{PatternFormatter::DEFAULT_PATTERN};
 };
 }  // namespace origin::logging::detail
 

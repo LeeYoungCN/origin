@@ -22,52 +22,52 @@
 
 namespace origin::logging::detail {
 LoggerImplBase::LoggerImplBase(const std::string_view name, const std::shared_ptr<Sink>& sink)
-    : _name(name), _sinks({sink})
+    : name_(name), sinks_({sink})
 {
     throw_if_param_invalid();
 }
 
 void LoggerImplBase::throw_if_param_invalid()
 {
-    if (_name.empty()) {
-        constexpr auto LOGGER_NAME_EMPTY = "Name cannot be empty.";
-        ORIGIN_DEBUG_ERR("Create logger failed. {}", LOGGER_NAME_EMPTY);
-        throw std::invalid_argument(LOGGER_NAME_EMPTY);
+    if (name_.empty()) {
+        constexpr auto kLoggerNameEmpty = "Name cannot be empty.";
+        ORIGIN_DEBUG_ERR("Create logger failed. {}", kLoggerNameEmpty);
+        throw std::invalid_argument(kLoggerNameEmpty);
     }
 
-    if (_sinks.empty()) {
-        constexpr auto SINKS_EMPTY = "Sinks cannot be empty.";
-        ORIGIN_DEBUG_ERR("Create logger failed. Name: [{}]. {}", _name, SINKS_EMPTY);
-        throw std::invalid_argument(SINKS_EMPTY);
+    if (sinks_.empty()) {
+        constexpr auto kSinksEmpty = "Sinks cannot be empty.";
+        ORIGIN_DEBUG_ERR("Create logger failed. Name: [{}]. {}", name_, kSinksEmpty);
+        throw std::invalid_argument(kSinksEmpty);
     }
 
-    for (const auto& sink : _sinks) {
+    for (const auto& sink : sinks_) {
         if (sink == nullptr) {
-            constexpr auto SINK_NULL = "Sink cannot be nullptr.";
-            ORIGIN_DEBUG_ERR("Create logger failed. Name: [{}]. {}", _name, SINK_NULL);
-            throw std::invalid_argument(SINK_NULL);
+            constexpr auto kSinkNull = "Sink cannot be nullptr.";
+            ORIGIN_DEBUG_ERR("Create logger failed. Name: [{}]. {}", name_, kSinkNull);
+            throw std::invalid_argument(kSinkNull);
         }
     }
 }
 
 std::string_view LoggerImplBase::name() const
 {
-    return _name;
+    return name_;
 }
 
 const std::vector<std::shared_ptr<Sink>>& LoggerImplBase::sinks() const
 {
-    return _sinks;
+    return sinks_;
 }
 
 void LoggerImplBase::set_level(const LogLevel level)
 {
-    _level.store(level, std::memory_order_relaxed);
+    level_.store(level, std::memory_order_relaxed);
 }
 
 LogLevel LoggerImplBase::level() const
 {
-    return _level.load(std::memory_order_relaxed);
+    return level_.load(std::memory_order_relaxed);
 }
 
 bool LoggerImplBase::should_log(const LogLevel level) const
@@ -77,12 +77,12 @@ bool LoggerImplBase::should_log(const LogLevel level) const
 
 void LoggerImplBase::flush_on(const LogLevel level)
 {
-    _flushLevel.store(level, std::memory_order_relaxed);
+    flush_level_.store(level, std::memory_order_relaxed);
 }
 
 LogLevel LoggerImplBase::flush_level() const
 {
-    return _flushLevel.load(std::memory_order_relaxed);
+    return flush_level_.load(std::memory_order_relaxed);
 }
 
 bool LoggerImplBase::should_flush(const LogLevel level) const
@@ -98,10 +98,10 @@ void LoggerImplBase::set_pattern(const std::string_view pattern) const
 void LoggerImplBase::set_formatter(const std::unique_ptr<Formatter>& formatter) const
 {
     if (formatter == nullptr) {
-        ORIGIN_DEBUG_ERR("Logger set formatter failed. Name: [{}]. formatter nullptr.", _name);
+        ORIGIN_DEBUG_ERR("Logger set formatter failed. Name: [{}]. formatter nullptr.", name_);
         return;
     }
-    for (auto& sink : _sinks) {
+    for (auto& sink : sinks_) {
         sink->set_formatter(formatter->clone());
     }
 }
@@ -118,21 +118,21 @@ void LoggerImplBase::flush()
     flush_it();
 }
 
-void LoggerImplBase::backend_log(const LogMsg& logMsg) const
+void LoggerImplBase::backend_log(const LogMsg& log_msg) const
 {
-    for (const auto& sink : _sinks) {
-        if (sink->should_log(logMsg.level)) {
-            sink->log(logMsg);
+    for (const auto& sink : sinks_) {
+        if (sink->should_log(log_msg.level)) {
+            sink->log(log_msg);
         }
     }
-    if (should_flush(logMsg.level)) {
+    if (should_flush(log_msg.level)) {
         backend_flush();
     }
 }
 
 void LoggerImplBase::backend_flush() const
 {
-    for (const auto& sink : _sinks) {
+    for (const auto& sink : sinks_) {
         sink->flush();
     }
 }

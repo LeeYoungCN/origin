@@ -16,10 +16,10 @@
 using namespace origin::logging;
 
 extern "C" {
-TaskPoolSt* origin_create_task_pool(const uint32_t capacity, const uint32_t threadCnt)
+TaskPoolSt* origin_create_task_pool(const uint32_t capacity, const uint32_t thread_cnt)
 {
     try {
-        return new TaskPoolSt(std::make_shared<TaskPool>(capacity, threadCnt));
+        return new TaskPoolSt(std::make_shared<TaskPool>(capacity, thread_cnt));
     } catch (...) {
         return nullptr;
     }
@@ -30,21 +30,21 @@ TaskPoolSt* origin_create_task_pool_default()
     return origin_create_task_pool(TASK_POOL_DEFAULT_CAPACITY, TASK_POOL_DEFAULT_THREAD_CNT);
 }
 
-void origin_destroy_task_pool(TaskPoolSt* taskPool)
+void origin_destroy_task_pool(TaskPoolSt* task_pool)
 {
-    if (taskPool == nullptr) {
+    if (task_pool == nullptr) {
         return;
     }
     try {
-        if (taskPool->ptr != nullptr) {
+        if (task_pool->ptr != nullptr) {
             ORIGIN_DEBUG_DBG("Release TaskPoolSt. UseCnt: {}. {}.",
-                             taskPool->ptr.use_count(),
-                             taskPool->ptr->param_string());
-            taskPool->ptr.reset();
+                             task_pool->ptr.use_count(),
+                             task_pool->ptr->param_string());
+            task_pool->ptr.reset();
         }
     } catch (...) {
         // C ABI 边界不允许异常穿出；析构仍需继续。
     }
-    delete taskPool;
+    delete task_pool;
 }
 }

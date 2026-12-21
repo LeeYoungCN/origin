@@ -48,39 +48,39 @@ BasicFileSinkImpl::BasicFileSinkImpl(const std::string_view file, const bool ove
 
 BasicFileSinkImpl::BasicFileSinkImpl(const std::string_view file,
                                      const bool overwrite,
-                                     const std::string_view paramStr)
-    : SinkImplBase(paramStr), _fileWriter(file, overwrite)
+                                     const std::string_view param_str)
+    : SinkImplBase(param_str), file_writer_(file, overwrite)
 {
-    _file = _fileWriter.full_path();
+    file_ = file_writer_.full_path();
 
-    _directory = get_parent_path(_file);
-    _filename = get_filename(_file);
-    _filenameStem = get_stem(_file);
-    _extension = get_extension(_file);
+    directory_ = get_parent_path(file_);
+    filename_ = get_filename(file_);
+    filename_stem_ = get_stem(file_);
+    extension_ = get_extension(file_);
 }
 
 const std::string& BasicFileSinkImpl::file() const
 {
-    return _file;
+    return file_;
 }
 
-void BasicFileSinkImpl::log_it(const LogMsg& logMsg)
+void BasicFileSinkImpl::log_it(const LogMsg& log_msg)
 {
     std::string content;
-    _formatter->format(logMsg, content);
+    formatter_->format(log_msg, content);
     sink_it(content);
 }
 
 void BasicFileSinkImpl::sink_it(const std::string_view message)
 {
-    if (const auto errc = _fileWriter.write_line(message); errc != ERR_COMM_SUCCESS) {
+    if (const auto errc = file_writer_.write_line(message); errc != ERR_COMM_SUCCESS) {
         throw std::runtime_error("Failed to write log: " + std::string(get_utils_err_msg(errc)));
     }
 }
 
 void BasicFileSinkImpl::flush_it()
 {
-    if (const auto errc = _fileWriter.flush(); errc != ERR_COMM_SUCCESS) {
+    if (const auto errc = file_writer_.flush(); errc != ERR_COMM_SUCCESS) {
         throw std::runtime_error("Failed to flush log: " + std::string(get_utils_err_msg(errc)));
     }
 }

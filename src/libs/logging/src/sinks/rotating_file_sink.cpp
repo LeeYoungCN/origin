@@ -20,16 +20,17 @@ using detail::RotatingFileSinkImpl;
 
 RotatingFileSink::RotatingFileSink() : SinkBase(std::make_unique<RotatingFileSinkImpl>()) {}
 
-RotatingFileSink::RotatingFileSink(const std::string_view file, const bool rotateOnOpen)
-    : SinkBase(std::make_unique<RotatingFileSinkImpl>(file, rotateOnOpen))
+RotatingFileSink::RotatingFileSink(const std::string_view file, const bool rotate_on_open)
+    : SinkBase(std::make_unique<RotatingFileSinkImpl>(file, rotate_on_open))
 {
 }
 
 RotatingFileSink::RotatingFileSink(const std::string_view file,
-                                   const uint32_t maxFileSize,
-                                   const uint32_t maxFiles,
-                                   const bool rotateOnOpen)
-    : SinkBase(std::make_unique<RotatingFileSinkImpl>(file, maxFileSize, maxFiles, rotateOnOpen))
+                                   const uint32_t max_file_size,
+                                   const uint32_t max_files,
+                                   const bool rotate_on_open)
+    : SinkBase(
+          std::make_unique<RotatingFileSinkImpl>(file, max_file_size, max_files, rotate_on_open))
 {
 }
 
@@ -45,10 +46,10 @@ std::vector<std::string> RotatingFileSink::get_file_list() const
     return dynamic_cast<RotatingFileSinkImpl*>(_pImpl.get())->get_file_list();
 }
 
-void RotatingFileSink::set_max_file_size(uint32_t maxFileSize) const
+void RotatingFileSink::set_max_file_size(uint32_t max_file_size) const
 {
     throw_if_pimpl_null();
-    dynamic_cast<RotatingFileSinkImpl*>(_pImpl.get())->set_max_file_size(maxFileSize);
+    dynamic_cast<RotatingFileSinkImpl*>(_pImpl.get())->set_max_file_size(max_file_size);
 }
 
 uint32_t RotatingFileSink::max_file_size() const
@@ -57,10 +58,10 @@ uint32_t RotatingFileSink::max_file_size() const
     return dynamic_cast<RotatingFileSinkImpl*>(_pImpl.get())->max_file_size();
 }
 
-void RotatingFileSink::set_max_files(const uint32_t maxFiles) const
+void RotatingFileSink::set_max_files(const uint32_t max_files) const
 {
     throw_if_pimpl_null();
-    return dynamic_cast<RotatingFileSinkImpl*>(_pImpl.get())->set_max_files(maxFiles);
+    return dynamic_cast<RotatingFileSinkImpl*>(_pImpl.get())->set_max_files(max_files);
 }
 
 uint32_t RotatingFileSink::max_files() const

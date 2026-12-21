@@ -26,7 +26,7 @@ public:
 
     template <typename It>
     // NOLINTNEXTLINE(performance-unnecessary-value-param): 迭代器按值传递更符合惯例
-    LoggerImplBase(std::string_view name, It begin, It end) : _name(name), _sinks(begin, end)
+    LoggerImplBase(std::string_view name, It begin, It end) : name_(name), sinks_(begin, end)
     {
         throw_if_param_invalid();
     }
@@ -47,19 +47,19 @@ public:
 
     void flush() override;
 
-    void backend_log(const LogMsg& logMsg) const;
+    void backend_log(const LogMsg& log_msg) const;
     void backend_flush() const;
 
 protected:
     void log_unchecked(const LogSource& source, LogLevel level, std::string_view message) override;
-    virtual void log_it(const LogMsg& logMsg) = 0;
+    virtual void log_it(const LogMsg& log_msg) = 0;
     virtual void flush_it() = 0;
     void throw_if_param_invalid();
 
-    std::string _name;
-    std::vector<std::shared_ptr<Sink>> _sinks;
-    std::atomic<LogLevel> _level{LogLevel::Info};
-    std::atomic<LogLevel> _flushLevel{LogLevel::Off};
+    std::string name_;
+    std::vector<std::shared_ptr<Sink>> sinks_;
+    std::atomic<LogLevel> level_{LogLevel::Info};
+    std::atomic<LogLevel> flush_level_{LogLevel::Off};
 };
 }  // namespace origin::logging::detail
 #endif  // ORIGIN_LOGGING_LOGGERS_DETAIL_LOGGER_IMPL_BASE_HPP

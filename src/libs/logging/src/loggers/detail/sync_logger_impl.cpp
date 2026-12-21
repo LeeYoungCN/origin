@@ -18,9 +18,9 @@ SyncLoggerImpl::SyncLoggerImpl(const std::string_view name, const std::shared_pt
 {
 }
 
-void SyncLoggerImpl::log_it(const LogMsg& logMsg)
+void SyncLoggerImpl::log_it(const LogMsg& log_msg)
 {
-    backend_log(logMsg);
+    backend_log(log_msg);
 }
 
 void SyncLoggerImpl::flush_it()

@@ -33,8 +33,8 @@ std::shared_ptr<Logger> get_root_logger_or_throw(const char* action)
 {
     auto logger = root_logger();
     if (!logger) {
-        ORIGIN_DEBUG_ERR("Root logger {} failed. {}", action, ROOT_LOGGER_NULL_LOG);
-        throw std::runtime_error(ROOT_LOGGER_NULL_LOG.data());
+        ORIGIN_DEBUG_ERR("Root logger {} failed. {}", action, kRootLoggerNullLog);
+        throw std::runtime_error(kRootLoggerNullLog.data());
     }
     return logger;
 }
@@ -60,9 +60,9 @@ std::shared_ptr<TaskPool> create_task_pool()
     return create_task_pool(TASK_POOL_DEFAULT_CAPACITY, TASK_POOL_DEFAULT_THREAD_CNT);
 }
 
-std::shared_ptr<TaskPool> create_task_pool(const uint32_t capacity, const uint32_t threadCnt)
+std::shared_ptr<TaskPool> create_task_pool(const uint32_t capacity, const uint32_t thread_cnt)
 {
-    return std::make_shared<TaskPool>(capacity, threadCnt);
+    return std::make_shared<TaskPool>(capacity, thread_cnt);
 }
 
 #pragma region root logger
@@ -218,9 +218,9 @@ std::vector<std::shared_ptr<Logger>> snapshot_loggers()
     return REGISTRY.snapshot_loggers();
 }
 
-bool set_root_task_pool(std::shared_ptr<TaskPool> taskPool)
+bool set_root_task_pool(std::shared_ptr<TaskPool> task_pool)
 {
-    return REGISTRY.set_root_task_pool(std::move(taskPool));
+    return REGISTRY.set_root_task_pool(std::move(task_pool));
 }
 
 std::shared_ptr<TaskPool> root_task_pool()

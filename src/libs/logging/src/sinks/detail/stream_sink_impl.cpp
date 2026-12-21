@@ -17,29 +17,29 @@ namespace origin::logging::detail {
 StreamSinkImpl::StreamSinkImpl() : SinkImplBase("StreamSink.") {}
 
 StreamSinkImpl::StreamSinkImpl(std::ostream& stream, const std::string_view param_string)
-    : SinkImplBase(param_string), _stream(stream)
+    : SinkImplBase(param_string), stream_(stream)
 {
 }
 
-void StreamSinkImpl::log_it(const LogMsg& logMsg)
+void StreamSinkImpl::log_it(const LogMsg& log_msg)
 {
     std::string content;
-    _formatter->format(logMsg, content);
+    formatter_->format(log_msg, content);
     sink_it(content);
 }
 
 void StreamSinkImpl::sink_it(const std::string_view message) const
 {
-    _stream << message << '\n';
-    if (_stream.fail()) {
+    stream_ << message << '\n';
+    if (stream_.fail()) {
         throw std::runtime_error("Failed to write stream log.");
     }
 }
 
 void StreamSinkImpl::flush_it()
 {
-    _stream.flush();
-    if (_stream.fail()) {
+    stream_.flush();
+    if (stream_.fail()) {
         throw std::runtime_error("Failed to flush stream log.");
     }
 }

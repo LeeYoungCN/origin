@@ -42,7 +42,7 @@ LogLevel c_to_cpp_log_level(const LogLevelC level)
         case LOG_LEVEL_C_OFF:
             return LogLevel::Off;
         default:
-            throw std::invalid_argument(LOG_LEVEL_C_INVALID_LOG.data());
+            throw std::invalid_argument(kLogLevelCInvalidLog.data());
     }
 }
 
@@ -69,20 +69,20 @@ LogLevelC cpp_to_c_log_level(const LogLevel level)
 }
 
 std::vector<std::shared_ptr<Sink>> sink_ptr_vector(const SinkSt* const sinks[],
-                                                   const uint32_t sinkCnt)
+                                                   const uint32_t sink_cnt)
 {
-    std::vector<std::shared_ptr<Sink>> sinkPtrs;
-    if (sinks != nullptr && sinkCnt > 0) {
-        sinkPtrs.reserve(sinkCnt);
-        for (uint32_t i = 0; i < sinkCnt; ++i) {
+    std::vector<std::shared_ptr<Sink>> sink_ptrs;
+    if (sinks != nullptr && sink_cnt > 0) {
+        sink_ptrs.reserve(sink_cnt);
+        for (uint32_t i = 0; i < sink_cnt; ++i) {
             if (sinks[i] != nullptr) {
-                sinkPtrs.emplace_back(sinks[i]->ptr);
+                sink_ptrs.emplace_back(sinks[i]->ptr);
             } else {
-                sinkPtrs.emplace_back(nullptr);
+                sink_ptrs.emplace_back(nullptr);
             }
         }
     }
-    return sinkPtrs;
+    return sink_ptrs;
 }
 
 void origin_log_it(const std::shared_ptr<Logger>& logger,

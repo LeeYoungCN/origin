@@ -25,17 +25,17 @@ public:
     [[nodiscard]] const std::string& file() const;
 
 protected:
-    BasicFileSinkImpl(std::string_view file, bool overwrite, std::string_view paramStr);
-    void log_it(const LogMsg& logMsg) override;
+    BasicFileSinkImpl(std::string_view file, bool overwrite, std::string_view param_str);
+    void log_it(const LogMsg& log_msg) override;
     void flush_it() override;
     void sink_it(std::string_view message);
 
-    std::string _file;
-    std::string _directory;
-    std::string _filename;
-    std::string _filenameStem;
-    std::string _extension;
-    filesystem::FileWriter _fileWriter;
+    std::string file_;
+    std::string directory_;
+    std::string filename_;
+    std::string filename_stem_;
+    std::string extension_;
+    filesystem::FileWriter file_writer_;
 };
 
 }  // namespace origin::logging::detail

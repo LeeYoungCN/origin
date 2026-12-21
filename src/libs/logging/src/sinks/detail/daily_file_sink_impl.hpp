@@ -30,15 +30,15 @@ public:
     DailyFileSinkImpl(std::string_view file,
                       uint32_t hour,
                       uint32_t minute,
-                      uint32_t maxFiles,
+                      uint32_t max_files,
                       bool overwrite = false);
     ~DailyFileSinkImpl() override = default;
 
-    void set_max_files(uint32_t maxFiles);
+    void set_max_files(uint32_t max_files);
     [[nodiscard]] uint32_t max_files() const;
 
 protected:
-    void log_it(const LogMsg& logMsg) override;
+    void log_it(const LogMsg& log_msg) override;
     void init_file_queue() override;
 
 private:
@@ -46,11 +46,11 @@ private:
     std::string calc_log_file(TimestampMs time);
 
 private:
-    uint32_t _hour{0};
-    uint32_t _minute{0};
+    uint32_t hour_{0};
+    uint32_t minute_{0};
 
-    TimestampMs _fileTime{0};
-    TimestampMs _rotateTime{0};
+    TimestampMs file_time_{0};
+    TimestampMs rotate_time_{0};
 };
 
 }  // namespace origin::logging::detail

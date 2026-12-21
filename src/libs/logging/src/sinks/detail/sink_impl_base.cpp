@@ -19,13 +19,13 @@
 
 namespace origin::logging::detail {
 
-SinkImplBase::SinkImplBase(const std::string_view paramString) : _paramStr(paramString) {}
+SinkImplBase::SinkImplBase(const std::string_view param_string) : param_str_(param_string) {}
 
-void SinkImplBase::log(const LogMsg& logMsg)
+void SinkImplBase::log(const LogMsg& log_msg)
 {
-    std::lock_guard const lock(_sinkMtx);
+    std::lock_guard const lock(sink_mtx_);
     try {
-        log_it(logMsg);
+        log_it(log_msg);
     } catch (std::exception& ex) {
         report_error("log", ex.what());
     } catch (...) {
@@ -35,7 +35,7 @@ void SinkImplBase::log(const LogMsg& logMsg)
 
 void SinkImplBase::flush()
 {
-    std::lock_guard const lock(_sinkMtx);
+    std::lock_guard const lock(sink_mtx_);
     try {
         flush_it();
     } catch (std::exception& ex) {
@@ -50,7 +50,7 @@ void SinkImplBase::report_error(const char* action, const char* detail) const no
     try {
         ORIGIN_DEBUG_ERR("Sink {} failed. [Param]: \"{}\". [Exception]: \"{}\".",
                          action,
-                         _paramStr,
+                         param_str_,
                          (detail == nullptr ? "unknown" : detail));
     } catch (...) {
         // 错误上报本身不能再抛异常。
@@ -62,17 +62,17 @@ bool SinkImplBase::should_log(const LogLevel level) const
     if (level == LogLevel::Off) {
         return false;
     }
-    return level >= _level.load(std::memory_order_relaxed);
+    return level >= level_.load(std::memory_order_relaxed);
 }
 
 void SinkImplBase::set_level(const LogLevel level)
 {
-    _level.store(level, std::memory_order_relaxed);
+    level_.store(level, std::memory_order_relaxed);
 };
 
 LogLevel SinkImplBase::level() const
 {
-    return _level.load(std::memory_order_relaxed);
+    return level_.load(std::memory_order_relaxed);
 }
 
 void SinkImplBase::set_pattern(const std::string_view pattern)
@@ -86,13 +86,13 @@ void SinkImplBase::set_formatter(std::unique_ptr<Formatter> formatter)
         ORIGIN_DEBUG_ERR("Sink set formatter failed.");
         return;
     }
-    std::lock_guard const lock(_sinkMtx);
-    _formatter = std::move(formatter);
+    std::lock_guard const lock(sink_mtx_);
+    formatter_ = std::move(formatter);
 }
 
 std::string_view SinkImplBase::param_string() const
 {
-    return _paramStr;
+    return param_str_;
 }
 
 }  // namespace origin::logging::detail

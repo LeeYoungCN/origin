@@ -49,11 +49,11 @@ void origin_logging_set_level(const LogLevelC level)
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Root logger set level failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_ERR("Root logger set level failed. {}", kLogLevelCInvalidLog);
             return;
         }
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger set level failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger set level failed. {}", kRootLoggerNullLog);
             return;
         }
         ROOT_LOGGER->set_level(c_to_cpp_log_level(level));
@@ -65,11 +65,11 @@ bool origin_logging_should_log(const LogLevelC level)
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Root logger should log failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_ERR("Root logger should log failed. {}", kLogLevelCInvalidLog);
             return false;
         }
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger should log failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger should log failed. {}", kRootLoggerNullLog);
             return false;
         }
         return ROOT_LOGGER->should_log(c_to_cpp_log_level(level));
@@ -82,7 +82,7 @@ LogLevelC origin_logging_level()
 {
     try {
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_WARN("Root logger get log level failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_WARN("Root logger get log level failed. {}", kRootLoggerNullLog);
             return LOG_LEVEL_C_OFF;
         }
         return cpp_to_c_log_level(ROOT_LOGGER->level());
@@ -95,12 +95,12 @@ void origin_logging_flush_on(const LogLevelC level)
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Root logger flush on failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_ERR("Root logger flush on failed. {}", kLogLevelCInvalidLog);
             return;
         }
 
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger flush on failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger flush on failed. {}", kRootLoggerNullLog);
             return;
         }
 
@@ -113,11 +113,11 @@ bool origin_logging_should_flush(const LogLevelC level)
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Root logger should flush failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_ERR("Root logger should flush failed. {}", kLogLevelCInvalidLog);
             return false;
         }
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger should flush failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger should flush failed. {}", kRootLoggerNullLog);
             return false;
         }
         return ROOT_LOGGER->should_flush(c_to_cpp_log_level(level));
@@ -130,7 +130,7 @@ LogLevelC origin_logging_flush_level()
 {
     try {
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger get flush level failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger get flush level failed. {}", kRootLoggerNullLog);
             return LOG_LEVEL_C_OFF;
         }
         return cpp_to_c_log_level(ROOT_LOGGER->flush_level());
@@ -147,7 +147,7 @@ void origin_logging_set_pattern(const char* pattern)
             return;
         }
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger set pattern failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger set pattern failed. {}", kRootLoggerNullLog);
             return;
         }
         ROOT_LOGGER->set_pattern(pattern);
@@ -163,7 +163,7 @@ void origin_logging_set_formatter(const FormatterSt* formatter)
             return;
         }
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger set formatter failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger set formatter failed. {}", kRootLoggerNullLog);
             return;
         }
         ROOT_LOGGER->set_formatter(formatter->ptr->clone());
@@ -175,7 +175,7 @@ void origin_logging_flush()
 {
     try {
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_ERR("Root logger flush failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Root logger flush failed. {}", kRootLoggerNullLog);
             return;
         }
         ROOT_LOGGER->flush();
@@ -188,7 +188,7 @@ void origin_logging_log(
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_WARN("Root logger log failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_WARN("Root logger log failed. {}", kLogLevelCInvalidLog);
             return;
         }
 
@@ -198,7 +198,7 @@ void origin_logging_log(
         }
 
         if (!ROOT_LOGGER) {
-            ORIGIN_DEBUG_WARN("Root logger log failed. {}", ROOT_LOGGER_NULL_LOG);
+            ORIGIN_DEBUG_WARN("Root logger log failed. {}", kRootLoggerNullLog);
             return;
         }
 
@@ -289,14 +289,14 @@ bool origin_logging_is_logger_exists(const char* name)
     }
 }
 
-bool origin_logging_set_root_task_pool(const TaskPoolSt* taskPool)
+bool origin_logging_set_root_task_pool(const TaskPoolSt* task_pool)
 {
     try {
-        if (taskPool == nullptr) {
-            ORIGIN_DEBUG_ERR("Set root task pool failed. taskPool nullptr.");
+        if (task_pool == nullptr) {
+            ORIGIN_DEBUG_ERR("Set root task pool failed. task_pool nullptr.");
             return false;
         }
-        return REGISTRY.set_root_task_pool(taskPool->ptr);
+        return REGISTRY.set_root_task_pool(task_pool->ptr);
     } catch (...) {
         return false;
     }
@@ -305,25 +305,25 @@ bool origin_logging_set_root_task_pool(const TaskPoolSt* taskPool)
 TaskPoolSt* origin_logging_root_task_pool()
 {
     try {
-        const auto taskPool = REGISTRY.root_task_pool();
-        if (taskPool == nullptr) {
+        const auto task_pool = REGISTRY.root_task_pool();
+        if (task_pool == nullptr) {
             ORIGIN_DEBUG_ERR("Root task pool is nullptr.");
             return nullptr;
         }
-        return new struct TaskPoolSt(taskPool);
+        return new struct TaskPoolSt(task_pool);
     } catch (...) {
         return nullptr;
     }
 }
 
-void origin_logging_initialize_logger(LoggerSt const* logger, bool autoRegister)
+void origin_logging_initialize_logger(LoggerSt const* logger, bool auto_register)
 {
     try {
         if (logger == nullptr) {
             ORIGIN_DEBUG_ERR("Initialize logger failed. logger nullptr.");
             return;
         }
-        REGISTRY.initialize_logger(logger->ptr, autoRegister);
+        REGISTRY.initialize_logger(logger->ptr, auto_register);
     } catch (...) {
     }
 }
@@ -332,7 +332,7 @@ void origin_logging_set_level_all(LogLevelC level)
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Set level all failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_ERR("Set level all failed. {}", kLogLevelCInvalidLog);
             return;
         }
         REGISTRY.set_level_all(c_to_cpp_log_level(level));
@@ -344,7 +344,7 @@ void origin_logging_flush_on_all(const LogLevelC level)
 {
     try {
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Flush on all failed. {}", LOG_LEVEL_C_INVALID_LOG);
+            ORIGIN_DEBUG_ERR("Flush on all failed. {}", kLogLevelCInvalidLog);
             return;
         }
         REGISTRY.flush_on_all(c_to_cpp_log_level(level));
@@ -368,7 +368,7 @@ void origin_logging_set_formatter_all(const FormatterSt* formatter)
 {
     try {
         if (PTR_INVALID(formatter)) {
-            ORIGIN_DEBUG_ERR("Set formatter all failed. {}", FORMATTER_NULL_LOG);
+            ORIGIN_DEBUG_ERR("Set formatter all failed. {}", kFormatterNullLog);
             return;
         }
 

@@ -31,9 +31,9 @@ class TaskPool {
 public:
     TaskPool() = delete;
     ~TaskPool();
-    TaskPool(uint32_t capacity, uint32_t threadCnt);
+    TaskPool(uint32_t capacity, uint32_t thread_cnt);
 
-    void log(const std::shared_ptr<detail::LoggerImplBase>& logger, const LogMsg& logMsg);
+    void log(const std::shared_ptr<detail::LoggerImplBase>& logger, const LogMsg& log_msg);
     void flush(const std::shared_ptr<detail::LoggerImplBase>& logger);
     std::string_view param_string();
 
@@ -43,11 +43,11 @@ private:
     void worker_loop(uint32_t idx);
 
 private:
-    container::ConcurrentBlockingQueue<detail::LogTask> _buffer;
-    uint32_t _threadCnt{0};
-    std::vector<std::thread> _threadPool;
-    std::string _paramStr;
-    std::atomic<bool> _stopped{false};
+    container::ConcurrentBlockingQueue<detail::LogTask> buffer_;
+    uint32_t thread_cnt_{0};
+    std::vector<std::thread> thread_pool_;
+    std::string param_str_;
+    std::atomic<bool> stopped_{false};
 };
 }  // namespace origin::logging
 

@@ -21,12 +21,12 @@ public:
     ~StreamSinkImpl() override = default;
 
 protected:
-    void log_it(const LogMsg& logMsg) override;
+    void log_it(const LogMsg& log_msg) override;
     void flush_it() override;
     void sink_it(std::string_view message) const;
 
 private:
-    std::ostream& _stream = std::cout;
+    std::ostream& stream_ = std::cout;
 };
 }  // namespace origin::logging::detail
 #endif  // ORIGIN_LOGGING_SINKS_DETAIL_STREAM_SINK_IMPL_HPP

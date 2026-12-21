@@ -20,7 +20,7 @@
 namespace origin::logging::detail {
 
 AsyncLoggerImpl::AsyncLoggerImpl(const std::string_view name, const std::shared_ptr<Sink>& sink)
-    : LoggerImplBase(name, sink), _taskPool(REGISTRY.root_task_pool())
+    : LoggerImplBase(name, sink), task_pool_(REGISTRY.root_task_pool())
 {
     throw_if_task_pool_invalid(true);
 }
@@ -28,41 +28,41 @@ AsyncLoggerImpl::AsyncLoggerImpl(const std::string_view name, const std::shared_
 AsyncLoggerImpl::AsyncLoggerImpl(const std::string_view name,
                                  const std::shared_ptr<Sink>& sink,
                                  const std::weak_ptr<TaskPool>& pool)
-    : LoggerImplBase(name, sink), _taskPool(pool)
+    : LoggerImplBase(name, sink), task_pool_(pool)
 {
     throw_if_task_pool_invalid(false);
 }
 
-void AsyncLoggerImpl::throw_if_task_pool_invalid(const bool useRoot)
+void AsyncLoggerImpl::throw_if_task_pool_invalid(const bool use_root)
 {
-    if (_taskPool.expired()) {
-        if (useRoot) {
-            constexpr const char* ERROR_INFO =
+    if (task_pool_.expired()) {
+        if (use_root) {
+            constexpr const char* kErrorInfo =
                 "Async logger requires a task pool to be registered in the registry.";
-            ORIGIN_DEBUG_ERR("Create logger failed. Name: {}. {}", _name, ERROR_INFO);
-            throw std::runtime_error(ERROR_INFO);
+            ORIGIN_DEBUG_ERR("Create logger failed. Name: {}. {}", name_, kErrorInfo);
+            throw std::runtime_error(kErrorInfo);
         } else {
-            constexpr const char* ERROR_INFO = "Task pool cannot be nullptr.";
-            ORIGIN_DEBUG_ERR("Create logger failed. Name: {}. {}", _name, ERROR_INFO);
-            throw std::invalid_argument(ERROR_INFO);
+            constexpr const char* kErrorInfo = "Task pool cannot be nullptr.";
+            ORIGIN_DEBUG_ERR("Create logger failed. Name: {}. {}", name_, kErrorInfo);
+            throw std::invalid_argument(kErrorInfo);
         }
     }
 }
 
-void AsyncLoggerImpl::log_it(const LogMsg& logMsg)
+void AsyncLoggerImpl::log_it(const LogMsg& log_msg)
 {
-    auto pool = _taskPool.lock();
+    auto pool = task_pool_.lock();
     if (!pool) {
-        ORIGIN_DEBUG_ERR("Async logger task pool expired, fallback to sync. logger: {}.", _name);
-        backend_log(logMsg);
+        ORIGIN_DEBUG_ERR("Async logger task pool expired, fallback to sync. logger: {}.", name_);
+        backend_log(log_msg);
         return;
     }
-    pool->log(shared_from_this(), logMsg);
+    pool->log(shared_from_this(), log_msg);
 }
 
 void AsyncLoggerImpl::flush_it()
 {
-    auto pool = _taskPool.lock();
+    auto pool = task_pool_.lock();
     if (!pool) {
         backend_flush();
         return;

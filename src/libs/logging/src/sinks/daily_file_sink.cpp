@@ -35,9 +35,9 @@ DailyFileSink::DailyFileSink(const std::string_view file,
 DailyFileSink::DailyFileSink(const std::string_view file,
                              const uint32_t hour,
                              const uint32_t minute,
-                             const uint32_t maxFiles,
+                             const uint32_t max_files,
                              const bool overwrite)
-    : SinkBase(std::make_unique<DailyFileSinkImpl>(file, hour, minute, maxFiles, overwrite))
+    : SinkBase(std::make_unique<DailyFileSinkImpl>(file, hour, minute, max_files, overwrite))
 
 {
 }
@@ -54,10 +54,10 @@ std::vector<std::string> DailyFileSink::get_file_list() const
     return dynamic_cast<DailyFileSinkImpl*>(_pImpl.get())->get_file_list();
 }
 
-void DailyFileSink::set_max_files(const uint32_t maxFiles)
+void DailyFileSink::set_max_files(const uint32_t max_files)
 {
     throw_if_pimpl_null();
-    return dynamic_cast<DailyFileSinkImpl*>(_pImpl.get())->set_max_files(maxFiles);
+    return dynamic_cast<DailyFileSinkImpl*>(_pImpl.get())->set_max_files(max_files);
 }
 
 uint32_t DailyFileSink::max_files() const

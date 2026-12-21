@@ -14,14 +14,14 @@
 namespace origin::logging::detail {
 class LoggerImplBase;
 enum class TaskType {
-    LOG,
-    FLUSH,
-    SHUTDOWN,
+    Log,
+    Flush,
+    Shutdown,
 };
 
 struct LogTask {
-    TaskType type = TaskType::SHUTDOWN;
-    LogMsg logMsg;
+    TaskType type = TaskType::Shutdown;
+    LogMsg log_msg;
     std::shared_ptr<LoggerImplBase> logger;
 
     LogTask() = default;
@@ -32,8 +32,8 @@ struct LogTask {
     {
     }
 
-    LogTask(const TaskType type, const std::shared_ptr<LoggerImplBase>& logger, LogMsg logMsg)
-        : type(type), logMsg(std::move(logMsg)), logger(logger)
+    LogTask(const TaskType type, const std::shared_ptr<LoggerImplBase>& logger, LogMsg log_msg)
+        : type(type), log_msg(std::move(log_msg)), logger(logger)
     {
     }
 };

@@ -60,7 +60,7 @@ bool parse_line(std::string_view line, uint32_t& writer, uint32_t& seq)
         if (ch < '0' || ch > '9') {
             return false;
         }
-        const uint32_t digit = static_cast<uint32_t>(ch - '0');
+        const auto digit = static_cast<uint32_t>(ch - '0');
         if (i < 2) {
             parsed_writer = parsed_writer * 10 + digit;
         } else {

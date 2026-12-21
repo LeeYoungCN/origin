@@ -16,6 +16,7 @@
 
 #include "detail/mock_sinks/base_test_sink.hpp"
 
+using namespace origin::logging;
 namespace logging_test {
 LogContentBufferSink::LogContentBufferSink() : LogContentBufferSink(1024) {}
 

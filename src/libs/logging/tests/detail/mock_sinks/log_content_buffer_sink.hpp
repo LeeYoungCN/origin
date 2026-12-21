@@ -15,8 +15,6 @@
 #include "detail/mock_sinks/base_test_sink.hpp"
 
 namespace logging_test {
-using origin::logging::LogMsg;
-
 class LogContentBufferSink : public BaseTestSink {
 public:
     LogContentBufferSink();
@@ -28,7 +26,7 @@ public:
     const std::vector<std::string>& disk();
 
 protected:
-    void log_it(const LogMsg& log_msg) override;
+    void log_it(const origin::logging::LogMsg& log_msg) override;
     void flush_it() override;
     void clear_it() override;
 

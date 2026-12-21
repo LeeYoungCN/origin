@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <origin/common/common_error_code.h>
+#include <origin/common/types/error_code_types.h>
 #include <origin/strings/strings.h>
 
 #include <cstdarg>

@@ -20,15 +20,15 @@ public:
     TidMsgMapSink() : BaseTestSink("TidMsgMapSink.") {};
     ~TidMsgMapSink() override = default;
 
-    const std::map<ThreadId, std::vector<LogMsg>>& buffer();
+    const std::map<ThreadId, std::vector<origin::logging::LogMsg>>& buffer();
 
 protected:
     void clear_it() override;
-    void log_it(const LogMsg& log_msg) override;
+    void log_it(const origin::logging::LogMsg& log_msg) override;
     void flush_it() override {}
 
 private:
-    std::map<ThreadId, std::vector<LogMsg>> buffer_;
+    std::map<ThreadId, std::vector<origin::logging::LogMsg>> buffer_;
 };
 }  // namespace logging_test
 #endif  // LOGGING_TEST_TID_MSG_SINK_HPP

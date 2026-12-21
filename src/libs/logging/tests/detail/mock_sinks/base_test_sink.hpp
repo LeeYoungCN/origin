@@ -18,26 +18,20 @@
 #include "origin/logging/sinks/sink.hpp"
 
 namespace logging_test {
-using origin::logging::Formatter;
-using origin::logging::LogLevel;
-using origin::logging::LogMsg;
-using origin::logging::PatternFormatter;
-using origin::logging::Sink;
-
-class BaseTestSink : public Sink {
+class BaseTestSink : public origin::logging::Sink {
 public:
     BaseTestSink() = default;
     ~BaseTestSink() override;
 
-    void log(const LogMsg& log_msg) override;
+    void log(const origin::logging::LogMsg& log_msg) override;
     void flush() override;
 
     void set_pattern(std::string_view pattern) override;
-    void set_formatter(std::unique_ptr<Formatter> formatter) override;
+    void set_formatter(std::unique_ptr<origin::logging::Formatter> formatter) override;
 
-    [[nodiscard]] bool should_log(LogLevel level) const override;
-    void set_level(LogLevel level) override;
-    [[nodiscard]] LogLevel level() const override;
+    [[nodiscard]] bool should_log(origin::logging::LogLevel level) const override;
+    void set_level(origin::logging::LogLevel level) override;
+    [[nodiscard]] origin::logging::LogLevel level() const override;
     [[nodiscard]] std::string_view param_string() const override;
 
     void enable_debug_info(bool enable);
@@ -45,13 +39,15 @@ public:
 
 protected:
     explicit BaseTestSink(std::string_view parameter);
-    virtual void log_it(const LogMsg& log_msg) = 0;
+    virtual void log_it(const origin::logging::LogMsg& log_msg) = 0;
     virtual void flush_it() = 0;
     virtual void clear_it() = 0;
 
 protected:
-    std::atomic<LogLevel> level_{LogLevel::Trace};  // 与生产实现保持一致：默认不过滤
-    std::unique_ptr<Formatter> formatter_{std::make_unique<PatternFormatter>()};
+    std::atomic<origin::logging::LogLevel> level_{
+        origin::logging::LogLevel::Trace};  // 与生产实现保持一致：默认不过滤
+    std::unique_ptr<origin::logging::Formatter> formatter_{
+        std::make_unique<origin::logging::PatternFormatter>()};
     std::mutex sink_mtx_;
     std::string param_str_{"unknown"};
     bool enable_debug_info_{false};

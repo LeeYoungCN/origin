@@ -1,0 +1,60 @@
+/**
+ * @file date_time_utils_timestamp_buffer_test.cpp
+ * @brief format_time_buffer 对时间戳的格式化测试。
+ */
+#include "gtest/gtest.h"
+
+#include <cstdint>
+#include <string_view>
+#include <tuple>
+#include <vector>
+
+#include "origin/common/constants/date_time_constants.h"
+#include "origin/common/types/date_time_types.h"
+
+#include "origin/date_time/date_time.h"
+
+#include "detail/date_time_test_util.h"
+
+namespace utils_test::date_time_test {
+
+using TestBufferParam = std::tuple<std::string_view, int32_t>;
+
+using namespace origin::date_time;
+
+const std::vector<std::string_view> test_millis_formats = {
+    "%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%b-%h-%3f",
+    "%3f",
+    "%Y-%y-%m-%d-%H:%M:%S-%A-%a-%B-%3f-%b-%h",
+    "%3f%3f%3f%3f",
+    "%3f3f3f3f%3f"};
+
+class DateTimeUtilsTimestampBufferTest : public ::testing::TestWithParam<TestBufferParam> {
+protected:
+    static void SetUpTestSuite() {}
+    static void TearDownTestSuite() {}
+    void SetUp() override {};
+    void TearDown() override {};
+};
+
+TEST_P(DateTimeUtilsTimestampBufferTest, TimestampMs)
+{
+    const auto& format = std::get<0>(GetParam());
+    auto day = std::get<1>(GetParam());
+    TimestampMs const curr_ts = get_now_timestamp_ms() + day * kMillisPerDay;
+
+    test_time_buffer(format, kMaxTimeStrLen, curr_ts);
+}
+
+INSTANTIATE_TEST_SUITE_P(Day,
+                         DateTimeUtilsTimestampBufferTest,
+                         testing::Combine(testing::Values("%Y-%y-%m-%d %H:%M:%S %A %a %B %b"),
+                                          testing::Range(0, 365, 10)));
+
+#ifdef __linux__
+INSTANTIATE_TEST_SUITE_P(Linux,
+                         DateTimeUtilsTimestampBufferTest,
+                         testing::Combine(testing::ValuesIn(test_millis_formats),
+                                          testing::Values(0)));
+#endif
+}  // namespace utils_test::date_time_test

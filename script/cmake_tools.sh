@@ -34,7 +34,7 @@ readonly INSTALL_ROOT_DIR="${ROOT_DIR}/out/install"
 readonly TESTING_ROOT_DIR="${ROOT_DIR}/out/Testing"
 readonly PACKAGE_ROOT_DIR="${ROOT_DIR}/out/pkg"
 readonly TOOLCHAIN_FILE_DIR="${ROOT_DIR}/cmake/toolchains"
-gtest_target="test_origin"
+gtest_target="origin_test"
 
 
 arg_enable_clean=1
@@ -114,9 +114,9 @@ function print_help() {
     echo "        --gtest[=<case-filter>]        Run gtest test case:         --gtest (all cases)"
     echo "                                       Run filtered cases:         --gtest=Version.*"
     echo "                                       List all cases:             --gtest=list"
-    echo "        --gtest-target[=<target>]      Run a single test executable. Default test_origin"
+    echo "        --gtest-target[=<target>]      Run a single test executable. Default origin_test"
     echo "                                       (aggregate target with all component tests; filter cases with --gtest=<filter>)"
-    echo "                                       e.g. --gtest-target=test_Logging"
+    echo "                                       e.g. --gtest-target=logging_test"
     echo ""
     echo "        --ctest[=<ctest-case>]         Rerun ctest case TEST_ALL:    --ctest or --ctest=all"
     echo "                                       Run target ctest case:        --ctest=<ctest-case>"

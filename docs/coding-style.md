@@ -41,6 +41,7 @@
 | 测试根目录与功能目录 | `src/libs/<module>/tests/`；按被测功能分 `<area>/`，目录名 `snake_case`，不加 `test_` 前缀；单一主题模块可直接放 `tests/` | `tests/date_time/`、`tests/filesystem/file/`、`tests/loggers/` |
 | 测试文件 | `<被测对象或测试套>_test.cpp`，与测试套名对应；单线程/并发变体用 `_st_test.cpp` / `_mt_test.cpp` | `file_writer_st_test.cpp`、`logging_mpmc_test.cpp` |
 | 测试辅助代码 | 放 `tests/detail/`，命名 `<area>_test_base.h` / `<area>_test_util.h`，不加 `test_` 前缀 | `filesystem_test_base.h`、`date_time_test_util.h` |
+| 测试可执行文件 / CTest 用例 | `<module>_test`（小写 `snake_case`），聚合入口 `origin_test`；内部 OBJECT 目标 `<module>_test_obj`，同样不加 `test_` 前缀 | `common_test`、`utils_test`、`origin_test` |
 | 测试命名空间 | `<module>_test`；按区域细分用 `<module>_test::<area>_test` | `common_test`、`container_test::blocking_queue_test`、`utils_test::date_time_test` |
 | 禁用用例 / 死亡测试 | 禁用用例加 `DISABLED_` 前缀；死亡测试套名以 `DeathTest` 结尾 | `DISABLED_OpenFailsOnReadOnlyDir`、`LoggerDeathTest` |
 
@@ -51,7 +52,7 @@
 - 用例名不要以 `Test` 开头或结尾（套名已含 `Test`）；避免 `case`、`Works`、`Basic`、`Test1` 这类无信息量名称；不要把被测函数名原样搬过来。
 - 缩写按单词处理（`C Api` → `CApi`、`Mpmc`），除非是既有类型名（如 `LoggingMPMCTest` 保留 `MPMC`）。
 - 参数化实例前缀会拼在套名前显示（`Prefix/SuiteName.CaseName`），必须全局唯一；`CaseName` 由 `PrintToStringParamName` 或自定义 `name_generator` 生成，同样保持可读。
-- 测试文件与目录不使用 `test_` 前缀：`tests/` 已标明测试用途，目录按功能、文件按被测对象或测试套命名。测试入口固定为 `tests/main.cpp`，测试源码直接放在 `tests/` 或 `tests/<area>/`，不再套一层 `tests/src/`。
+- 测试文件、目录和测试可执行文件都不使用 `test_` 前缀：`tests/` 已标明测试用途，目录按功能、文件按被测对象或测试套命名，进程按 `<module>_test` 命名。测试入口固定为 `tests/main.cpp`，测试源码直接放在 `tests/` 或 `tests/<area>/`，不再套一层 `tests/src/`。
 - 一个测试文件对应一个测试套或同一被测对象的一组套；文件头 `@file` 与真实文件名一致。
 - 测试文件放哪、如何注册见 [`testing.md`](testing.md) 3.1、3.2 节。
 

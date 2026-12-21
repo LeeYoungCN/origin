@@ -49,13 +49,13 @@ generator : Ninja does not match the generator used previously
 定向构建单个目标：
 
 ```bash
-cmake --build --preset=win_msvc_x64_debug_build --target test_Utils
+cmake --build --preset=win_msvc_x64_debug_build --target utils_test
 ```
 
 MinGW 可加：
 
 ```bash
-./script/cmake_tools.sh -s win_mingw_debug --build=test_Utils
+./script/cmake_tools.sh -s win_mingw_debug --build=utils_test
 ```
 
 ## 测试失败
@@ -77,7 +77,7 @@ out/Testing/<preset>_ctest/Test_ALL.xml
 gtest 单目标：
 
 ```bash
-./script/cmake_tools.sh -s win_mingw_debug --gtest-target=test_Logging --gtest='FileWriter.*'
+./script/cmake_tools.sh -s win_mingw_debug --gtest-target=logging_test --gtest='FileWriter.*'
 ```
 
 ## 工具或沙箱问题

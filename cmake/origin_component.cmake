@@ -149,7 +149,7 @@ endfunction()
 #   MAIN <file>            测试入口，默认 main.cpp
 #
 # 生成：
-#   test_<lib>_obj（OBJECT）、test_<lib>（可执行文件）和 CTest 用例 test_<lib>
+#   <lib>_test_obj（OBJECT）、<lib>_test（可执行文件）和 CTest 用例 <lib>_test
 function(origin_add_component_tests lib)
     cmake_parse_arguments(ARG "" "MAIN" "SOURCES;LIBRARIES;INCLUDE_DIRS" ${ARGN})
 
@@ -168,8 +168,9 @@ function(origin_add_component_tests lib)
         set(test_main main.cpp)
     endif()
 
-    set(test_runtime "test_${lib}")
-    set(test_object "test_${lib}_obj")
+    string(TOLOWER "${lib}" lib_lower)
+    set(test_runtime "${lib_lower}_test")
+    set(test_object "${lib_lower}_test_obj")
 
     add_library(${test_object} OBJECT ${test_sources})
     add_executable(${test_runtime} ${test_main} $<TARGET_OBJECTS:${test_object}>)
@@ -192,7 +193,7 @@ function(origin_add_component_tests lib)
         target_include_directories(${test_runtime} PUBLIC ${ARG_INCLUDE_DIRS})
     endif()
 
-    # 聚合测试（test_origin）复用各组件的 OBJECT 列表
+    # 聚合测试（origin_test）复用各组件的 OBJECT 列表
     set_property(GLOBAL APPEND PROPERTY ORIGIN_TEST_OBJ_LIST $<TARGET_OBJECTS:${test_object}>)
 
     # 默认随机化测试顺序，尽早暴露测试间的状态依赖

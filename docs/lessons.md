@@ -41,17 +41,17 @@
 
 ### 2026-12-04 MinGW 测试进程 127 / 0xC0000135 是运行时 DLL 不在 PATH
 
-- 现象：MinGW 用 bash 直接跑 `test_origin` 退出 127；把 `mingw64\bin` 移出 PATH 后 exe / ctest 报 `Exit code 0xc0000135`。
+- 现象：MinGW 用 bash 直接跑 `origin_test` 退出 127；把 `mingw64\bin` 移出 PATH 后 exe / ctest 报 `Exit code 0xc0000135`。
 - 根因：MinGW 没有 RPATH，进程启动就要从 PATH 加载 `libstdc++-6.dll` / `libgcc_s_seh-1.dll` / `libwinpthread-1.dll`；CMake 缓存编译器绝对路径，所以 configure/build 正常、只有测试失败。
 - 修复/规避：CI 测试步骤先解析 `command -v g++` 的目录并前置 PATH 再跑 ctest（`2845d76`）；本地统一入口对 MinGW preset 设 `env_param_file` 指向 `script/load_mingw_env.sh`，脚本把写死的 MinGW 目录前置到 PATH。
 - 验证/适用：`bash -n` 通过；仅 Windows + MinGW-w64，MSVC 和全静态链接（`-static`）不适用。`g++ -print-file-name=libstdc++-6.dll` 在本机 GCC 15.2.0 只返回裸文件名，不要用它推目录。
 
 ### 2026-12-02 MSVC 缺少 /EHsc 会让异常路径残留互斥锁
 
-- 现象：MSVC Debug 下 `test_Container` 的 `out_of_range` 用例期望 `std::out_of_range`，实际抛 `resource deadlock would occur`；MinGW 同一用例通过。编译日志有 `C4530: 使用了 C++ 异常处理程序，但未启用展开语义。请指定 /EHsc`。
+- 现象：MSVC Debug 下 `container_test` 的 `out_of_range` 用例期望 `std::out_of_range`，实际抛 `resource deadlock would occur`；MinGW 同一用例通过。编译日志有 `C4530: 使用了 C++ 异常处理程序，但未启用展开语义。请指定 /EHsc`。
 - 根因：`/EHsc` 缺失时异常展开语义不完整，`std::lock_guard` 在异常路径的析构没有执行，`_queueMtx` 保持锁定；下一轮 `enqueue`/`size` 再次加锁，MSVC `std::mutex` 检测到同线程递归并报 resource deadlock。不是 Queue 逻辑或 debug logger 的问题。
 - 修复/规避：在 `cmake/origin_component.cmake` 的 MSVC 分支给 C++ 目标补 `/EHsc`；测试不要只断言异常类型，异常后再执行一次需要同一把锁的操作（`exception_releases_lock`）。
-- 验证：MSVC x64 Debug ctest 3/3，聚合 `test_origin` 426/426；MinGW 聚合 426/426。
+- 验证：MSVC x64 Debug ctest 3/3，聚合 `origin_test` 426/426；MinGW 聚合 426/426。
 - 适用范围：Windows + MSVC/clang-cl + C++ 异常与 RAII 锁；MinGW 不触发；不涉及 C 目标。
 - 关联：`src/libs/container/tests/concurrent_blocking_queue_st_test.cpp`、`cmake/origin_component.cmake`（工作区改动）。
 
@@ -66,10 +66,10 @@
 
 ### 2026-11-29 MSVC + ASan 混链未插桩的预编译 googletest 会 LNK1319
 
-- 现象：windows-msvc 的 ASan 流水线在链接 `test_Utils.exe` 时失败：`LNK2038: mismatch detected for 'annotate_string'/'annotate_vector'/'annotate_optional': value '0' doesn't match value '1'`，最后 `LNK1319: 3 mismatches detected`；同一链接行还有一条 `LNK4044: unrecognized option '/fsanitize=address'; ignored`。
+- 现象：windows-msvc 的 ASan 流水线在链接 `utils_test.exe` 时失败：`LNK2038: mismatch detected for 'annotate_string'/'annotate_vector'/'annotate_optional': value '0' doesn't match value '1'`，最后 `LNK1319: 3 mismatches detected`；同一链接行还有一条 `LNK4044: unrecognized option '/fsanitize=address'; ignored`。
 - 根因：MSVC STL 的 `__msvc_sanitizer_annotate_container.hpp` 用 `#pragma detect_mismatch` 给容器 ASan 注解打标记——带 `/fsanitize=address` 的 TU 注册 `annotate_*=1` 并 `#pragma comment(lib, "stl_asan")`，不带 ASan 的 TU 注册 `0`；同一 exe 的标记必须一致，所以未插桩的 `gtest.lib`（预编译包或 FetchContent 默认编译）与 ASan 测试对象冲突。Linux/macOS 没有这套机制，因此只在 windows-msvc 暴露。`LNK4044` 则是 CMake 把编译开关 `/fsanitize=address` 也加到了 link 选项里。
 - 修复/规避：ASan 打开时 `googletest` 必须用同样的开关编译——`src/CMakeLists.txt` 在 `ORIGIN_ENABLE_ASAN AND MSVC` 时跳过预编译包、强制 FetchContent 源码构建，`cmake/fetch_gtest.cmake` 对 `gtest` 目标补 `/fsanitize=address /Zi`；`cmake/origin_component.cmake` 的 MSVC 链接选项只保留 `/INCREMENTAL:NO`，不再传 `/fsanitize=address`（clang-cl 分支保留，因为 clang-cl 需要链接期 runtime）。
-- 验证：待本地 MSVC x64 Debug + `-DORIGIN_ENABLE_ASAN=ON` 重新 configure/build 确认 `test_Utils.exe` 链接通过（此前 CI 已复现）；未跑测试。
+- 验证：待本地 MSVC x64 Debug + `-DORIGIN_ENABLE_ASAN=ON` 重新 configure/build 确认 `utils_test.exe` 链接通过（此前 CI 已复现）；未跑测试。
 - 适用范围：Windows + MSVC（cl.exe）+ `ORIGIN_ENABLE_ASAN=ON` + 使用预编译或默认编译的 googletest；clang-cl、MinGW、Linux/macOS 不触发；不涉及非 ASan 构建。
 - 关联：`.github/workflows/asan-validation.yml` 首次 windows-msvc 运行（提交 `5759b02` 之后），`docs/testing.md` §5。
 
@@ -97,7 +97,7 @@
 - 现象：Windows CI 的 clang-tidy 在 `filesystem_utils_path.cpp` 报 `included header windows.h is not used directly`，随后出现 `winnt.h(169): "No Target Architecture"`、`minwinbase.h:392` / `processthreadsapi.h` 的 `PCONTEXT` 未知等错误；`process_utils.cpp` 另报缺少 `GetLastError`/`WideCharToMultiByte`/`size_t` 的直接 include。
 - 根因：`misc-include-cleaner` 只按符号归属判断，不认 Windows SDK 的“先包含 windows.h，再由窄头文件提供声明”依赖；它把 `windows.h` 当作未使用并在分析中模拟移除，导致 SDK 子头失去目标架构宏。只换成窄头文件（如 `<stringapiset.h>`）同样会触发 `No Target Architecture`。
 - 修复/规避：`windows.h` 保留并标 `// IWYU pragma: keep`，上一行加 `// NOLINTNEXTLINE(misc-include-cleaner)`；同时按实际符号补直接 include：`<stringapiset.h>`（MultiByteToWideChar/WideCharToMultiByte）、`<winnls.h>`（CP_UTF8/MB_ERR_INVALID_CHARS/WC_ERR_INVALID_CHARS）、`<errhandlingapi.h>`（GetLastError）、`<cstddef>`（size_t）。不要只保留窄头文件，也不要把 `NOLINT` 当成万能开关而漏掉直接 include。
-- 验证：本机 clang-tidy 22.1.8 对 `filesystem_utils_path.cpp`、`process_utils.cpp` 加 `--warnings-as-errors='*'` 均无诊断；`version_test.cpp` 也无诊断；MSVC Debug 与 MinGW Debug 全量 ctest 均 3/3（`test_Utils` 150、`test_Logging` 231）。
+- 验证：本机 clang-tidy 22.1.8 对 `filesystem_utils_path.cpp`、`process_utils.cpp` 加 `--warnings-as-errors='*'` 均无诊断；`version_test.cpp` 也无诊断；MSVC Debug 与 MinGW Debug 全量 ctest 均 3/3（`utils_test` 150、`logging_test` 231）。
 - 适用范围：clang-tidy 22 + Windows SDK（10.0.26100）+ MSVC 14.52 的 Windows 目标；Linux/macOS 不涉及 windows.h；MinGW 的 SDK 头实现不同，未复现，改动仍兼容。
 - 关联：2026-11-26 Windows clang-tidy CI 失败、`src/libs/utils/src/filesystem/filesystem_utils_path.cpp`、`src/libs/utils/src/process_utils.cpp`、`docs/guide/platform_macros.md`。
 - 后续（2026-12-10）：`filesystem_utils_path.cpp` 已拆分为 `src/libs/utils/src/filesystem/path.cpp`（提交 `33a2e0b`）；上面保留旧路径和旧行号作为当时的证据。
@@ -107,23 +107,23 @@
 - 现象：Windows CI 的 Release 构建在 `src/libs/utils/src/thread_utils.cpp` 报 `winnt.h(169): error C1189: #error: "No Target Architecture"`；本机 Debug 增量构建未复现，说明依赖头文件的增量依赖可能漏掉这类问题。
 - 根因：`thread_utils.cpp` 只包含 `<processthreadsapi.h>`，它依赖 `windows.h` 先定义目标架构宏（如 `_AMD64_`）。之前 `thread_types.h` 间接包含 `<windows.h>`，所以能编译；本次为了公共头去 Windows 宏污染删掉后，单独包含 SDK 子头就失去了架构定义。
 - 修复/规避：在 Windows 分支包含 `<windows.h>`，由它引入 `GetCurrentThreadId` 及所需 SDK 子头；不要只包含 `processthreadsapi.h`/`fileapi.h` 这类依赖 `windows.h` 上下文的头。检查公共头删除 `windows.h` 时，所有原本靠它间接获得声明的 `.cpp`。
-- 验证：本机 `msvc_x64_release` configure/build 通过，Release `ctest` 3/3（`test_Utils` 150、`test_Logging` 231，14.34s）；CI 同一 Release 构建由该提交修复。
+- 验证：本机 `msvc_x64_release` configure/build 通过，Release `ctest` 3/3（`utils_test` 150、`logging_test` 231，14.34s）；CI 同一 Release 构建由该提交修复。
 - 适用范围：Windows MSVC（尤其完整 Release 构建）；MinGW 的 SDK 头实现不同，未复现，但同样建议包含 `<windows.h>`。Linux/macOS 不适用。
 - 关联：2026-11-26 Windows CI 失败、`src/libs/utils/src/thread_utils.cpp`、`thread_types.h` 去 `<windows.h>` 的改动。
 
 - 现象：Linux CI 的 `FilesystemErrorCodeApi.SymlinkAndSpecialFiles` 失败，`ASSERT_LT(socketPath.size(), sizeof(address.sun_path))` 报 `114 vs 108`。
 - 根因：`sockaddr_un::sun_path` 只有约 108 字节（含结尾 NUL），而测试把 socket 建在构建目录下；CI 工作区路径较长，拼出的绝对路径超过上限。普通文件路径的 4096 字节上限在这里不适用。
 - 修复/规避：测试改用 `std::filesystem::temp_directory_path()` 加 pid 生成短路径，并在 `memcpy` 前保留长度断言。另把 FIFO 断言改为“`mkfifo` 成功才校验”，因为 WSL 的 `/mnt` 挂载（drvfs）不支持 FIFO；CI 的 ext4 仍会执行该断言。
-- 验证：WSL Linux `test_Utils` 331/331 通过；MSVC x64 Debug、MinGW Debug 的 `test_Utils` 均 146/146 通过。
+- 验证：WSL Linux `utils_test` 331/331 通过；MSVC x64 Debug、MinGW Debug 的 `utils_test` 均 146/146 通过。
 - 适用范围：POSIX 下 `AF_UNIX` 测试或工具；Windows 无 `sun_path` 限制，不适用。FIFO 的 `/mnt` 限制仅针对 WSL drvfs，普通 Linux 文件系统可用。生产代码不应为规避该限制把业务 socket 放到临时目录，本条目只针对测试路径。
 - 关联：2026-11-26 Linux CI 失败、`src/libs/utils/tests/error_code/error_code_api_test.cpp`。
 
-### 2026-11-26 Windows 上 test_Logging 停在异步用例并以 0xCFFFFFFF/0xC0000409 退出，先排查二进制一致性
+### 2026-11-26 Windows 上 logging_test 停在异步用例并以 0xCFFFFFFF/0xC0000409 退出，先排查二进制一致性
 
-- 现象：ctest 报 `test_Logging` 失败，但 gtest 已跑完大部分用例，输出停在 `LoggingMPMCTest.AsyncMpmc`（旧名 `TestLoggingMPMC.async_mpmc`）收尾，没有最终 `[ PASSED ]`/`[ FAILED ]` 汇总；退出码为 `0xCFFFFFFF`（Application Hang）或 `0xC0000409`，耗时明显长于正常值。
+- 现象：ctest 报 `logging_test` 失败，但 gtest 已跑完大部分用例，输出停在 `LoggingMPMCTest.AsyncMpmc`（旧名 `TestLoggingMPMC.async_mpmc`）收尾，没有最终 `[ PASSED ]`/`[ FAILED ]` 汇总；退出码为 `0xCFFFFFFF`（Application Hang）或 `0xC0000409`，耗时明显长于正常值。
 - 根因：未最终确认。两次都在整库重建、重新链接 `OriginLoggingd.dll` 后消失；更像测试可执行与共享库不同步，或异步任务池退出时序问题，而不是普通断言失败。
 - 修复/规避：先全量构建目标而非只构建测试目标，确认测试二进制与 DLL 同批；再单独跑 `--gtest_filter=LoggingMPMCTest.*` 复现；最后才怀疑代码。临时 `fprintf` 曾定位到 `TaskPool::reset()`，但重新链接后不再复现，说明不能只凭一次挂起下结论。
-- 验证：重建后 MSVC 与 MinGW 的 ctest 均 3/3，`test_Logging` 231 个用例通过；`LoggingMPMCTest.*` 连跑 5 次通过。
+- 验证：重建后 MSVC 与 MinGW 的 ctest 均 3/3，`logging_test` 231 个用例通过；`LoggingMPMCTest.*` 连跑 5 次通过。
 - 适用范围：Windows MSVC Debug 共享库 + ctest；`0xCFFFFFFF`/`0xC0000409` 只作为“异常退出”线索，不能直接等同于某段代码缺陷。Linux/MinGW 未复现，根因待确认。
 - 关联：2026-11-25/26 P1/P2 批次验证。
 
@@ -141,7 +141,7 @@
 - 现象：Linux CI 上 `delete_dir("<可执行文件>/nonexistent")` 返回 `ERR_UTILS_NOT_DIRECTORY`，测试期望 `ERR_COMM_SUCCESS`；日志显示 `get_entry_type` 的 `symlink_status` 返回 errCode 20（ENOTDIR）。
 - 根因：`get_entry_type` 从 `fs::exists` 改为 `fs::symlink_status(path, ec)` 后，只把 `no_such_file_or_directory` 映射为不存在。路径中间一段是普通文件时，POSIX 返回 ENOTDIR；`delete_dir` 忽略该错误，把 `EntryType::Unknown` 当成“不是目录”，破坏了“删除不存在的目录应成功”的幂等语义。`fs::exists` 对同一路径返回 false，所以旧实现没有暴露。
 - 修复/规避：`get_entry_type` 同时把 `std::errc::not_a_directory` 归为 `EntryType::Nonexistent`；`delete_dir` 因此回到成功路径。新增 `FilesystemErrorCodeApi.MissingPathUnderFileComponent` 回归测试，直接断言类型和删除结果。
-- 验证：MSVC x64 Debug、MinGW Debug 的 `test_Utils` 均 146/146 通过；Linux CI 由同一回归测试覆盖。
+- 验证：MSVC x64 Debug、MinGW Debug 的 `utils_test` 均 146/146 通过；Linux CI 由同一回归测试覆盖。
 - 适用范围：`std::filesystem::symlink_status` 替代 `exists` 做存在性判断的代码，POSIX 下尤其明显；Windows 上该路径通常报 `ERROR_PATH_NOT_FOUND`，但仍建议保留 `not_a_directory` 分支。不要把 ENOTDIR 一律映射为 `ERR_UTILS_NOT_DIRECTORY`，否则会破坏删除/创建等幂等操作。
 - 关联：UTILS-004、提交 `b5e02e0`、2026-11-25 Linux CI 失败。
 
@@ -165,9 +165,9 @@
 
 ### 2026-11-25 Origin 构建/测试入口的非直觉点
 
-- 现象：`cmake --build --preset=*_build` 会顺带 install；ctest 只出现 `test_Container`/`test_Utils`/`test_Logging`，看不到 `test_origin`；`check_tidy.sh` 会自己执行 configure，可能选中 Linux/WSL preset。
+- 现象：`cmake --build --preset=*_build` 会顺带 install；ctest 只出现 `container_test`/`utils_test`/`logging_test`，看不到 `origin_test`；`check_tidy.sh` 会自己执行 configure，可能选中 Linux/WSL preset。
 - 根因：所有 `*_build` 继承 `project_build_base`，targets 含 `install`；`src/tests/CMakeLists.txt` 只有 `add_executable`，没有 `add_test`；`check_tidy.sh` 在没有编译数据库时自动 configure。
-- 修复/规避：改动后先跑组件 ctest，最后再单独运行 `test_origin` 聚合进程；构建/测试前先导入 MSVC 环境；跑 `check_tidy.sh` 前确认 preset 和编译数据库，避免误在 WSL 中配置。
-- 验证：2026-11-25 MSVC 与 MinGW 的组件 ctest 均 3/3；`test_origin` 需手动运行，未注册进 ctest。
+- 修复/规避：改动后先跑组件 ctest，最后再单独运行 `origin_test` 聚合进程；构建/测试前先导入 MSVC 环境；跑 `check_tidy.sh` 前确认 preset 和编译数据库，避免误在 WSL 中配置。
+- 验证：2026-11-25 MSVC 与 MinGW 的组件 ctest 均 3/3；`origin_test` 需手动运行，未注册进 ctest。
 - 适用范围：Origin 仓库所有平台；具体命令和测试目标见 [testing.md](testing.md)。
 - 关联：[testing.md](testing.md)、[status.md](status.md)、`CMakePresets.json`、`src/tests/CMakeLists.txt`。

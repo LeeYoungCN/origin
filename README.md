@@ -138,8 +138,8 @@ cpack --preset=win_msvc_x64_debug_pkg
 
 ## 测试
 
-- 聚合进程 `test_origin`：包含 Utils / Logging / Container / Version 的全部用例，但**没有注册到 ctest**，需要直接运行构建产物；
-- 组件进程：`test_Container`、`test_Utils`、`test_Logging`，这三个由 `ctest` 执行；
+- 聚合进程 `origin_test`：包含 Utils / Logging / Container / Version 的全部用例，但**没有注册到 ctest**，需要直接运行构建产物；
+- 组件进程：`common_test`、`container_test`、`utils_test`、`logging_test`，这四个由 `ctest` 执行；
 - `ctest --preset=<preset>_ctest` 会同时写出文本日志和 JUnit 报告：
 
 ```

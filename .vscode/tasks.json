@@ -96,8 +96,8 @@
             },
             "command": "./cmake_tools.sh",
             "args": [
-                "--build=test_Logging",
-                "--gtest-target=test_Logging"
+                "--build=logging_test",
+                "--gtest-target=logging_test"
             ],
             "problemMatcher": [
                 "$gcc"

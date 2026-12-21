@@ -228,8 +228,11 @@
   `win_clang_mingw_*` / `win_clang_cl_*`。
 - MSVC 顶层构建启用 CMP0091，并默认 `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>DLL`，
   与预编译 googletest 的 `/MDd` 保持一致，避免干净配置出现 `LNK2038`。
-- 版本/C ABI 测试从 `src/tests/test_version.cpp` 移到 `src/libs/common/tests/`，新增 `test_Common`；
-  聚合 `test_origin` 仍是全量入口，本地完整验证优先只跑它。
+- 版本/C ABI 测试从 `src/tests/test_version.cpp` 移到 `src/libs/common/tests/`，新增 `common_test`；
+  聚合 `origin_test` 仍是全量入口，本地完整验证优先只跑它。
+- 测试目标与进程统一改用 `_test` 后缀：`test_Common` → `common_test`、`test_Container` → `container_test`、
+  `test_Utils` → `utils_test`、`test_Logging` → `logging_test`、`test_origin` → `origin_test`；
+  OBJECT 目标同步改为 `<module>_test_obj`，`cmake_tools.sh --gtest-target` 默认值改为 `origin_test`。
 - MSVC C++ 目标补 `/EHsc`；缺少异常展开语义会让 `std::lock_guard` 析构不执行，异常路径残留互斥锁。
 
 ### 修复

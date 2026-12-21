@@ -32,7 +32,7 @@ Origin 是 C++20 跨平台基础库，四个组件：
 
 ### 五个常见陷阱
 
-- `ctest` **不跑**聚合进程 `test_origin`，只跑 `test_Container` / `test_Utils` / `test_Logging`；
+- `ctest` **不跑**聚合进程 `origin_test`，只跑 `common_test` / `container_test` / `utils_test` / `logging_test`；
 - `BlockingQueue` 本身不是线程安全的；并发场景用 `ConcurrentBlockingQueue`，并先看其 open 缺陷；
 - `write_text_file` 目标不存在时会创建文件，但不会创建父目录；
 - `create_logger` 不注册、不继承全局格式；root logger 在 Registry 构造时已注册，且可被 `remove_all` 删除；
@@ -122,7 +122,7 @@ ctest --preset=linux_gnu_debug_ctest
 ./script/cmake_tools.sh -s <preset> --configure --build --ctest
 ./script/cmake_tools.sh --preset=list
 ./script/cmake_tools.sh -s <preset> --gtest=Version.*
-./script/cmake_tools.sh -s <preset> --gtest-target=test_Logging
+./script/cmake_tools.sh -s <preset> --gtest-target=logging_test
 ```
 
 约定：
@@ -131,7 +131,7 @@ ctest --preset=linux_gnu_debug_ctest
 - 主要选项：`ORIGIN_BUILD_TESTS`、`ORIGIN_ENABLE_ASAN`、`ORIGIN_INSTALL`、`ORIGIN_DEBUG_LOG_ALL_LEVELS`。
 - 默认做 **Debug** 构建并跑全部测试。
 - 改动至少验证 **MSVC 与 MinGW 各一次**；平台相关改动再补 Linux/macOS。
-- 测试目标：聚合 `test_origin`，以及 `test_Container`、`test_Utils`、`test_Logging`；ctest 只注册后三个，`test_origin` 需直接运行构建产物。
+- 测试目标：聚合 `origin_test`，以及 `common_test`、`container_test`、`utils_test`、`logging_test`；ctest 只注册后四个，`origin_test` 需直接运行构建产物。
 - 测试 `main()` 负责设定本进程的调试级别基线（当前多为 `INFO`，可按测试需要调整）；用例可临时修改，但必须在 `TearDown()` 或 RAII guard 中恢复到进入用例前的值，不能泄漏到其他用例。
 - 涉及文件 I/O、日志、异步生命周期、并发时，补失败路径或并发测试。
 - ctest 日志和 JUnit 报告在 `out/Testing/<preset>_ctest/`。

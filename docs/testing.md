@@ -7,21 +7,21 @@
 
 | 目标 | 来源 | 是否注册到 ctest | 说明 |
 |---|---|---|---|
-| `test_origin` | `src/tests/` | **否** | 聚合入口：`main.cpp` + 所有组件的测试对象库 |
-| `test_Common` | `src/libs/common/tests/` | 是 | 版本、C ABI 版本、构建信息 |
-| `test_Container` | `src/libs/container/tests/` | 是 | 阻塞队列、并发队列、生命周期 |
-| `test_Utils` | `src/libs/utils/tests/` | 是 | 时间、文件系统、FileWriter、线程、错误码接口 |
-| `test_Logging` | `src/libs/logging/tests/` | 是 | logger、sink、formatter、C API、MPMC |
-| `test_<lib>_obj` | `origin_add_component_tests` | 否 | 每个组件的 OBJECT 库，供聚合目标复用 |
+| `origin_test` | `src/tests/` | **否** | 聚合入口：`main.cpp` + 所有组件的测试对象库 |
+| `common_test` | `src/libs/common/tests/` | 是 | 版本、C ABI 版本、构建信息 |
+| `container_test` | `src/libs/container/tests/` | 是 | 阻塞队列、并发队列、生命周期 |
+| `utils_test` | `src/libs/utils/tests/` | 是 | 时间、文件系统、FileWriter、线程、错误码接口 |
+| `logging_test` | `src/libs/logging/tests/` | 是 | logger、sink、formatter、C API、MPMC |
+| `<lib>_test_obj` | `origin_add_component_tests` | 否 | 每个组件的 OBJECT 库，供聚合目标复用 |
 
-`test_origin` 链接了全局属性 `ORIGIN_TEST_OBJ_LIST`，因此**包含全部组件用例**；但
+`origin_test` 链接了全局属性 `ORIGIN_TEST_OBJ_LIST`，因此**包含全部组件用例**；但
 `src/tests/CMakeLists.txt` 只 `add_executable`，没有 `add_test`。ctest 现在注册
-`test_Common` / `test_Container` / `test_Utils` / `test_Logging` 四个组件进程；全量本地验证优先直接跑聚合进程，
+`common_test` / `container_test` / `utils_test` / `logging_test` 四个组件进程；全量本地验证优先直接跑聚合进程，
 ctest 用于定位单个组件：
 
 ```bash
-out/build/win_msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
-ctest --preset=win_msvc_x64_debug_ctest -R test_Utils --output-on-failure
+out/build/win_msvc_x64_debug/bin/origin_test.exe --gtest_brief=1
+ctest --preset=win_msvc_x64_debug_ctest -R utils_test --output-on-failure
 ```
 
 （Linux/macOS 去掉 `.exe`；路径以实际 preset 的构建目录为准。）
@@ -32,17 +32,17 @@ ctest --preset=win_msvc_x64_debug_ctest -R test_Utils --output-on-failure
 # 配置 + 构建 + 聚合测试（推荐）
 cmake --preset=win_msvc_x64_debug
 cmake --build --preset=win_msvc_x64_debug_build --parallel
-out/build/win_msvc_x64_debug/bin/test_origin.exe --gtest_brief=1
+out/build/win_msvc_x64_debug/bin/origin_test.exe --gtest_brief=1
 
 # 只跑组件 ctest（用于定位）
 
 # 只跑一个组件 / 一个用例
-ctest --preset=win_msvc_x64_debug_ctest -R test_Utils --output-on-failure
+ctest --preset=win_msvc_x64_debug_ctest -R utils_test --output-on-failure
 ctest --preset=win_msvc_x64_debug_ctest --rerun-failed --output-on-failure
 
 # 统一入口（会自动处理 MSVC 环境）
 ./script/cmake_tools.sh -s win_mingw_debug --configure --build --ctest
-./script/cmake_tools.sh -s win_msvc_x64_debug --gtest-target=test_Utils --gtest='FileWriter.*'
+./script/cmake_tools.sh -s win_msvc_x64_debug --gtest-target=utils_test --gtest='FileWriter.*'
 ```
 
 日志和 JUnit 报告在 `out/Testing/<preset>_ctest/`：
@@ -66,14 +66,14 @@ out/Testing/win_msvc_x64_debug_ctest/Test_ALL.xml
 | `src/libs/common` | `src/libs/common/tests/` |
 | 聚合入口 | `src/tests/main.cpp`；新增用例优先放组件 |
 
-Common 现在有独立 `test_Common`；涉及 Common 的用例优先放在 `src/libs/common/tests/`，不要再只塞进 `test_Utils` / `test_Container` 的调用侧。
+Common 现在有独立 `common_test`；涉及 Common 的用例优先放在 `src/libs/common/tests/`，不要再只塞进 `utils_test` / `container_test` 的调用侧。
 
 ### 3.2 注册方式
 
 1. 在对应组件 `tests/` 或 `tests/<area>/` 新建 `.cpp`，写 `TEST` / `TEST_F`；
 2. 把文件加入该组件 `tests/CMakeLists.txt` 的 `SRC_LIST`（显式清单，不用 glob）；
-3. `origin_add_component_tests` 会生成 `test_<lib>` 和 `test_<lib>_obj`，并 `add_test(... --gtest_shuffle)`；
-4. 聚合目标会自动带上所有 `test_<lib>_obj`，不需要再改 `src/tests/CMakeLists.txt`。
+3. `origin_add_component_tests` 会生成 `<lib>_test` 和 `<lib>_test_obj`，并 `add_test(... --gtest_shuffle)`；
+4. 聚合目标会自动带上所有 `<lib>_test_obj`，不需要再改 `src/tests/CMakeLists.txt`。
 
 测试文件命名为 `<被测对象或测试套>_test.cpp`，放在 `tests/<area>/` 功能目录下；同一主题区分单线程与并发用例时用 `_st_test.cpp` / `_mt_test.cpp` 后缀（如 `file_writer_st_test.cpp` / `file_writer_mt_test.cpp`）；测试夹具和工具放 `tests/detail/`，命名 `<area>_test_base.h` / `<area>_test_util.h`；目录和文件不再使用 `test_` 前缀。涉及平台差异时用仓库已有的 `COMPILER_*` / `OS_*` 宏，不要用 `#ifdef _MSVC`（该宏不存在，条件恒假）。
 
@@ -116,7 +116,7 @@ C 侧 rotating/daily/stderr 创建、失败注入和并发唤醒仍有缺口（`
 
 - `cmake-multi-cmake-presets.yml`：6 个构建配置（win_clang_cl_release/debug、win_mingw_release、linux_clang_release、linux_gnu_release、darwin_clang_release），阻塞合并；测试步骤统一运行 `ctest --preset=<preset>_ctest`（四个组件测试），同时校验 tag 与版本一致。MinGW 的测试进程依赖 System32 之外的 GCC 运行时 DLL，测试步骤会先解析编译器目录并加入 `PATH`；缺少该目录时进程起不来，表现为 `127` / `0xC0000135`，不是用例失败。
 - `clang-tidy.yml`：Windows/Linux/macOS 三平台静态检查，明确不设 required，**不阻塞合并**。
-- `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `test_origin`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
+- `asan-validation.yml`：ASan 验证流水线。Debug + AddressSanitizer 覆盖 Linux gcc/clang、macOS clang、Windows MSVC x64，只运行聚合 `origin_test`（包含全部组件用例，不再跑 ctest）。本流水线不安装、不发布、不上传 artifact，也不做 Release 构建（Release 由 `cmake-multi-cmake-presets.yml` 覆盖）。MinGW GCC 在 Windows 上没有可用 ASan 运行时，不在 ASan 矩阵内。
 - `AsyncLoggerTest` 默认用单消费者池（`init_logger` 的 `thread_cnt` 默认 1）：单 worker 严格 FIFO，`flush()` 在顺序上确定，`LogFlush` / `LogFlushOn` 依赖这一点；多 worker 下 `flush()` 只投递任务、不保证此前日志已落盘（与 spdlog 异步 logger 语义一致），`LogReachesSinkWithMultiWorker` 只覆盖多消费者下“不丢日志”。
 - MSVC ASan 与 googletest：MSVC STL 会给 `std::string` / `vector` / `optional` 的 ASan 注解打 `detect_mismatch` 标记，预编译的 `gtest.lib` 是 0、带 `/fsanitize=address` 的测试对象是 1，混链直接 `LNK1319`。因此 `ORIGIN_ENABLE_ASAN=ON` 且编译器为 MSVC 时，`src/CMakeLists.txt` 跳过预编译包，改由 `cmake/fetch_gtest.cmake` 源码构建并为 `gtest` 补同样的 ASan 选项；Linux/macOS 没有这套机制，仍用预编译包。
 
@@ -129,10 +129,10 @@ CI 的构建配置不等于本地默认矩阵；本地改动至少验证 MSVC x6
 矩阵：win_msvc_x64_debug / win_mingw_debug
 配置：通过/失败（首个错误）
 构建：通过/失败（首个错误）
-ctest：通过数/失败用例；是否跑了 test_origin（是/否）
+ctest：通过数/失败用例；是否跑了 origin_test（是/否）
 定向用例：<命令与结果>
 收尾：check_layers / check_tidy
 未覆盖：<平台、并发、失败注入>
 ```
 
-只有 `test_origin` 或组件 ctest 实际跑过且通过，才能写“测试通过”；只跑了其中一个要注明另一个未覆盖。
+只有 `origin_test` 或组件 ctest 实际跑过且通过，才能写“测试通过”；只跑了其中一个要注明另一个未覆盖。

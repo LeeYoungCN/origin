@@ -1,5 +1,5 @@
 # ASan 验证流水线。
-# 在 Debug + AddressSanitizer 下构建并运行聚合测试进程 test_origin（包含全部组件用例），
+# 在 Debug + AddressSanitizer 下构建并运行聚合测试进程 origin_test（包含全部组件用例），
 # 用于检查内存泄漏、越界等问题；本流水线不安装、不发布，也不上传 artifact。
 # Release 配置的构建与测试由 cmake-multi-cmake-presets.yml 负责，这里不重复。
 # See: https://github.com/actions/starter-workflows/blob/main/ci/cmake-single-platform.yml
@@ -107,7 +107,7 @@ jobs:
       working-directory: ${{ github.workspace }}
       run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --parallel
 
-    - name: Test (aggregate test_origin)
+    - name: Test (aggregate origin_test)
       # 聚合入口包含全部组件用例，跑它即可，不需要再跑 ctest（ctest 只注册四个组件进程）。
       working-directory: ${{ github.workspace }}
       shell: bash
@@ -115,9 +115,9 @@ jobs:
         ASAN_OPTIONS: "${{ matrix.asan_options }}"
       run: |
         set -euo pipefail
-        exe=$(find out/build/bin -type f \( -name test_origin -o -name test_origin.exe \) | head -n 1)
+        exe=$(find out/build/bin -type f \( -name origin_test -o -name origin_test.exe \) | head -n 1)
         if [ -z "${exe}" ]; then
-          echo "::error::test_origin not found under out/build/bin"
+          echo "::error::origin_test not found under out/build/bin"
           exit 1
         fi
         echo "running ${exe}"

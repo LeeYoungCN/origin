@@ -38,7 +38,7 @@ docs/audit/findings.json
 
 - `findings.json` 的审计基线是 `c37a364`，当前 HEAD 可能已经前进；`files[].lines` 会漂移，按符号和源码定位，不要只按行号改。
 - 选条目前重新确认 `status`/`severity`：当前 P0 仍有 COMMON-001、CONTAINER-001/002/003（open）和 LOGGING-003（partial）。不要凭记忆选。
-- 复现优先写会失败的回归测试；测试放对应组件的 `tests/` 或 `tests/<area>/`，聚合 `test_origin` 不在 ctest，验证记录要写清跑的是组件 ctest 还是聚合进程。
+- 复现优先写会失败的回归测试；测试放对应组件的 `tests/` 或 `tests/<area>/`，聚合 `origin_test` 不在 ctest，验证记录要写清跑的是组件 ctest 还是聚合进程。
 - 没有测试或明确证据时保持 `open`，不要标 `fixed`。
 
 ## 2. 选择条目
@@ -73,7 +73,7 @@ docs/audit/findings.json
   - 公共接口不泄漏 `std::filesystem::path`；
   - 库内不打业务日志；
   - RAII，异步回调明确生命周期。
-- 补回归测试，优先放在对应组件的 `test_Container` / `test_Utils` / `test_Logging`；
+- 补回归测试，优先放在对应组件的 `container_test` / `utils_test` / `logging_test`；
 - 涉及 I/O、日志、并发、生命周期时，补失败路径或并发用例。
 
 ## 5. 验证

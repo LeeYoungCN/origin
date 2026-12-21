@@ -29,10 +29,10 @@
 本快照对应的工作区已跑过 MSVC x64 Debug 与 MinGW Debug 的构建与 ctest。
 
 - 常规验证矩阵：MSVC x64 Debug + MinGW Debug；平台相关改动再补 Linux/macOS。
-- 2026-11-25 修复：MSVC x64 Debug 与 MinGW Debug 的 configure/build/install 均通过，`ctest` 均 3/3（`test_Container` 30、`test_Utils` 146、`test_Logging` 231）。
-- 2026-11-26 收口：`test_Utils` 增至 150；MSVC 与 MinGW 全量 `ctest` 均 3/3（`test_Logging` 231）。
-- ctest 注册 `test_Common`、`test_Container`、`test_Utils`、`test_Logging`；聚合进程 `test_origin` 会构建但**不在 ctest 中**。
-- `cmake --build --preset=*_build` 会连带 install；CI 的 `cmake-multi-cmake-presets.yml` 覆盖 6 个配置，`clang-tidy.yml` 不阻塞合并，`asan-validation.yml` 是 Debug + ASan 验证（Linux gcc/clang、macOS clang、Windows MSVC x64，含聚合 `test_origin`），Release 由 preset 流水线覆盖，这里不重复。
+- 2026-11-25 修复：MSVC x64 Debug 与 MinGW Debug 的 configure/build/install 均通过，`ctest` 均 3/3（`container_test` 30、`utils_test` 146、`logging_test` 231）。
+- 2026-11-26 收口：`utils_test` 增至 150；MSVC 与 MinGW 全量 `ctest` 均 3/3（`logging_test` 231）。
+- ctest 注册 `common_test`、`container_test`、`utils_test`、`logging_test`；聚合进程 `origin_test` 会构建但**不在 ctest 中**。
+- `cmake --build --preset=*_build` 会连带 install；CI 的 `cmake-multi-cmake-presets.yml` 覆盖 6 个配置，`clang-tidy.yml` 不阻塞合并，`asan-validation.yml` 是 Debug + ASan 验证（Linux gcc/clang、macOS clang、Windows MSVC x64，含聚合 `origin_test`），Release 由 preset 流水线覆盖，这里不重复。
 
 测试目标、补测位置和 CI 详情见 [testing.md](testing.md)。
 
@@ -77,7 +77,7 @@ UTF-8 转 UTF-16 失败返回 `ERR_UTILS_PATH_INVALID`。审计计数变为 0 op
 
 - `script/deploy_origin.sh`、`script/check_clang.sh`、`script/refresh_def_str.sh` 没有文档入口。
 - C API `origin_create_rotating_file_sink` 实际构造 `DailyFileSink` 的问题已在 guide 标注为已知缺陷，代码未修。
-- `test_origin` 作为聚合入口仍无 `add_test`，是否注册需要单独决策（会影响 ctest 时长和失败定位）。
+- `origin_test` 作为聚合入口仍无 `add_test`，是否注册需要单独决策（会影响 ctest 时长和失败定位）。
 
 ## 6. 维护方式
 

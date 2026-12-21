@@ -206,7 +206,7 @@ jobs:
           fi
           export PATH="${runtime_dir}:${PATH}"
           echo "UCRT64 MinGW runtime dir: ${runtime_dir}"
-          objdump -p "out/build/${{ matrix.preset }}/bin/test_origin.exe" | grep -i "DLL Name"
+          objdump -p "out/build/${{ matrix.preset }}/bin/origin_test.exe" | grep -i "DLL Name"
         fi
         ctest --preset=${{ matrix.preset }}_ctest
 

@@ -25,7 +25,7 @@ TEST_F(TestConcurrentBlockingQueueSt, create_default)
 {
     auto q = ConcurrentBlockingQueue<uint32_t>();
     EXPECT_EQ(q.size(), 0);
-    EXPECT_EQ(q.capacity(), CONCURRENT_BLOCKING_QUEUE_DEFAULT_CAPACITY);
+    EXPECT_EQ(q.capacity(), kConcurrentBlockingQueueDefaultCapacity);
     EXPECT_TRUE(q.empty());
 }
 
@@ -171,7 +171,7 @@ TEST_F(TestConcurrentBlockingQueueSt, dequeue)
 
 TEST_F(TestConcurrentBlockingQueueSt, queue_and_dequeue_wait_for)
 {
-    uint32_t capacity = CONCURRENT_BLOCKING_QUEUE_DEFAULT_CAPACITY;
+    uint32_t capacity = kConcurrentBlockingQueueDefaultCapacity;
     auto queue = ConcurrentBlockingQueue<uint32_t>(capacity);
 
     for (uint32_t i = 0; i < capacity; i++) {

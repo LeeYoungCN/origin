@@ -72,7 +72,7 @@ TEST_F(TestBlockingQueue, create_default)
 {
     auto q = BlockingQueue<uint32_t>();
     EXPECT_EQ(q.size(), 0);
-    EXPECT_EQ(q.capacity(), BLOCKING_QUEUE_DEFAULT_CAPACITY);
+    EXPECT_EQ(q.capacity(), kBlockingQueueDefaultCapacity);
     EXPECT_TRUE(q.empty());
 }
 

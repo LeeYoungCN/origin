@@ -65,7 +65,7 @@ protected:
     void TestResult();
     void RunTest(uint32_t producerCnt,
                  uint32_t consumerCnt,
-                 uint32_t capacity = CONCURRENT_BLOCKING_QUEUE_DEFAULT_CAPACITY);
+                 uint32_t capacity = kConcurrentBlockingQueueDefaultCapacity);
 };
 
 void TestConcurrentBlockingQueueMt::TearDown()

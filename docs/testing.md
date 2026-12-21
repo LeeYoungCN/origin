@@ -60,24 +60,24 @@ out/Testing/win_msvc_x64_debug_ctest/Test_ALL.xml
 
 | 改动 | 测试位置 |
 |---|---|
-| `src/libs/container` | `src/libs/container/tests/src/` |
-| `src/libs/utils` | `src/libs/utils/tests/src/test_<area>/` |
-| `src/libs/logging` | `src/libs/logging/tests/src/test_<area>/`，公共 mock 在 `src/detail/` |
-| `src/libs/common` | `src/libs/common/tests/src/` |
+| `src/libs/container` | `src/libs/container/tests/` |
+| `src/libs/utils` | `src/libs/utils/tests/<area>/`，测试辅助在 `tests/detail/` |
+| `src/libs/logging` | `src/libs/logging/tests/<area>/`，公共 mock 在 `tests/detail/mock_sinks/` |
+| `src/libs/common` | `src/libs/common/tests/` |
 | 聚合入口 | `src/tests/main.cpp`；新增用例优先放组件 |
 
-Common 现在有独立 `test_Common`；涉及 Common 的用例优先放在 `src/libs/common/tests/src/`，不要再只塞进 `test_Utils` / `test_Container` 的调用侧。
+Common 现在有独立 `test_Common`；涉及 Common 的用例优先放在 `src/libs/common/tests/`，不要再只塞进 `test_Utils` / `test_Container` 的调用侧。
 
 ### 3.2 注册方式
 
-1. 在对应组件 `tests/src/` 新建 `.cpp`，写 `TEST` / `TEST_F`；
+1. 在对应组件 `tests/` 或 `tests/<area>/` 新建 `.cpp`，写 `TEST` / `TEST_F`；
 2. 把文件加入该组件 `tests/CMakeLists.txt` 的 `SRC_LIST`（显式清单，不用 glob）；
 3. `origin_add_component_tests` 会生成 `test_<lib>` 和 `test_<lib>_obj`，并 `add_test(... --gtest_shuffle)`；
 4. 聚合目标会自动带上所有 `test_<lib>_obj`，不需要再改 `src/tests/CMakeLists.txt`。
 
-测试文件命名沿用 `test_<主题>.cpp`；同一主题区分单线程与并发用例时用 `_st` / `_mt` 后缀（如 `test_file_writer_st.cpp` / `test_file_writer_mt.cpp`）；涉及平台差异时用仓库已有的 `COMPILER_*` / `OS_*` 宏，不要用 `#ifdef _MSVC`（该宏不存在，条件恒假）。
+测试文件命名为 `<被测对象或测试套>_test.cpp`，放在 `tests/<area>/` 功能目录下；同一主题区分单线程与并发用例时用 `_st_test.cpp` / `_mt_test.cpp` 后缀（如 `file_writer_st_test.cpp` / `file_writer_mt_test.cpp`）；测试夹具和工具放 `tests/detail/`，命名 `<area>_test_base.h` / `<area>_test_util.h`；目录和文件不再使用 `test_` 前缀。涉及平台差异时用仓库已有的 `COMPILER_*` / `OS_*` 宏，不要用 `#ifdef _MSVC`（该宏不存在，条件恒假）。
 
-测试套名、夹具类名、用例名、参数化实例前缀和测试命名空间的命名规则见 [`coding-style.md`](coding-style.md#测试命名)：套名和用例名统一 `PascalCase` 且不含下划线，套名为 `<被测对象>Test`。
+测试套名、夹具类名、用例名、参数化实例前缀、测试文件/目录和测试命名空间的命名规则见 [`coding-style.md`](coding-style.md#测试命名)：套名和用例名统一 `PascalCase` 且不含下划线，套名为 `<被测对象>Test`。
 
 ### 3.3 覆盖要求
 
@@ -89,7 +89,7 @@ Common 现在有独立 `test_Common`；涉及 Common 的用例优先放在 `src/
 - 错误码：`ErrorCode` 版与值返回版语义一致，未命中文案回退；
 - C ABI：非法枚举、空句柄、异常不穿出。
 
-现有日志测试的 mock sink 在 `src/libs/logging/tests/src/detail/mock_sinks/`，可以直接复用。
+现有日志测试的 mock sink 在 `src/libs/logging/tests/detail/mock_sinks/`，可以直接复用。
 
 ### 3.4 全局状态与测试隔离
 

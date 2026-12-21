@@ -6,7 +6,7 @@
 
 | 对象 | 风格 | 示例 |
 |---|---|---|
-| 源文件、目录 | `snake_case` | `file_writer_impl.cpp`、`test_file_writer_mt.cpp` |
+| 源文件、目录 | `snake_case` | `file_writer_impl.cpp`、`file_writer_test.cpp` |
 | 命名空间 | 全小写 `snake_case`；根命名空间 `origin`，内部实现放 `detail` | `origin::filesystem::detail` |
 | 类型（`class` / `struct` / `enum class` / `using` 别名） | `PascalCase`；缩写按单词处理 | `FileWriter`、`PathType`、`XmlParser` |
 | 函数、方法 | `snake_case` | `create_directory`、`write_line` |
@@ -38,6 +38,9 @@
 | 夹具类名 | 与测试套名完全一致；共享基类夹具用 `<主题>TestBase` | `FileWriterStTest`、`FilesystemTestBase` |
 | 测试用例名（第二个参数） | `PascalCase`，描述“场景 + 预期结果” | `OpenEmptyPathThrowsInvalidArgument`、`WriteAfterCloseReturnsNotOpen` |
 | 参数化实例前缀（`INSTANTIATE_TEST_SUITE_P` 第一个参数） | `PascalCase` 语义名，不用编号；平台限定加平台前缀 | `Day`、`Format`、`LinuxAndAppleMonth` |
+| 测试根目录与功能目录 | `src/libs/<module>/tests/`；按被测功能分 `<area>/`，目录名 `snake_case`，不加 `test_` 前缀；单一主题模块可直接放 `tests/` | `tests/date_time/`、`tests/filesystem/file/`、`tests/loggers/` |
+| 测试文件 | `<被测对象或测试套>_test.cpp`，与测试套名对应；单线程/并发变体用 `_st_test.cpp` / `_mt_test.cpp` | `file_writer_st_test.cpp`、`logging_mpmc_test.cpp` |
+| 测试辅助代码 | 放 `tests/detail/`，命名 `<area>_test_base.h` / `<area>_test_util.h`，不加 `test_` 前缀 | `filesystem_test_base.h`、`date_time_test_util.h` |
 | 测试命名空间 | `<module>_test`；按区域细分用 `<module>_test::<area>_test` | `common_test`、`container_test::blocking_queue_test`、`utils_test::date_time_test` |
 | 禁用用例 / 死亡测试 | 禁用用例加 `DISABLED_` 前缀；死亡测试套名以 `DeathTest` 结尾 | `DISABLED_OpenFailsOnReadOnlyDir`、`LoggerDeathTest` |
 
@@ -48,7 +51,9 @@
 - 用例名不要以 `Test` 开头或结尾（套名已含 `Test`）；避免 `case`、`Works`、`Basic`、`Test1` 这类无信息量名称；不要把被测函数名原样搬过来。
 - 缩写按单词处理（`C Api` → `CApi`、`Mpmc`），除非是既有类型名（如 `LoggingMPMCTest` 保留 `MPMC`）。
 - 参数化实例前缀会拼在套名前显示（`Prefix/SuiteName.CaseName`），必须全局唯一；`CaseName` 由 `PrintToStringParamName` 或自定义 `name_generator` 生成，同样保持可读。
-- 测试文件与目录命名（`test_<topic>.cpp`、`_st` / `_mt` 后缀）见 [`testing.md`](testing.md) 3.2 节。
+- 测试文件与目录不使用 `test_` 前缀：`tests/` 已标明测试用途，目录按功能、文件按被测对象或测试套命名。测试入口固定为 `tests/main.cpp`，测试源码直接放在 `tests/` 或 `tests/<area>/`，不再套一层 `tests/src/`。
+- 一个测试文件对应一个测试套或同一被测对象的一组套；文件头 `@file` 与真实文件名一致。
+- 测试文件放哪、如何注册见 [`testing.md`](testing.md) 3.1、3.2 节。
 
 ## 格式与文件
 
@@ -69,4 +74,4 @@
 
 ## 存量偏差与迁移
 
-新代码和新增文件直接按本规范执行；修改旧文件时只对齐本次改动涉及的部分，不做纯命名的大批量重构提交。当前无已知待迁移项；测试命名（套名、夹具、用例名、命名空间）已于 2026-12-21 统一为 `PascalCase` 套名/用例名和 `<module>_test` 命名空间。
+新代码和新增文件直接按本规范执行；修改旧文件时只对齐本次改动涉及的部分，不做纯命名的大批量重构提交。当前无已知待迁移项；测试命名（套名、夹具、用例名、命名空间）已于 2026-12-21 统一为 `PascalCase` 套名/用例名和 `<module>_test` 命名空间，测试文件与目录于 2026-12-21 统一为 `tests/<area>/` 与 `<name>_test.cpp`。

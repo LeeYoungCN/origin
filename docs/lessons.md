@@ -28,7 +28,7 @@
 - 修复/规避：用 `file.fail()` 判断流失败；打开、写入、关闭前清 `errno`，失败后立即捕获并映射，映射结果仍为成功时回退 `ERR_UTILS_IO_ERROR`；文档明确无法取得 `errno` 时的返回码。
 - 验证：`git diff --check` 通过；新增非法 UTF-8 与 Unicode 路径用例，并将不存在/非文件路径断言收紧为具体错误码；未构建、未测试。
 - 适用范围：`std::fstream` / `std::ofstream` 的失败路径，Windows 与 POSIX 均适用；使用底层 `open/write/close` 并直接检查系统错误码的路径不适用。`errno` 只能作为诊断/映射输入，不能作为唯一失败依据。
-- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/src/test_filesystem/file/test_file_write.cpp`、UTILS-014。
+- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/filesystem/file/file_write_test.cpp`、UTILS-014。
 
 ### 2026-12-13 Windows UNC 路径不能只依赖 std::filesystem::is_absolute
 
@@ -37,7 +37,7 @@
 - 修复/规避：`is_absolute_path` 在 Windows 下显式识别 `\\server\share`、`\\?\`、`\\.\` 前缀；`make_absolute_path` 继续把双分隔符开头的路径按系统语义原样返回，不交给 `lexically_normal`。
 - 验证：`git diff --check`、`clang-format --dry-run --Werror` 通过；尚未构建/测试。
 - 适用范围：Windows + MSVC/MinGW；POSIX 不涉及 UNC 特判。不要用 POSIX 的 `is_absolute()` 语义推断 Windows UNC。
-- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/src/test_filesystem/path/test_path.cpp`、`src/libs/utils/tests/src/test_filesystem/path/test_make_absolute_path.cpp`。
+- 关联：`src/libs/utils/src/filesystem/path.cpp`、`src/libs/utils/tests/filesystem/path/path_test.cpp`、`src/libs/utils/tests/filesystem/path/make_absolute_path_test.cpp`。
 
 ### 2026-12-04 MinGW 测试进程 127 / 0xC0000135 是运行时 DLL 不在 PATH
 
@@ -53,7 +53,7 @@
 - 修复/规避：在 `cmake/origin_component.cmake` 的 MSVC 分支给 C++ 目标补 `/EHsc`；测试不要只断言异常类型，异常后再执行一次需要同一把锁的操作（`exception_releases_lock`）。
 - 验证：MSVC x64 Debug ctest 3/3，聚合 `test_origin` 426/426；MinGW 聚合 426/426。
 - 适用范围：Windows + MSVC/clang-cl + C++ 异常与 RAII 锁；MinGW 不触发；不涉及 C 目标。
-- 关联：`src/libs/container/tests/src/test_concurrent_blocking_queue_st.cpp`、`cmake/origin_component.cmake`（工作区改动）。
+- 关联：`src/libs/container/tests/concurrent_blocking_queue_st_test.cpp`、`cmake/origin_component.cmake`（工作区改动）。
 
 ### 2026-12-02 MSVC 干净配置下 CMP0091 OLD 导致 gtest/项目 runtime 不一致
 
@@ -116,7 +116,7 @@
 - 修复/规避：测试改用 `std::filesystem::temp_directory_path()` 加 pid 生成短路径，并在 `memcpy` 前保留长度断言。另把 FIFO 断言改为“`mkfifo` 成功才校验”，因为 WSL 的 `/mnt` 挂载（drvfs）不支持 FIFO；CI 的 ext4 仍会执行该断言。
 - 验证：WSL Linux `test_Utils` 331/331 通过；MSVC x64 Debug、MinGW Debug 的 `test_Utils` 均 146/146 通过。
 - 适用范围：POSIX 下 `AF_UNIX` 测试或工具；Windows 无 `sun_path` 限制，不适用。FIFO 的 `/mnt` 限制仅针对 WSL drvfs，普通 Linux 文件系统可用。生产代码不应为规避该限制把业务 socket 放到临时目录，本条目只针对测试路径。
-- 关联：2026-11-26 Linux CI 失败、`src/libs/utils/tests/src/test_error_code_api.cpp`。
+- 关联：2026-11-26 Linux CI 失败、`src/libs/utils/tests/error_code/error_code_api_test.cpp`。
 
 ### 2026-11-26 Windows 上 test_Logging 停在异步用例并以 0xCFFFFFFF/0xC0000409 退出，先排查二进制一致性
 

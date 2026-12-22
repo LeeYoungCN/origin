@@ -228,6 +228,8 @@
 - `script/cmake_tools.sh`：Windows 上不带 `-s` 时的默认 preset 由 `msvc_x64_debug` 改为
   `win_clang_cl_debug`；`--help` 的 preset 列表同步为全部 12 个 Windows preset，补上此前漏列的
   `win_clang_mingw_*` / `win_clang_cl_*`。
+- 删除不再使用的 `script/check_clang.sh`（clang 构建/测试改用 `cmake_tools.sh` + 对应 preset）
+  与 `script/refresh_def_str.sh`。
 - MSVC 顶层构建启用 CMP0091，并默认 `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>DLL`，
   与预编译 googletest 的 `/MDd` 保持一致，避免干净配置出现 `LNK2038`。
 - 版本/C ABI 测试从 `src/tests/test_version.cpp` 移到 `src/libs/common/tests/`，新增 `common_test`；

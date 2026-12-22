@@ -26,21 +26,11 @@
 #include "origin/logging/log_msg.hpp"
 #include "origin/logging/sinks/daily_file_sink.hpp"
 
-#include "detail/log_file_utils.hpp"
 #include "sinks/detail/rotating_file_sink_impl_base.hpp"
 
 namespace origin::logging::detail {
 using namespace origin::filesystem;
 using namespace origin::date_time;
-
-DailyFileSinkImpl::DailyFileSinkImpl()
-    : DailyFileSinkImpl(get_default_log_file(),
-                        DailyFileSink::kDefaultRotationHour,
-                        DailyFileSink::kDefaultRotationMinute,
-                        DailyFileSink::kDefaultMaxFiles,
-                        false)
-{
-}
 
 DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file, const bool overwrite)
     : DailyFileSinkImpl(file,

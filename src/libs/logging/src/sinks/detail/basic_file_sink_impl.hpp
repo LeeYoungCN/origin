@@ -18,7 +18,6 @@
 namespace origin::logging::detail {
 class BasicFileSinkImpl : public SinkImplBase {
 public:
-    BasicFileSinkImpl();
     ~BasicFileSinkImpl() override = default;
     explicit BasicFileSinkImpl(std::string_view file, bool overwrite = true);
 

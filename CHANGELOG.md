@@ -83,6 +83,9 @@
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase
   （`Trace`/`Debug`/`Info`/`Warn`/`Error`/`Fatal`/`Off`），避免与 Windows SDK 的
   `ERROR` 等宏冲突；C ABI 的 `LOG_LEVEL_C_*` 和日志文本 `TRACE`/`ERROR` 等不变。
+- **BREAKING** `logging`：移除默认日志文件机制，删除 `BasicFileSink` / `DailyFileSink` /
+  `RotatingFileSink` 的无参构造函数以及内部 `get_default_log_file`；文件 sink 必须显式传入
+  `file`，不再隐式共享 `<可执行文件目录>/logs/<可执行文件名>.log`。
 - **BREAKING** `logging`：公共头与 `LogMsg` 按编码规范改名：`LogMsg` 字段
   `loggerName` / `threadId` / `procId` 改为 `logger_name` / `thread_id` / `proc_id`，
   `create_log_msg` / `init_log_msg` 的 `loggerName` 参数改为 `logger_name`；
@@ -303,9 +306,9 @@
   `generic_category()` + errno，errno 为 0 时回退 `ERR_UTILS_IO_ERROR`，并记录失败日志
   （UTILS-014）；`file_exists` / `dir_exists` 文档说明权限错误也返回
   `false`（UTILS-016）。
-- 旋转文件 sink 在 `reopen` 失败时上报并抛 `runtime_error`（LOGGING-008）；新增
-  `ErrorCode get_default_log_file(std::string_view, std::string&)`，默认日志路径失败
-  保留具体错误（LOGGING-009）；`SinkImplBase` 的 `_paramStr` 构造后只读，移除无锁
+- 旋转文件 sink 在 `reopen` 失败时上报并抛 `runtime_error`（LOGGING-008）；
+  默认日志文件机制随后整体移除，不再隐式解析路径（LOGGING-009 随之关闭）；
+  `SinkImplBase` 的 `_paramStr` 构造后只读，移除无锁
   写入口（LOGGING-010）；`BasicFileSinkImpl` 保留路径解析/打开的具体错误
   （LOGGING-014）。
 - 补充容器非平凡类型生命周期、容量边界、`clear` 唤醒，以及 C API 异常与 sink
@@ -379,8 +382,10 @@
 8. **FileWriter 写接口**：构造即打开，路径/打开失败抛异常；`write` / `write_line` /
    `flush` / `close` 返回 `ErrorCode`，调用方需检查返回值；不再有 `open()` 或
    `get_last_error()`。
-9. **默认日志路径**：需要区分“解析失败”和“空路径”时改用
-   `ErrorCode get_default_log_file(std::string_view, std::string&)`；原值返回版仍可用。
+9. **默认日志路径**：已移除默认日志文件机制和内部 `get_default_log_file`；
+   `BasicFileSink` / `DailyFileSink` / `RotatingFileSink` 必须显式传入 `file`，
+   原先依赖无参构造的代码改为自行决定日志路径，例如
+   `create_sink<BasicFileSink>("logs/app.log")`。
 10. **`[[nodiscard]]`**：`ErrorCode` 返回接口现在标记为 `[[nodiscard]]`，忽略返回值会触发
     编译器警告；确实不需要错误详情时显式写 `(void)`。C ABI 入口不再让 C++ 异常穿出，
     失败时返回 `nullptr` / `false` / `OFF` 或静默返回。

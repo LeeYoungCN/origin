@@ -17,25 +17,10 @@
 
 #include "origin/logging/log_msg.hpp"
 
-#include "detail/log_file_utils.hpp"
 #include "sinks/detail/sink_impl_base.hpp"
 
 namespace origin::logging::detail {
 using namespace origin::filesystem;
-
-namespace {
-std::string default_log_file()
-{
-    std::string file;
-    if (const auto errc = get_default_log_file("log", file); errc != ERR_COMM_SUCCESS) {
-        throw std::runtime_error("Failed to resolve default log file: " +
-                                 std::string(get_utils_err_msg(errc)));
-    }
-    return file;
-}
-}  // namespace
-
-BasicFileSinkImpl::BasicFileSinkImpl() : BasicFileSinkImpl(default_log_file(), true) {}
 
 BasicFileSinkImpl::BasicFileSinkImpl(const std::string_view file, const bool overwrite)
     : BasicFileSinkImpl(

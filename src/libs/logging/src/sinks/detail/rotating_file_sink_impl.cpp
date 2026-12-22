@@ -26,7 +26,6 @@
 #include "origin/logging/log_msg.hpp"
 #include "origin/logging/sinks/rotating_file_sink.hpp"
 
-#include "detail/log_file_utils.hpp"
 #include "sinks/detail/rotating_file_sink_impl_base.hpp"
 
 namespace origin::logging::detail {
@@ -54,8 +53,6 @@ struct LogFileInfo {
     }
 };
 }  // namespace
-
-RotatingFileSinkImpl::RotatingFileSinkImpl() : RotatingFileSinkImpl(get_default_log_file("log")) {}
 
 RotatingFileSinkImpl::RotatingFileSinkImpl(const std::string_view file, const bool rotate_on_open)
     : RotatingFileSinkImpl(file,

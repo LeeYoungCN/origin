@@ -17,7 +17,6 @@
 namespace origin::logging::detail {
 class RotatingFileSinkImpl : public RotatingFileSinkImplBase {
 public:
-    RotatingFileSinkImpl();
     ~RotatingFileSinkImpl() override = default;
     explicit RotatingFileSinkImpl(std::string_view file, bool rotate_on_open = false);
     RotatingFileSinkImpl(std::string_view file,

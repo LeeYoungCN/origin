@@ -35,14 +35,6 @@ public:
         ROTATING_FILE_SINK_MAX_INDEX;  // 日志文件索引号 [1, 20000]
 
     /**
-     * @brief 使用平台默认日志文件、默认大小与保留数量构造。
-     *
-     * @note 默认路径解析失败抛 `std::runtime_error`
-     */
-    RotatingFileSink();
-    ~RotatingFileSink() override = default;
-
-    /**
      * @brief 使用指定基准文件与默认大小/保留数量构造。
      *
      * @param file 基准文件路径（UTF-8），实际文件名会追加索引后缀
@@ -64,6 +56,7 @@ public:
                      uint32_t max_file_size,
                      uint32_t max_files,
                      bool rotate_on_open = false);
+    ~RotatingFileSink() override = default;
 
     /// @brief 返回基准文件（不含索引后缀）的绝对路径。
     [[nodiscard]] std::string file() const;

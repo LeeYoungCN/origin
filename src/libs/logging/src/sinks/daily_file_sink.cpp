@@ -17,8 +17,6 @@
 namespace origin::logging {
 using detail::DailyFileSinkImpl;
 
-DailyFileSink::DailyFileSink() : SinkBase(std::make_unique<DailyFileSinkImpl>()) {}
-
 DailyFileSink::DailyFileSink(const std::string_view file, const bool overwrite)
     : SinkBase(std::make_unique<DailyFileSinkImpl>(file, overwrite))
 {

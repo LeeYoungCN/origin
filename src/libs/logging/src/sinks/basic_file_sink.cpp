@@ -15,8 +15,6 @@
 namespace origin::logging {
 using detail::BasicFileSinkImpl;
 
-BasicFileSink::BasicFileSink() : SinkBase(std::make_unique<BasicFileSinkImpl>()) {}
-
 BasicFileSink::BasicFileSink(const std::string_view file, const bool overwrite)
     : SinkBase(std::make_unique<BasicFileSinkImpl>(file, overwrite))
 {

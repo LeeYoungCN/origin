@@ -32,15 +32,6 @@ public:
 
 public:
     /**
-     * @brief 使用平台默认日志文件、默认滚动时间与保留数量构造。
-     *
-     * 默认 `hour = 0`、`minute = 0`、`max_files = 30`，追加模式。
-     *
-     * @note 默认路径解析失败抛 `std::runtime_error`
-     */
-    DailyFileSink();
-
-    /**
      * @brief 使用指定基准文件与默认滚动参数构造。
      *
      * @param file 基准文件路径（UTF-8），实际文件名会追加日期后缀

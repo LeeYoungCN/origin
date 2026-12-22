@@ -21,7 +21,6 @@ namespace origin::logging::detail {
  */
 class DailyFileSinkImpl : public RotatingFileSinkImplBase {
 public:
-    DailyFileSinkImpl();
     explicit DailyFileSinkImpl(std::string_view file, bool overwrite = false);
     DailyFileSinkImpl(std::string_view file,
                       uint32_t hour,

@@ -18,8 +18,6 @@ namespace origin::logging {
 using namespace origin::filesystem;
 using detail::RotatingFileSinkImpl;
 
-RotatingFileSink::RotatingFileSink() : SinkBase(std::make_unique<RotatingFileSinkImpl>()) {}
-
 RotatingFileSink::RotatingFileSink(const std::string_view file, const bool rotate_on_open)
     : SinkBase(std::make_unique<RotatingFileSinkImpl>(file, rotate_on_open))
 {

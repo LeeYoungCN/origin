@@ -75,8 +75,7 @@ UTF-8 转 UTF-16 失败返回 `ERR_UTILS_PATH_INVALID`。审计计数变为 0 op
 
 已修正项见 git 历史，不再逐条维护。仍待处理（低优先级）：
 
-- `script/deploy_origin.sh`、`script/check_clang.sh`、`script/refresh_def_str.sh` 没有文档入口。
-- C API `origin_create_rotating_file_sink` 实际构造 `DailyFileSink` 的问题已在 guide 标注为已知缺陷，代码未修。
+- `script/deploy_origin.sh`、`script/check_clang.sh`、`script/refresh_def_str.sh` 没有文档入口；
 - `origin_test` 作为聚合入口仍无 `add_test`，是否注册需要单独决策（会影响 ctest 时长和失败定位）。
 
 ## 6. 维护方式

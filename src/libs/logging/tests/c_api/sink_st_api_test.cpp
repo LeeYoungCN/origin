@@ -4,6 +4,7 @@
  */
 #include "gtest/gtest.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -192,6 +193,71 @@ TEST_F(SinkStApiTest, LevelFailedWhenSinkNullptr)
     init_sink(test_info_);
     EXPECT_EQ(origin_sink_level(nullptr), LOG_LEVEL_C_OFF);
     EXPECT_EQ(origin_sink_level(null_sink_), LOG_LEVEL_C_OFF);
+}
+
+TEST_F(SinkStApiTest, CreateRotatingFileSink)
+{
+    name_ = get_logger_name(test_info_);
+    file_ = join_paths({dir_, name_ + ".log"});
+    (void)create_directory(dir_);
+
+    constexpr uint32_t kMaxFileSize = 64;
+    constexpr uint32_t kMaxFiles = 5;
+    sink_ = origin_create_rotating_file_sink(file_.c_str(), kMaxFileSize, kMaxFiles, false);
+    ASSERT_NE(sink_, nullptr);
+    origin_sink_set_pattern(sink_, "%v");
+    origin_sink_set_level(sink_, LOG_LEVEL_C_TRACE);
+
+    logger_ = origin_create_sync_logger(name_.c_str(), &sink_, 1);
+    ASSERT_NE(logger_, nullptr);
+    origin_logger_set_level(logger_, LOG_LEVEL_C_TRACE);
+
+    const std::string message(100, 'a');
+    for (int i = 0; i < 3; ++i) {
+        origin_logger_log(logger_,
+                          __FILE__,
+                          __LINE__,
+                          __FUNCTION__,
+                          LOG_LEVEL_C_INFO,
+                          "%s",
+                          message.c_str());
+    }
+    origin_logger_flush(logger_);
+
+    EXPECT_TRUE(is_file(file_));
+    for (uint32_t i = 1; i <= 3; ++i) {
+        const std::string rotated_file =
+            join_paths({dir_, name_ + "." + std::to_string(i) + ".log"});
+        EXPECT_TRUE(is_file(rotated_file)) << rotated_file;
+    }
+}
+
+TEST_F(SinkStApiTest, CreateRotatingFileSinkRotateOnOpen)
+{
+    name_ = get_logger_name(test_info_);
+    file_ = join_paths({dir_, name_ + ".log"});
+    (void)create_directory(dir_);
+    ASSERT_EQ(create_file(file_), ERR_COMM_SUCCESS);
+    ASSERT_TRUE(is_file(file_));
+
+    sink_ = origin_create_rotating_file_sink(file_.c_str(), 1024, 5, true);
+    ASSERT_NE(sink_, nullptr);
+    EXPECT_TRUE(is_file(file_));
+    EXPECT_TRUE(is_file(join_paths({dir_, name_ + ".1.log"})));
+}
+
+TEST_F(SinkStApiTest, CreateRotatingFileSinkFailedWhenParamInvalid)
+{
+    file_ = join_paths({dir_, "invalid.log"});
+    EXPECT_EQ(origin_create_rotating_file_sink(file_.c_str(), 0, 5, false), nullptr);
+    EXPECT_EQ(origin_create_rotating_file_sink(file_.c_str(), 1024, 2001, false), nullptr);
+}
+
+TEST_F(SinkStApiTest, CreateFileSinkFailedWhenFileNullptr)
+{
+    EXPECT_EQ(origin_create_basic_file_sink(nullptr, true), nullptr);
+    EXPECT_EQ(origin_create_daily_file_sink(nullptr, 0, 0, 30, false), nullptr);
+    EXPECT_EQ(origin_create_rotating_file_sink(nullptr, 1024, 5, false), nullptr);
 }
 
 }  // namespace logging_test

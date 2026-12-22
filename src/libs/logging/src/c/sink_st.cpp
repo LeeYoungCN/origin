@@ -41,6 +41,10 @@ SinkSt* origin_create_stderr_sink()
 SinkSt* origin_create_basic_file_sink(const char* file, const bool overwrite)
 {
     try {
+        if (file == nullptr) {
+            ORIGIN_DEBUG_ERR("Create basic file sink failed. file nullptr.");
+            return nullptr;
+        }
         return new SinkSt(std::make_shared<BasicFileSink>(file, overwrite));
     } catch (...) {
         return nullptr;
@@ -54,6 +58,10 @@ SinkSt* origin_create_daily_file_sink(const char* file,
                                       const bool overwrite)
 {
     try {
+        if (file == nullptr) {
+            ORIGIN_DEBUG_ERR("Create daily file sink failed. file nullptr.");
+            return nullptr;
+        }
         return new SinkSt(
             std::make_shared<DailyFileSink>(file, hour, minute, max_files, overwrite));
     } catch (...) {
@@ -67,6 +75,10 @@ SinkSt* origin_create_rotating_file_sink(const char* file,
                                          const bool rotate_on_open)
 {
     try {
+        if (file == nullptr) {
+            ORIGIN_DEBUG_ERR("Create rotating file sink failed. file nullptr.");
+            return nullptr;
+        }
         return new SinkSt(
             std::make_shared<RotatingFileSink>(file, max_file_size, max_files, rotate_on_open));
     } catch (...) {

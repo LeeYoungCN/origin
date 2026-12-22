@@ -288,6 +288,10 @@
   `bool` 返回 `false`、`LogLevelC` 返回 `OFF`，`void` 入口吞掉异常，异常不再穿出 C ABI
   （COMMON-010、CROSS-001）。`origin_debug_logger_c` 在 `format == nullptr` 时回退到
   `stderr` 固定文本。
+- C API 文件 sink 创建入口（`origin_create_basic_file_sink` /
+  `origin_create_daily_file_sink` / `origin_create_rotating_file_sink`）在 `file == nullptr`
+  时返回 `NULL`；`origin_create_rotating_file_sink` 构造 `RotatingFileSink`，并补充对应
+  C API 测试。
 - `get_entry_type` 改用 `symlink_status(path, ec)`，不再用会抛异常的 `fs::exists`；
   断链 symlink 保留链接类型，FIFO/SOCKET 分开映射，系统错误统一经
   `to_error_code` 转换（UTILS-004/005）。`copy_file` / `rename_file`

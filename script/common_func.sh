@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 
 function print_log() {
-    local RED='\033[0;31m'
-    local GREEN='\033[32m'
-    local NC='\033[0m' # 重置颜色
-
     local log_str="${1}"
     local log_level="${2}"
 
+    # 仅在输出到终端时启用颜色，重定向/管道时保留纯文本，避免 ANSI 转义序列写入日志。
+    local RED=''
+    local GREEN=''
+    local NC=''
+    if [[ -t 1 && "${TERM:-dumb}" != "dumb" && -z "${NO_COLOR:-}" ]]; then
+        RED=$'\033[0;31m'
+        GREEN=$'\033[32m'
+        NC=$'\033[0m'
+    fi
+
     case ${log_level} in
     error)
-        printf "%s ${RED}%s${NC}\n" "[$(date "+%Y-%m-%d %H:%M:%S.%3N")]" "${log_str}"
+        printf "%s %s%s%s\n" "[$(date "+%Y-%m-%d %H:%M:%S.%3N")]" "${RED}" "${log_str}" "${NC}"
         ;;
     info)
-        printf "%s ${GREEN}%s${NC}\n" "[$(date "+%Y-%m-%d %H:%M:%S.%3N")]" "${log_str}"
+        printf "%s %s%s%s\n" "[$(date "+%Y-%m-%d %H:%M:%S.%3N")]" "${GREEN}" "${log_str}" "${NC}"
         ;;
     debug | *)
         printf "%s %s\n" "[$(date "+%Y-%m-%d %H:%M:%S.%3N")]" "${log_str}"

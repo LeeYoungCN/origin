@@ -37,31 +37,31 @@ readonly TOOLCHAIN_FILE_DIR="${ROOT_DIR}/cmake/toolchains"
 gtest_target="origin_test"
 
 
-arg_enable_clean=1
+arg_enable_clean=0
 arg_clean_type="all"
 
-arg_enable_build=1
+arg_enable_build=0
 arg_build_target="all"
 
-arg_enable_configure=1
+arg_enable_configure=0
 arg_preset=""
 
-arg_enable_install=1
+arg_enable_install=0
 arg_install_prefix=""
 
-arg_enable_pkg=1
+arg_enable_pkg=0
 arg_pkg_directory=""
 
-arg_enable_gtest=1
+arg_enable_gtest=0
 arg_gtest_case="all"
 
-arg_enable_ctest=1
+arg_enable_ctest=0
 arg_ctest_case="all"
 
-arg_enable_list_param=1
+arg_enable_list_param=0
 
-arg_enable_asan="OFF"
-arg_build_test="ON"
+arg_enable_asan=0
+arg_build_test=1
 
 preset_array=("")
 
@@ -82,7 +82,7 @@ env_param_file=""
 cmake_enable_asan="OFF"
 cmake_build_test="ON"
 
-g_is_init_param=1
+g_is_init_param=0
 
 function print_help() {
     echo "$(basename "$0") [options]"
@@ -230,16 +230,16 @@ function init_cmake_preset() {
     esac
 
     if [ -n "${arg_preset}" ]; then
-        local matched=1
+        local matched=0
         local item
         for item in "${preset_array[@]}"; do
             if [ "${item}" = "${arg_preset}" ]; then
-                matched=0
+                matched=1
                 break
             fi
         done
 
-        if [ ${matched} -eq 0 ]; then
+        if [ "${matched}" -eq 1 ]; then
             cmake_preset="${arg_preset}"
         else
             print_log "Unsupported preset: ${arg_preset}." error
@@ -395,18 +395,26 @@ function init_cmake_configure_param() {
         cpack_package_directory="${arg_pkg_directory}"
     fi
 
-    cmake_enable_asan="${arg_enable_asan}"
-    cmake_build_test="${arg_build_test}"
+    if [ "${arg_enable_asan}" -eq 1 ]; then
+        cmake_enable_asan="ON"
+    else
+        cmake_enable_asan="OFF"
+    fi
+    if [ "${arg_build_test}" -eq 1 ]; then
+        cmake_build_test="ON"
+    else
+        cmake_build_test="OFF"
+    fi
     if [ -n "${env_param_file}" ]; then
         # shellcheck disable=SC1090
         source "${env_param_file}"
     fi
-    g_is_init_param=0
+    g_is_init_param=1
     print_log "CMake configure params ready." info
 }
 
 function init_cmake_env() {
-    if [ ${g_is_init_param} -eq 0 ]; then
+    if [ "${g_is_init_param}" -eq 1 ]; then
         return 0
     fi
 
@@ -420,7 +428,7 @@ function init_cmake_env() {
     if [ -e "${cmake_configure_param_cfg}" ]; then
         # shellcheck disable=SC1090
         source "${cmake_configure_param_cfg}"
-        g_is_init_param=0
+        g_is_init_param=1
     else
         print_log "configure params file not found: ${cmake_configure_param_cfg}" error
     fi
@@ -605,15 +613,15 @@ function main() {
     while true; do
         case "$1" in
         --asan)
-            arg_enable_asan="ON"
+            arg_enable_asan=1
             shift
             ;;
         --no-test)
-            arg_build_test="OFF"
+            arg_build_test=0
             shift
             ;;
         -c | --clean)
-            arg_enable_clean=0
+            arg_enable_clean=1
             if [ -n "${2}" ]; then
                 arg_clean_type="${2}"
             fi
@@ -624,39 +632,39 @@ function main() {
             shift 2
             ;;
         --configure)
-            arg_enable_configure=0
+            arg_enable_configure=1
             shift 1
             ;;
         --build)
-            arg_enable_build=0
+            arg_enable_build=1
             if [ -n "${2}" ]; then
                 arg_build_target="${2}"
             fi
             shift 2
             ;;
         --install)
-            arg_enable_install=0
+            arg_enable_install=1
             if [ -n "${2}" ]; then
                 arg_install_prefix="${2}"
             fi
             shift 2
             ;;
         --gtest-target)
-            arg_enable_gtest=0
+            arg_enable_gtest=1
             if [ -n "${2}" ]; then
                 gtest_target="${2}"
             fi
             shift 2
             ;;
         -t | --gtest)
-            arg_enable_gtest=0
+            arg_enable_gtest=1
             if [ -n "${2}" ]; then
                 arg_gtest_case="${2}"
             fi
             shift 2
             ;;
         --pkg)
-            arg_enable_pkg=0
+            arg_enable_pkg=1
             # --pkg=<out-dir> 指定压缩包输出目录；不带值时用 out/pkg
             if [ -n "${2}" ]; then
                 arg_pkg_directory="${2}"
@@ -664,14 +672,14 @@ function main() {
             shift 2
             ;;
         --ctest)
-            arg_enable_ctest=0
+            arg_enable_ctest=1
             if [ -n "${2}" ]; then
                 arg_ctest_case="${2}"
             fi
             shift 2
             ;;
         --list)
-            arg_enable_list_param=0
+            arg_enable_list_param=1
             shift 1
             ;;
         --help)
@@ -720,37 +728,37 @@ function main() {
 
     init_cmake_preset
 
-    if [ ${arg_enable_clean} -eq 0 ]; then
+    if [ ${arg_enable_clean} -eq 1 ]; then
         clean_env
         exit 0
     fi
 
 
-    if [ ${arg_enable_list_param} -eq 0 ]; then
+    if [ ${arg_enable_list_param} -eq 1 ]; then
         list_cmake_configure_param
     fi
 
-    if [ ${arg_enable_configure} -eq 0 ]; then
+    if [ ${arg_enable_configure} -eq 1 ]; then
         cmake_configure
     fi
 
-    if [ ${arg_enable_build} -eq 0 ]; then
+    if [ ${arg_enable_build} -eq 1 ]; then
         cmake_build
     fi
 
-    if [ ${arg_enable_install} -eq 0 ]; then
+    if [ ${arg_enable_install} -eq 1 ]; then
         cmake_install
     fi
 
-    if [ ${arg_enable_pkg} -eq 0 ]; then
+    if [ ${arg_enable_pkg} -eq 1 ]; then
         cmake_pkg
     fi
 
-    if [ ${arg_enable_gtest} -eq 0 ]; then
+    if [ ${arg_enable_gtest} -eq 1 ]; then
         run_gtest
     fi
 
-    if [ ${arg_enable_ctest} -eq 0 ]; then
+    if [ ${arg_enable_ctest} -eq 1 ]; then
         run_ctest
     fi
 }

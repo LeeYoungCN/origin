@@ -229,8 +229,23 @@ function init_cmake_preset() {
         ;;
     esac
 
-    if [ -n "${arg_preset}" ] && [ "${arg_preset}" != "all" ] && [ "${arg_preset}" != "list" ]; then
-        cmake_preset="${arg_preset}"
+    if [ -n "${arg_preset}" ]; then
+        local matched=1
+        local item
+        for item in "${preset_array[@]}"; do
+            if [ "${item}" = "${arg_preset}" ]; then
+                matched=0
+                break
+            fi
+        done
+
+        if [ ${matched} -eq 0 ]; then
+            cmake_preset="${arg_preset}"
+        else
+            print_log "Unsupported preset: ${arg_preset}." error
+            print_log "Available presets: ${preset_array[*]}" error
+            exit 1
+        fi
     fi
     cmake_binary_dir="${BUILD_CACHE_ROOT_DIR}/${cmake_preset}"
 }
@@ -704,11 +719,6 @@ function main() {
     readonly arg_enable_asan
 
     init_cmake_preset
-
-    if [ "${arg_preset}" == "list" ]; then
-        echo "${preset_array[@]}"
-        exit 0
-    fi
 
     if [ ${arg_enable_clean} -eq 0 ]; then
         clean_env

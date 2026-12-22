@@ -15,7 +15,6 @@ set(SRC_LIST
     src/formatters/pattern_formatter.cpp
     src/formatters/detail/pattern_formatter_impl.cpp
     # detail
-    src/detail/log_file_utils.cpp
     src/detail/registry.cpp
     src/task_pool.cpp
     # loggers

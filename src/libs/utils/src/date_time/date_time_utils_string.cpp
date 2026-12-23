@@ -107,9 +107,9 @@ std::string_view get_weekday_full_name(uint32_t weekday)
 {
     if (weekday < kMinWeekday || weekday > kMaxWeekday) {
         ORIGIN_DEBUG_ERROR("Weekday invalid out of range [{}, {}]. weekday: {}.",
-                         kMinWeekday,
-                         kMaxWeekday,
-                         weekday);
+                           kMinWeekday,
+                           kMaxWeekday,
+                           weekday);
         return {};
     }
     return weekday_full_names.at(weekday);
@@ -119,9 +119,9 @@ std::string_view get_weekday_abbr_name(uint32_t weekday)
 {
     if (weekday < kMinWeekday || weekday > kMaxWeekday) {
         ORIGIN_DEBUG_ERROR("Weekday invalid out of range [{}, {}]. weekday: {}.",
-                         kMinWeekday,
-                         kMaxWeekday,
-                         weekday);
+                           kMinWeekday,
+                           kMaxWeekday,
+                           weekday);
         return {};
     }
     return weekday_abbr_names.at(weekday);
@@ -365,8 +365,8 @@ ErrorCode format_time_buffer_impl(char* buffer,
     }
     if (format_idx < format.length() || buffer_idx >= buffer_size) {
         ORIGIN_DEBUG_ERROR("Incomplete format processing (remaining: {}), message: {}",
-                         format.data() + format_idx,
-                         get_error_message(ERR_COMM_BUFFER_OVERFLOW));
+                           format.data() + format_idx,
+                           get_error_message(ERR_COMM_BUFFER_OVERFLOW));
         buffer_idx = 0;
         buffer[buffer_idx] = '\0';
         return ERR_COMM_BUFFER_OVERFLOW;

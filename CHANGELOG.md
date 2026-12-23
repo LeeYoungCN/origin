@@ -148,9 +148,10 @@
   `origin/common/debug/debug_logger_c.h`（`OriginDebugLevel`、`ORIGIN_DEBUG_LEVEL_*`、
   `origin_*` 函数与 `ORIGIN_DEBUG_C_*` 宏）；C++ 接口保留在 `debug_logger.hpp` 并迁入
   `origin::debug` 命名空间（`Level` 与 `DebugLogger` 单例类：`get_level` / `set_level` /
-  `should_log` / `log`）。`ORIGIN_DEBUG_ERR` 改名为 `ORIGIN_DEBUG_ERROR`，其余 `ORIGIN_DEBUG_*`
-  宏名不变；宏统一使用 `__func__` 且不再依赖 `__VA_OPT__`；删除无引用的 `assert.h`
-  （`ORIGIN_ASSERT` / `COMMON_ASSERT_MSG`）。C ABI 不变。
+  `should_log` / `log`）。`ORIGIN_DEBUG_ERR` 改名为 `ORIGIN_DEBUG_ERROR`，通用日志宏
+  `ORIGIN_DEBUG_LOGGER` 改名为 `ORIGIN_DEBUG_LOGGER_LOG`，新增 `ORIGIN_DEBUG_LOGGER()` 获取单例；
+  其余 `ORIGIN_DEBUG_*` 宏名不变；宏统一使用 `__func__` 且不再依赖 `__VA_OPT__`；删除无引用的
+  `assert.h`（`ORIGIN_ASSERT` / `COMMON_ASSERT_MSG`）。C ABI 不变。
 
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留
   `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `<源码>/third_party`），随后
@@ -330,7 +331,7 @@
   设为 OFF 时静默丢失（LOGGING-004/005）。
 - `common` / `logging` 的所有 `extern "C"` 入口统一加异常保护：指针返回 `nullptr`、
   `bool` 返回 `false`、`LogLevelC` 返回 `OFF`，`void` 入口吞掉异常，异常不再穿出 C ABI
-  （COMMON-010、CROSS-001）。`origin_debug_logger_c` 在 `format == nullptr` 时回退到
+  （COMMON-010、CROSS-001）。`origin_debug_logger_log` 在 `format == nullptr` 时回退到
   `stderr` 固定文本。
 - C API 文件 sink 创建入口（`origin_create_basic_file_sink` /
   `origin_create_daily_file_sink` / `origin_create_rotating_file_sink`）在 `file == nullptr`
@@ -456,7 +457,11 @@
 14. **调试日志接口**：原 `origin_get_debug_logger_level` / `origin_set_debug_logger_level` /
     `origin_debug_logger_should_log` / `origin_debug_logger_log` 与 `OriginDbgLvl` /
     `ORG_DBG_LVL_*` 改为 `origin::debug::DebugLogger::instance()` 的 `get_level` / `set_level` / `should_log` /
-    `log` 与 `origin::debug::Level::*`；`ORIGIN_DEBUG_ERR` 改名为 `ORIGIN_DEBUG_ERROR`（其余 `ORIGIN_DEBUG_*` 宏不变）。
+    `log` 与 `origin::debug::Level::*`；C 侧对应接口为
+    `origin_debug_logger_get_level` / `origin_debug_logger_set_level` /
+    `origin_debug_logger_should_log` / `origin_debug_logger_log`；`ORIGIN_DEBUG_ERR` 改名为
+    `ORIGIN_DEBUG_ERROR`，通用日志宏 `ORIGIN_DEBUG_LOGGER` 改名为 `ORIGIN_DEBUG_LOGGER_LOG`，
+    新增 `ORIGIN_DEBUG_LOGGER()` 获取单例（其余 `ORIGIN_DEBUG_*` 宏不变）。
     C 调用方改为包含 `origin/common/debug/debug_logger_c.h`，使用 `OriginDebugLevel` /
     `ORIGIN_DEBUG_LEVEL_*` 与 `ORIGIN_DEBUG_C_*` 宏（错误级别宏为 `ORIGIN_DEBUG_C_ERROR`）。
 

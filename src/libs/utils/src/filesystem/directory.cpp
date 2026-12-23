@@ -41,9 +41,9 @@ ErrorCode is_directory(std::string_view path, bool& out)
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                         path.size());
+                           operation,
+                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
     EntryType type = EntryType::Unknown;
@@ -68,9 +68,9 @@ ErrorCode create_directory(std::string_view path, bool recursive)
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                         path.size());
+                           operation,
+                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
     const std::string param =
@@ -87,10 +87,10 @@ ErrorCode create_directory(std::string_view path, bool recursive)
     }
     if (type != EntryType::Nonexistent) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}, type: {}.",
-                         operation,
-                         get_error_message(ERR_FILESYS_NOT_DIRECTORY),
-                         param,
-                         get_entry_type_name(type));
+                           operation,
+                           get_error_message(ERR_FILESYS_NOT_DIRECTORY),
+                           param,
+                           get_entry_type_name(type));
         return ERR_FILESYS_NOT_DIRECTORY;
     }
 
@@ -115,9 +115,9 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                         path.size());
+                           operation,
+                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
     const std::string param =
@@ -133,10 +133,10 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
     }
     if (type != EntryType::Directory) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}, type: {}.",
-                         operation,
-                         get_error_message(ERR_FILESYS_NOT_DIRECTORY),
-                         param,
-                         get_entry_type_name(type));
+                           operation,
+                           get_error_message(ERR_FILESYS_NOT_DIRECTORY),
+                           param,
+                           get_entry_type_name(type));
         return ERR_FILESYS_NOT_DIRECTORY;
     }
 

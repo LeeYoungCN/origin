@@ -94,9 +94,9 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
     fs::path p;
     if (!detail::utf8_to_path(path, p)) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                         operation,
-                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                         path.size());
+                           operation,
+                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 

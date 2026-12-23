@@ -117,8 +117,8 @@ void RotatingFileSinkImpl::set_max_files(const uint32_t max_files)
         set_max_files_it(max_files);
     } else {
         ORIGIN_DEBUG_ERROR("max_files invalid: {}. max_files should be less than or equal to {}.",
-                         max_files,
-                         RotatingFileSink::kMaxFiles);
+                           max_files,
+                           RotatingFileSink::kMaxFiles);
     }
 }
 

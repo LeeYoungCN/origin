@@ -5,15 +5,19 @@
 #ifndef ORIGIN_LOGGING_C_LOGGING_C_H
 #define ORIGIN_LOGGING_C_LOGGING_C_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif  // __cplusplus
-
-#include <stdbool.h>  // C17 及更早的实现没有 bool 关键字，C 接口必须显式包含
+#ifndef __cplusplus
+#include <stdbool.h>  // C 下 bool 来自 stdbool.h；C++ 内建 bool，无需包含
 #include <stdint.h>
+#else
+#include <cstdint>
+#endif
 
 #include "origin/logging/detail/constants.h"
 #include "origin/logging/detail/logging_api.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif  // __cplusplus
 
 /**
  * @brief C ABI 的 logger 句柄（不透明类型）。

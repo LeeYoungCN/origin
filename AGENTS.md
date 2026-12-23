@@ -164,7 +164,7 @@ CMake 只在当前配置定义以下宏之一：
 不要用 `NDEBUG` / `_DEBUG` 判断 Origin 构建类型。
 
 - `ORIGIN_DEBUG_LOG_ALL_LEVELS` 只控制编译期可用级别，不是运行时全开。
-- 运行时过滤使用 `origin::debug::DebugLogger::instance().set_level`（C 接口 `origin_set_debug_logger_level`）。
+- 运行时过滤使用 `origin::debug::DebugLogger::instance().set_level`（C 接口 `origin_debug_logger_set_level`）。
 - Debug/RelWithDebInfo 默认运行时级别为 `INFO`；Release 默认 `ERR`。
 - Release 默认编译 `ERR` / `FATAL`；`TRACE` / `DEBUG` / `INFO` 在 Release 下应编译为空。
 - FATAL 仅在 Debug/RelWithDebInfo/ALL_LEVELS 下 abort；Release 默认只记录。

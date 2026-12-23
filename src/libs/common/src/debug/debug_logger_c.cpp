@@ -33,12 +33,12 @@ std::string va_list_to_string(const char* format, va_list args)
 
 // C ABI 仅做薄封装，转发到 C++ 主实现。
 extern "C" {
-OriginDebugLevel origin_get_debug_logger_level(void)
+OriginDebugLevel origin_debug_logger_get_level(void)
 {
     return static_cast<OriginDebugLevel>(origin::debug::DebugLogger::instance().get_level());
 }
 
-void origin_set_debug_logger_level(const OriginDebugLevel level)
+void origin_debug_logger_set_level(const OriginDebugLevel level)
 {
     origin::debug::DebugLogger::instance().set_level(static_cast<origin::debug::Level>(level));
 }
@@ -49,12 +49,12 @@ bool origin_debug_logger_should_log(const OriginDebugLevel level)
         static_cast<origin::debug::Level>(level));
 }
 
-void origin_debug_logger_c(const char* file,
-                           const int line,
-                           const char* func,
-                           const OriginDebugLevel level,
-                           const char* format,
-                           ...)
+void origin_debug_logger_log(const char* file,
+                             const int line,
+                             const char* func,
+                             const OriginDebugLevel level,
+                             const char* format,
+                             ...)
 {
     // C ABI 边界不允许异常穿出；格式化失败时退回固定文本。
     try {
@@ -64,7 +64,7 @@ void origin_debug_logger_c(const char* file,
             return;
         }
         if (format == nullptr) {
-            std::fputs("origin_debug_logger_c: format is nullptr\n", stderr);
+            std::fputs("origin_debug_logger_log: format is nullptr\n", stderr);
             return;
         }
 
@@ -73,11 +73,11 @@ void origin_debug_logger_c(const char* file,
         try {
             logger.log(file, line, func, cpp_level, va_list_to_string(format, args));
         } catch (...) {
-            std::fputs("origin_debug_logger_c: failed to format or write log\n", stderr);
+            std::fputs("origin_debug_logger_log: failed to format or write log\n", stderr);
         }
         va_end(args);
     } catch (...) {
-        std::fputs("origin_debug_logger_c: failed inside logger\n", stderr);
+        std::fputs("origin_debug_logger_log: failed inside logger\n", stderr);
     }
 }
 }

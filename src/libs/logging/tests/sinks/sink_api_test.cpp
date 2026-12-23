@@ -64,7 +64,7 @@ protected:
     std::shared_ptr<BasicFileSink> sink_;
     std::string name_;
     std::string file_;
-    origin::debug::Level level_ = origin::debug::DebugLogger::instance().get_level();
+    origin::debug::Level level_ = ORIGIN_DEBUG_LOGGER().get_level();
 };
 
 void SinkApiTest::init_sink(const testing::TestInfo* test_info)
@@ -85,7 +85,7 @@ void SinkApiTest::SetUp()
 void SinkApiTest::TearDown()
 {
     // 用例只临时调整级别，结束时恢复到进入测试前的值。
-    origin::debug::DebugLogger::instance().set_level(level_);
+    ORIGIN_DEBUG_LOGGER().set_level(level_);
     sink_.reset();
     EXPECT_EQ(delete_directory(dir_, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(is_directory(dir_));
@@ -142,7 +142,7 @@ TEST_F(SinkApiTest, LogFailureIsReported)
     sink_->set_formatter(std::make_unique<ThrowingFormatter>());
 
     // 临时：sink 故障经 ORIGIN_DEBUG_ERROR 上报，需要运行时级别允许 ERR。
-    origin::debug::DebugLogger::instance().set_level(origin::debug::Level::Error);
+    ORIGIN_DEBUG_LOGGER().set_level(origin::debug::Level::Error);
 
     std::ostringstream captured;
     auto* const old_buffer = std::cerr.rdbuf(captured.rdbuf());
@@ -163,7 +163,7 @@ TEST_F(SinkApiTest, NonStdExceptionIsReported)
     sink_->set_formatter(std::make_unique<ThrowingNonStdFormatter>());
 
     // 临时：sink 故障经 ORIGIN_DEBUG_ERROR 上报，需要运行时级别允许 ERR。
-    origin::debug::DebugLogger::instance().set_level(origin::debug::Level::Error);
+    ORIGIN_DEBUG_LOGGER().set_level(origin::debug::Level::Error);
 
     std::ostringstream captured;
     auto* const old_buffer = std::cerr.rdbuf(captured.rdbuf());

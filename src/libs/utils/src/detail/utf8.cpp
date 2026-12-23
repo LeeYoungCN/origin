@@ -79,10 +79,11 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
 
     if (index + length > utf8.size()) {
         // 剩余字节数不够，序列被截断。
-        ORIGIN_DEBUG_ERROR("Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
-                         index,
-                         utf8.size() - index,
-                         utf8.size());
+        ORIGIN_DEBUG_ERROR(
+            "Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
+            index,
+            utf8.size() - index,
+            utf8.size());
         return false;
     }
 
@@ -216,8 +217,8 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
         ORIGIN_DEBUG_ERROR("UTF8 to wide failed. Invalid UTF-8 input. size: {}.", utf8.size());
     } else {
         ORIGIN_DEBUG_ERROR("UTF8 to wide failed. MultiByteToWideChar failed. size: {}, error: {}.",
-                         utf8.size(),
-                         error);
+                           utf8.size(),
+                           error);
     }
     return false;
 }
@@ -263,8 +264,8 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
         ORIGIN_DEBUG_ERROR("Wide to utf8 failed. Invalid UTF-16 input. size: {}.", wide.size());
     } else {
         ORIGIN_DEBUG_ERROR("Wide to utf8 failed. WideCharToMultiByte failed. size: {}, error: {}.",
-                         wide.size(),
-                         error);
+                           wide.size(),
+                           error);
     }
     return false;
 }

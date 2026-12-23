@@ -160,8 +160,8 @@ void LoggingMPMCTest::wait_flush_complete(uint32_t producer_cnt,
         waited_time_ms += interval_ms;
         if (max_wait_time_ms > 0 && waited_time_ms >= max_wait_time_ms) {
             ORIGIN_DEBUG_ERROR("Wait flush complete timeout. waited: {}ms, max: {}ms.",
-                             waited_time_ms,
-                             max_wait_time_ms);
+                               waited_time_ms,
+                               max_wait_time_ms);
             break;
         }
     }

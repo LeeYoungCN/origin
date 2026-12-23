@@ -112,8 +112,8 @@ void origin_sink_set_level(const SinkSt* sink, const LogLevelC level)
         }
         if (log_level_c_invalid(level)) {
             ORIGIN_DEBUG_ERROR("Sink set level failed. param: [{}]. {}",
-                             sink->ptr->param_string(),
-                             kLogLevelCInvalidLog);
+                               sink->ptr->param_string(),
+                               kLogLevelCInvalidLog);
             return;
         }
         sink->ptr->set_level(c_to_cpp_log_level(level));

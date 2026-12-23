@@ -5,7 +5,9 @@
 #ifndef ORIGIN_COMMON_DEBUG_DEBUG_LOGGER_C_H
 #define ORIGIN_COMMON_DEBUG_DEBUG_LOGGER_C_H
 
-#include <stdbool.h>
+#ifndef __cplusplus
+#include <stdbool.h>  // C 下 bool 来自 stdbool.h；C++ 内建 bool，无需包含
+#endif
 
 #include "origin/common/common_api.h"
 #include "origin/common/debug/debug_levels.h"
@@ -24,13 +26,13 @@ typedef enum {
     ORIGIN_DEBUG_LEVEL_OFF = ORIGIN_DEBUG_LEVEL_VALUE_OFF
 } OriginDebugLevel;
 
-COMMON_API OriginDebugLevel origin_get_debug_logger_level(void);
+COMMON_API OriginDebugLevel origin_debug_logger_get_level(void);
 
-COMMON_API void origin_set_debug_logger_level(OriginDebugLevel level);
+COMMON_API void origin_debug_logger_set_level(OriginDebugLevel level);
 
 COMMON_API bool origin_debug_logger_should_log(OriginDebugLevel level);
 
-COMMON_API void origin_debug_logger_c(
+COMMON_API void origin_debug_logger_log(
     const char* file, int line, const char* func, OriginDebugLevel level, const char* format, ...);
 
 #ifdef __cplusplus
@@ -40,9 +42,9 @@ COMMON_API void origin_debug_logger_c(
 // 调试日志 C 便捷宏：printf 风格，格式串并入可变参数以兼容 C99 及以后标准。
 #define ORIGIN_DEBUG_C_NOOP ((void)0)
 
-#define ORIGIN_DEBUG_C_LOGGER(level, ...)                                        \
-    do {                                                                         \
-        origin_debug_logger_c(__FILE__, __LINE__, __func__, level, __VA_ARGS__); \
+#define ORIGIN_DEBUG_C_LOGGER(level, ...)                                          \
+    do {                                                                           \
+        origin_debug_logger_log(__FILE__, __LINE__, __func__, level, __VA_ARGS__); \
     } while (0)
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_TRACE

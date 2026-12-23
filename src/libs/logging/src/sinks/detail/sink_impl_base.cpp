@@ -49,9 +49,9 @@ void SinkImplBase::report_error(const char* action, const char* detail) const no
 {
     try {
         ORIGIN_DEBUG_ERROR("Sink {} failed. [Param]: \"{}\". [Exception]: \"{}\".",
-                         action,
-                         param_str_,
-                         (detail == nullptr ? "unknown" : detail));
+                           action,
+                           param_str_,
+                           (detail == nullptr ? "unknown" : detail));
     } catch (...) {
         // 错误上报本身不能再抛异常。
     }

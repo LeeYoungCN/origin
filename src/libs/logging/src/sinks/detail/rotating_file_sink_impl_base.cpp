@@ -106,8 +106,8 @@ void RotatingFileSinkImplBase::rotate(const std::string_view new_file)
 {
     if (const auto errc = file_writer_.close(); errc != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERROR("Close log file before rotation failed. file: \"{}\", msg: {}.",
-                         file(),
-                         get_error_message(errc));
+                           file(),
+                           get_error_message(errc));
         // 不阻断轮转：旧数据可能丢失，但句柄通常已关闭，仍应尝试恢复写入。
     }
 
@@ -118,13 +118,13 @@ void RotatingFileSinkImplBase::rotate(const std::string_view new_file)
 
         if (const auto errc = file_writer_.reopen(true); errc != ERR_COMM_SUCCESS) {
             ORIGIN_DEBUG_ERROR("Failed to reopen log file after rotation. file: \"{}\", msg: {}.",
-                             new_file,
-                             get_error_message(errc));
+                               new_file,
+                               get_error_message(errc));
         }
     } else if (const auto errc = file_writer_.reopen(false); errc != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERROR("Failed to reopen log file after rename failure. file: \"{}\", msg: {}.",
-                         file(),
-                         get_error_message(errc));
+                           file(),
+                           get_error_message(errc));
     }
 
     // 清理不依赖重开结果；轮转/重开失败时也要按 max_files 收敛历史文件。

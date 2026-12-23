@@ -83,7 +83,8 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
     }
 
     if (max_files > DailyFileSink::kMaxFiles) {
-        ORIGIN_DEBUG_ERROR("Create DailyFileSinkImpl failed. max_files out of range: {}.", max_files);
+        ORIGIN_DEBUG_ERROR("Create DailyFileSinkImpl failed. max_files out of range: {}.",
+                           max_files);
         throw std::out_of_range("max_files out of range.");
     }
 
@@ -110,8 +111,8 @@ void DailyFileSinkImpl::set_max_files(const uint32_t max_files)
         set_max_files_it(max_files);
     } else {
         ORIGIN_DEBUG_ERROR("max_files invalid: {}. max_files should be less than or equal to {}.",
-                         max_files,
-                         DailyFileSink::kMaxFiles);
+                           max_files,
+                           DailyFileSink::kMaxFiles);
     }
 }
 uint32_t DailyFileSinkImpl::max_files() const

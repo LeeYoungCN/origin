@@ -80,7 +80,7 @@ ErrorCode get_executable_path(std::string& out)
 
     if (!origin::utf8::wide_to_utf8(std::wstring_view(wide_path.data(), length), out)) {
         ORIGIN_DEBUG_ERROR("[WIN32] Get executable path failed. {}.",
-                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED));
+                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED));
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
 #elif OS_LINUX

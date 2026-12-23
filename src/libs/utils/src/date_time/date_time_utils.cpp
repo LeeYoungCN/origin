@@ -178,8 +178,8 @@ ErrorCode timestamp_to_date_time(TimestampMs timestamp, TimeZone time_zone, Date
     if (!result) {
         const ErrorCode code = ERR_DATE_TIME_TIMESTAMP_INVALID;
         ORIGIN_DEBUG_ERROR("Get time info failed. zone: {}, msg: {}.",
-                         get_time_zone_string(time_zone),
-                         get_error_message(code));
+                           get_time_zone_string(time_zone),
+                           get_error_message(code));
         out = DateTimeSt{};
         return code;
     }

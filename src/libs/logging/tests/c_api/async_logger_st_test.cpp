@@ -73,10 +73,10 @@ void AsyncLoggerStTest::wait_log_complete(uint32_t expected_count) const
         waited_time_ms += kInterval;
         if (constexpr uint32_t kMaxWaitTimeMs = 5000; waited_time_ms >= kMaxWaitTimeMs) {
             ORIGIN_DEBUG_ERROR("Wait log finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
-                             waited_time_ms,
-                             expected_count,
-                             sink_->disk().size(),
-                             sink_->buffer().size());
+                               waited_time_ms,
+                               expected_count,
+                               sink_->disk().size(),
+                               sink_->buffer().size());
             FAIL();
         }
     }
@@ -90,11 +90,12 @@ void AsyncLoggerStTest::wait_flush_complete(uint32_t expected_count) const
         sleep_ms(kInterval);
         waited_time_ms += kInterval;
         if (constexpr uint32_t kMaxWaitTimeMs = 5000; waited_time_ms >= kMaxWaitTimeMs) {
-            ORIGIN_DEBUG_ERROR("Wait flush finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
-                             waited_time_ms,
-                             expected_count,
-                             sink_->disk().size(),
-                             sink_->buffer().size());
+            ORIGIN_DEBUG_ERROR(
+                "Wait flush finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
+                waited_time_ms,
+                expected_count,
+                sink_->disk().size(),
+                sink_->buffer().size());
             FAIL();
         }
     }

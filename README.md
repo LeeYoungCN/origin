@@ -131,7 +131,7 @@ cpack --preset=win_msvc_x64_debug_pkg
 | `ORIGIN_BUILD_TESTS` | `OFF` | 构建测试目标（presets 里默认 `ON`；ctest 只跑组件进程，见下文） |
 | `ORIGIN_ENABLE_ASAN` | `OFF` | 开启 AddressSanitizer |
 | `ORIGIN_INSTALL` | `ON` | 生成 install 与 export 规则 |
-| `ORIGIN_DEBUG_LOG_ALL_LEVELS` | `OFF` | 编译进全部 `ORIGIN_DEBUG_*` 级别；运行时过滤仍由 `origin::debug::DebugLogger::instance().set_level`（C 接口 `origin_set_debug_logger_level`）控制 |
+| `ORIGIN_DEBUG_LOG_ALL_LEVELS` | `OFF` | 编译进全部 `ORIGIN_DEBUG_*` 级别；运行时过滤仍由 `origin::debug::DebugLogger::instance().set_level`（C 接口 `origin_debug_logger_set_level`）控制 |
 
 > 这些选项在所有模式下统一使用 `ORIGIN_` 前缀，嵌入父项目时不会和父项目同名选项冲突。
 > 另注意：所有 `*_build` preset 的 target 包含 `all` 和 `install`，`cmake --build --preset=*_build` 会顺带安装。

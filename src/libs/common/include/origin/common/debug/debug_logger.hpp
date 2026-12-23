@@ -76,44 +76,47 @@ private:
 // 调试日志 C++ 便捷宏：std::format 风格，格式串并入可变参数以兼容 C++20 及以后标准。
 #define ORIGIN_DEBUG_NOOP (static_cast<void>(0))
 
-#define ORIGIN_DEBUG_LOGGER(level, ...)                        \
+// 获取进程级调试日志单例的便捷入口。
+#define ORIGIN_DEBUG_LOGGER() (origin::debug::DebugLogger::instance())
+
+#define ORIGIN_DEBUG_LOGGER_LOG(level, ...)                    \
     do {                                                       \
         origin::debug::DebugLogger::instance().log(            \
             __FILE__, __LINE__, __func__, level, __VA_ARGS__); \
     } while (0)
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_TRACE
-#define ORIGIN_DEBUG_TRACE(...) ORIGIN_DEBUG_LOGGER(origin::debug::Level::Trace, __VA_ARGS__);
+#define ORIGIN_DEBUG_TRACE(...) ORIGIN_DEBUG_LOGGER_LOG(origin::debug::Level::Trace, __VA_ARGS__);
 #else
 #define ORIGIN_DEBUG_TRACE(...) ORIGIN_DEBUG_NOOP;
 #endif
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_DEBUG
-#define ORIGIN_DEBUG_DBG(...) ORIGIN_DEBUG_LOGGER(origin::debug::Level::Debug, __VA_ARGS__);
+#define ORIGIN_DEBUG_DBG(...) ORIGIN_DEBUG_LOGGER_LOG(origin::debug::Level::Debug, __VA_ARGS__);
 #else
 #define ORIGIN_DEBUG_DBG(...) ORIGIN_DEBUG_NOOP;
 #endif
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_INFO
-#define ORIGIN_DEBUG_INFO(...) ORIGIN_DEBUG_LOGGER(origin::debug::Level::Info, __VA_ARGS__);
+#define ORIGIN_DEBUG_INFO(...) ORIGIN_DEBUG_LOGGER_LOG(origin::debug::Level::Info, __VA_ARGS__);
 #else
 #define ORIGIN_DEBUG_INFO(...) ORIGIN_DEBUG_NOOP;
 #endif
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_WARN
-#define ORIGIN_DEBUG_WARN(...) ORIGIN_DEBUG_LOGGER(origin::debug::Level::Warn, __VA_ARGS__);
+#define ORIGIN_DEBUG_WARN(...) ORIGIN_DEBUG_LOGGER_LOG(origin::debug::Level::Warn, __VA_ARGS__);
 #else
 #define ORIGIN_DEBUG_WARN(...) ORIGIN_DEBUG_NOOP;
 #endif
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_ERROR
-#define ORIGIN_DEBUG_ERROR(...) ORIGIN_DEBUG_LOGGER(origin::debug::Level::Error, __VA_ARGS__);
+#define ORIGIN_DEBUG_ERROR(...) ORIGIN_DEBUG_LOGGER_LOG(origin::debug::Level::Error, __VA_ARGS__);
 #else
 #define ORIGIN_DEBUG_ERROR(...) ORIGIN_DEBUG_NOOP;
 #endif
 
 #if ORIGIN_DEBUG_LOG_MIN_LEVEL <= ORIGIN_DEBUG_LEVEL_VALUE_FATAL
-#define ORIGIN_DEBUG_FATAL(...) ORIGIN_DEBUG_LOGGER(origin::debug::Level::Fatal, __VA_ARGS__);
+#define ORIGIN_DEBUG_FATAL(...) ORIGIN_DEBUG_LOGGER_LOG(origin::debug::Level::Fatal, __VA_ARGS__);
 #else
 #define ORIGIN_DEBUG_FATAL(...) ORIGIN_DEBUG_NOOP;
 #endif

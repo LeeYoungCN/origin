@@ -46,8 +46,8 @@ uint32_t validate_capacity(const uint32_t capacity)
 
     if (capacity > TASK_POOL_MAX_CAPACITY) {
         ORIGIN_DEBUG_ERROR("Create task pool failed. Capacity out of range: {}. Max: {}.",
-                         capacity,
-                         TASK_POOL_MAX_CAPACITY);
+                           capacity,
+                           TASK_POOL_MAX_CAPACITY);
         throw std::out_of_range("Capacity out of range.");
     }
     return capacity;
@@ -62,8 +62,8 @@ uint32_t validate_thread_cnt(const uint32_t thread_cnt)
 
     if (thread_cnt > TASK_POOL_MAX_THREAD_CNT) {
         ORIGIN_DEBUG_ERROR("Create task pool failed. Thread count out of range: {}. Max: {}.",
-                         thread_cnt,
-                         TASK_POOL_MAX_THREAD_CNT);
+                           thread_cnt,
+                           TASK_POOL_MAX_THREAD_CNT);
         throw std::out_of_range("Thread count out of range.");
     }
     return thread_cnt;

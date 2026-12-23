@@ -108,8 +108,8 @@ void origin_logger_set_level(const LoggerSt* logger, const LogLevelC level)
 
         if (log_level_c_invalid(level)) {
             ORIGIN_DEBUG_ERROR("Logger set level failed. Name: [{}]. {}",
-                             logger->ptr->name(),
-                             kLogLevelCInvalidLog);
+                               logger->ptr->name(),
+                               kLogLevelCInvalidLog);
             return;
         }
         logger->ptr->set_level(c_to_cpp_log_level(level));
@@ -160,8 +160,8 @@ void origin_logger_flush_on(const LoggerSt* logger, const LogLevelC level)
 
         if (log_level_c_invalid(level)) {
             ORIGIN_DEBUG_ERROR("Logger flush on failed. Name: [{}]. {}",
-                             logger->ptr->name(),
-                             kLogLevelCInvalidLog);
+                               logger->ptr->name(),
+                               kLogLevelCInvalidLog);
             return;
         }
 
@@ -213,7 +213,7 @@ void origin_logger_set_pattern(const LoggerSt* logger, const char* pattern)
 
         if (pattern == nullptr) {
             ORIGIN_DEBUG_ERROR("Logger set pattern failed. Name: [{}]. pattern nullptr.",
-                             logger->ptr->name());
+                               logger->ptr->name());
             return;
         }
 
@@ -232,8 +232,8 @@ void origin_logger_set_formatter(const LoggerSt* logger, const FormatterSt* form
 
         if (PTR_INVALID(formatter)) {
             ORIGIN_DEBUG_ERROR("Logger set formatter failed. Name: [{}]. {}",
-                             logger->ptr->name(),
-                             kFormatterNullLog);
+                               logger->ptr->name(),
+                               kFormatterNullLog);
             return;
         }
         logger->ptr->set_formatter(formatter->ptr->clone());
@@ -272,7 +272,8 @@ void origin_logger_log(const LoggerSt* logger,
             return;
         }
         if (format == nullptr) {
-            ORIGIN_DEBUG_ERROR("Logger log failed. Name: [{}]. format nullptr.", logger->ptr->name());
+            ORIGIN_DEBUG_ERROR("Logger log failed. Name: [{}]. format nullptr.",
+                               logger->ptr->name());
             return;
         }
         va_list args;

@@ -21,6 +21,15 @@
 
 <!-- 新条目放在最上面；同类问题优先补充已有条目，不重复开新条目。 -->
 
+### 2026-12-23 编译器默认标准已满足时 CMake 不输出 -std，clangd/clang-tidy 按 C++17 解析
+
+- 现象：MinGW preset 生成的 `compile_commands.json` 中 C++ 命令没有 `-std`；`check_tidy.sh` 默认读取该数据库时大量报错（`std::string_view` 未声明、`vsnprintf` 不匹配等），clangd 同样解析失败；换用 MSVC 数据库正常。
+- 根因：`target_compile_features(... cxx_std_20)` 只是最低要求，编译器默认标准已满足时 CMake 不追加 `-std`（g++ 16.2 默认即 C++20）；clangd / clang-tidy 不读取编译器默认值，命令行缺 `-std` 时按 clang 默认的 C++17 解析。`@includes_CXX.rsp` 响应文件不是问题，clang 工具链能正常展开。
+- 修复/规避：在 `origin_apply_compile_options` 为所有 C++ target 设置 `CXX_STANDARD 20`、`CXX_STANDARD_REQUIRED ON`、`CXX_EXTENSIONS OFF`，使 CMake 始终输出 `-std=c++20`，编译数据库自描述；保留 `target_compile_features(... PUBLIC cxx_std_20)` 导出给下游。
+- 验证：MinGW 与 MSVC 重新配置、构建、ctest 4/4 通过；MinGW 数据库 108 条命令全部带 `-std=c++20`；`clang-tidy -p out/build/win_mingw_debug` 与 `clangd --check` 解析 `strings.cpp` 均 0 错误。
+- 适用范围：所有读 `compile_commands.json` 的工具（clangd、clang-tidy、IDE 插件）；触发条件是编译器默认标准 ≥ 项目要求的标准（GCC/Clang 默认标准升级后常见）。MSVC / clang-cl 原本就会输出 `-std:c++20`，不受影响；不要把 `-std` 只补在检查脚本里，编辑器仍会坏。
+- 关联：`cmake/origin_component.cmake`、issue #23。
+
 ### 2026-12-19 fstream 失败时 errno 可能为 0，不能直接映射为成功
 
 - 现象：`write_text_file` 在打开、写入或关闭失败后，用 `errno` 构造 `std::error_code` 再交给 `to_error_code`；若 `errno` 为 0，映射结果为 `ERR_COMM_SUCCESS`，失败被误报为成功。

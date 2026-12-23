@@ -56,6 +56,14 @@ function(origin_apply_compile_options target)
     if (ORIGIN_BUILD_TESTS)
         target_compile_definitions(${target} PRIVATE ORIGIN_ENABLE_TEST)
     endif()
+
+    # 标准属性与上面的 cxx_std_20 要求配合：编译器默认标准已满足要求时 CMake 不会输出
+    # -std，compile_commands.json 就没有标准信息，clangd / clang-tidy 会按自身默认（C++17）
+    # 解析。CXX_EXTENSIONS OFF 让 CMake 始终输出显式 -std=c++20，同时关闭 GNU 扩展。
+    set_target_properties(${target} PROPERTIES
+        CXX_STANDARD 20
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF)
 endfunction()
 
 function(origin_apply_link_options target)

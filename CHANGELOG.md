@@ -240,6 +240,9 @@
 - `CMakePresets.json` 与 `cmake_tools.sh` 对齐：显式写出 `CMAKE_INSTALL_PREFIX` /
   `CPACK_PACKAGE_DIRECTORY` / `ORIGIN_ENABLE_ASAN` / `ENV_PARAM_FILE`；`msvc_x86_*` 取消 hidden
   并注明需要 32 位工具链环境；补全 `preset_array` 里的 `win_clang_mingw_*` / `win_clang_cl_*`。
+- 所有 C++ target 设置 `CXX_STANDARD 20` + `CXX_EXTENSIONS OFF`：编译器默认已满足 C++20
+  时 CMake 不再输出 `-std`，导致 `compile_commands.json` 缺标准、clangd / clang-tidy 按
+  C++17 解析（MinGW g++ 16 即如此）；改为显式输出 `-std=c++20` 并关闭 GNU 扩展（#23）。
 
 - **BREAKING**：移除 `origin/common/debug/working_env.h` 及 C ABI `origin_show_working_env`。
   它是调试辅助接口，不参与库契约；对应 COMMON-001～003 的越界写/异常边界问题随删除消失。

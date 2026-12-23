@@ -30,7 +30,7 @@ protected:
     void SetUp() override;
     void TearDown() override;
 
-    void init_logger(const testing::TestInfo* test_info_);
+    void init_logger(const testing::TestInfo* test_info);
     std::string name_;
     std::shared_ptr<SyncLogger> logger_;
     std::shared_ptr<LogContentBufferSink> sink_ = create_sink<LogContentBufferSink>();
@@ -48,9 +48,9 @@ void RootLoggerTest::TearDown()
     remove_all();
 }
 
-void RootLoggerTest::init_logger(const testing::TestInfo* test_info_)
+void RootLoggerTest::init_logger(const testing::TestInfo* test_info)
 {
-    name_ = get_logger_name(test_info_);
+    name_ = get_logger_name(test_info);
     logger_ = create_logger<SyncLogger>(name_, sink_);
     set_root_logger(logger_);
     set_level(LogLevel::Trace);

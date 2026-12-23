@@ -58,7 +58,7 @@ protected:
     static void TearDownTestSuite() {}
     void SetUp() override;
     void TearDown() override;
-    void init_sink(const testing::TestInfo* test_info_);
+    void init_sink(const testing::TestInfo* test_info);
 
     std::string dir_ = get_log_dir();
     std::shared_ptr<BasicFileSink> sink_;
@@ -67,9 +67,9 @@ protected:
     OriginDbgLvl level_ = origin_get_debug_logger_level();
 };
 
-void SinkApiTest::init_sink(const testing::TestInfo* test_info_)
+void SinkApiTest::init_sink(const testing::TestInfo* test_info)
 {
-    name_ = get_logger_name(test_info_);
+    name_ = get_logger_name(test_info);
     file_ = join_paths({dir_, name_ + ".log"});
     sink_ = std::make_shared<BasicFileSink>(file_, true);
     sink_->set_level(LogLevel::Trace);

@@ -26,11 +26,11 @@ namespace common_test {
 
 TEST(VersionTest, CompiledVersionMatchesMacros)
 {
-    constexpr auto v = origin::compiled_version();
-    EXPECT_EQ(v.major, ORIGIN_VERSION_MAJOR);
-    EXPECT_EQ(v.minor, ORIGIN_VERSION_MINOR);
-    EXPECT_EQ(v.patch, ORIGIN_VERSION_PATCH);
-    EXPECT_EQ(v.string, std::string_view(ORIGIN_VERSION_STRING));
+    constexpr auto kVersion = origin::compiled_version();
+    EXPECT_EQ(kVersion.major, ORIGIN_VERSION_MAJOR);
+    EXPECT_EQ(kVersion.minor, ORIGIN_VERSION_MINOR);
+    EXPECT_EQ(kVersion.patch, ORIGIN_VERSION_PATCH);
+    EXPECT_EQ(kVersion.string, std::string_view(ORIGIN_VERSION_STRING));
 }
 
 TEST(VersionTest, RuntimeVersionIsNotEmpty)

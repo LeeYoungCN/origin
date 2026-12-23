@@ -16,48 +16,48 @@ class TestEmplaceEntry {
 public:
     TestEmplaceEntry() = default;
     ~TestEmplaceEntry() = default;
-    explicit TestEmplaceEntry(int32_t n) : x(n) {}
-    [[nodiscard]] int32_t get() const { return x; };
+    explicit TestEmplaceEntry(int32_t n) : x_(n) {}
+    [[nodiscard]] int32_t get() const { return x_; };
 
 private:
-    int32_t x = -1;
+    int32_t x_ = -1;
 };
 
 // 验证队列支持无默认构造、仅可移动的元素类型。
 class NoDefaultEntry {
 public:
     NoDefaultEntry() = delete;
-    explicit NoDefaultEntry(int32_t n) : x(n) {}
+    explicit NoDefaultEntry(int32_t n) : x_(n) {}
     NoDefaultEntry(const NoDefaultEntry&) = delete;
     NoDefaultEntry& operator=(const NoDefaultEntry&) = delete;
     NoDefaultEntry(NoDefaultEntry&&) = default;
     NoDefaultEntry& operator=(NoDefaultEntry&&) = default;
     ~NoDefaultEntry() = default;
-    [[nodiscard]] int32_t get() const { return x; }
+    [[nodiscard]] int32_t get() const { return x_; }
 
 private:
-    int32_t x = 0;
+    int32_t x_ = 0;
 };
 
 // 统计存活对象，验证入队/出队/clear/overrun 不会泄漏，也不会二次构造。
 class LifecycleEntry {
 public:
-    explicit LifecycleEntry(int32_t n) : x(n) { ++alive; }
+    explicit LifecycleEntry(int32_t n) : x_(n) { ++alive; }
     LifecycleEntry(const LifecycleEntry&) = delete;
     LifecycleEntry& operator=(const LifecycleEntry&) = delete;
-    LifecycleEntry(LifecycleEntry&& other) noexcept : x(other.x) { ++alive; }
+    LifecycleEntry(LifecycleEntry&& other) noexcept : x_(other.x_) { ++alive; }
     LifecycleEntry& operator=(LifecycleEntry&& other) noexcept
     {
-        x = other.x;
+        x_ = other.x_;
         return *this;
     }
     ~LifecycleEntry() { --alive; }
-    [[nodiscard]] int32_t get() const { return x; }
+    [[nodiscard]] int32_t get() const { return x_; }
 
     static inline int32_t alive = 0;
 
 private:
-    int32_t x = 0;
+    int32_t x_ = 0;
 };
 
 class BlockingQueueTest : public ::testing::Test {

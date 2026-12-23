@@ -27,6 +27,7 @@
 - 全局/`thread_local` 可变状态尽量避免；确实需要时放在匿名命名空间，名称用 `snake_case`（可选 `g_` 前缀提示共享状态），不得随意增加新的可变全局。
 - 测试相关命名（测试套、夹具、用例、参数化前缀、测试命名空间）见下方“测试命名”。
 - 常量、枚举、宏的最终判定以声明关键字为准（`constexpr` / `const` / `enum` / `#define`），命名只是可读性约定。
+- 命名规则已通过 `.clang-tidy` 的 `readability-identifier-naming` 接入检查；C 风格枚举值（`UPPER_SNAKE_CASE`）与 `enum class` 枚举值（`PascalCase`）共用 `EnumConstant` 一项、无法按类别区分，这两类及运行期 `const` 变量仍按本表人工遵守。
 
 ### 构建产物命名
 

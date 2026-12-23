@@ -31,7 +31,7 @@ protected:
     static void TearDownTestSuite() {}
     void SetUp() override;
     void TearDown() override;
-    void init_sink(const testing::TestInfo* test_info_);
+    void init_sink(const testing::TestInfo* test_info);
 
     std::string dir_ = get_log_dir();
     SinkSt* null_sink_ = create_mock_sink_st(nullptr);
@@ -42,9 +42,9 @@ protected:
     const char* pattern_ = "[%s:%!][%g:%#][%n][%L][Tid: %t][%l]Pid: %P]: %v";
 };
 
-void SinkStApiTest::init_sink(const testing::TestInfo* test_info_)
+void SinkStApiTest::init_sink(const testing::TestInfo* test_info)
 {
-    name_ = get_logger_name(test_info_);
+    name_ = get_logger_name(test_info);
     file_ = join_paths({dir_, name_ + ".log"});
     sink_ = origin_create_basic_file_sink(file_.c_str(), true);
     logger_ = origin_create_sync_logger(name_.c_str(), &sink_, 1);

@@ -32,8 +32,8 @@ constexpr uint32_t kBlockingQueueDefaultCapacity = 1024;
 template <typename T>
 class BlockingQueue {
 public:
-    using allocator_type = std::allocator<T>;
-    using traits_type = std::allocator_traits<allocator_type>;
+    using AllocatorType = std::allocator<T>;
+    using TraitsType = std::allocator_traits<AllocatorType>;
 
 public:
     BlockingQueue() : items_(max_items_) {}

@@ -46,6 +46,13 @@
 
 ### 变更
 
+- **BREAKING** `common`：`origin::type_traits` 的命名统一为 `PascalCase` / `kPascalCase`：
+  `remove_cvref_t` → `RemoveCvRefT`，`is_direct_string_type` / `is_numeric_type` /
+  `is_convertible_to_string` → `IsDirectStringType` / `IsNumericType` / `IsConvertibleToString`，
+  对应变量模板 `is_direct_string_type_v` / `is_numeric_type_v` / `is_convertible_to_string_v`
+  → `kIsDirectStringTypeV` / `kIsNumericTypeV` / `kIsConvertibleToStringV`。
+- **BREAKING** `container`：`BlockingQueue` 的类型别名 `allocator_type` / `traits_type` 改为
+  `AllocatorType` / `TraitsType`。
 - **BREAKING** `utils`：`FileWriter` 改为构造即打开，失败抛异常；删除 `open()`，首次打开使用构造函数，
   `reopen()` 保留用于运行期重开；`BasicFileSinkImpl` 直接构造 `FileWriter(file, overwrite)`，
   不再先构造再调用 `open()`。

@@ -30,8 +30,8 @@ struct ATTR_ALIGNED(16) AlignedProbe {
 };
 static_assert(alignof(AlignedProbe) == 16, "ATTR_ALIGNED must affect type alignment");
 
-static_assert(origin::type_traits::is_convertible_to_string_v<const std::string&>);
-static_assert(origin::type_traits::is_convertible_to_string_v<int>);
+static_assert(origin::type_traits::kIsConvertibleToStringV<const std::string&>);
+static_assert(origin::type_traits::kIsConvertibleToStringV<int>);
 
 TEST(CommonErrorCodeApiTest, MessagesAndMasking)
 {

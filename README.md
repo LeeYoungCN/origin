@@ -234,7 +234,6 @@ origin::headers_match_binary();    // 头文件与二进制是否一致
 |---|---|
 | [docs/README.md](docs/README.md) | 文档索引 |
 | [docs/architecture.md](docs/architecture.md) | 模块、错误模型、日志生命周期与 C ABI 约定 |
-| [docs/status.md](docs/status.md) | 当前版本、审计基线、open P0 与文档偏差 |
 | [docs/testing.md](docs/testing.md) | 测试目标矩阵、ctest 现状与补测指引 |
 | [docs/guide/logging.md](docs/guide/logging.md) | 日志组件使用说明 |
 | [docs/guide/date_time.md](docs/guide/date_time.md) | 日期时间工具 |

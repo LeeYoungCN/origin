@@ -152,7 +152,7 @@
 - 修复/规避：构建和 ctest 从开始就使用完整权限（`sandbox_permissions: danger-full-access`）或放到普通终端/持久终端运行；不要反复删锁文件。若失败配置已把 `CMAKE_C_COMPILER` 写成相对 `cl.exe`，用完整 `cl.exe` 路径加 `--fresh` 重新 configure。
 - 验证：同一 configure/build/install 命令在 full access 下通过；MSVC x64 Debug 与 MinGW Debug 的 ctest 均 3/3。
 - 适用范围：Windows + DSH 受限沙箱 + CMake 的 Ninja 生成器；MinGW Makefiles 未复现，Linux/WSL 未复现。普通终端或无沙箱环境不需要此规避。
-- 关联：2026-11-25 P0 修复；[testing.md](testing.md)、[status.md](status.md)。
+- 关联：2026-11-25 P0 修复；[testing.md](testing.md)。
 
 ### 2026-11-25 PowerShell 无法 dot-source load_msvc_env.ps1
 
@@ -170,4 +170,4 @@
 - 修复/规避：改动后先跑组件 ctest，最后再单独运行 `origin_test` 聚合进程；构建/测试前先导入 MSVC 环境；跑 `check_tidy.sh` 前确认 preset 和编译数据库，避免误在 WSL 中配置。
 - 验证：2026-11-25 MSVC 与 MinGW 的组件 ctest 均 3/3；`origin_test` 需手动运行，未注册进 ctest。
 - 适用范围：Origin 仓库所有平台；具体命令和测试目标见 [testing.md](testing.md)。
-- 关联：[testing.md](testing.md)、[status.md](status.md)、`CMakePresets.json`、`src/tests/CMakeLists.txt`。
+- 关联：[testing.md](testing.md)、`CMakePresets.json`、`src/tests/CMakeLists.txt`。

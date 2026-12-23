@@ -119,4 +119,4 @@ C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异
 - **C ABI**：`extern "C"` 导出层，供 C#/Python 等封装；不暴露 STL。
 - **finding**：`docs/audit/findings.json` 中的一条审计记录，状态以该文件为准。
 
-相关文档：[状态快照](status.md) · [测试与验证](testing.md) · [日志](guide/logging.md) · [文件系统](guide/filesystem.md) · [错误码](guide/system_error_code.md) · [集成](integration.md)
+相关文档：[测试与验证](testing.md) · [日志](guide/logging.md) · [文件系统](guide/filesystem.md) · [错误码](guide/system_error_code.md) · [集成](integration.md)

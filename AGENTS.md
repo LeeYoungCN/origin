@@ -26,9 +26,8 @@ Origin 是 C++20 跨平台基础库，四个组件：
 ### 非平凡改动先读
 
 1. [`docs/architecture.md`](docs/architecture.md)：模块、错误模型、日志对象图、所有权、C ABI；
-2. [`docs/status.md`](docs/status.md)：当前 HEAD、审计基线、仍 open 的 P0；
-3. [`docs/testing.md`](docs/testing.md)：ctest 实际跑什么、测试放哪里；
-4. 任务相关 guide（`logging.md` / `filesystem.md` / `system_error_code.md` 等）。
+2. [`docs/testing.md`](docs/testing.md)：ctest 实际跑什么、测试放哪里；
+3. 任务相关 guide（`logging.md` / `filesystem.md` / `system_error_code.md` 等）。
 
 ### 五个常见陷阱
 

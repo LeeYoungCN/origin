@@ -43,9 +43,9 @@ function git_pull() {
     print_log "重试间隔: $RETRY_DELAY 秒"
     print_log "按Ctrl+C可终止脚本"
 
-    # 循环执行循环执行git push -f
+    # 循环执行 git pull --rebase
     while true; do
-        # 执行git push -f并捕获退出码
+        # 执行 git pull --rebase 并捕获退出码
         git pull --rebase
         exit_code=$?
 
@@ -67,4 +67,5 @@ elif [ "$1" == "push" ]; then
     git_push
 else
     print_log "Input invalid!"
+    exit 1
 fi

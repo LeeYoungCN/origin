@@ -77,7 +77,7 @@ function rm_dir() {
     fi
 }
 
-function wright_kv_to_file() {
+function write_kv_to_file() {
     local key="$1"
     local val="${2}"
     local file="${3}"

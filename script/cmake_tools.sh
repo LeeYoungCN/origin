@@ -90,7 +90,7 @@ function print_help() {
     echo "    -c, --clean[=<clean-type>]         Clean build cache. Default clean all."
     echo "                                       List all clean type: --clean=list"
     echo ""
-    echo "    -s, --preset[=<preset-name>]       CMake configure preset."
+    echo "    -s, --preset=<preset-name>         CMake configure preset."
     echo "                                       Windows: win_clang_cl_debug(default),  win_clang_cl_release,"
     echo "                                                win_msvc_x64_debug,            win_msvc_x64_release,"
     echo "                                                win_msvc_x86_debug,            win_msvc_x86_release,"
@@ -173,12 +173,12 @@ function clean_env() {
 }
 
 function list_cmake_configure_param_in_dir() {
-    # shellcheck disable=SC2034
-    local RED='\033[0;31m'
-    # shellcheck disable=SC2034
-    local GREEN='\033[32m'
-    local BLUE='\033[34m'
-    local NC='\033[0m'
+    local BLUE=''
+    local NC=''
+    if [[ -t 1 && "${TERM:-dumb}" != "dumb" && -z "${NO_COLOR:-}" ]]; then
+        BLUE=$'\033[34m'
+        NC=$'\033[0m'
+    fi
 
     local build_dir="${1}"
     local configure_param_cfg="${build_dir}/origin_build.conf"
@@ -194,7 +194,7 @@ function list_cmake_configure_param_in_dir() {
         local key="${line%%=*}"
         local val="${line#*=}"
         local white_space="                              "
-        echo -e "${BLUE}${key}:${white_space:${#key}}${val}${NC}"
+        printf "%s%s:%s%s%s\n" "${BLUE}" "${key}" "${white_space:${#key}}" "${val}" "${NC}"
     done <"${configure_param_cfg}"
 }
 
@@ -326,7 +326,7 @@ function init_cmake_configure_param() {
             cmake_build_type="Release"
             ;;
         *)
-            print_log "Unknown preset for ${OS}: ${arg_preset}" error
+            print_log "Unknown preset for ${OS}: ${cmake_preset}" error
             exit 1
             ;;
         esac
@@ -354,7 +354,7 @@ function init_cmake_configure_param() {
             cmake_build_type="Release"
             ;;
         *)
-            print_log "Unknown preset for ${OS}: ${arg_preset}" error
+            print_log "Unknown preset for ${OS}: ${cmake_preset}" error
             exit 1
             ;;
         esac
@@ -372,7 +372,7 @@ function init_cmake_configure_param() {
             cmake_build_type="Release"
             ;;
         *)
-            print_log "Unknown preset for ${OS}: ${arg_preset}" error
+            print_log "Unknown preset for ${OS}: ${cmake_preset}" error
             exit 1
             ;;
         esac
@@ -465,7 +465,7 @@ function cmake_configure() {
 function cmake_build() {
     init_cmake_env
 
-    readonly cmake_build_target="${arg_build_target}"
+    local cmake_build_target="${arg_build_target}"
     case "${cmake_build_target}" in
     list)
         cmake --build "${cmake_binary_dir}" --target "help"
@@ -600,7 +600,7 @@ function run_ctest() {
 
 function main() {
     if ! ARGS=$(
-        getopt -o c::p:s: \
+        getopt -o c::s:t:: \
             --long clean::,preset:,configure,asan,no-test,build::,install::,gtest::,gtest-target::,ctest::,pkg::,help,list \
             -n "$0" -- "$@"
     ); then

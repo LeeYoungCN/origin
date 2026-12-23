@@ -427,49 +427,37 @@ LOGGING_API void origin_logging_shutdown();
 }
 #endif  // __cplusplus
 
-// 通过 root logger 写日志的便捷宏：自动填充 __FILE__ / __LINE__ / __FUNCTION__
-#define ORIGIN_LOGGING_LOG(level, fmt, ...) \
-    origin_logging_log(__FILE__, __LINE__, __FUNCTION__, level, fmt __VA_OPT__(, ) __VA_ARGS__);
+// 通过 root logger 写日志的便捷宏：自动填充 __FILE__ / __LINE__ / __func__。
+// 格式串并入可变参数，避免使用 __VA_OPT__ / ##__VA_ARGS__，兼容 C99 及以后标准。
+#define ORIGIN_LOGGING_LOG(level, ...) \
+    origin_logging_log(__FILE__, __LINE__, __func__, level, __VA_ARGS__);
 
-#define ORIGIN_LOGGING_TRACE(fmt, ...) \
-    ORIGIN_LOGGING_LOG(LOG_LEVEL_C_TRACE, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGING_TRACE(...) ORIGIN_LOGGING_LOG(LOG_LEVEL_C_TRACE, __VA_ARGS__);
 
-#define ORIGIN_LOGGING_DEBUG(fmt, ...) \
-    ORIGIN_LOGGING_LOG(LOG_LEVEL_C_DEBUG, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGING_DEBUG(...) ORIGIN_LOGGING_LOG(LOG_LEVEL_C_DEBUG, __VA_ARGS__);
 
-#define ORIGIN_LOGGING_INFO(fmt, ...) \
-    ORIGIN_LOGGING_LOG(LOG_LEVEL_C_INFO, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGING_INFO(...) ORIGIN_LOGGING_LOG(LOG_LEVEL_C_INFO, __VA_ARGS__);
 
-#define ORIGIN_LOGGING_WARN(fmt, ...) \
-    ORIGIN_LOGGING_LOG(LOG_LEVEL_C_WARN, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGING_WARN(...) ORIGIN_LOGGING_LOG(LOG_LEVEL_C_WARN, __VA_ARGS__);
 
-#define ORIGIN_LOGGING_ERROR(fmt, ...) \
-    ORIGIN_LOGGING_LOG(LOG_LEVEL_C_ERROR, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGING_ERROR(...) ORIGIN_LOGGING_LOG(LOG_LEVEL_C_ERROR, __VA_ARGS__);
 
-#define ORIGIN_LOGGING_FATAL(fmt, ...) \
-    ORIGIN_LOGGING_LOG(LOG_LEVEL_C_FATAL, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGING_FATAL(...) ORIGIN_LOGGING_LOG(LOG_LEVEL_C_FATAL, __VA_ARGS__);
 
-// 通过指定 logger 写日志的便捷宏：自动填充 __FILE__ / __LINE__ / __FUNCTION__
-#define ORIGIN_LOGGER_LOG(logger, level, fmt, ...) \
-    origin_logger_log(                             \
-        logger, __FILE__, __LINE__, __FUNCTION__, level, fmt __VA_OPT__(, ) __VA_ARGS__);
+// 通过指定 logger 写日志的便捷宏：自动填充 __FILE__ / __LINE__ / __func__
+#define ORIGIN_LOGGER_LOG(logger, level, ...) \
+    origin_logger_log(logger, __FILE__, __LINE__, __func__, level, __VA_ARGS__);
 
-#define ORIGIN_LOGGER_TRACE(logger, fmt, ...) \
-    ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_TRACE, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGER_TRACE(logger, ...) ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_TRACE, __VA_ARGS__);
 
-#define ORIGIN_LOGGER_DEBUG(logger, fmt, ...) \
-    ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_DEBUG, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGER_DEBUG(logger, ...) ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_DEBUG, __VA_ARGS__);
 
-#define ORIGIN_LOGGER_INFO(logger, fmt, ...) \
-    ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_INFO, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGER_INFO(logger, ...) ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_INFO, __VA_ARGS__);
 
-#define ORIGIN_LOGGER_WARN(logger, fmt, ...) \
-    ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_WARN, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGER_WARN(logger, ...) ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_WARN, __VA_ARGS__);
 
-#define ORIGIN_LOGGER_ERROR(logger, fmt, ...) \
-    ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_ERROR, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGER_ERROR(logger, ...) ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_ERROR, __VA_ARGS__);
 
-#define ORIGIN_LOGGER_FATAL(logger, fmt, ...) \
-    ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_FATAL, fmt __VA_OPT__(, ) __VA_ARGS__);
+#define ORIGIN_LOGGER_FATAL(logger, ...) ORIGIN_LOGGER_LOG(logger, LOG_LEVEL_C_FATAL, __VA_ARGS__);
 
 #endif  // ORIGIN_LOGGING_C_LOGGING_C_H

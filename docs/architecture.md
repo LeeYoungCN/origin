@@ -1,7 +1,7 @@
 # Origin 架构与系统模型
 
 本文回答“Origin 由什么组成、边界在哪里、对象怎么活、构建出什么”，不重复各组件 API。
-新会话建议按 **architecture → status → testing → 任务相关 guide → audit** 的顺序读。
+新会话建议按 **architecture → testing → 任务相关 guide** 的顺序读。
 
 ## 1. 模块与构建产物
 
@@ -79,7 +79,7 @@ Logger ──shared_ptr──> Sink ──unique_ptr──> Formatter
 | C 句柄 | 调用方 | `origin_destroy_*` | 必须成对，顺序不敏感 |
 | 队列元素 `T`（`optional` 槽位） | 队列 | 出队 / `clear` 时 `reset` | 不再要求 `T` 默认构造 |
 
-C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异常不能穿出 `extern "C"`。当前实现尚未完全做到（CROSS-001、LOGGING-004、COMMON-010 等仍 open），调用 C 接口时要按“可能失败/可能不返回错误”设计防御。
+C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异常不能穿出 `extern "C"`，各模块 C 入口已统一捕获异常并返回安全值（`nullptr` / `false` / `OFF`），但不返回详细错误码。
 
 ## 5. 线程安全速查
 
@@ -117,6 +117,5 @@ C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异
 - **root logger**：名字 `__root_logger__` 的全局 logger，自由函数默认写它。
 - **value overload**：与 `ErrorCode` 版同名、直接返回值的重载。
 - **C ABI**：`extern "C"` 导出层，供 C#/Python 等封装；不暴露 STL。
-- **finding**：`docs/audit/findings.json` 中的一条审计记录，状态以该文件为准。
 
 相关文档：[测试与验证](testing.md) · [日志](guide/logging.md) · [文件系统](guide/filesystem.md) · [错误码](guide/system_error_code.md) · [集成](integration.md)

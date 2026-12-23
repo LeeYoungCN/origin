@@ -201,8 +201,10 @@
 - 文档整理：`docs/guide/` 下文件名统一为小写下划线（`date_time.md`、`filesystem.md`、
   `system_error_code.md`、`windows_sandbox_label.md`），并刷新过期的命名空间、
   头文件路径与示例。
-- 删除人工维护的 `docs/status.md`（快照信息与 `README.md`、`docs/testing.md`、
-  `docs/audit/findings.json` 重复且已过时），文档索引与入口同步移除引用。
+- 删除人工维护的 `docs/status.md`（快照信息与 `README.md`、`docs/testing.md` 重复且已过时），
+  文档索引与入口同步移除引用。
+- 删除 `docs/audit/` 审计记录目录与 `origin-audit-fix` skill：全部审计项已关闭，
+  待办与遗留问题统一由 GitHub Issues 跟踪；同步清理 `AGENTS.md` 与各文档中的审计流程和引用。
 - 构建选项统一为 `ORIGIN_BUILD_TESTS` / `ORIGIN_ENABLE_ASAN`（原 `BUILD_TESTS` /
   `ENABLE_ASAN` 已移除），presets 与 `cmake_tools.sh` 同步更新。
 - 编译选项按语言/目标收敛：删除与默认值重复的 `/MDd`、`/MD`、`-O3`、`-g3 -O0` 追加；

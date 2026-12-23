@@ -29,25 +29,20 @@ Origin 是 C++20 跨平台基础库，四个组件：
 2. [`docs/testing.md`](docs/testing.md)：ctest 实际跑什么、测试放哪里；
 3. 任务相关 guide（`logging.md` / `filesystem.md` / `system_error_code.md` 等）。
 
-### 五个常见陷阱
+### 四个常见陷阱
 
 - `ctest` **不跑**聚合进程 `origin_test`，只跑 `common_test` / `container_test` / `utils_test` / `logging_test`；
 - `BlockingQueue` 本身不是线程安全的；并发场景用 `ConcurrentBlockingQueue`，并先看其 open 缺陷；
 - `write_text_file` 目标不存在时会创建文件，但不会创建父目录；
-- `create_logger` 不注册、不继承全局格式；root logger 在 Registry 构造时已注册，且可被 `remove_all` 删除；
-- C ABI 的异常边界尚未完全统一（见 CROSS-001），C 侧不能假设失败一定返回错误码。
+- `create_logger` 不注册、不继承全局格式；root logger 在 Registry 构造时已注册，且可被 `remove_all` 删除。
 
 ## 开始前先读
 
 1. `README.md`：构建、preset、安装、集成和版本管理。
 2. `docs/guide/` 下与改动相关的文档，例如 `logging.md`、`filesystem.md`、`system_error_code.md`；文档索引见 `docs/README.md`。
-3. 修改 `src/libs/utils`、`src/libs/logging`，或涉及错误码、日志、异常边界、C ABI 时，先读：
-   - `docs/audit/README.md`
-   - `docs/audit/findings.json`
-   - 对应的审计报告
-4. 处理可能复发的问题前，先查 `docs/lessons.md`。
+3. 处理可能复发的问题前，先查 `docs/lessons.md`；待办与遗留问题以 GitHub Issues 为准。
 
-`findings.json` 是问题状态的机器可读来源；报告记录证据、建议和验证方式。不要把聊天历史当作持久上下文。
+不要把聊天历史当作持久上下文。
 
 ## 目录与分层
 
@@ -176,22 +171,9 @@ CMake 只在当前配置定义以下宏之一：
 - 不要移除调试日志中的文件、行号、函数信息；缺失时输出 `<unknown>`。
 - `assert.h` 使用 `!ORIGIN_BUILD_DEBUG` 关闭 Release 断言，不要依赖平台 `assert` 宏差异。
 
-## 审计流程
-
-修改 `utils` / `logging` 或处理错误码、日志、异常边界前：
-
-1. 读 `docs/audit/README.md`、`docs/audit/findings.json` 和最新报告；
-2. `open` / `partial` 条目先基于已有证据继续，不要重复全量扫描；
-3. 修复后更新 `findings.json` 和报告状态；
-4. `fixed` 必须能追溯到提交或明确的工作区改动，并写 `fixed_in` 与 `verification`；
-5. 只修一部分标 `partial`，在 `note` 里写清剩余缺口；
-6. 历史报告只追加“后续”说明，不覆盖原始结论；
-7. 新增扫描复制 `docs/audit/template.md`，文件名 `YYYY-MM-DD-<scope>.md`，并同步 `findings.json` 和 README 表格。
-
 ## 项目 Skills
 
-- `origin-build-verify`：按 MSVC/MinGW preset 构建并跑 ctest，分类失败；
-- `origin-audit-fix`：按 `findings.json` 修复 open/partial 条目并更新审计状态。
+- `origin-build-verify`：按 MSVC/MinGW preset 构建并跑 ctest，分类失败。
 
 ## Git 网络操作
 
@@ -212,13 +194,13 @@ CMake 只在当前配置定义以下宏之一：
 通用原则见 `$DSH_HOME/AGENTS.md`（本机 `C:\Users\a1175\.dsh\AGENTS.md`）。Origin 按以下方式落地：
 
 - 先判断经验适用范围：
-  - 仅 Origin 的模块、构建、平台、审计问题 → 写入 `docs/lessons.md`；
+  - 仅 Origin 的模块、构建、平台问题 → 写入 `docs/lessons.md`；
   - 跨项目通用原则 → 上提到全局 `AGENTS.md`，不要在项目里重复；
-  - 影响公共 API/ABI、审计约定或构建规则 → 同时更新本项目 `AGENTS.md` 或 `docs/`。
+  - 影响公共 API/ABI 或构建规则 → 同时更新本项目 `AGENTS.md` 或 `docs/`。
 - 每条至少包含：日期、现象、根因、修复/规避、验证方式、适用范围、关联。
 - **适用范围**写清模块、平台、编译器/工具版本、触发条件，以及明确不适用的场景；无法确认标“待确认”。
 - 先查 `docs/lessons.md` 是否已有同类记录；能补充就补充，不重复开条目。
-- 审计问题的事实和状态仍以 `docs/audit/` 为准；`lessons` 只记录可复用经验，不替代 `findings.json`。
+- `lessons` 只记录可复用经验；待办与遗留问题以 GitHub Issues 为准。
 - 不记录密钥、token、隐私或客户数据。
 
 ## 版本、文档与提交
@@ -231,7 +213,7 @@ CMake 只在当前配置定义以下宏之一：
 - 提交信息使用中文，沿用现有类型前缀，例如：
   - `fix(utils): ...`
   - `build(cmake): ...`
-  - `docs(audit): ...`
+  - `docs: ...`
   - `refactor(logging): ...`
   - `test(container): ...`
 - 一个提交只做一类事情；提交前确认工作区没有无关改动。
@@ -245,6 +227,5 @@ CMake 只在当前配置定义以下宏之一：
 - 代码、CMake、测试或构建脚本改动：MSVC 与 MinGW 至少各构建、测试一次（平台不可用时说明原因）。
 - 涉及库代码或公共头文件时，仅在用户明确要求静态检查时运行 `check_layers.sh` 和 `check_tidy.sh`。
 - 新增/修改行为有对应测试，失败路径和并发场景有覆盖。
-- 涉及审计范围时，`findings.json`、报告和验证命令已更新。
 - 代码改动已同步更新受影响的 `README.md`、`docs/`、`CHANGELOG.md` 或注释；经验条目已写入正确层级（项目 `docs/lessons.md` 或全局 `AGENTS.md`），并写明适用范围。
 - 不引入全局 CMake 副作用，不把构建产物或无关文件带进提交。

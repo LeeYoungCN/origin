@@ -6,8 +6,7 @@
 
 1. [架构与系统模型](architecture.md)：模块、错误模型、日志对象图、所有权、构建产物；
 2. [测试与验证](testing.md)：ctest 实际跑什么、测试目标、怎么补用例；
-3. 任务相关的组件指南（见下）；
-4. 涉及错误码、日志、异常边界或 `utils` / `logging` 改动时，读 [审计记录](audit/README.md)。
+3. 任务相关的组件指南（见下）。
 
 ## 入门
 
@@ -34,6 +33,5 @@
 - [编码规范](coding-style.md)：命名、格式与写法约定，以及存量待迁移项
 - [文件头规范](header-conventions.md)：`@file` / `@brief` 模板和不写入的元数据
 - [GitHub Issues](https://github.com/LeeYoungCN/origin/issues)：待办任务与优先级（标题前缀 `[P1]` 阻断性并发/构建/CI 问题、`[P2]` 接口行为/错误语义/跨平台路径/测试组织、`[P3]` 可维护性整理）
-- [审计记录](audit/README.md)：问题清单、证据和修复状态
 - [经验记录](lessons.md)：可复用的排查和处理经验
 - [CHANGELOG](../CHANGELOG.md)：版本变更记录

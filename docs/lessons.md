@@ -1,6 +1,6 @@
 # 经验记录
 
-记录非显而易见、容易复发的问题。审计问题的事实和状态仍以 `docs/audit/` 为准；这里记录原因、处理方式和下次如何避免。
+记录非显而易见、容易复发的问题。这里记录原因、处理方式和下次如何避免。
 
 > 记录前先判断层级：仅 Origin 特有的经验写到本文件；跨项目通用的原则写到全局 `$DSH_HOME/AGENTS.md`，不要混在一起。
 
@@ -14,7 +14,7 @@
 - 修复/规避：
 - 验证：
 - 适用范围：
-- 关联：`docs/audit/...`、提交或 issue
+- 关联：提交、issue、相关文件或文档
 ```
 
 ## 条目
@@ -28,7 +28,7 @@
 - 修复/规避：用 `file.fail()` 判断流失败；打开、写入、关闭前清 `errno`，失败后立即捕获并映射，映射结果仍为成功时回退 `ERR_UTILS_IO_ERROR`；文档明确无法取得 `errno` 时的返回码。
 - 验证：`git diff --check` 通过；新增非法 UTF-8 与 Unicode 路径用例，并将不存在/非文件路径断言收紧为具体错误码；未构建、未测试。
 - 适用范围：`std::fstream` / `std::ofstream` 的失败路径，Windows 与 POSIX 均适用；使用底层 `open/write/close` 并直接检查系统错误码的路径不适用。`errno` 只能作为诊断/映射输入，不能作为唯一失败依据。
-- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/filesystem/file/file_write_test.cpp`、UTILS-014。
+- 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/filesystem/file/file_write_test.cpp`。
 
 ### 2026-12-13 Windows UNC 路径不能只依赖 std::filesystem::is_absolute
 
@@ -143,7 +143,7 @@
 - 修复/规避：`get_entry_type` 同时把 `std::errc::not_a_directory` 归为 `EntryType::Nonexistent`；`delete_dir` 因此回到成功路径。新增 `FilesystemErrorCodeApi.MissingPathUnderFileComponent` 回归测试，直接断言类型和删除结果。
 - 验证：MSVC x64 Debug、MinGW Debug 的 `utils_test` 均 146/146 通过；Linux CI 由同一回归测试覆盖。
 - 适用范围：`std::filesystem::symlink_status` 替代 `exists` 做存在性判断的代码，POSIX 下尤其明显；Windows 上该路径通常报 `ERROR_PATH_NOT_FOUND`，但仍建议保留 `not_a_directory` 分支。不要把 ENOTDIR 一律映射为 `ERR_UTILS_NOT_DIRECTORY`，否则会破坏删除/创建等幂等操作。
-- 关联：UTILS-004、提交 `b5e02e0`、2026-11-25 Linux CI 失败。
+- 关联：提交 `b5e02e0`、2026-11-25 Linux CI 失败。
 
 ### 2026-11-25 DSH 沙箱下 CMake/Ninja 的 try_compile 挂起
 

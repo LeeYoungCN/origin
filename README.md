@@ -217,8 +217,7 @@ origin::headers_match_binary();    // 头文件与二进制是否一致
 ├── cmake/                 # 构建模块（版本、工具链、打包、FetchContent、IDE 信息）
 ├── config/                # 配置模板
 ├── docs/                  # 文档
-│   ├── guide/             # 组件使用文档
-│   └── audit/             # 审计记录
+│   └── guide/             # 组件使用文档
 ├── script/                # 构建、发布、格式化脚本
 ├── src/
 │   ├── libs/              # Common / Container / Utils / Logging

@@ -6,10 +6,9 @@
 
 #include <string>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/file_test_base.h"
 
@@ -44,7 +43,7 @@ TEST_F(FilesystemFileLifecycleTest, CreateFileDirectoryNonexistent)
 TEST_F(FilesystemFileLifecycleTest, CreateFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(create_file(invalid), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(create_file(invalid), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileLifecycleTest, DeleteFileDirectoryNonexistent)
@@ -63,7 +62,7 @@ TEST_F(FilesystemFileLifecycleTest, DeleteFileTypeInvalid)
 TEST_F(FilesystemFileLifecycleTest, DeleteFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(delete_file(invalid), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(delete_file(invalid), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileLifecycleTest, DeleteFileIdempotent)

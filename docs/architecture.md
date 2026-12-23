@@ -30,15 +30,15 @@ Common / Container / Utils  <- Logging
 
 ## 2. 错误模型
 
-`ErrorCode` 是 `uint64_t`，按位分成四段（从高到低）：
+`ErrorCode` 是 `uint64_t`，按位分成三段（其余位保留为 0）：
 
 ```text
-63-48 severity | 47-32 module | 31-16 type | 15-0 id
+63-48 保留(0) | 47-32 category | 31-16 保留(0) | 15-0 id
 ```
 
-- `module`：`COMMON=1`、`UTILS=2`、`CONTAINER=3`；成功值是 `ERR_COMM_SUCCESS`（`0`）。
-- 构造用 `MAKE_ERROR(severity, module, type, id)`，各模块再包一层 `MAKE_*_ERROR`；`MAKE_ERROR` 对每个字段先做 16 位掩码，超宽值不会污染相邻字段。
-- 文案函数是纯函数：`get_comm_err_msg`、`get_utils_err_msg`、`get_container_err_msg`，后两者未命中会回退到 Common。
+- `category`：`COMMON=1`、`DATE_TIME=2`、`FILESYS=3`、`CONTAINER=4`；成功值是 `ERR_COMM_SUCCESS`（`0`），任何非 0 值都表示错误，错误码不分级。
+- 构造用 `MAKE_ERROR(category, id)`，各模块再包一层 `MAKE_*_ERROR`；`MAKE_ERROR` 对每个字段先做 16 位掩码，超宽值不会污染相邻字段。
+- 所有错误码统一登记在 Common 错误目录（`origin/common/error/error_codes.h`），文案在 `src/libs/common/src/error/error_message.cpp` 按 category 查表；统一用 `get_error_message(ErrorCode)` 查询，跨模块返回的码（如 utils 返回 Common 码）不需要调用方选择函数，各模块不再单独提供错误码头。
 - 可失败接口的标准形态是 `ErrorCode fn(..., Out& out)`，同名 inline 重载直接返回值；值版只适合“不关心失败原因”的场景。
 - 部分路径辅助函数（`get_parent_path`、`join_paths` 等）的值返回重载仍可能抛异常，不能当 `noexcept`。
 
@@ -86,7 +86,7 @@ C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异
 | 对象 | 是否线程安全 | 说明 |
 |---|---|---|
 | `BlockingQueue` | **否** | 无锁、无原子；只适合单线程或外部加锁 |
-| `ConcurrentBlockingQueue` | 是 | 内部 mutex + 条件变量；`dequeue` 用阻塞锁并通知生产者，`at/operator[]` 持锁返回元素拷贝（CONTAINER-006 已关闭） |
+| `ConcurrentBlockingQueue` | 是 | 内部 mutex + 条件变量；`dequeue` 用阻塞锁并通知生产者，`at/operator[]` 持锁返回元素拷贝 |
 | Logger 级别 / flush 级别 | 是 | `std::atomic` |
 | Sink 写入 | 基本是 | 内部互斥锁；失败可观测性仍不完整 |
 | Registry | 是 | `std::mutex`；key 是非拥有 `string_view`，同名替换存在悬垂风险 |
@@ -106,7 +106,7 @@ C ABI 的通用约定：跨边界只用 C 类型、UTF-8、显式所有权；异
 ## 7. 平台差异入口
 
 - 文件系统封装对外 UTF-8，Windows 内部转 UTF-16；`process::get_executable_path` 在 Windows 用 `GetModuleFileNameW` 取路径，按需扩容并转 UTF-8，支持中文与长路径。
-- 文件读写：`read_text_file` / `write_text_file` 仍走文本模式，Windows 写 `\n` 会变 CRLF；`read_binary_file` 以 binary 模式读取，`write_binary_file` 以 binary 模式写入；两个读取函数共用分块读取并检查流状态，读取流错误返回 `ERR_UTILS_IO_ERROR` 且不修改出参；`FileWriter` 已改为 binary 模式，`write_line` 固定写 LF。
+- 文件读写：`read_text_file` / `write_text_file` 仍走文本模式，Windows 写 `\n` 会变 CRLF；`read_binary_file` 以 binary 模式读取，`write_binary_file` 以 binary 模式写入；两个读取函数共用分块读取并检查流状态，读取流错误返回 `ERR_FILESYS_IO_ERROR` 且不修改出参；`FileWriter` 已改为 binary 模式，`write_line` 固定写 LF。
 - 时间转换只有本地时区版；`date_time_to_timestamp` 用 `mktime` 且 `tm_isdst=0`，跨 DST 可能偏 1 小时；`set_curr_thread_name` 只写 `thread_local`，不调用 OS。
 
 更多平台行为和错误映射见 [文件系统指南](guide/filesystem.md) 与 [错误码指南](guide/system_error_code.md)。

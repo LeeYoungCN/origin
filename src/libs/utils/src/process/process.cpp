@@ -4,6 +4,8 @@
  */
 #include "origin/process/process.h"
 
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/macros/compiler.h"
 
 #if OS_WINDOWS
@@ -20,8 +22,6 @@
 #include <string_view>
 #include <system_error>
 
-#include "origin/utils/utils_error_code.h"
-
 #include "detail/utf8.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 
@@ -35,7 +35,6 @@
 #endif
 #include <string>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/debug/debug_logger.h"
 #include "origin/common/types/error_code_types.h"
@@ -75,14 +74,14 @@ ErrorCode get_executable_path(std::string& out)
         }
         if (length >= wide_path.size()) {
             ORIGIN_DEBUG_ERR("[WIN32] Get executable path is too long.");
-            return ERR_UTILS_PATH_TOO_LONG;
+            return ERR_FILESYS_PATH_TOO_LONG;
         }
     }
 
     if (!origin::utf8::wide_to_utf8(std::wstring_view(wide_path.data(), length), out)) {
         ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed. {}.",
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED));
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED));
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
 #elif OS_LINUX
     char path[kMaxPathStd] = {'\0'};

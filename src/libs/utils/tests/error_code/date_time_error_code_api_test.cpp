@@ -4,13 +4,13 @@
  */
 #include <gtest/gtest.h>
 
-#include <origin/common/common_error_code.h>
 #include <origin/date_time/date_time.h>
 
 #include <cstddef>
 #include <string>
 
 #include "origin/common/constants/date_time_constants.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/types/date_time_types.h"
 
 namespace {

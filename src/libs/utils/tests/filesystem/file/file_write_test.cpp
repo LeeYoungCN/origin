@@ -8,11 +8,10 @@
 #include <string>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/file_test_base.h"
 
@@ -82,13 +81,13 @@ TEST_F(FilesystemFileWriteTest, WriteTextFileCreatesFileWithOverwrite)
 
 TEST_F(FilesystemFileWriteTest, WriteTextFileTargetInvalid)
 {
-    EXPECT_EQ(write_text_file(process_parent_, ""), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(write_text_file(process_parent_, ""), ERR_FILESYS_NOT_FILE);
 }
 
 TEST_F(FilesystemFileWriteTest, WriteTextFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(write_text_file(invalid, ""), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(write_text_file(invalid, ""), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileWriteTest, WriteTextFileUnicodePath)
@@ -147,13 +146,13 @@ TEST_F(FilesystemFileWriteTest, WriteBinaryFileEmptyContent)
 
 TEST_F(FilesystemFileWriteTest, WriteBinaryFileTargetInvalid)
 {
-    EXPECT_EQ(write_binary_file(process_parent_, ""), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(write_binary_file(process_parent_, ""), ERR_FILESYS_NOT_FILE);
 }
 
 TEST_F(FilesystemFileWriteTest, WriteBinaryFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(write_binary_file(invalid, ""), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(write_binary_file(invalid, ""), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileWriteTest, WriteBinaryFileUnicodePath)

@@ -62,7 +62,7 @@ UTILS_API DateTimeSt get_now_date_time();
  * @param[in] timestamp 待转换的毫秒级时间戳（Unix纪元基准）
  * @param[in] time_zone 时区（TimeZone::Local / TimeZone::Utc）
  * @param[out] out 转换后的时间组件；失败时所有字段置0
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_UTILS_TIMESTAMP_INVALID 等错误码
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_DATE_TIME_TIMESTAMP_INVALID 等错误码
  */
 [[nodiscard]] UTILS_API ErrorCode timestamp_to_date_time(TimestampMs timestamp,
                                                          TimeZone time_zone,
@@ -72,7 +72,7 @@ UTILS_API DateTimeSt get_now_date_time();
  * @brief 将时间组件转换为毫秒级时间戳
  * @param[in] date_time 待转换的时间组件（按本地时区解释）
  * @param[out] out 转换后的毫秒级时间戳；失败时置 -1
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_UTILS_TIMESTAMP_INVALID
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回 ERR_DATE_TIME_TIMESTAMP_INVALID
  */
 [[nodiscard]] UTILS_API ErrorCode date_time_to_timestamp(const DateTimeSt& date_time,
                                                          TimestampMs& out);

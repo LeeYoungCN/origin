@@ -9,12 +9,11 @@
 #include <string>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/filesystem_test_base.h"
 
@@ -57,7 +56,7 @@ TEST_F(FilesystemPathTest, IsAbsolutePathInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     bool out = true;
-    EXPECT_EQ(is_absolute_path(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(is_absolute_path(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_TRUE(out);
     EXPECT_FALSE(is_absolute_path(invalid));
 }
@@ -155,7 +154,7 @@ TEST_F(FilesystemPathTest, NormalizePathInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
-    EXPECT_EQ(normalize_path(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(normalize_path(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(normalize_path(invalid), "");
 }
@@ -236,7 +235,7 @@ TEST_F(FilesystemPathTest, JoinPathsInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
-    EXPECT_EQ(join_paths({"a", invalid}, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(join_paths({"a", invalid}, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(join_paths({invalid}), "");
 }

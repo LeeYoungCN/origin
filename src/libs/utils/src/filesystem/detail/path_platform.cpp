@@ -4,6 +4,7 @@
  */
 #include "filesystem/detail/path_platform.hpp"
 
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
 #if OS_WINDOWS
@@ -27,7 +28,6 @@
 #include <string_view>
 #include <system_error>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/types/error_code_types.h"
 

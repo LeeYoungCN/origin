@@ -2,6 +2,8 @@
  * @file date_time_utils.cpp
  * @brief date_time_utils 实现。
  */
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/macros/compiler.h"
 
 #include "origin/date_time/date_time.h"
@@ -24,13 +26,10 @@
 #include <cstdint>
 #include <ctime>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/date_time_constants.h"
 #include "origin/common/debug/debug_logger.h"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
-
-#include "origin/utils/utils_error_code.h"
 
 namespace {
 using namespace origin::date_time;
@@ -177,10 +176,10 @@ ErrorCode timestamp_to_date_time(TimestampMs timestamp, TimeZone time_zone, Date
     }
 
     if (!result) {
-        const ErrorCode code = ERR_UTILS_TIMESTAMP_INVALID;
+        const ErrorCode code = ERR_DATE_TIME_TIMESTAMP_INVALID;
         ORIGIN_DEBUG_ERR("Get time info failed. zone: {}, msg: {}.",
                          get_time_zone_string(time_zone),
-                         get_utils_err_msg(code));
+                         get_error_message(code));
         out = DateTimeSt{};
         return code;
     }
@@ -196,7 +195,7 @@ ErrorCode date_time_to_timestamp(const DateTimeSt& date_time, TimestampMs& out)
     std::time_t const sec_stamp = std::mktime(&tm);
     if (sec_stamp == -1) {
         out = -1;
-        return ERR_UTILS_TIMESTAMP_INVALID;
+        return ERR_DATE_TIME_TIMESTAMP_INVALID;
     }
     out = static_cast<TimestampMs>(sec_stamp) * kMillisPerSec + date_time.millis;
     return ERR_COMM_SUCCESS;

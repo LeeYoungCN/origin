@@ -13,12 +13,12 @@
 #include <string_view>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/debug/debug_logger.h"
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 
 #include "origin/date_time/date_time.h"
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "sinks/detail/basic_file_sink_impl.hpp"
 
@@ -107,7 +107,7 @@ void RotatingFileSinkImplBase::rotate(const std::string_view new_file)
     if (const auto errc = file_writer_.close(); errc != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("Close log file before rotation failed. file: \"{}\", msg: {}.",
                          file(),
-                         get_utils_err_msg(errc));
+                         get_error_message(errc));
         // 不阻断轮转：旧数据可能丢失，但句柄通常已关闭，仍应尝试恢复写入。
     }
 
@@ -119,12 +119,12 @@ void RotatingFileSinkImplBase::rotate(const std::string_view new_file)
         if (const auto errc = file_writer_.reopen(true); errc != ERR_COMM_SUCCESS) {
             ORIGIN_DEBUG_ERR("Failed to reopen log file after rotation. file: \"{}\", msg: {}.",
                              new_file,
-                             get_utils_err_msg(errc));
+                             get_error_message(errc));
         }
     } else if (const auto errc = file_writer_.reopen(false); errc != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("Failed to reopen log file after rename failure. file: \"{}\", msg: {}.",
                          file(),
-                         get_utils_err_msg(errc));
+                         get_error_message(errc));
     }
 
     // 清理不依赖重开结果；轮转/重开失败时也要按 max_files 收敛历史文件。

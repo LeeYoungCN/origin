@@ -10,12 +10,12 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/debug/debug_logger.h"
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/types/error_code_types.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/path_encoding.hpp"
@@ -32,16 +32,16 @@ ErrorCode get_current_working_dir(std::string& out)
     const fs::path cwd = fs::current_path(ec);
     std::string_view operation = "Get current working directory";
     if (ErrorCode err = detail::to_error_code(ec); err != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}.", operation, get_utils_err_msg(err));
+        ORIGIN_DEBUG_ERR("{} failed. {}.", operation, get_error_message(err));
         return err;
     }
     std::string result;
     if (!detail::path_to_utf8(cwd, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          cwd.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     return ERR_COMM_SUCCESS;
@@ -71,10 +71,10 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
         if (!detail::utf8_to_path(parts[i], tmp)) {
             ORIGIN_DEBUG_ERR("{} failed. {}. idx: {}, size: {}.",
                              operation,
-                             get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                             get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                              i,
                              parts[i].size());
-            return ERR_UTILS_PATH_UTF8_INVALID;
+            return ERR_FILESYS_PATH_UTF8_INVALID;
         }
         combine /= tmp;
     }
@@ -82,10 +82,10 @@ ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
     if (!detail::path_to_utf8(combine, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. parts: {}, native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          parts.size(),
                          combine.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -110,9 +110,9 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
     if (!detail::utf8_to_path(path, raw)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     const fs::path p = detail::normalize_native(raw);
@@ -120,10 +120,10 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
     if (!detail::path_to_utf8(p, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          path.size(),
                          p.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -149,17 +149,17 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
     if (!detail::utf8_to_path(rel_path, fs_rel)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. rel_path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          rel_path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     if (!detail::utf8_to_path(base_dir, fs_base)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. base_dir size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          base_dir.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     fs::path fs_combined;
@@ -178,7 +178,7 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
     if (err_code != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERR("{} failed. {}. rel_path size: {}, base_dir size: {}.",
                          operation,
-                         get_utils_err_msg(err_code),
+                         get_error_message(err_code),
                          rel_path.size(),
                          base_dir.size());
         return err_code;
@@ -188,11 +188,11 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
         ORIGIN_DEBUG_ERR(
             "{} failed. {}. rel_path size: {}, base_dir size: {}, native path size: {}.",
             operation,
-            get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+            get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
             rel_path.size(),
             base_dir.size(),
             fs_result.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -223,9 +223,9 @@ ErrorCode get_parent_path(std::string_view path, std::string& out)
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     fs::path fs_result = fs_path.parent_path();
@@ -233,10 +233,10 @@ ErrorCode get_parent_path(std::string_view path, std::string& out)
     if (!detail::path_to_utf8(fs_result, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          path.size(),
                          fs_result.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -262,9 +262,9 @@ ErrorCode get_filename(std::string_view path, std::string& out)
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     fs::path fs_result = fs_path.filename();
@@ -272,10 +272,10 @@ ErrorCode get_filename(std::string_view path, std::string& out)
     if (!detail::path_to_utf8(fs_result, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          path.size(),
                          fs_result.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -301,9 +301,9 @@ ErrorCode get_stem(std::string_view path, std::string& out)
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     fs::path fs_result = fs_path.stem();
@@ -311,10 +311,10 @@ ErrorCode get_stem(std::string_view path, std::string& out)
     if (!detail::path_to_utf8(fs_result, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          path.size(),
                          fs_result.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -340,9 +340,9 @@ ErrorCode get_extension(std::string_view path, std::string& out)
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     fs::path fs_result = fs_path.extension();
@@ -350,10 +350,10 @@ ErrorCode get_extension(std::string_view path, std::string& out)
     if (!detail::path_to_utf8(fs_result, result)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}, native path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_ENCODE_FAILED),
+                         get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
                          path.size(),
                          fs_result.native().size());
-        return ERR_UTILS_PATH_ENCODE_FAILED;
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
     ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
@@ -374,9 +374,9 @@ ErrorCode is_absolute_path(std::string_view path, bool& out)
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
                          operation,
-                         get_utils_err_msg(ERR_UTILS_PATH_UTF8_INVALID),
+                         get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
-        return ERR_UTILS_PATH_UTF8_INVALID;
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     out = detail::is_platform_absolute(fs_path);

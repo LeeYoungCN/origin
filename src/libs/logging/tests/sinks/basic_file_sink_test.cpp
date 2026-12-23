@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"

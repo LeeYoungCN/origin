@@ -6,10 +6,9 @@
 
 #include <string>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/filesystem_test_base.h"
 
@@ -39,7 +38,7 @@ TEST_F(FilesystemFilenameTest, GetFilenameInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
-    EXPECT_EQ(get_filename(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_filename(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(get_filename(invalid), "");
 }
@@ -73,7 +72,7 @@ TEST_F(FilesystemFilenameTest, GetStemInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
-    EXPECT_EQ(get_stem(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_stem(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(get_stem(invalid), "");
 }
@@ -105,7 +104,7 @@ TEST_F(FilesystemFilenameTest, GetExtensionInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string out = "sentinel";
-    EXPECT_EQ(get_extension(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_extension(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(get_extension(invalid), "");
 }

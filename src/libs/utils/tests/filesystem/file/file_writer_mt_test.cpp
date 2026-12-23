@@ -20,13 +20,12 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/types/error_code_types.h"
 
 #include "origin/filesystem/file_writer.h"
 #include "origin/filesystem/filesystem.h"
 #include "origin/process/process.h"
-#include "origin/utils/utils_error_code.h"
 
 namespace utils_test::file_writer_mt_test {
 using namespace origin::filesystem;
@@ -75,8 +74,8 @@ bool parse_line(std::string_view line, uint32_t& writer, uint32_t& seq)
 // close 与写入竞争时，"文件未打开"是合法结果；IO_ERROR 是允许上报的写缓冲失败。
 bool is_expected_errc(ErrorCode errc)
 {
-    return errc == ERR_COMM_SUCCESS || errc == ERR_UTILS_FILE_NOT_OPEN ||
-           errc == ERR_UTILS_IO_ERROR;
+    return errc == ERR_COMM_SUCCESS || errc == ERR_FILESYS_FILE_NOT_OPEN ||
+           errc == ERR_FILESYS_IO_ERROR;
 }
 }  // namespace
 
@@ -203,7 +202,7 @@ TEST_F(FileWriterMtTest, ConcurrentWriteAndFlushKeepsLinesIntact)
 // 意义；reopen 内部持锁 sleep 10ms，轮数控制在 8 次以限制用例时长。三个工作线程与主
 // 线程通过 std::latch 同时起跑，起跑对齐后锁竞争更稳定。
 //
-// 预期：close 与写竞争时 ERR_UTILS_FILE_NOT_OPEN 是合法结果，不算错误；只要求返回码落在
+// 预期：close 与写竞争时 ERR_FILESYS_FILE_NOT_OPEN 是合法结果，不算错误；只要求返回码落在
 // 允许集合、线程都能结束（无死锁）、结束后 reopen 仍可继续写入。写线程使用唯一 seq
 // （1..256），校验时逐行解析：writer 必须为 1、seq 必须在范围内且不重复；合法失败导致部分
 // seq 缺失是允许的，因此不校验总数（完整性计数由上一个用例负责）。交错期的

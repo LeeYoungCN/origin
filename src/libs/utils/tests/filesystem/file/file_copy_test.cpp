@@ -6,11 +6,10 @@
 
 #include <string>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
+#include "origin/common/error/error_codes.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/file_test_base.h"
 
@@ -54,13 +53,13 @@ TEST_F(FilesystemFileCopyTest, CopyFileOverwriteSuccess)
 TEST_F(FilesystemFileCopyTest, CopyFileSrcNonexistent)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
-    EXPECT_EQ(copy_file(test_file_, new_file), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(copy_file(test_file_, new_file), ERR_FILESYS_NOT_FOUND);
 }
 
 TEST_F(FilesystemFileCopyTest, CopyFileSrcInvalid)
 {
     std::string new_file = process_parent_ + kPathSep + "file2";
-    EXPECT_EQ(copy_file(process_parent_, new_file), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(copy_file(process_parent_, new_file), ERR_FILESYS_NOT_FILE);
 }
 
 TEST_F(FilesystemFileCopyTest, CopyFileDstInvalid)
@@ -72,14 +71,14 @@ TEST_F(FilesystemFileCopyTest, CopyFileDstInvalid)
 TEST_F(FilesystemFileCopyTest, CopyFileSrcInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(copy_file(invalid, test_file_), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(copy_file(invalid, test_file_), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileCopyTest, CopyFileDstInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
-    EXPECT_EQ(copy_file(test_file_, invalid), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(copy_file(test_file_, invalid), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileCopyTest, CopyFileUnicodePath)

@@ -8,12 +8,11 @@
 #include <string>
 #include <utility>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/filesystem_test_base.h"
 
@@ -174,10 +173,10 @@ TEST_F(MakeAbsolutePathTest, OutUnchangedWhenRelPathInvalidUtf8)
     const std::string base_dir;
     const std::string expect = "sentinel";
     std::string out = expect;
-    EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, expect);
 
-    EXPECT_EQ(make_absolute_path(rel_path, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(make_absolute_path(rel_path, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, expect);
     EXPECT_EQ(absolute_path(rel_path, base_dir), "");
 }
@@ -189,7 +188,7 @@ TEST_F(MakeAbsolutePathTest, OutUnchangedWhenBaseDirInvalidUtf8)
     const std::string base_dir(1, static_cast<char>(0xFF));
     const std::string expect = "sentinel";
     std::string out = expect;
-    EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(make_absolute_path(rel_path, base_dir, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, expect);
     EXPECT_EQ(absolute_path(rel_path, base_dir), "");
 }
@@ -235,7 +234,7 @@ TEST_F(MakeAbsolutePathTest, InvalidUtf8VariantsRejected)
     for (const auto& [name, rel_path] : cases) {
         SCOPED_TRACE(name);
         std::string out = expect;
-        EXPECT_EQ(make_absolute_path(rel_path, out), ERR_UTILS_PATH_UTF8_INVALID);
+        EXPECT_EQ(make_absolute_path(rel_path, out), ERR_FILESYS_PATH_UTF8_INVALID);
         EXPECT_EQ(out, expect);
         EXPECT_EQ(absolute_path(rel_path), "");
     }

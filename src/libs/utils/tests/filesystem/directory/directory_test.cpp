@@ -2,6 +2,7 @@
  * @file directory_test.cpp
  * @brief 目录接口测试。
  */
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 #if !OS_WINDOWS
 #include <sys/stat.h>
@@ -14,10 +15,7 @@
 
 #include <string>
 
-#include "origin/common/common_error_code.h"
-
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/filesystem_test_base.h"
 
@@ -90,7 +88,7 @@ TEST_F(FilesystemDirectoryTest, IsDirectoryInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     bool out = true;
-    EXPECT_EQ(is_directory(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(is_directory(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_TRUE(out);
 }
 
@@ -109,13 +107,13 @@ TEST_F(FilesystemDirectoryTest, QueryErrorPropagates)
     ASSERT_EQ(::chmod(dir.c_str(), 0), 0);
 
     bool out = true;
-    EXPECT_EQ(is_directory(child, out), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(is_directory(child, out), ERR_FILESYS_PERMISSION_DENIED);
     EXPECT_TRUE(out);
     EntryType type = EntryType::Socket;
-    EXPECT_EQ(get_entry_type(child, type), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(get_entry_type(child, type), ERR_FILESYS_PERMISSION_DENIED);
     EXPECT_EQ(type, EntryType::Socket);
-    EXPECT_EQ(create_directory(child), ERR_UTILS_PERMISSION_DENIED);
-    EXPECT_EQ(delete_directory(child), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(create_directory(child), ERR_FILESYS_PERMISSION_DENIED);
+    EXPECT_EQ(delete_directory(child), ERR_FILESYS_PERMISSION_DENIED);
 
     ASSERT_EQ(::chmod(dir.c_str(), 0700), 0);
     EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
@@ -129,7 +127,7 @@ TEST_F(FilesystemDirectoryTest, CreateDirectoryExistingDirectory)
 
 TEST_F(FilesystemDirectoryTest, CreateDirectoryNonDirectory)
 {
-    EXPECT_EQ(create_directory(process_), ERR_UTILS_NOT_DIRECTORY);
+    EXPECT_EQ(create_directory(process_), ERR_FILESYS_NOT_DIRECTORY);
 }
 
 TEST_F(FilesystemDirectoryTest, CreateDirectoryNonRecursiveExistingParent)
@@ -142,7 +140,7 @@ TEST_F(FilesystemDirectoryTest, CreateDirectoryNonRecursiveExistingParent)
 
 TEST_F(FilesystemDirectoryTest, CreateDirectoryNonRecursiveMissingParent)
 {
-    EXPECT_EQ(create_directory(test_dir2_, false), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(create_directory(test_dir2_, false), ERR_FILESYS_NOT_FOUND);
     EXPECT_FALSE(is_directory(test_dir2_));
 }
 
@@ -156,8 +154,8 @@ TEST_F(FilesystemDirectoryTest, CreateDirectoryRecursiveCreatesParents)
 TEST_F(FilesystemDirectoryTest, CreateDirectoryInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(create_directory(invalid), ERR_UTILS_PATH_UTF8_INVALID);
-    EXPECT_EQ(create_directory(invalid, false), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(create_directory(invalid), ERR_FILESYS_PATH_UTF8_INVALID);
+    EXPECT_EQ(create_directory(invalid, false), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemDirectoryTest, DeleteDirectoryMissingPath)
@@ -172,14 +170,14 @@ TEST_F(FilesystemDirectoryTest, DeleteDirectoryPathUnderFile)
 
 TEST_F(FilesystemDirectoryTest, DeleteDirectoryNonDirectory)
 {
-    EXPECT_EQ(delete_directory(process_), ERR_UTILS_NOT_DIRECTORY);
+    EXPECT_EQ(delete_directory(process_), ERR_FILESYS_NOT_DIRECTORY);
 }
 
 TEST_F(FilesystemDirectoryTest, DeleteDirectoryInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
-    EXPECT_EQ(delete_directory(invalid), ERR_UTILS_PATH_UTF8_INVALID);
-    EXPECT_EQ(delete_directory(invalid, false), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(delete_directory(invalid), ERR_FILESYS_PATH_UTF8_INVALID);
+    EXPECT_EQ(delete_directory(invalid, false), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemDirectoryTest, DeleteDirectoryNonRecursiveNonEmptyFails)
@@ -187,7 +185,7 @@ TEST_F(FilesystemDirectoryTest, DeleteDirectoryNonRecursiveNonEmptyFails)
     EXPECT_EQ(create_directory(test_dir2_, true), ERR_COMM_SUCCESS);
     EXPECT_TRUE(is_directory(test_dir2_));
 
-    EXPECT_EQ(delete_directory(test_dir1_, false), ERR_UTILS_DIR_NOT_EMPTY);
+    EXPECT_EQ(delete_directory(test_dir1_, false), ERR_FILESYS_DIR_NOT_EMPTY);
 
     EXPECT_TRUE(is_directory(test_dir1_));
 }

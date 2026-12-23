@@ -9,11 +9,11 @@
 #include <string>
 #include <string_view>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 
 #include "origin/filesystem/file_writer.h"
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "origin/logging/log_msg.hpp"
 
@@ -59,14 +59,14 @@ void BasicFileSinkImpl::log_it(const LogMsg& log_msg)
 void BasicFileSinkImpl::sink_it(const std::string_view message)
 {
     if (const auto errc = file_writer_.write_line(message); errc != ERR_COMM_SUCCESS) {
-        throw std::runtime_error("Failed to write log: " + std::string(get_utils_err_msg(errc)));
+        throw std::runtime_error("Failed to write log: " + std::string(get_error_message(errc)));
     }
 }
 
 void BasicFileSinkImpl::flush_it()
 {
     if (const auto errc = file_writer_.flush(); errc != ERR_COMM_SUCCESS) {
-        throw std::runtime_error("Failed to flush log: " + std::string(get_utils_err_msg(errc)));
+        throw std::runtime_error("Failed to flush log: " + std::string(get_error_message(errc)));
     }
 }
 

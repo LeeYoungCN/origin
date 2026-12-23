@@ -13,15 +13,15 @@
 #include <string_view>
 #include <system_error>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/filesystem_constants.h"
 #include "origin/common/debug/debug_logger.h"
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/date_time/date_time.h"
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
@@ -35,13 +35,13 @@ constexpr const char* mode_to_string(bool overwrite) noexcept
 
 [[noreturn]] void throw_file_writer_error(const ErrorCode errc, std::string_view file)
 {
-    ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", msg: {}.", file, get_utils_err_msg(errc));
+    ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", msg: {}.", file, get_error_message(errc));
 
     std::string message = "Failed to open file: \"";
-    message.append(file).append("\", msg: ").append(get_utils_err_msg(errc));
+    message.append(file).append("\", msg: ").append(get_error_message(errc));
 
     if (errc == ERR_COMM_PARAM_EMPTY || errc == ERR_COMM_PARAM_INVALID ||
-        errc == ERR_UTILS_PATH_INVALID || errc == ERR_UTILS_PATH_UTF8_INVALID) {
+        errc == ERR_FILESYS_PATH_INVALID || errc == ERR_FILESYS_PATH_UTF8_INVALID) {
         throw std::invalid_argument(message);
     }
     throw std::runtime_error(message);
@@ -62,7 +62,7 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
 
     // make_absolute_path 已完成 UTF-8 校验与绝对化，这里只转换为打开流所需的原生路径。
     if (!utf8_to_path(file_, fs_file_)) {
-        throw_file_writer_error(ERR_UTILS_PATH_UTF8_INVALID, file_);
+        throw_file_writer_error(ERR_FILESYS_PATH_UTF8_INVALID, file_);
     }
 
     EntryType type = EntryType::Unknown;
@@ -70,7 +70,7 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
         throw_file_writer_error(errc, file_);
     }
     if (type != EntryType::File && type != EntryType::Nonexistent) {
-        throw_file_writer_error(ERR_UTILS_NOT_FILE, file_);
+        throw_file_writer_error(ERR_FILESYS_NOT_FILE, file_);
     }
 
     if (const ErrorCode errc = create_directory(get_parent_path(file_)); errc != ERR_COMM_SUCCESS) {
@@ -93,9 +93,9 @@ ErrorCode FileWriterImpl::close_it()
         curr_size_ = 0;
     }
     if (stream_.fail()) {
-        const ErrorCode errc = ERR_UTILS_IO_ERROR;
+        const ErrorCode errc = ERR_FILESYS_IO_ERROR;
         ORIGIN_DEBUG_ERR(
-            "Close file failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+            "Close file failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
@@ -117,7 +117,7 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
         ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", mode: {}, msg: {}",
                          file_,
                          mode_to_string(overwrite),
-                         get_utils_err_msg(errc));
+                         get_error_message(errc));
         return errc;
     }
 
@@ -156,17 +156,17 @@ ErrorCode FileWriterImpl::close()
 ErrorCode FileWriterImpl::write_it(std::string_view str)
 {
     if (!stream_.is_open()) {
-        const ErrorCode errc = ERR_UTILS_FILE_NOT_OPEN;
+        const ErrorCode errc = ERR_FILESYS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERR(
-            "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+            "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
     stream_.write(str.data(), static_cast<std::streamsize>(str.size()));
     if (stream_.fail()) {
-        const ErrorCode errc = ERR_UTILS_IO_ERROR;
+        const ErrorCode errc = ERR_FILESYS_IO_ERROR;
         ORIGIN_DEBUG_ERR(
-            "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+            "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
@@ -189,9 +189,9 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
 
     stream_.put('\n');
     if (stream_.fail()) {
-        const ErrorCode errc = ERR_UTILS_IO_ERROR;
+        const ErrorCode errc = ERR_FILESYS_IO_ERROR;
         ORIGIN_DEBUG_ERR(
-            "Write line failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+            "Write line failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
@@ -203,17 +203,17 @@ ErrorCode FileWriterImpl::flush()
 {
     std::lock_guard lock(mtx_);
     if (!stream_.is_open()) {
-        const ErrorCode errc = ERR_UTILS_FILE_NOT_OPEN;
+        const ErrorCode errc = ERR_FILESYS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERR(
-            "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+            "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
     stream_.flush();
     if (stream_.fail()) {
-        const ErrorCode errc = ERR_UTILS_IO_ERROR;
+        const ErrorCode errc = ERR_FILESYS_IO_ERROR;
         ORIGIN_DEBUG_ERR(
-            "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_utils_err_msg(errc));
+            "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 

@@ -22,6 +22,14 @@
 
 ### 新增
 
+- `common`：建立公共错误目录，所有类别的错误码定义集中到
+  `origin/common/error/error_codes.h`，文案集中到 Common 实现，并新增统一查询接口
+  `origin/common/error/error_message.h` 的 `get_error_message(ErrorCode)`：按错误码自身的
+  `category` 分发，跨模块返回（如 utils 接口返回 `ERR_COMM_*`）无需调用方挑选查询函数。
+  按模块命名的旧文案函数 `get_comm_err_msg` / `get_utils_err_msg` 及兼容头
+  `common_error_code.h` / `utils_error_code.h` 已删除，统一使用 `get_error_message`；
+  错误码数值不变；`MAKE_DATE_TIME_ERROR` / `MAKE_FILESYS_ERROR` 去掉枚举限定符，
+  可在 C 编译单元展开。
 - `logging`：新增 `create_task_pool()` 无参重载与 C ABI `origin_create_task_pool_default()`，
   默认容量 `TASK_POOL_DEFAULT_CAPACITY`（8192）、默认工作线程数
   `TASK_POOL_DEFAULT_THREAD_CNT`（1）。`TaskPool` 补上上限校验：容量上限
@@ -35,17 +43,30 @@
 - `utils`：新增 `write_binary_file(path, content, overwrite = true)`，以二进制模式写入原始字节；
   默认覆盖，`overwrite=false` 为追加；目标不存在时创建，不创建父目录。
 - `utils`：新增 `ErrorCode get_filename(std::string_view, std::string&)` 重载，
-  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，文件名无法编码返回
-  `ERR_UTILS_PATH_ENCODE_FAILED`；值返回重载失败或空路径返回空串。
+  输入非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`，文件名无法编码返回
+  `ERR_FILESYS_PATH_ENCODE_FAILED`；值返回重载失败或空路径返回空串。
 - `utils`：新增 `ErrorCode is_absolute_path(std::string_view, bool&)` 重载，
-  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
+  输入非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
   Windows 下 `is_absolute_path` 将 UNC、`\\?\` 扩展长度路径和 `\\.\` 设备路径
   视为绝对路径。
 - `utils`：新增 `ErrorCode is_file(std::string_view, bool&)` 重载，
-  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
+  输入非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
 
 ### 变更
 
+- **BREAKING** `common`：错误码模型收紧——移除严重级别并合并 `module` / `type`。
+  删除 `ErrorSeverity`、`ERR_SEV_*`、`ERR_SEVERITY_MASK/SHIFT`、`ErrModuleId`、`ErrorType`、
+  `ERR_MODULE_MASK/SHIFT`、`ERR_TYPE_MASK/SHIFT` 及各模块的 `*_ERR_TYPE_*` 枚举；新增
+  `ErrCategory`、`ERR_CATEGORY_MASK/SHIFT`、`ERR_RESERVED_MASK`，
+  `MAKE_ERROR(severity, module, type, id)` 改为 `MAKE_ERROR(category, errId)`。
+  类别 ID 统一编号：`COMMON_CATEGORY_ID=1`、`DATE_TIME_CATEGORY_ID=2`、
+  `FILESYS_CATEGORY_ID=3`、`CONTAINER_CATEGORY_ID=4`。`ErrorCode` 仍为 64 位，仅
+  47–32 位（category）与 15–0 位（id）有效，其余保留位恒为 0。
+  `ERR_COMM_SUCCESS`（`0`）是唯一成功值，所有非 0 值都是错误，
+  提示与致命错误分别由日志和异常表达。删除 `origin/container/container_error_code.h` 与
+  `get_container_err_msg`，container 错误码改从 `origin/common/error/error_codes.h` 获取。
+  错误码宏按类别拆分：日期时间 4 个改为 `ERR_DATE_TIME_*`，文件系统 14 个改为
+  `ERR_FILESYS_*`，`ERR_CONTAINER_*` 不变。
 - **BREAKING** `common`：`origin::type_traits` 的命名统一为 `PascalCase` / `kPascalCase`：
   `remove_cvref_t` → `RemoveCvRefT`，`is_direct_string_type` / `is_numeric_type` /
   `is_convertible_to_string` → `IsDirectStringType` / `IsNumericType` / `IsConvertibleToString`，
@@ -59,32 +80,32 @@
 - **BREAKING** `utils`：`FileWriter` 改为 binary 模式写入，`write_line` 固定追加 `\n`，
   Windows 下不再把 `\n` 转成 `\r\n`；`size()` 按实际字节数记账。`write_text_file` 未改，
   仍按文本模式在 Windows 写 CRLF。
-- `utils`：`write_text_file` 目标文件不存在时创建文件，不再返回 `ERR_UTILS_NOT_FOUND`；
-  不会创建父目录，目标存在但不是普通文件时返回 `ERR_UTILS_NOT_FILE`。
+- `utils`：`write_text_file` 目标文件不存在时创建文件，不再返回 `ERR_FILESYS_NOT_FOUND`；
+  不会创建父目录，目标存在但不是普通文件时返回 `ERR_FILESYS_NOT_FILE`。
 - `utils`：`read_text_file` / `read_binary_file` 共用分块读取与流状态检查；读取流错误返回
-  `ERR_UTILS_IO_ERROR` 且不修改出参；打开失败且 `errno` 为 0 时也返回 `ERR_UTILS_IO_ERROR`，
+  `ERR_FILESYS_IO_ERROR` 且不修改出参；打开失败且 `errno` 为 0 时也返回 `ERR_FILESYS_IO_ERROR`，
   不再返回成功。
 - `utils`：`FileWriter` 内部 `size()` / `get_file_size_it()` 补 `const`；`reopen()` / `close()`
   保持非 const（二者会修改文件状态）。`kLfLength` 保留原语义，仍表示平台文本模式换行长度。
 - **BREAKING** `utils`：`get_directory()` 重命名为 `get_parent_path()`，并新增
   `ErrorCode get_parent_path(std::string_view, std::string&)` 重载；输入非法 UTF-8
-  返回 `ERR_UTILS_PATH_UTF8_INVALID`，父目录无法编码返回
-  `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
+  返回 `ERR_FILESYS_PATH_UTF8_INVALID`，父目录无法编码返回
+  `ERR_FILESYS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
 - **BREAKING** `utils`：`file_exists()` / `dir_exists()` 重命名为 `is_file()` / `is_directory()`，
   分别判断路径是否为普通文件、是否为目录，语义不变。
 - **BREAKING** `utils`：`create_dir()` / `delete_dir()` 重命名为
   `create_directory()` / `delete_directory()`，语义不变。
 - `utils`：新增 `ErrorCode is_directory(std::string_view, bool&)` 重载；路径非法 UTF-8
-  返回 `ERR_UTILS_PATH_UTF8_INVALID`。
+  返回 `ERR_FILESYS_PATH_UTF8_INVALID`。
 - `utils`：`create_file` / `delete_file` 校验输入路径 UTF-8，非法路径返回
-  `ERR_UTILS_PATH_UTF8_INVALID`。
+  `ERR_FILESYS_PATH_UTF8_INVALID`。
 - **BREAKING** `utils`：`get_filename_stem()` 重命名为 `get_stem()`，并新增
   `ErrorCode get_stem(std::string_view, std::string&)` 重载；输入非法 UTF-8
-  返回 `ERR_UTILS_PATH_UTF8_INVALID`，stem 无法编码返回
-  `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
+  返回 `ERR_FILESYS_PATH_UTF8_INVALID`，stem 无法编码返回
+  `ERR_FILESYS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
 - `utils`：新增 `ErrorCode get_extension(std::string_view, std::string&)` 重载；
-  输入非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，扩展名无法编码返回
-  `ERR_UTILS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
+  输入非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`，扩展名无法编码返回
+  `ERR_FILESYS_PATH_ENCODE_FAILED`，值返回重载失败或空路径返回空串。
 - **BREAKING** `utils`：移除 `process::get_proc_filename_stem()` 的 ErrorCode 与值返回重载；
   需要进程名时用 `get_stem(get_executable_path())` 组合。
 - **BREAKING** `logging`：`LogLevel` 枚举值统一改为 PascalCase
@@ -162,11 +183,11 @@
 - `filesystem` 的读/路径接口改为 `ErrorCode` + 出参：`read_text_file`、
   `get_file_size`、`get_entry_type`、`get_current_working_dir`、`join_paths`、
   `normalize_path`、`make_absolute_path`；兼容重载已删除。
-- 新增路径编码错误码：`ERR_UTILS_PATH_UTF8_INVALID`（输入路径不是合法 UTF-8）、
-  `ERR_UTILS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_dir`
+- 新增路径编码错误码：`ERR_FILESYS_PATH_UTF8_INVALID`（输入路径不是合法 UTF-8）、
+  `ERR_FILESYS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_dir`
   在 `path_to_utf8` 失败时返回后者。
-- `join_paths` 空列表不再返回 `ERR_UTILS_PATH_INVALID`，改为成功并返回空串；空片段会被忽略；
-  拼接过程改为先转 `fs::path`，失败返回 `ERR_UTILS_PATH_UTF8_INVALID` / `ERR_UTILS_PATH_ENCODE_FAILED`。
+- `join_paths` 空列表不再返回 `ERR_FILESYS_PATH_INVALID`，改为成功并返回空串；空片段会被忽略；
+  拼接过程改为先转 `fs::path`，失败返回 `ERR_FILESYS_PATH_UTF8_INVALID` / `ERR_FILESYS_PATH_ENCODE_FAILED`。
 - **BREAKING** `to_absolute_path` 更名为 `make_absolute_path`，并删除值返回重载：空 `relPath`
   返回 `baseDir`（为空取 cwd），不再返回空串；绝对路径忽略 `baseDir`；Windows 的 `\foo`、
   `C:foo` 不再与 `baseDir` 拼接，分别按当前盘根、该盘当前目录解析；`fs::absolute` 改用
@@ -263,19 +284,19 @@
 
 - `utils`：`detail::get_entry_type` 新增返回 `ErrorCode` 的内部重载作为主实现，并新增公共
   接口 `get_entry_type(std::string_view, EntryType&)` 对外暴露该错误码（查询失败返回映射后的
-  原始错误码，如权限不足 `ERR_UTILS_PERMISSION_DENIED`，且 `out` 不变），不再一律返回
+  原始错误码，如权限不足 `ERR_FILESYS_PERMISSION_DENIED`，且 `out` 不变），不再一律返回
   `EntryType::Unknown`；文件读写校验、`FileWriter` 构造、目录接口及 `is_file` /
-  `is_directory` 的 ErrorCode 重载改为透传该错误，不再误报为 `ERR_UTILS_NOT_FILE` /
-  `ERR_UTILS_NOT_DIRECTORY`（#3）。
+  `is_directory` 的 ErrorCode 重载改为透传该错误，不再误报为 `ERR_FILESYS_NOT_FILE` /
+  `ERR_FILESYS_NOT_DIRECTORY`（#3）。
 - `utils`：`get_file_modify_time` 统一通过 `utf8_to_path` 转换路径：Windows 改用
   `fs::path` 的原生宽字符串调用 `GetFileAttributesExW`，不再重复做 UTF-8 → UTF-16 转换；
   POSIX 改用 `fs::last_write_time` 的 `std::error_code` 重载并去除 try/catch。
-  非法 UTF-8 统一返回 `ERR_UTILS_PATH_UTF8_INVALID`（原 Windows 分支为
-  `ERR_UTILS_PATH_INVALID`），前置文件类型校验失败透传原始错误码（#6 部分）。
+  非法 UTF-8 统一返回 `ERR_FILESYS_PATH_UTF8_INVALID`（原 Windows 分支为
+  `ERR_FILESYS_PATH_INVALID`），前置文件类型校验失败透传原始错误码（#6 部分）。
 - `utils`：`get_file_info` 统一通过 `utf8_to_path` 转换路径，复用内部
   `get_file_size_impl` / `get_file_modify_time_impl`，一次调用不再重复做路径转换；
-  非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`，路径不存在返回 `ERR_UTILS_NOT_FOUND`，
-  非普通文件返回 `ERR_UTILS_NOT_FILE`，失败不修改 `out`（#6 部分）。
+  非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`，路径不存在返回 `ERR_FILESYS_NOT_FOUND`，
+  非普通文件返回 `ERR_FILESYS_NOT_FILE`，失败不修改 `out`（#6 部分）。
 - `utils`：`FileWriter` 通过 `utf8_to_path` 将规范化后的绝对路径转换为本机 `std::filesystem::path` 再打开文件，修复 Windows 下非 ASCII 路径打开失败的问题。
 - 修复 `to_error_code` 使用 `std::throw_with_nested` 导致静态类型切片、
   `filesystem_error` / `system_error` 的具体错误码永远丢失的问题；未知 `error_category`
@@ -320,7 +341,7 @@
   异常也会被上报（LOGGING-013）。
 - `FileWriter` 的写入、刷新、关闭错误直接随返回值返回；`close()` 也返回 `ErrorCode`，
   不再使用 `get_last_error()`（UTILS-010/011）。`write_text_file` 打开、写入、关闭失败统一使用
-  `generic_category()` + errno，errno 为 0 时回退 `ERR_UTILS_IO_ERROR`，并记录失败日志
+  `generic_category()` + errno，errno 为 0 时回退 `ERR_FILESYS_IO_ERROR`，并记录失败日志
   （UTILS-014）；`file_exists` / `dir_exists` 文档说明权限错误也返回
   `false`（UTILS-016）。
 - 旋转文件 sink 在 `reopen` 失败时上报并抛 `runtime_error`（LOGGING-008）；
@@ -343,16 +364,16 @@
   `remove_cvref_t` 改用 C++17 可实现的写法（COMMON-011/012）。
 - `is_path_too_long` 在 Windows 按 UTF-16 码元计数；`get_executable_path` 的 Windows 分支
   改用 `GetModuleFileNameW`、动态扩容并输出 UTF-8；`get_file_modify_time` 的
-  UTF-8→UTF-16 转换失败返回 `ERR_UTILS_PATH_INVALID`（UTILS-012/013/015）。
+  UTF-8→UTF-16 转换失败返回 `ERR_FILESYS_PATH_INVALID`（UTILS-012/013/015）。
 - `to_error_code` 的非成功转换日志由 `TRACE` 提升为 `WARN`，默认 `INFO` 级别下可见；
   调用方仍保留错误上报，Debug 下可能出现重复（与 LOGGING-011 的降噪取舍相反）。
 - `copy_file` / `rename_file` 通过 `utf8_to_path` 转换源/目标路径，并分别使用带
   `std::error_code` 的 `fs::copy_file` / `fs::rename` 重载，修复 Windows 下非 ASCII 路径
-  按 ACP 处理的问题；源/目标非法 UTF-8 返回 `ERR_UTILS_PATH_UTF8_INVALID`。
+  按 ACP 处理的问题；源/目标非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`。
 - `read_text_file` / `read_binary_file` 通过 `utf8_to_path` 转换路径并使用 `fs::path`
   打开，修复 Windows 下非 ASCII 路径按 ACP 处理的问题；路径非法 UTF-8 返回
-  `ERR_UTILS_PATH_UTF8_INVALID`；`read_binary_file` 改为二进制模式读取；
-  `read_text_file` 分块读取并检查流状态，读取流错误返回 `ERR_UTILS_IO_ERROR` 且不修改出参。
+  `ERR_FILESYS_PATH_UTF8_INVALID`；`read_binary_file` 改为二进制模式读取；
+  `read_text_file` 分块读取并检查流状态，读取流错误返回 `ERR_FILESYS_IO_ERROR` 且不修改出参。
 
 ### 新增
 
@@ -411,6 +432,17 @@
     `ORIGIN_WARNINGS_PUSH` / `ORIGIN_WARNINGS_POP`。MinGW 下 `COMPILER_GCC` 现在也为 `1`。
 12. **版本匹配**：`OriginConfigVersion.cmake` 使用 `SameMinorVersion`，下游改为
     `find_package(Origin 2.0 CONFIG REQUIRED)`；SOVERSION 从 1 变为 2（Linux/macOS 为 `.so.2`）。
+13. **错误码模型收紧**：删除 `ErrorSeverity`、`ERR_SEV_*`、`ERR_SEVERITY_MASK/SHIFT`，
+    并合并 `module`/`type` 为 `category`；自定义错误码由
+    `MAKE_ERROR(severity, module, type, id)` 改为 `MAKE_ERROR(category, errId)`，类别 ID 见
+    `COMMON_CATEGORY_ID` / `DATE_TIME_CATEGORY_ID` / `FILESYS_CATEGORY_ID` /
+    `CONTAINER_CATEGORY_ID`。`0`（`ERR_COMM_SUCCESS`）仍表示成功，其余任何值都表示错误；
+    需要区分警告与致命错误时改用日志级别或异常。container 的 `container_error_code.h` 与
+    `get_container_err_msg` 已删除，改从 `origin/common/error/error_codes.h` 包含并用
+    `get_error_message` 取文案。错误码宏按类别拆分：日期时间码改为 `ERR_DATE_TIME_*`，
+    文件系统码改为 `ERR_FILESYS_*`。`common_error_code.h`、`utils_error_code.h` 及
+    `get_comm_err_msg` / `get_utils_err_msg` 已删除，统一包含
+    `origin/common/error/error_codes.h` / `error_message.h` 并调用 `get_error_message`。
 
 ## [1.0.1] - 2026-11-14
 

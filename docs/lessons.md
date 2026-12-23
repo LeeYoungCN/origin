@@ -25,7 +25,7 @@
 
 - 现象：`write_text_file` 在打开、写入或关闭失败后，用 `errno` 构造 `std::error_code` 再交给 `to_error_code`；若 `errno` 为 0，映射结果为 `ERR_COMM_SUCCESS`，失败被误报为成功。
 - 根因：`std::ofstream` 通过流状态位报告失败，标准不保证失败时设置 `errno`；`to_error_code` 按约定把空错误码（value 0）视为成功。流失败与 `errno` 是两套错误来源。
-- 修复/规避：用 `file.fail()` 判断流失败；打开、写入、关闭前清 `errno`，失败后立即捕获并映射，映射结果仍为成功时回退 `ERR_UTILS_IO_ERROR`；文档明确无法取得 `errno` 时的返回码。
+- 修复/规避：用 `file.fail()` 判断流失败；打开、写入、关闭前清 `errno`，失败后立即捕获并映射，映射结果仍为成功时回退 `ERR_FILESYS_IO_ERROR`；文档明确无法取得 `errno` 时的返回码。
 - 验证：`git diff --check` 通过；新增非法 UTF-8 与 Unicode 路径用例，并将不存在/非文件路径断言收紧为具体错误码；未构建、未测试。
 - 适用范围：`std::fstream` / `std::ofstream` 的失败路径，Windows 与 POSIX 均适用；使用底层 `open/write/close` 并直接检查系统错误码的路径不适用。`errno` 只能作为诊断/映射输入，不能作为唯一失败依据。
 - 关联：`src/libs/utils/src/filesystem/file.cpp`、`src/libs/utils/include/origin/filesystem/filesystem.h`、`src/libs/utils/tests/filesystem/file/file_write_test.cpp`。
@@ -138,11 +138,11 @@
 
 ### 2026-11-25 symlink_status 对“文件/子路径”返回 ENOTDIR，不能直接当目录类型错误
 
-- 现象：Linux CI 上 `delete_dir("<可执行文件>/nonexistent")` 返回 `ERR_UTILS_NOT_DIRECTORY`，测试期望 `ERR_COMM_SUCCESS`；日志显示 `get_entry_type` 的 `symlink_status` 返回 errCode 20（ENOTDIR）。
+- 现象：Linux CI 上 `delete_dir("<可执行文件>/nonexistent")` 返回 `ERR_FILESYS_NOT_DIRECTORY`，测试期望 `ERR_COMM_SUCCESS`；日志显示 `get_entry_type` 的 `symlink_status` 返回 errCode 20（ENOTDIR）。
 - 根因：`get_entry_type` 从 `fs::exists` 改为 `fs::symlink_status(path, ec)` 后，只把 `no_such_file_or_directory` 映射为不存在。路径中间一段是普通文件时，POSIX 返回 ENOTDIR；`delete_dir` 忽略该错误，把 `EntryType::Unknown` 当成“不是目录”，破坏了“删除不存在的目录应成功”的幂等语义。`fs::exists` 对同一路径返回 false，所以旧实现没有暴露。
 - 修复/规避：`get_entry_type` 同时把 `std::errc::not_a_directory` 归为 `EntryType::Nonexistent`；`delete_dir` 因此回到成功路径。新增 `FilesystemErrorCodeApi.MissingPathUnderFileComponent` 回归测试，直接断言类型和删除结果。
 - 验证：MSVC x64 Debug、MinGW Debug 的 `utils_test` 均 146/146 通过；Linux CI 由同一回归测试覆盖。
-- 适用范围：`std::filesystem::symlink_status` 替代 `exists` 做存在性判断的代码，POSIX 下尤其明显；Windows 上该路径通常报 `ERROR_PATH_NOT_FOUND`，但仍建议保留 `not_a_directory` 分支。不要把 ENOTDIR 一律映射为 `ERR_UTILS_NOT_DIRECTORY`，否则会破坏删除/创建等幂等操作。
+- 适用范围：`std::filesystem::symlink_status` 替代 `exists` 做存在性判断的代码，POSIX 下尤其明显；Windows 上该路径通常报 `ERROR_PATH_NOT_FOUND`，但仍建议保留 `not_a_directory` 分支。不要把 ENOTDIR 一律映射为 `ERR_FILESYS_NOT_DIRECTORY`，否则会破坏删除/创建等幂等操作。
 - 关联：提交 `b5e02e0`、2026-11-25 Linux CI 失败。
 
 ### 2026-11-25 DSH 沙箱下 CMake/Ninja 的 try_compile 挂起

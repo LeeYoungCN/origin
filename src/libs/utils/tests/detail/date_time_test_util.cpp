@@ -4,7 +4,7 @@
  */
 #include "detail/date_time_test_util.h"
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 #include "origin/common/types/error_code_types.h"
 

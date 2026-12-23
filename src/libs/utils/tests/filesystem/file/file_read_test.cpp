@@ -10,10 +10,9 @@
 #include <string_view>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/file_test_base.h"
 
@@ -42,7 +41,7 @@ TEST_F(FilesystemFileReadTest, ReadFileNonexistent)
 TEST_F(FilesystemFileReadTest, ReadTextFileFailurePreservesOutput)
 {
     std::string content = "unchanged";
-    EXPECT_EQ(read_text_file(test_file_, content), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(read_text_file(test_file_, content), ERR_FILESYS_NOT_FOUND);
     EXPECT_EQ(content, "unchanged");
 }
 
@@ -51,7 +50,7 @@ TEST_F(FilesystemFileReadTest, ReadTextFileInvalidUtf8ReturnsPathInvalid)
     const std::string invalid(1, static_cast<char>(0xFF));
     std::string content;
 
-    EXPECT_EQ(read_text_file(invalid, content), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(read_text_file(invalid, content), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileReadTest, ReadBinaryFileInvalidUtf8ReturnsPathInvalid)
@@ -59,7 +58,7 @@ TEST_F(FilesystemFileReadTest, ReadBinaryFileInvalidUtf8ReturnsPathInvalid)
     const std::string invalid(1, static_cast<char>(0xFF));
     std::vector<uint8_t> content;
 
-    EXPECT_EQ(read_binary_file(invalid, content), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(read_binary_file(invalid, content), ERR_FILESYS_PATH_UTF8_INVALID);
 }
 
 TEST_F(FilesystemFileReadTest, ReadTextFileUnicodePath)

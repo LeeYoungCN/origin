@@ -202,8 +202,8 @@ Windows 上有两个容易踩的坑：
 
 POSIX 上路径本来就是字节串；Linux 文件名不保证是合法 UTF-8。Origin 的路径转换层
 （`utf8_to_path` / `path_to_utf8`）现在选择严格校验：输入不是合法 UTF-8 就返回
-`ERR_UTILS_PATH_UTF8_INVALID`，输出无法编码成 UTF-8 就返回
-`ERR_UTILS_PATH_ENCODE_FAILED`。另外，NUL（`0x00`）是合法 UTF-8，但路径 API 通常
+`ERR_FILESYS_PATH_UTF8_INVALID`，输出无法编码成 UTF-8 就返回
+`ERR_FILESYS_PATH_ENCODE_FAILED`。另外，NUL（`0x00`）是合法 UTF-8，但路径 API 通常
 应单独拒绝，因为系统调用无法处理嵌入 NUL。
 
 ## 10. 速查表

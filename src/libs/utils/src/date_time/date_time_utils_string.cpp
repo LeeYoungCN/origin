@@ -11,14 +11,14 @@
 #include <string>
 #include <string_view>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/date_time_constants.h"
 #include "origin/common/debug/debug_logger.h"
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 
 #include "origin/date_time/date_time.h"
-#include "origin/utils/utils_error_code.h"
 
 namespace {
 // 星期英文名称（全程）
@@ -366,7 +366,7 @@ ErrorCode format_time_buffer_impl(char* buffer,
     if (format_idx < format.length() || buffer_idx >= buffer_size) {
         ORIGIN_DEBUG_ERR("Incomplete format processing (remaining: {}), message: {}",
                          format.data() + format_idx,
-                         get_utils_err_msg(ERR_COMM_BUFFER_OVERFLOW));
+                         get_error_message(ERR_COMM_BUFFER_OVERFLOW));
         buffer_idx = 0;
         buffer[buffer_idx] = '\0';
         return ERR_COMM_BUFFER_OVERFLOW;

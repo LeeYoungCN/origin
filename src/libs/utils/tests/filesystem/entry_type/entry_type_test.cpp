@@ -3,6 +3,7 @@
  * @brief get_entry_type 测试。
  */
 
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
 #if !OS_WINDOWS
@@ -19,11 +20,9 @@
 #include <string>
 #include <system_error>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/filesystem_test_base.h"
 
@@ -149,7 +148,7 @@ TEST_F(FilesystemEntryTypeTest, GetEntryTypeInvalidUtf8)
     EXPECT_EQ(get_entry_type(invalid), EntryType::Unknown);
 
     EntryType type = EntryType::Socket;
-    EXPECT_EQ(get_entry_type(invalid, type), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_entry_type(invalid, type), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(type, EntryType::Socket);
 }
 

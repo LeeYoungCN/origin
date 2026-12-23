@@ -9,7 +9,7 @@
  *    libstdc++ / libc++ / MinGW 下是 std::string，公共头暴露它会将 ABI
  *    绑死到具体标准库实现。本层对外只用 std::string（UTF-8）。
  * 2. 错误处理统一：不向调用方抛异常，可失败接口统一返回 `ErrorCode`，
- *    需要产出值的用出参；错误文本用 `get_utils_err_msg(code)` 获取。
+ *    需要产出值的用出参；错误文本用 `get_error_message(code)` 获取。
  * 3. 平台差异：Windows 长路径、UTF-8 ↔ UTF-16、分隔符归一化集中在这里处理。
  * 4. 可替换：将来更换实现（或去掉 std::filesystem）不影响调用方。
  *
@@ -48,7 +48,7 @@ namespace origin::filesystem {
  * @param[out] out 成功时写入条目类型；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS（路径不存在时 out 为 Nonexistent；
  *         无法识别的具体文件类型时 out 为 Unknown）；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ *         ERR_FILESYS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
  * @note 返回链接本身的类型，而非链接指向的目标类型。如需获取目标类型，需先解析链接。
  */
 [[nodiscard]] UTILS_API ErrorCode get_entry_type(std::string_view path, EntryType& out);
@@ -93,7 +93,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param parts 路径片段列表
  * @param[out] out 拼接后的完整路径字符串；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS（列表为空时成功，out 为空串）；
- *         片段不是合法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID
+ *         片段不是合法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID
  * @note 自动处理不同平台的路径分隔符
  * @note 空片段会被忽略；片段全部为空等价于空列表
  * @note 片段中若出现绝对路径，会替换掉前面已拼接的部分
@@ -151,8 +151,8 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param base_dir 基准目录（传空串表示使用当前工作目录）
  * @param[out] out 绝对路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS；rel_path/base_dir 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；结果无法编码为 UTF-8 返回
- *         ERR_UTILS_PATH_ENCODE_FAILED；其余失败返回映射后的错误码
+ *         ERR_FILESYS_PATH_UTF8_INVALID；结果无法编码为 UTF-8 返回
+ *         ERR_FILESYS_PATH_ENCODE_FAILED；其余失败返回映射后的错误码
  * @see normalize_path 只做词法规范化、不转绝对路径
  */
 [[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view rel_path,
@@ -183,8 +183,8 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 完整路径（UTF-8）
  * @param[out] out 成功时写入父目录；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；父目录无法编码为 UTF-8 返回
- *         ERR_UTILS_PATH_ENCODE_FAILED
+ *         ERR_FILESYS_PATH_UTF8_INVALID；父目录无法编码为 UTF-8 返回
+ *         ERR_FILESYS_PATH_ENCODE_FAILED
  * @note 与 std::filesystem::path::parent_path() 的词法语义一致，不访问文件系统；
  *       空路径返回空串，仍返回 ERR_COMM_SUCCESS。
  */
@@ -204,8 +204,8 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 完整路径（UTF-8）
  * @param[out] out 成功时写入文件名；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；文件名无法编码为 UTF-8 返回
- *         ERR_UTILS_PATH_ENCODE_FAILED
+ *         ERR_FILESYS_PATH_UTF8_INVALID；文件名无法编码为 UTF-8 返回
+ *         ERR_FILESYS_PATH_ENCODE_FAILED
  * @note 与 std::filesystem::path::filename() 的词法语义一致，不访问文件系统；
  *       空路径或以分隔符结尾的路径返回空串，仍返回 ERR_COMM_SUCCESS。
  */
@@ -224,8 +224,8 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 完整路径（UTF-8）
  * @param[out] out 成功时写入 stem；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；stem 无法编码为 UTF-8 返回
- *         ERR_UTILS_PATH_ENCODE_FAILED
+ *         ERR_FILESYS_PATH_UTF8_INVALID；stem 无法编码为 UTF-8 返回
+ *         ERR_FILESYS_PATH_ENCODE_FAILED
  * @note 与 std::filesystem::path::stem() 的词法语义一致：`archive.tar.gz` →
  *       `archive.tar`，`.gitignore` → `.gitignore`；空路径或以分隔符结尾的路径
  *       返回空串，仍返回 ERR_COMM_SUCCESS。
@@ -245,8 +245,8 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 完整路径或文件名（UTF-8）
  * @param[out] out 成功时写入扩展名；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；扩展名无法编码为 UTF-8 返回
- *         ERR_UTILS_PATH_ENCODE_FAILED
+ *         ERR_FILESYS_PATH_UTF8_INVALID；扩展名无法编码为 UTF-8 返回
+ *         ERR_FILESYS_PATH_ENCODE_FAILED
  * @note 含前导点；以点开头的文件名（如 `.gitignore`）没有扩展名，返回空串；
  *       空路径或以分隔符结尾的路径返回空串，仍返回 ERR_COMM_SUCCESS。
  */
@@ -264,7 +264,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 待判断的路径（UTF-8）
  * @param[out] out 成功时写入判断结果；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID
+ *         ERR_FILESYS_PATH_UTF8_INVALID
  * @note 纯词法判断，不访问文件系统；空路径返回 false，仍返回 ERR_COMM_SUCCESS。
  *       Windows 下 UNC、\\?\ 扩展长度路径和 \\.\ 设备路径按绝对路径处理。
  */
@@ -293,7 +293,7 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param path 待判断的路径（UTF-8）
  * @param[out] out 成功时写入判断结果；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ *         ERR_FILESYS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
  * @note 路径不存在或不是普通文件时仍返回 ERR_COMM_SUCCESS，out 为 false；
  *       查询失败时 out 保持不变。
  */
@@ -312,8 +312,8 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 创建空文件
  * @param path 要创建的文件路径（UTF-8）
  * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；文件路径为目录等非普通文件返回
- *         ERR_UTILS_NOT_FILE；其他失败返回对应错误码
+ *         ERR_FILESYS_PATH_UTF8_INVALID；文件路径为目录等非普通文件返回
+ *         ERR_FILESYS_NOT_FILE；其他失败返回对应错误码
  * @note 若文件已存在，直接返回成功，不会截断或修改内容。
  */
 [[nodiscard]] UTILS_API ErrorCode create_file(std::string_view path);
@@ -322,8 +322,8 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 删除文件
  * @param path 要删除的文件路径（UTF-8）
  * @return 成功返回 ERR_COMM_SUCCESS；文件不存在也返回成功；路径非法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；路径存在但不是普通文件返回
- *         ERR_UTILS_NOT_FILE；其他失败返回对应错误码
+ *         ERR_FILESYS_PATH_UTF8_INVALID；路径存在但不是普通文件返回
+ *         ERR_FILESYS_NOT_FILE；其他失败返回对应错误码
  * @note 删除不存在的文件视为成功，保持幂等。
  */
 [[nodiscard]] UTILS_API ErrorCode delete_file(std::string_view path);
@@ -334,9 +334,9 @@ UTILS_API bool is_file(std::string_view path);
  * @param dest 目标文件路径（UTF-8）
  * @param overwrite 若目标已存在，是否覆盖（默认为 false）
  * @return 成功返回 ERR_COMM_SUCCESS；源或目标路径非法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；源文件不存在返回 ERR_UTILS_NOT_FOUND；
- *         源文件不是普通文件，或目标存在但不是普通文件，返回 ERR_UTILS_NOT_FILE；
- *         目标已存在且 overwrite 为 false 返回 ERR_UTILS_ALREADY_EXISTS；
+ *         ERR_FILESYS_PATH_UTF8_INVALID；源文件不存在返回 ERR_FILESYS_NOT_FOUND；
+ *         源文件不是普通文件，或目标存在但不是普通文件，返回 ERR_FILESYS_NOT_FILE；
+ *         目标已存在且 overwrite 为 false 返回 ERR_FILESYS_ALREADY_EXISTS；
  *         其他失败返回对应错误码
  */
 [[nodiscard]] UTILS_API ErrorCode copy_file(std::string_view src,
@@ -349,9 +349,9 @@ UTILS_API bool is_file(std::string_view path);
  * @param dest 目标文件路径（UTF-8）
  * @param overwrite 若目标已存在，是否覆盖（默认为 false）
  * @return 成功返回 ERR_COMM_SUCCESS；源或目标路径非法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；源文件不存在返回 ERR_UTILS_NOT_FOUND；
- *         源文件不是普通文件，或目标存在但不是普通文件，返回 ERR_UTILS_NOT_FILE；
- *         目标已存在且 overwrite 为 false 返回 ERR_UTILS_ALREADY_EXISTS；
+ *         ERR_FILESYS_PATH_UTF8_INVALID；源文件不存在返回 ERR_FILESYS_NOT_FOUND；
+ *         源文件不是普通文件，或目标存在但不是普通文件，返回 ERR_FILESYS_NOT_FILE；
+ *         目标已存在且 overwrite 为 false 返回 ERR_FILESYS_ALREADY_EXISTS；
  *         其他失败返回对应错误码
  */
 [[nodiscard]] UTILS_API ErrorCode rename_file(std::string_view src,
@@ -366,13 +366,13 @@ UTILS_API bool is_file(std::string_view path);
  *          FileWriter 始终以 binary 模式写入，write_line 固定追加 LF。
  * @param path 文本文件路径（UTF-8）
  * @param[out] out 文件内容；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；文件不存在返回
- *         ERR_UTILS_NOT_FOUND，存在但不是文件返回 ERR_UTILS_NOT_FILE；
- *         打开失败按 errno 映射，取不到 errno 时回退 ERR_UTILS_IO_ERROR；
- *         读循环失败返回 ERR_UTILS_IO_ERROR
+ *         ERR_FILESYS_NOT_FOUND，存在但不是文件返回 ERR_FILESYS_NOT_FILE；
+ *         打开失败按 errno 映射，取不到 errno 时回退 ERR_FILESYS_IO_ERROR；
+ *         读循环失败返回 ERR_FILESYS_IO_ERROR
  * @note std::ifstream 读取失败只置流状态，不保证产生 errno，因此读循环失败无法进一步
- *       细分错误码，固定回退 ERR_UTILS_IO_ERROR；这是设计决定，不是待修缺陷。
+ *       细分错误码，固定回退 ERR_FILESYS_IO_ERROR；这是设计决定，不是待修缺陷。
  */
 [[nodiscard]] UTILS_API ErrorCode read_text_file(std::string_view path, std::string& out);
 
@@ -391,12 +391,12 @@ UTILS_API bool is_file(std::string_view path);
  *          文本/二进制语义对照见 read_text_file 的说明。
  * @param path 二进制文件路径（UTF-8）
  * @param[out] out 文件内容；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；文件不存在返回
- *         ERR_UTILS_NOT_FOUND，存在但不是文件返回 ERR_UTILS_NOT_FILE；
- *         打开失败按 errno 映射，取不到 errno 时回退 ERR_UTILS_IO_ERROR；
- *         读循环失败返回 ERR_UTILS_IO_ERROR
- * @note 同 read_text_file：读循环失败固定回退 ERR_UTILS_IO_ERROR。
+ *         ERR_FILESYS_NOT_FOUND，存在但不是文件返回 ERR_FILESYS_NOT_FILE；
+ *         打开失败按 errno 映射，取不到 errno 时回退 ERR_FILESYS_IO_ERROR；
+ *         读循环失败返回 ERR_FILESYS_IO_ERROR
+ * @note 同 read_text_file：读循环失败固定回退 ERR_FILESYS_IO_ERROR。
  */
 [[nodiscard]] UTILS_API ErrorCode read_binary_file(std::string_view path,
                                                    std::vector<uint8_t>& out);
@@ -419,10 +419,10 @@ UTILS_API bool is_file(std::string_view path);
  * @param path 目标文件路径（UTF-8）
  * @param content 要写入的文本内容
  * @param overwrite 是否以覆盖模式写入（默认为false，追加模式）
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；目标存在但不是普通文件返回
- *         ERR_UTILS_NOT_FILE；打开、写入或关闭失败返回按 errno 映射的错误码，
- *         取不到 errno 时回退 ERR_UTILS_IO_ERROR
+ *         ERR_FILESYS_NOT_FILE；打开、写入或关闭失败返回按 errno 映射的错误码，
+ *         取不到 errno 时回退 ERR_FILESYS_IO_ERROR
  * @note 本接口默认追加，而 write_binary_file 默认覆盖。两者默认值不同是既有对外行为，
  *       修改会静默改变已有调用方的结果，故保持不变；需要明确语义时请显式传入 overwrite。
  */
@@ -438,10 +438,10 @@ UTILS_API bool is_file(std::string_view path);
  * @param path 目标文件路径（UTF-8）
  * @param content 要写入的二进制内容，允许包含 NUL 字节
  * @param overwrite 是否覆盖已有内容（默认为 true，false 为追加）
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；目标存在但不是普通文件返回
- *         ERR_UTILS_NOT_FILE；打开、写入或关闭失败返回按 errno 映射的错误码，
- *         取不到 errno 时回退 ERR_UTILS_IO_ERROR
+ *         ERR_FILESYS_NOT_FILE；打开、写入或关闭失败返回按 errno 映射的错误码，
+ *         取不到 errno 时回退 ERR_FILESYS_IO_ERROR
  * @note 本接口默认覆盖，而 write_text_file 默认追加；默认值差异刻意保留以维持源码兼容，
  *       详见 write_text_file 的说明。
  */
@@ -454,10 +454,10 @@ UTILS_API bool is_file(std::string_view path);
  * @details 路径按 UTF-8 解释，内部统一经 utf8_to_path 转换为本机路径。
  * @param path 文件路径（UTF-8）
  * @param[out] out 文件大小（字节）；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；文件不存在返回
- *         ERR_UTILS_NOT_FOUND，存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
- *         读取大小失败返回映射后的错误码，大小超出 FileSize 范围返回 ERR_UTILS_IO_ERROR
+ *         ERR_FILESYS_NOT_FOUND，存在但不是普通文件返回 ERR_FILESYS_NOT_FILE；
+ *         读取大小失败返回映射后的错误码，大小超出 FileSize 范围返回 ERR_FILESYS_IO_ERROR
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_size(std::string_view path, FileSize& out);
 
@@ -477,9 +477,9 @@ UTILS_API bool is_file(std::string_view path);
  *          fs::last_write_time 的 std::error_code 重载，不抛异常。
  * @param path 文件路径（UTF-8）
  * @param[out] out 毫秒级时间戳（Unix 纪元基准）；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；文件不存在返回
- *         ERR_UTILS_NOT_FOUND，存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
+ *         ERR_FILESYS_NOT_FOUND，存在但不是普通文件返回 ERR_FILESYS_NOT_FILE；
  *         读取最后修改时间失败返回映射后的错误码
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out);
@@ -499,9 +499,9 @@ UTILS_API bool is_file(std::string_view path);
  *          复用内部实现，一次调用只做一次路径转换。
  * @param path 文件路径（UTF-8）
  * @param[out] out 文件信息（路径/类型/大小/修改时间）；失败时不被修改
- * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_UTILS_PATH_UTF8_INVALID；
+ * @return 成功返回 ERR_COMM_SUCCESS；路径非法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；
  *         路径查询失败（如权限不足）返回映射后的原始错误码；路径不存在返回
- *         ERR_UTILS_NOT_FOUND，存在但不是普通文件返回 ERR_UTILS_NOT_FILE；
+ *         ERR_FILESYS_NOT_FOUND，存在但不是普通文件返回 ERR_FILESYS_NOT_FILE；
  *         读取大小或最后修改时间失败返回映射后的错误码
  */
 [[nodiscard]] UTILS_API ErrorCode get_file_info(std::string_view path, FileInfo& out);
@@ -521,7 +521,7 @@ UTILS_API bool is_file(std::string_view path);
  * @param path 待判断的路径（UTF-8）
  * @param[out] out 成功时写入判断结果；失败时保持不变
  * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_UTILS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ *         ERR_FILESYS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
  * @note 路径不存在或不是目录时仍返回 ERR_COMM_SUCCESS，out 为 false；
  *       查询失败时 out 保持不变。
  */
@@ -541,7 +541,7 @@ UTILS_API bool is_file(std::string_view path);
  * @param path 要创建的目录路径
  * @param recursive 是否递归创建父目录（默认为true）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 不是合法 UTF-8
- *         返回 ERR_UTILS_PATH_UTF8_INVALID
+ *         返回 ERR_FILESYS_PATH_UTF8_INVALID
  */
 [[nodiscard]] UTILS_API ErrorCode create_directory(std::string_view path, bool recursive = true);
 
@@ -550,7 +550,7 @@ UTILS_API bool is_file(std::string_view path);
  * @param path 要删除的目录路径
  * @param recursive 是否递归删除非空目录（默认为true）
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 不是合法 UTF-8
- *         返回 ERR_UTILS_PATH_UTF8_INVALID
+ *         返回 ERR_FILESYS_PATH_UTF8_INVALID
  */
 [[nodiscard]] UTILS_API ErrorCode delete_directory(std::string_view path, bool recursive = true);
 

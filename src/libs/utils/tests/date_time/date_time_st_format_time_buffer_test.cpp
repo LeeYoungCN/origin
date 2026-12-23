@@ -10,8 +10,8 @@
 #include <tuple>
 #include <vector>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/constants/date_time_constants.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/types/date_time_types.h"
 
 #include "origin/date_time/date_time.h"

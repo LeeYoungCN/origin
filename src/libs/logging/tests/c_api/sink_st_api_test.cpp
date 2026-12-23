@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 
 #include "origin/filesystem/filesystem.h"
 
@@ -214,13 +214,8 @@ TEST_F(SinkStApiTest, CreateRotatingFileSink)
 
     const std::string message(100, 'a');
     for (int i = 0; i < 3; ++i) {
-        origin_logger_log(logger_,
-                          __FILE__,
-                          __LINE__,
-                          __FUNCTION__,
-                          LOG_LEVEL_C_INFO,
-                          "%s",
-                          message.c_str());
+        origin_logger_log(
+            logger_, __FILE__, __LINE__, __FUNCTION__, LOG_LEVEL_C_INFO, "%s", message.c_str());
     }
     origin_logger_flush(logger_);
 

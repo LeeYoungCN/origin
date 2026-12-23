@@ -2,6 +2,7 @@
  * @file file_info_test.cpp
  * @brief 文件信息接口测试：is_file、get_file_size、get_file_modify_time。
  */
+#include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
 #if !OS_WINDOWS
@@ -15,12 +16,10 @@
 #include <string>
 #include <thread>
 
-#include "origin/common/common_error_code.h"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
-#include "origin/utils/utils_error_code.h"
 
 #include "detail/file_test_base.h"
 
@@ -67,7 +66,7 @@ TEST_F(FilesystemFileInfoTest, IsFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     bool out = true;
-    EXPECT_EQ(is_file(invalid, out), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(is_file(invalid, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_TRUE(out);
 }
 
@@ -86,14 +85,14 @@ TEST_F(FilesystemFileInfoTest, QueryErrorPropagates)
     ASSERT_EQ(::chmod(dir.c_str(), 0), 0);
 
     bool out = true;
-    EXPECT_EQ(is_file(child, out), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(is_file(child, out), ERR_FILESYS_PERMISSION_DENIED);
     EXPECT_TRUE(out);
 
     FileSize size = 0;
-    EXPECT_EQ(get_file_size(child, size), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(get_file_size(child, size), ERR_FILESYS_PERMISSION_DENIED);
 
     std::string content = "keep";
-    EXPECT_EQ(read_text_file(child, content), ERR_UTILS_PERMISSION_DENIED);
+    EXPECT_EQ(read_text_file(child, content), ERR_FILESYS_PERMISSION_DENIED);
     EXPECT_EQ(content, "keep");
 
     ASSERT_EQ(::chmod(dir.c_str(), 0700), 0);
@@ -117,14 +116,14 @@ TEST_F(FilesystemFileInfoTest, GetFileSizeMissing)
     ASSERT_FALSE(is_file(test_file_));
 
     FileSize size = 42;
-    EXPECT_EQ(get_file_size(test_file_, size), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(get_file_size(test_file_, size), ERR_FILESYS_NOT_FOUND);
     EXPECT_EQ(size, 42);
 }
 
 TEST_F(FilesystemFileInfoTest, GetFileSizeDirectory)
 {
     FileSize size = 42;
-    EXPECT_EQ(get_file_size(process_parent_, size), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(get_file_size(process_parent_, size), ERR_FILESYS_NOT_FILE);
     EXPECT_EQ(size, 42);
 }
 
@@ -132,7 +131,7 @@ TEST_F(FilesystemFileInfoTest, GetFileSizeInvalidUtf8)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
     FileSize size = 42;
-    EXPECT_EQ(get_file_size(invalid, size), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_file_size(invalid, size), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(size, 42);
 }
 
@@ -158,7 +157,7 @@ TEST_F(FilesystemFileInfoTest, GetFileModifyTimeInvalidUtf8ReturnsPathInvalid)
     const std::string invalid(1, static_cast<char>(0xFF));
     TimestampMs time = 42;
 
-    EXPECT_EQ(get_file_modify_time(invalid, time), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_file_modify_time(invalid, time), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(time, 42);
 }
 
@@ -166,7 +165,7 @@ TEST_F(FilesystemFileInfoTest, GetFileModifyTimeMissing)
 {
     TimestampMs time = 42;
 
-    EXPECT_EQ(get_file_modify_time(test_file_, time), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(get_file_modify_time(test_file_, time), ERR_FILESYS_NOT_FOUND);
     EXPECT_EQ(time, 42);
 }
 
@@ -174,7 +173,7 @@ TEST_F(FilesystemFileInfoTest, GetFileModifyTimeDirectory)
 {
     TimestampMs time = 42;
 
-    EXPECT_EQ(get_file_modify_time(process_parent_, time), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(get_file_modify_time(process_parent_, time), ERR_FILESYS_NOT_FILE);
     EXPECT_EQ(time, 42);
 }
 
@@ -220,7 +219,7 @@ TEST_F(FilesystemFileInfoTest, GetFileInfoMissing)
     info.size = 42;
     info.modify_time = 42;
 
-    EXPECT_EQ(get_file_info(test_file_, info), ERR_UTILS_NOT_FOUND);
+    EXPECT_EQ(get_file_info(test_file_, info), ERR_FILESYS_NOT_FOUND);
     EXPECT_EQ(info.path, "keep");
     EXPECT_EQ(info.type, EntryType::Directory);
     EXPECT_EQ(info.size, 42u);
@@ -232,7 +231,7 @@ TEST_F(FilesystemFileInfoTest, GetFileInfoDirectory)
     FileInfo info{};
     info.path = "keep";
 
-    EXPECT_EQ(get_file_info(process_parent_, info), ERR_UTILS_NOT_FILE);
+    EXPECT_EQ(get_file_info(process_parent_, info), ERR_FILESYS_NOT_FILE);
     EXPECT_EQ(info.path, "keep");
 }
 
@@ -242,7 +241,7 @@ TEST_F(FilesystemFileInfoTest, GetFileInfoInvalidUtf8ReturnsPathInvalid)
     FileInfo info{};
     info.path = "keep";
 
-    EXPECT_EQ(get_file_info(invalid, info), ERR_UTILS_PATH_UTF8_INVALID);
+    EXPECT_EQ(get_file_info(invalid, info), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(info.path, "keep");
 }
 

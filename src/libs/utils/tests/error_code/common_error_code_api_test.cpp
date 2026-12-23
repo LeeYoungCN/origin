@@ -4,10 +4,10 @@
  */
 #include <gtest/gtest.h>
 
-#include <origin/common/common_error_code.h>
-
 #include <string>
 
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/macros/attributes.h"
 #include "origin/common/macros/compiler.h"
 #include "origin/common/macros/feature.h"
@@ -35,13 +35,40 @@ static_assert(origin::type_traits::kIsConvertibleToStringV<int>);
 
 TEST(CommonErrorCodeApiTest, MessagesAndMasking)
 {
-    EXPECT_STREQ(get_comm_err_msg(ERR_COMM_PARAM_OUT_OF_RANGE), "Input param out of range");
-    EXPECT_STREQ(get_comm_err_msg(ERR_COMM_UNKNOWN_ERROR), "Unknown error");
+    // utils 接口也可能返回 Common 错误码：统一入口按 category 解析。
+    EXPECT_STREQ(get_error_message(ERR_COMM_PARAM_NULL), "Input param NULL");
+    EXPECT_STREQ(get_error_message(ERR_COMM_PARAM_OUT_OF_RANGE), "Input param out of range");
+    EXPECT_STREQ(get_error_message(ERR_COMM_UNKNOWN_ERROR), "Unknown error");
+    EXPECT_STREQ(get_error_message(ERR_FILESYS_NOT_FOUND), "Target not found");
 
-    const ErrorCode code = MAKE_ERROR(ERR_SEV_ERROR, 0x10001u, 0x10002u, 0x10003u);
-    EXPECT_EQ((code & ERR_MODULE_MASK) >> ERR_MODULE_SHIFT, 1u);
-    EXPECT_EQ((code & ERR_TYPE_MASK) >> ERR_TYPE_SHIFT, 2u);
+    const ErrorCode code = MAKE_ERROR(0x10001u, 0x20003u);
+    EXPECT_EQ(code & ERR_RESERVED_MASK, 0u);
+    EXPECT_EQ((code & ERR_CATEGORY_MASK) >> ERR_CATEGORY_SHIFT, 1u);
     EXPECT_EQ((code & ERR_ID_MASK) >> ERR_ID_SHIFT, 3u);
+}
+
+TEST(CommonErrorCodeApiTest, SuccessIsZeroAndAllErrorsAreNonZero)
+{
+    EXPECT_EQ(ERR_COMM_SUCCESS, 0u);
+
+    const ErrorCode codes[] = {
+        ERR_COMM_MALLOC_FAILED,
+        ERR_COMM_IDX_OUT_OF_RANGE,
+        ERR_COMM_ENUM_INVALID,
+        ERR_COMM_PARAM_NULL,
+        ERR_COMM_PARAM_INVALID,
+        ERR_COMM_PARAM_OUT_OF_RANGE,
+        ERR_COMM_PARAM_EMPTY,
+        ERR_COMM_BUFFER_OVERFLOW,
+        ERR_COMM_SYSTEM_ERROR,
+        ERR_COMM_GENERIC_ERROR,
+        ERR_COMM_UNKNOWN_ERROR,
+    };
+    for (const ErrorCode value : codes) {
+        EXPECT_NE(value, ERR_COMM_SUCCESS);
+        EXPECT_EQ(value & ERR_RESERVED_MASK, 0u);
+        EXPECT_EQ((value & ERR_CATEGORY_MASK) >> ERR_CATEGORY_SHIFT, COMMON_CATEGORY_ID);
+    }
 }
 
 }  // namespace

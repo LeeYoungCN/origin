@@ -9,13 +9,12 @@
 #include <stdexcept>
 #include <string>
 
-#include "origin/common/common_error_code.h"
+#include "origin/common/error/error_codes.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/file_writer.h"
 #include "origin/filesystem/filesystem.h"
 #include "origin/process/process.h"
-#include "origin/utils/utils_error_code.h"
 
 namespace utils_test::file_writer_st_test {
 using namespace origin::filesystem;
@@ -152,8 +151,8 @@ TEST_F(FileWriterStTest, WriteAfterCloseReportsNotOpen)
     file_writer_ = std::make_shared<FileWriter>(test_file_);
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
 
-    EXPECT_EQ(file_writer_->write("should fail"), ERR_UTILS_FILE_NOT_OPEN);
-    EXPECT_EQ(file_writer_->flush(), ERR_UTILS_FILE_NOT_OPEN);
+    EXPECT_EQ(file_writer_->write("should fail"), ERR_FILESYS_FILE_NOT_OPEN);
+    EXPECT_EQ(file_writer_->flush(), ERR_FILESYS_FILE_NOT_OPEN);
 }
 
 TEST_F(FileWriterStTest, UnicodePathOpenAndWrite)

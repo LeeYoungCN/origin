@@ -2,7 +2,7 @@
 
 本文分两部分：
 
-1. Origin 自己的错误码体系（`ErrorCode` + 模块化宏 + 纯函数错误文本）；
+1. Origin 自己的错误码体系（Common 统一错误目录 + 按 category 分发的文本查询）；
 2. C++ 标准库的 `std::error_category`（`generic_category` / `system_category`），
    以及它们与 Origin 错误码的对应关系。
 
@@ -10,78 +10,77 @@
 
 ### 1.1 位布局
 
-`ErrorCode` 是 64 位无符号整数，按位拆成四段：
+`ErrorCode` 是 64 位无符号整数，按位拆成三段（其余位保留）：
 
 | 字段 | 位 | 掩码 | 说明 |
 |---|---|---|---|
-| severity | 63–48 | `ERR_SEVERITY_MASK` | 错误级别 |
-| module | 47–32 | `ERR_MODULE_MASK` | 模块 ID |
-| type | 31–16 | `ERR_TYPE_MASK` | 模块内错误类别 |
-| id | 15–0 | `ERR_ID_MASK` | 具体错误编号 |
+| reserved | 63–48、31–16 | `ERR_RESERVED_MASK` | 保留位，必须为 0 |
+| category | 47–32 | `ERR_CATEGORY_MASK` | 错误类别（模块/子域统一编号） |
+| id | 15–0 | `ERR_ID_MASK` | 类别内具体错误编号 |
+
+错误码不设严重级别：`ERR_COMM_SUCCESS`（`0`）表示成功，任何非 0 值都表示错误；
+提示和致命错误分别由日志与异常表达，不进入错误码。
 
 ```cpp
 typedef uint64_t ErrorCode;
-typedef uint16_t ErrModuleId;
-typedef uint16_t ErrorType;
+typedef uint16_t ErrCategory;
 typedef uint16_t ErrorId;
 
-#define MAKE_ERROR(severity, module, type, errId)                                  \
-    ((ErrorCode)(((uint64_t)(severity) << ERR_SEVERITY_SHIFT) |                    \
-                 ((uint64_t)(module) << ERR_MODULE_SHIFT) |                        \
-                 ((uint64_t)(type) << ERR_TYPE_SHIFT) |                            \
+#define MAKE_ERROR(category, errId)                                        \
+    ((ErrorCode)(((uint64_t)(category) << ERR_CATEGORY_SHIFT) |            \
                  ((uint64_t)(errId) << ERR_ID_SHIFT)))
 ```
 
-### 1.2 错误级别
+### 1.2 错误类别 ID
 
-| 枚举 | 值 | 含义 |
+| 宏 | 值 | 归属 |
 |---|---|---|
-| `ERR_SEV_SUCCESS` | 0 | 成功 |
-| `ERR_SEV_INFO` | 1 | 提示，不影响流程 |
-| `ERR_SEV_WARN` | 2 | 警告，可能有风险 |
-| `ERR_SEV_ERROR` | 3 | 错误，功能失败但可恢复 |
-| `ERR_SEV_FATAL` | 4 | 严重错误，不可恢复 |
+| `COMMON_CATEGORY_ID` | 1 | Common 通用错误 |
+| `DATE_TIME_CATEGORY_ID` | 2 | date_time |
+| `FILESYS_CATEGORY_ID` | 3 | filesystem |
+| `CONTAINER_CATEGORY_ID` | 4 | container |
 
-### 1.3 模块 ID
+### 1.3 公共错误目录
 
-| 宏 | 值 |
+所有类别的错误码定义（类别 ID、`ErrorId` 枚举、构造宏、`ERR_*` 常量）统一登记在
+`origin/common/error/error_codes.h`；各模块不再单独提供错误码头，直接包含公共错误目录即可。
+
+| 构造宏 | 示例 |
 |---|---|
-| `COMMON_MODULE_ID` | 1 |
-| `UTILS_MODULE_ID` | 2 |
-| `CONTAINER_MODULE_ID` | 3 |
+| `MAKE_COMMON_ERROR(id)` | `ERR_COMM_PARAM_INVALID`、`ERR_COMM_MALLOC_FAILED`、`ERR_COMM_SUCCESS` |
+| `MAKE_DATE_TIME_ERROR(id)` | `ERR_DATE_TIME_MONTH_INVALID`、`ERR_DATE_TIME_TIMEZONE_INVALID` |
+| `MAKE_FILESYS_ERROR(id)` | `ERR_FILESYS_NOT_FOUND`、`ERR_FILESYS_PERMISSION_DENIED` |
+| `MAKE_CONTAINER_ERROR(id)` | `ERR_CONTAINER_OVERFLOW` |
 
-### 1.4 各模块的错误码宏
+`ERR_COMM_SUCCESS` 的值为 `0`，所有非零值都表示某种错误。通用错误（参数为空、越界、
+缓冲区溢出等）只在 Common 登记一份，各模块不复制。
 
-| 头文件 | 构造宏 | 示例 |
-|---|---|---|
-| `origin/common/common_error_code.h` | `MAKE_COMMON_ERROR(id)` | `ERR_COMM_PARAM_INVALID`、`ERR_COMM_MALLOC_FAILED`、`ERR_COMM_SUCCESS` |
-| `origin/utils/utils_error_code.h` | `MAKE_DATE_TIME_ERROR(id)` / `MAKE_FILESYS_ERROR(id)` | `ERR_UTILS_MONTH_INVALID`、`ERR_UTILS_NOT_FOUND`、`ERR_UTILS_PERMISSION_DENIED` |
-| `origin/container/container_error_code.h` | `MAKE_CONTAINER_ERROR(id)` | `ERR_CONTAINER_OVERFLOW` |
-
-`ERR_COMM_SUCCESS` 的值为 `0`，所有非零值都表示某种错误。
-
-### 1.5 错误信息
+### 1.4 错误信息
 
 ```cpp
-#include <origin/common/common_error_code.h>
+#include <origin/common/error/error_message.h>
 
-const char* text = get_comm_err_msg(errCode);   // 常见错误码 → 可读文本
+const char* text = get_error_message(errCode);   // 任意模块的错误码 → 可读文本
 ```
 
-### 1.6 utils 的错误返回
+`get_error_message` 按错误码自身的 `category` 分发，跨模块返回（如 utils 接口返回
+`ERR_COMM_*`）不需要调用方选择函数，统一使用这一入口。
+
+### 1.5 utils 的错误返回
 
 utils 的可失败接口统一返回 `ErrorCode`，错误文本用纯函数获取：
 
 ```cpp
 #include <cstdio>
 
+#include <origin/common/error/error_codes.h>
+#include <origin/common/error/error_message.h>
 #include <origin/filesystem/filesystem.h>
-#include <origin/utils/utils_error_code.h>
 
 const ErrorCode rc = origin::filesystem::create_directory("logs/app");
 if (rc != ERR_COMM_SUCCESS) {
     std::printf("failed: %s (code=0x%llx)\n",
-                get_utils_err_msg(rc),
+                get_error_message(rc),
                 static_cast<unsigned long long>(rc));
 }
 ```
@@ -145,7 +144,7 @@ if (ec == std::errc::permission_denied) { ... }   // 跨平台
 ### 2.3 与 Origin 错误码的关系
 
 Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系统封装把
-`std::error_code` / 异常转换成 `ERR_UTILS_*`），对外统一用 `ErrorCode` 返回值
+`std::error_code` / 异常转换成 `ERR_DATE_TIME_*` / `ERR_FILESYS_*`），对外统一用 `ErrorCode` 返回值
 传递（数据返回接口另提供同名的值返回重载）。因此：
 
 - 使用 Origin 的工具接口时，直接读取/比较返回的 `ErrorCode`，不需要自己处理
@@ -154,38 +153,41 @@ Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系�
 
 ### 2.4 实现边界（读代码前必看）
 
-- `MAKE_ERROR` 会先把 `severity/module/type/id` 各自截到 16 位再拼接，超宽值不会污染
-  相邻字段；但截断仍会改变原值，新增模块/类型 ID 时应保持在 16 位范围内。
+- `MAKE_ERROR` 会先把 `category/id` 各自截到 16 位再拼接，超宽值不会污染相邻字段；
+  但截断仍会改变原值，新增类别/错误编号时应保持在 16 位范围内；保留位恒为 0。
 - `system_category` 到 Origin 错误码的映射仍有限：Windows 覆盖常见 Win32 错误；
   POSIX 的 `system_category` 复用 `generic_category` 的 errno 映射，未命中时回退
-  `ERR_COMM_SYSTEM_ERROR`。不要指望从 `ErrorCode` 反推出精确的 `errno`（见 UTILS-005）。
+  `ERR_COMM_SYSTEM_ERROR`。不要指望从 `ErrorCode` 反推出精确的 `errno`。
 - **值返回重载不能表达错误原因**：`get_parent_path` 在非法 UTF-8 / 无法编码时返回空串，
   `get_filename` 等函数在非法 UTF-8 / 无法编码时返回空串，`is_absolute_path` 返回
-  `false`（见 UTILS-007）；需要区分错误时用 `ErrorCode` 版。
-- C ABI 入口已统一捕获异常（CROSS-001、COMMON-010、LOGGING-004）：失败时返回
+  `false`；需要区分错误时用 `ErrorCode` 版。
+- C ABI 入口已统一捕获异常：失败时返回
   `nullptr` / `false` / `OFF`，`void` 入口静默返回。C 侧不会收到异常，但也拿不到
   详细错误码，不能把“返回安全值”当成“成功”。
-- 文案函数未命中会逐级回退：`get_utils_err_msg` / `get_container_err_msg` → Common 文案。
-  错误文本只用于展示，**不要解析文本做逻辑判断**。
+- 文案统一由 `get_error_message` 按 `category` 查 `src/libs/common/src/error/error_message.cpp` 中的静态表：
+  成功码返回 `"success"`，保留位非 0、未知 category 或未知 id 返回 `"Unknown error code"`；
+  返回静态存储期字符串，不分配内存。错误文本只用于展示，**不要解析文本做逻辑判断**。
 
 ## 三、添加新错误码
 
-1. 在对应模块的 `*_error_code.h` 里定义 `ErrorId` 枚举值；
-2. 用模块宏构造宏：
+1. 在 `origin/common/error/error_codes.h` 里登记 `ErrorId` 枚举值和 `ERR_*` 构造宏（现有编号不得修改或复用）；
+2. 用统一构造宏生成错误码：
 
 ```cpp
 #define MAKE_MYMOD_ERROR(errId) \
-    MAKE_ERROR(ERR_SEV_ERROR, MYMOD_MODULE_ID, MYMOD_ERR_TYPE_GENERAL, errId)
+    MAKE_ERROR(MYMOD_CATEGORY_ID, errId)
 
 #define ERR_MYMOD_BAD_CONFIG MAKE_MYMOD_ERROR(MYMOD_ERR_ID_BAD_CONFIG)
 ```
 
-3. 新模块的 `MODULE_ID` 选一个未占用的值（当前 1/2/3 已用）；
-4. 如需可读文本，在模块内提供类似 `get_comm_err_msg` 的转换函数。
+3. 新类别 ID 选一个未占用的值（当前 1~4 已用，见 1.2）；
+4. 在 `src/libs/common/src/error/error_message.cpp` 的对应类别文案表里补上文案，并同步
+   `common/tests/error_code_test.cpp` 的全量列表（测试会检查缺文案）。
 
 ## 四、最佳实践
 
 - **对外统一用 `ErrorCode`**，避免把 `std::error_code` 泄漏到公共接口；
+- **错误文本统一用 `get_error_message(ErrorCode)`** 获取，不按来源模块挑 `get_*_err_msg`；
 - **不关心错误原因时可用值返回重载**（失败返回空串 / `0` / `Unknown`）；
   需要区分错误原因时用 `ErrorCode` 版；
 - **跨平台比较用 `std::errc`**，不要直接比较 Windows 的 Win32 错误码；

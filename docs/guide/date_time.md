@@ -171,7 +171,8 @@ ErrorCode format_time_buffer(char* buffer, size_t buffer_size, const DateTimeSt&
 
 #include <origin/common/constants/date_time_constants.h>
 #include <origin/date_time/date_time.h>
-#include <origin/utils/utils_error_code.h>
+#include <origin/common/error/error_codes.h>
+#include <origin/common/error/error_message.h>
 
 int main()
 {
@@ -206,7 +207,7 @@ int main()
     const ErrorCode bufRc = origin::date_time::format_time_buffer(
         buffer, sizeof(buffer), dt, "%Y/%m/%d %H:%M", len);
     if (bufRc != ERR_COMM_SUCCESS) {
-        std::printf("format buffer failed: %s\n", get_utils_err_msg(bufRc));
+        std::printf("format buffer failed: %s\n", get_error_message(bufRc));
         return 1;
     }
     std::printf("%s\n", buffer);
@@ -224,7 +225,7 @@ int main()
   `ERR_COMM_PARAM_INVALID`）；值返回版失败时返回空串 / `0`，无法区分原因；
 - `format_time_buffer` 的 `buffer` 不能为 `nullptr`，`buffer_size` 必须大于 0，
   建议至少 `kMaxTimeStrLen`；
-- `local_date_time` 转换失败返回 `ERR_UTILS_TIMESTAMP_INVALID`，`out` 字段全为 0
+- `local_date_time` 转换失败返回 `ERR_DATE_TIME_TIMESTAMP_INVALID`，`out` 字段全为 0
   （`year == 0` 可判定）；值返回版此时返回全 0 结构；
 - 日期名称固定为英文，不做本地化；
 - `wday` / `yday` 的取值来自底层系统实现，跨平台使用时以实际测试为准。

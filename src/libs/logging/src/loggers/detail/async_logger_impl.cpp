@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <string_view>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/log_msg.hpp"
 #include "origin/logging/sinks/sink.hpp"
@@ -39,11 +39,11 @@ void AsyncLoggerImpl::throw_if_task_pool_invalid(const bool use_root)
         if (use_root) {
             constexpr const char* kErrorInfo =
                 "Async logger requires a task pool to be registered in the registry.";
-            ORIGIN_DEBUG_ERR("Create logger failed. Name: {}. {}", name_, kErrorInfo);
+            ORIGIN_DEBUG_ERROR("Create logger failed. Name: {}. {}", name_, kErrorInfo);
             throw std::runtime_error(kErrorInfo);
         } else {
             constexpr const char* kErrorInfo = "Task pool cannot be nullptr.";
-            ORIGIN_DEBUG_ERR("Create logger failed. Name: {}. {}", name_, kErrorInfo);
+            ORIGIN_DEBUG_ERROR("Create logger failed. Name: {}. {}", name_, kErrorInfo);
             throw std::invalid_argument(kErrorInfo);
         }
     }
@@ -53,7 +53,7 @@ void AsyncLoggerImpl::log_it(const LogMsg& log_msg)
 {
     auto pool = task_pool_.lock();
     if (!pool) {
-        ORIGIN_DEBUG_ERR("Async logger task pool expired, fallback to sync. logger: {}.", name_);
+        ORIGIN_DEBUG_ERROR("Async logger task pool expired, fallback to sync. logger: {}.", name_);
         backend_log(log_msg);
         return;
     }

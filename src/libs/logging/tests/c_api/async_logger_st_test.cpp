@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/date_time/date_time.h"
 
@@ -72,7 +72,7 @@ void AsyncLoggerStTest::wait_log_complete(uint32_t expected_count) const
         sleep_ms(1);
         waited_time_ms += kInterval;
         if (constexpr uint32_t kMaxWaitTimeMs = 5000; waited_time_ms >= kMaxWaitTimeMs) {
-            ORIGIN_DEBUG_ERR("Wait log finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
+            ORIGIN_DEBUG_ERROR("Wait log finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
                              waited_time_ms,
                              expected_count,
                              sink_->disk().size(),
@@ -90,7 +90,7 @@ void AsyncLoggerStTest::wait_flush_complete(uint32_t expected_count) const
         sleep_ms(kInterval);
         waited_time_ms += kInterval;
         if (constexpr uint32_t kMaxWaitTimeMs = 5000; waited_time_ms >= kMaxWaitTimeMs) {
-            ORIGIN_DEBUG_ERR("Wait flush finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
+            ORIGIN_DEBUG_ERROR("Wait flush finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
                              waited_time_ms,
                              expected_count,
                              sink_->disk().size(),

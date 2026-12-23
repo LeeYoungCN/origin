@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/date_time/date_time.h"
 
@@ -74,7 +74,7 @@ void AsyncLoggerTest::wait_log_complete(uint32_t expected_count) const
         sleep_ms(interval_);
         waited_time_ms += interval_;
         if (waited_time_ms >= max_wait_time_ms_) {
-            ORIGIN_DEBUG_ERR("Wait log finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
+            ORIGIN_DEBUG_ERROR("Wait log finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
                              waited_time_ms,
                              expected_count,
                              sink_->disk().size(),
@@ -91,7 +91,7 @@ void AsyncLoggerTest::wait_flush_complete(uint32_t expected_count) const
         sleep_ms(interval_);
         waited_time_ms += interval_;
         if (waited_time_ms >= max_wait_time_ms_) {
-            ORIGIN_DEBUG_ERR("Wait flush finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
+            ORIGIN_DEBUG_ERROR("Wait flush finish. Timeout: {}, expected: {}, disk: {}, buffer: {}.",
                              waited_time_ms,
                              expected_count,
                              sink_->disk().size(),

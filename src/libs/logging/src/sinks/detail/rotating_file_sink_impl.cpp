@@ -15,7 +15,7 @@
 #include <string_view>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -78,12 +78,12 @@ RotatingFileSinkImpl::RotatingFileSinkImpl(const std::string_view file,
       max_file_size_(max_file_size)
 {
     if (max_file_size == 0) {
-        ORIGIN_DEBUG_ERR("Create RotatingFileSinkImpl failed. max_file_size is 0.");
+        ORIGIN_DEBUG_ERROR("Create RotatingFileSinkImpl failed. max_file_size is 0.");
         throw std::invalid_argument("max_file_size is 0.");
     }
 
     if (max_files > RotatingFileSink::kMaxFiles) {
-        ORIGIN_DEBUG_ERR("Create RotatingFileSinkImpl failed. max_files out of range.");
+        ORIGIN_DEBUG_ERROR("Create RotatingFileSinkImpl failed. max_files out of range.");
         throw std::out_of_range("max_files out of range.");
     }
 
@@ -102,7 +102,7 @@ void RotatingFileSinkImpl::set_max_file_size(const uint32_t max_file_size)
     if (max_file_size > 0) {
         max_file_size_.store(max_file_size);
     } else {
-        ORIGIN_DEBUG_ERR("max_file_size invalid: {}.", max_file_size);
+        ORIGIN_DEBUG_ERROR("max_file_size invalid: {}.", max_file_size);
     }
 }
 
@@ -116,7 +116,7 @@ void RotatingFileSinkImpl::set_max_files(const uint32_t max_files)
     if (max_files <= RotatingFileSink::kMaxFiles) {
         set_max_files_it(max_files);
     } else {
-        ORIGIN_DEBUG_ERR("max_files invalid: {}. max_files should be less than or equal to {}.",
+        ORIGIN_DEBUG_ERROR("max_files invalid: {}. max_files should be less than or equal to {}.",
                          max_files,
                          RotatingFileSink::kMaxFiles);
     }

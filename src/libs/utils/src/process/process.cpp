@@ -36,7 +36,7 @@
 #include <string>
 
 #include "origin/common/constants/filesystem_constants.h"
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/process_types.h"
 
@@ -55,7 +55,7 @@ ErrorCode get_executable_path(std::string& out)
         GetModuleFileNameW(nullptr, wide_path.data(), static_cast<DWORD>(wide_path.size()));
     if (length == 0) {
         const DWORD error = GetLastError();
-        ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed, error: {}", error);
+        ORIGIN_DEBUG_ERROR("[WIN32] Get executable path failed, error: {}", error);
         const ErrorCode ec = origin::filesystem::detail::to_error_code(
             std::error_code(static_cast<int>(error), std::system_category()));
         return ec == ERR_COMM_SUCCESS ? ERR_COMM_SYSTEM_ERROR : ec;
@@ -67,19 +67,19 @@ ErrorCode get_executable_path(std::string& out)
             GetModuleFileNameW(nullptr, wide_path.data(), static_cast<DWORD>(wide_path.size()));
         if (length == 0) {
             const DWORD error = GetLastError();
-            ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed, error: {}", error);
+            ORIGIN_DEBUG_ERROR("[WIN32] Get executable path failed, error: {}", error);
             const ErrorCode ec = origin::filesystem::detail::to_error_code(
                 std::error_code(static_cast<int>(error), std::system_category()));
             return ec == ERR_COMM_SUCCESS ? ERR_COMM_SYSTEM_ERROR : ec;
         }
         if (length >= wide_path.size()) {
-            ORIGIN_DEBUG_ERR("[WIN32] Get executable path is too long.");
+            ORIGIN_DEBUG_ERROR("[WIN32] Get executable path is too long.");
             return ERR_FILESYS_PATH_TOO_LONG;
         }
     }
 
     if (!origin::utf8::wide_to_utf8(std::wstring_view(wide_path.data(), length), out)) {
-        ORIGIN_DEBUG_ERR("[WIN32] Get executable path failed. {}.",
+        ORIGIN_DEBUG_ERROR("[WIN32] Get executable path failed. {}.",
                          get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED));
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
@@ -87,7 +87,7 @@ ErrorCode get_executable_path(std::string& out)
     char path[kMaxPathStd] = {'\0'};
     auto length = readlink("/proc/self/exe", path, kMaxPathStd - 1);
     if (length == -1) {
-        ORIGIN_DEBUG_ERR("[Linux] Get executable path failed.");
+        ORIGIN_DEBUG_ERROR("[Linux] Get executable path failed.");
         return ERR_COMM_SYSTEM_ERROR;
     }
     path[length] = '\0';
@@ -97,7 +97,7 @@ ErrorCode get_executable_path(std::string& out)
     char path[kMaxPathStd] = {'\0'};
     uint32_t size = sizeof(path);
     if (_NSGetExecutablePath(path, &size) != 0) {
-        ORIGIN_DEBUG_ERR("[Macos] Get executable path failed.");
+        ORIGIN_DEBUG_ERROR("[Macos] Get executable path failed.");
         return ERR_COMM_SYSTEM_ERROR;
     }
     out = path;

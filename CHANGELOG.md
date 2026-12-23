@@ -144,6 +144,13 @@
   `utils_error_code.h` 的 `get_utils_err_msg` 参数 `errCode` 改为 `err_code`，
   `MAKE_DATE_TIME_ERROR` / `MAKE_FILESYS_ERROR` 宏参数 `errId` 改为 `err_id`；
   `FileWriter` 私有成员 `_pimpl` 改为 `p_impl_`。行为与 ABI 不变。
+- **BREAKING** `common`：调试日志拆分为 C/C++ 两套接口。C 接口移至
+  `origin/common/debug/debug_logger_c.h`（`OriginDebugLevel`、`ORIGIN_DEBUG_LEVEL_*`、
+  `origin_*` 函数与 `ORIGIN_DEBUG_C_*` 宏）；C++ 接口保留在 `debug_logger.hpp` 并迁入
+  `origin::debug` 命名空间（`Level` 与 `DebugLogger` 单例类：`get_level` / `set_level` /
+  `should_log` / `log`）。`ORIGIN_DEBUG_ERR` 改名为 `ORIGIN_DEBUG_ERROR`，其余 `ORIGIN_DEBUG_*`
+  宏名不变；宏统一使用 `__func__` 且不再依赖 `__VA_OPT__`；删除无引用的 `assert.h`
+  （`ORIGIN_ASSERT` / `COMMON_ASSERT_MSG`）。C ABI 不变。
 
 - 三方仓引用方式改为 ThirdPartyBuild 的接入脚本：`CMakeLists.txt` 保留
   `if (NOT CMAKE_THIRD_PARTY_PATH)` 兜底（默认 `<源码>/third_party`），随后
@@ -234,7 +241,7 @@
 - 警告按编译器选择且只作用于 Origin 的库目标：MSVC 使用 `/W4`，
   clang / clang-cl / GCC 使用 `-Wall -Wextra -Wconversion -pedantic`。
 - 删除自定义 `DEBUG_MODE` / `NDEBUG_MODE` 宏；`ENABLE_TEST` 改名为
-  `ORIGIN_ENABLE_TEST`，并在 `debug_logger.h` 派生 `ORIGIN_DEBUG_LOG_ENABLED`
+  `ORIGIN_ENABLE_TEST`，并在 `debug_logger.hpp` 派生 `ORIGIN_DEBUG_LOG_ENABLED`
   统一控制调试日志开关（Release 默认关闭，测试构建保持开启）。
 - ASan 下同时清理 C flags 里的 `/RTC`；去掉置空 `CMAKE_THIRD_PARTY_PATH`。
 - `CMakePresets.json` 与 `cmake_tools.sh` 对齐：显式写出 `CMAKE_INSTALL_PREFIX` /
@@ -446,6 +453,12 @@
     文件系统码改为 `ERR_FILESYS_*`。`common_error_code.h`、`utils_error_code.h` 及
     `get_comm_err_msg` / `get_utils_err_msg` 已删除，统一包含
     `origin/common/error/error_codes.h` / `error_message.h` 并调用 `get_error_message`。
+14. **调试日志接口**：原 `origin_get_debug_logger_level` / `origin_set_debug_logger_level` /
+    `origin_debug_logger_should_log` / `origin_debug_logger_log` 与 `OriginDbgLvl` /
+    `ORG_DBG_LVL_*` 改为 `origin::debug::DebugLogger::instance()` 的 `get_level` / `set_level` / `should_log` /
+    `log` 与 `origin::debug::Level::*`；`ORIGIN_DEBUG_ERR` 改名为 `ORIGIN_DEBUG_ERROR`（其余 `ORIGIN_DEBUG_*` 宏不变）。
+    C 调用方改为包含 `origin/common/debug/debug_logger_c.h`，使用 `OriginDebugLevel` /
+    `ORIGIN_DEBUG_LEVEL_*` 与 `ORIGIN_DEBUG_C_*` 宏（错误级别宏为 `ORIGIN_DEBUG_C_ERROR`）。
 
 ## [1.0.1] - 2026-11-14
 

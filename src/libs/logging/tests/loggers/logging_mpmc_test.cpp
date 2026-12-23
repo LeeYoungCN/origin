@@ -13,7 +13,7 @@
 #include <thread>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/thread_types.h"
 
 #include "origin/date_time/date_time.h"
@@ -159,7 +159,7 @@ void LoggingMPMCTest::wait_flush_complete(uint32_t producer_cnt,
         sleep_ms(interval_ms);
         waited_time_ms += interval_ms;
         if (max_wait_time_ms > 0 && waited_time_ms >= max_wait_time_ms) {
-            ORIGIN_DEBUG_ERR("Wait flush complete timeout. waited: {}ms, max: {}ms.",
+            ORIGIN_DEBUG_ERROR("Wait flush complete timeout. waited: {}ms, max: {}ms.",
                              waited_time_ms,
                              max_wait_time_ms);
             break;

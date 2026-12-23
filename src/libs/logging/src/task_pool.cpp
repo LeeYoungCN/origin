@@ -14,7 +14,7 @@
 #include <thread>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/container/concurrent_blocking_queue.hpp"
 
@@ -40,12 +40,12 @@ static_assert(TASK_POOL_MAX_CAPACITY * sizeof(std::optional<LogTask>) <=
 uint32_t validate_capacity(const uint32_t capacity)
 {
     if (capacity == 0) {
-        ORIGIN_DEBUG_ERR("Create task pool failed. Capacity must be greater than zero.");
+        ORIGIN_DEBUG_ERROR("Create task pool failed. Capacity must be greater than zero.");
         throw std::invalid_argument("Capacity must be greater than zero.");
     }
 
     if (capacity > TASK_POOL_MAX_CAPACITY) {
-        ORIGIN_DEBUG_ERR("Create task pool failed. Capacity out of range: {}. Max: {}.",
+        ORIGIN_DEBUG_ERROR("Create task pool failed. Capacity out of range: {}. Max: {}.",
                          capacity,
                          TASK_POOL_MAX_CAPACITY);
         throw std::out_of_range("Capacity out of range.");
@@ -56,12 +56,12 @@ uint32_t validate_capacity(const uint32_t capacity)
 uint32_t validate_thread_cnt(const uint32_t thread_cnt)
 {
     if (thread_cnt == 0) {
-        ORIGIN_DEBUG_ERR("Create task pool failed. Thread count must be greater than zero.");
+        ORIGIN_DEBUG_ERROR("Create task pool failed. Thread count must be greater than zero.");
         throw std::invalid_argument("Thread count must be greater than zero.");
     }
 
     if (thread_cnt > TASK_POOL_MAX_THREAD_CNT) {
-        ORIGIN_DEBUG_ERR("Create task pool failed. Thread count out of range: {}. Max: {}.",
+        ORIGIN_DEBUG_ERROR("Create task pool failed. Thread count out of range: {}. Max: {}.",
                          thread_cnt,
                          TASK_POOL_MAX_THREAD_CNT);
         throw std::out_of_range("Thread count out of range.");

@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/formatters/formatter.hpp"
 #include "origin/logging/log_level.hpp"

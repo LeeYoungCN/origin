@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/detail/constants.h"
 #include "origin/logging/formatters/formatter.hpp"
@@ -38,7 +38,7 @@ std::shared_ptr<Logger> Registry::root_logger()
 {
     std::lock_guard const lock(logger_map_mtx_);
     if (root_logger_ == nullptr) {
-        ORIGIN_DEBUG_ERR("Root logger is nullptr.");
+        ORIGIN_DEBUG_ERROR("Root logger is nullptr.");
         return nullptr;
     }
     return root_logger_;
@@ -47,7 +47,7 @@ std::shared_ptr<Logger> Registry::root_logger()
 void Registry::set_root_logger(std::shared_ptr<Logger> logger)
 {
     if (logger == nullptr) {
-        ORIGIN_DEBUG_ERR("Set root logger failed. new_logger nullptr.");
+        ORIGIN_DEBUG_ERROR("Set root logger failed. new_logger nullptr.");
         return;
     }
     std::lock_guard const lock(logger_map_mtx_);
@@ -60,7 +60,7 @@ void Registry::set_root_logger(std::shared_ptr<Logger> logger)
 void Registry::initialize_logger(const std::shared_ptr<Logger>& logger, const bool auto_register)
 {
     if (logger == nullptr) {
-        ORIGIN_DEBUG_ERR("Initialize logger failed. logger nullptr.");
+        ORIGIN_DEBUG_ERROR("Initialize logger failed. logger nullptr.");
         return;
     }
     std::lock_guard const lock(logger_map_mtx_);
@@ -101,7 +101,7 @@ void Registry::set_pattern_all(const std::string_view pattern)
 void Registry::set_formatter_all(std::unique_ptr<Formatter> formatter)
 {
     if (formatter == nullptr) {
-        ORIGIN_DEBUG_ERR("Set formatter failed. formatter nullptr");
+        ORIGIN_DEBUG_ERROR("Set formatter failed. formatter nullptr");
         return;
     }
 
@@ -142,7 +142,7 @@ void Registry::shutdown()
 bool Registry::register_logger(std::shared_ptr<Logger> logger)
 {
     if (logger == nullptr) {
-        ORIGIN_DEBUG_ERR("Register logger failed. logger nullptr.");
+        ORIGIN_DEBUG_ERROR("Register logger failed. logger nullptr.");
         return false;
     }
     std::lock_guard const lock(logger_map_mtx_);
@@ -152,7 +152,7 @@ bool Registry::register_logger(std::shared_ptr<Logger> logger)
 void Registry::register_or_replace_logger(std::shared_ptr<Logger> logger)
 {
     if (logger == nullptr) {
-        ORIGIN_DEBUG_ERR("Register or replace logger failed. logger nullptr.");
+        ORIGIN_DEBUG_ERROR("Register or replace logger failed. logger nullptr.");
         return;
     }
     std::lock_guard const lock(logger_map_mtx_);
@@ -209,12 +209,12 @@ std::vector<std::shared_ptr<Logger>> Registry::snapshot_loggers()
 bool Registry::set_root_task_pool(std::shared_ptr<TaskPool> task_pool)
 {
     if (task_pool == nullptr) {
-        ORIGIN_DEBUG_ERR("Set root task pool failed. task_pool nullptr.");
+        ORIGIN_DEBUG_ERROR("Set root task pool failed. task_pool nullptr.");
         return false;
     }
     std::lock_guard<std::recursive_mutex> const lock(task_pool_mtx_);
     if (root_task_pool_ != nullptr) {
-        ORIGIN_DEBUG_ERR("Set root task pool failed. Root task pool already exists.");
+        ORIGIN_DEBUG_ERROR("Set root task pool failed. Root task pool already exists.");
         return false;
     }
     root_task_pool_ = std::move(task_pool);
@@ -225,7 +225,7 @@ std::shared_ptr<TaskPool> Registry::root_task_pool()
 {
     std::lock_guard const lock(task_pool_mtx_);
     if (root_task_pool_ == nullptr) {
-        ORIGIN_DEBUG_ERR("Root task pool is nullptr.");
+        ORIGIN_DEBUG_ERROR("Root task pool is nullptr.");
         return nullptr;
     }
     return root_task_pool_;
@@ -236,7 +236,7 @@ std::shared_ptr<TaskPool> Registry::root_task_pool()
 bool Registry::register_logger_it(std::shared_ptr<Logger> logger)
 {
     if (exist_it(logger->name())) {
-        ORIGIN_DEBUG_ERR("Register logger failed. Already exist. Name: {}.", logger->name());
+        ORIGIN_DEBUG_ERROR("Register logger failed. Already exist. Name: {}.", logger->name());
         return false;
     }
     loggers_[logger->name()] = std::move(logger);

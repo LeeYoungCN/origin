@@ -12,7 +12,7 @@
 #include <string>
 #include <utility>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/filesystem/filesystem.h"
 #include "origin/process/process.h"

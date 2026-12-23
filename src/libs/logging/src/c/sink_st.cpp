@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <memory>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/c/logging_c.h"
 #include "origin/logging/sinks/basic_file_sink.hpp"
@@ -42,7 +42,7 @@ SinkSt* origin_create_basic_file_sink(const char* file, const bool overwrite)
 {
     try {
         if (file == nullptr) {
-            ORIGIN_DEBUG_ERR("Create basic file sink failed. file nullptr.");
+            ORIGIN_DEBUG_ERROR("Create basic file sink failed. file nullptr.");
             return nullptr;
         }
         return new SinkSt(std::make_shared<BasicFileSink>(file, overwrite));
@@ -59,7 +59,7 @@ SinkSt* origin_create_daily_file_sink(const char* file,
 {
     try {
         if (file == nullptr) {
-            ORIGIN_DEBUG_ERR("Create daily file sink failed. file nullptr.");
+            ORIGIN_DEBUG_ERROR("Create daily file sink failed. file nullptr.");
             return nullptr;
         }
         return new SinkSt(
@@ -76,7 +76,7 @@ SinkSt* origin_create_rotating_file_sink(const char* file,
 {
     try {
         if (file == nullptr) {
-            ORIGIN_DEBUG_ERR("Create rotating file sink failed. file nullptr.");
+            ORIGIN_DEBUG_ERROR("Create rotating file sink failed. file nullptr.");
             return nullptr;
         }
         return new SinkSt(
@@ -107,11 +107,11 @@ void origin_sink_set_level(const SinkSt* sink, const LogLevelC level)
 {
     try {
         if (PTR_INVALID(sink)) {
-            ORIGIN_DEBUG_ERR("Sink set level failed. {}", kSinkNullLog);
+            ORIGIN_DEBUG_ERROR("Sink set level failed. {}", kSinkNullLog);
             return;
         }
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Sink set level failed. param: [{}]. {}",
+            ORIGIN_DEBUG_ERROR("Sink set level failed. param: [{}]. {}",
                              sink->ptr->param_string(),
                              kLogLevelCInvalidLog);
             return;
@@ -144,7 +144,7 @@ LogLevelC origin_sink_level(const SinkSt* sink)
 {
     try {
         if (PTR_INVALID(sink)) {
-            ORIGIN_DEBUG_ERR("Sink get level failed. {}", kSinkNullLog);
+            ORIGIN_DEBUG_ERROR("Sink get level failed. {}", kSinkNullLog);
             return LOG_LEVEL_C_OFF;
         }
         return cpp_to_c_log_level(sink->ptr->level());
@@ -157,11 +157,11 @@ void origin_sink_set_pattern(const SinkSt* sink, const char* pattern)
 {
     try {
         if (PTR_INVALID(sink)) {
-            ORIGIN_DEBUG_ERR("Sink set pattern failed. {}", kSinkNullLog);
+            ORIGIN_DEBUG_ERROR("Sink set pattern failed. {}", kSinkNullLog);
             return;
         }
         if (pattern == nullptr) {
-            ORIGIN_DEBUG_ERR("Sink set pattern failed. pattern nullptr.");
+            ORIGIN_DEBUG_ERROR("Sink set pattern failed. pattern nullptr.");
             return;
         }
         sink->ptr->set_pattern(pattern);
@@ -173,11 +173,11 @@ void origin_sink_set_formatter(const SinkSt* sink, const FormatterSt* formatter)
 {
     try {
         if (PTR_INVALID(sink)) {
-            ORIGIN_DEBUG_ERR("Sink set formatter failed. {}", kSinkNullLog);
+            ORIGIN_DEBUG_ERROR("Sink set formatter failed. {}", kSinkNullLog);
             return;
         }
         if (PTR_INVALID(formatter)) {
-            ORIGIN_DEBUG_ERR("Sink set formatter failed. {}", kFormatterNullLog);
+            ORIGIN_DEBUG_ERROR("Sink set formatter failed. {}", kFormatterNullLog);
             return;
         }
         sink->ptr->set_formatter(formatter->ptr->clone());

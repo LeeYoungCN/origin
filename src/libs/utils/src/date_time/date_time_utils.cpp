@@ -27,7 +27,7 @@
 #include <ctime>
 
 #include "origin/common/constants/date_time_constants.h"
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 
@@ -46,14 +46,14 @@ bool safe_localtime(time_t timer, tm& time_info)
             ORIGIN_DEBUG_WARN(
                 "localtime_s may not support negative. time: {}, err: {}", timer, err);
         } else {
-            ORIGIN_DEBUG_ERR("localtime_s time failed. {}, err: {}", timer, err);
+            ORIGIN_DEBUG_ERROR("localtime_s time failed. {}, err: {}", timer, err);
         }
         return false;
     }
 #else
     // Linux/macOS 使用 localtime_r
     if (localtime_r(&timer, &time_info) == nullptr) {
-        ORIGIN_DEBUG_ERR("localtime_r time failed. {}, errno: {}", timer, errno);
+        ORIGIN_DEBUG_ERROR("localtime_r time failed. {}, errno: {}", timer, errno);
         return false;
     }
 #endif
@@ -69,14 +69,14 @@ bool safe_gmtime(time_t timer, tm& time_info)
         if (timer < 0) {
             ORIGIN_DEBUG_WARN("gmtime_s may not support negative time: {}, err: {}", timer, err);
         } else {
-            ORIGIN_DEBUG_ERR("gmtime_s time failed. {}, err: {}", timer, err);
+            ORIGIN_DEBUG_ERROR("gmtime_s time failed. {}, err: {}", timer, err);
         }
         return false;
     }
 #else
     // Linux/macOS使用gmtime_r（对负数时间戳支持更完善）
     if (gmtime_r(&timer, &time_info) == nullptr) {
-        ORIGIN_DEBUG_ERR("gmtime_r time failed. {}, errno: {}.", timer, errno);
+        ORIGIN_DEBUG_ERROR("gmtime_r time failed. {}, errno: {}.", timer, errno);
         return false;
     }
 #endif
@@ -177,7 +177,7 @@ ErrorCode timestamp_to_date_time(TimestampMs timestamp, TimeZone time_zone, Date
 
     if (!result) {
         const ErrorCode code = ERR_DATE_TIME_TIMESTAMP_INVALID;
-        ORIGIN_DEBUG_ERR("Get time info failed. zone: {}, msg: {}.",
+        ORIGIN_DEBUG_ERROR("Get time info failed. zone: {}, msg: {}.",
                          get_time_zone_string(time_zone),
                          get_error_message(code));
         out = DateTimeSt{};

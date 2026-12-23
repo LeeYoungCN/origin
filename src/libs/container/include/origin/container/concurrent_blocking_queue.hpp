@@ -15,7 +15,7 @@
 #include <string>
 #include <utility>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/container/blocking_queue.hpp"
 
@@ -314,7 +314,7 @@ private:
         if (idx >= queue_.size()) {
             std::string errmsg =
                 std::format("Out of range. idx: {}, queue size: {}.", idx, queue_.size());
-            ORIGIN_DEBUG_ERR(errmsg);
+            ORIGIN_DEBUG_ERROR(errmsg);
             throw std::out_of_range(errmsg);
         }
     }

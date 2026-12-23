@@ -4,7 +4,7 @@
  */
 #include "gtest/gtest.h"
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/macros/compiler.h"
 #include "origin/common/version.h"
 
@@ -52,11 +52,11 @@ int main(int argc, char* argv[])
 #if OS_WINDOWS
     ConsoleCodePageGuard console_code_page_guard;
 #endif
-    origin_set_debug_logger_level(ORG_DBG_LVL_INFO);
+    origin::debug::DebugLogger::instance().set_level(origin::debug::Level::Info);
     ORIGIN_DEBUG_INFO("Running main() from {}", __FILE__);
     ORIGIN_DEBUG_INFO("Origin {}", origin::version());
     if (!origin::headers_match_binary()) {
-        ORIGIN_DEBUG_ERR("Header/binary version mismatch: headers={} binary={}",
+        ORIGIN_DEBUG_ERROR("Header/binary version mismatch: headers={} binary={}",
                          origin::compiled_version().string,
                          origin::version());
     }

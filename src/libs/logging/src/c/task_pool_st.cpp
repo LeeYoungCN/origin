@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <memory>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/c/logging_c.h"
 #include "origin/logging/detail/constants.h"

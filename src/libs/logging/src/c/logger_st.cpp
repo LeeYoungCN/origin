@@ -8,7 +8,7 @@
 #include <memory>
 #include <string_view>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/c/logging_c.h"
 #include "origin/logging/loggers/async_logger.hpp"
@@ -26,12 +26,12 @@ LoggerSt* origin_create_sync_logger(const char* name,
 {
     try {
         if (name == nullptr) {
-            ORIGIN_DEBUG_ERR("Create sync logger failed. name nullptr.")
+            ORIGIN_DEBUG_ERROR("Create sync logger failed. name nullptr.")
             return nullptr;
         }
 
         if (sinks == nullptr || count == 0) {
-            ORIGIN_DEBUG_ERR("Create sync logger failed. sinks nullptr or count is 0.")
+            ORIGIN_DEBUG_ERROR("Create sync logger failed. sinks nullptr or count is 0.")
             return nullptr;
         }
         return new LoggerSt(std::make_shared<SyncLogger>(name, sink_ptr_vector(sinks, count)));
@@ -47,12 +47,12 @@ LoggerSt* origin_create_async_logger(const char* name,
 {
     try {
         if (name == nullptr) {
-            ORIGIN_DEBUG_ERR("Create async logger failed. name nullptr.")
+            ORIGIN_DEBUG_ERROR("Create async logger failed. name nullptr.")
             return nullptr;
         }
 
         if (sinks == nullptr || count == 0) {
-            ORIGIN_DEBUG_ERR("Create async logger failed. sinks nullptr or count is 0.")
+            ORIGIN_DEBUG_ERROR("Create async logger failed. sinks nullptr or count is 0.")
             return nullptr;
         }
 
@@ -102,12 +102,12 @@ void origin_logger_set_level(const LoggerSt* logger, const LogLevelC level)
 {
     try {
         if (PTR_INVALID(logger)) {
-            ORIGIN_DEBUG_ERR("Logger set level failed. {}", kLoggerNullLog);
+            ORIGIN_DEBUG_ERROR("Logger set level failed. {}", kLoggerNullLog);
             return;
         }
 
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Logger set level failed. Name: [{}]. {}",
+            ORIGIN_DEBUG_ERROR("Logger set level failed. Name: [{}]. {}",
                              logger->ptr->name(),
                              kLogLevelCInvalidLog);
             return;
@@ -154,12 +154,12 @@ void origin_logger_flush_on(const LoggerSt* logger, const LogLevelC level)
 {
     try {
         if (PTR_INVALID(logger)) {
-            ORIGIN_DEBUG_ERR("Logger flush on failed. {}", kLoggerNullLog);
+            ORIGIN_DEBUG_ERROR("Logger flush on failed. {}", kLoggerNullLog);
             return;
         }
 
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR("Logger flush on failed. Name: [{}]. {}",
+            ORIGIN_DEBUG_ERROR("Logger flush on failed. Name: [{}]. {}",
                              logger->ptr->name(),
                              kLogLevelCInvalidLog);
             return;
@@ -207,12 +207,12 @@ void origin_logger_set_pattern(const LoggerSt* logger, const char* pattern)
 {
     try {
         if (PTR_INVALID(logger)) {
-            ORIGIN_DEBUG_ERR("Logger set pattern failed. {}", kLoggerNullLog);
+            ORIGIN_DEBUG_ERROR("Logger set pattern failed. {}", kLoggerNullLog);
             return;
         }
 
         if (pattern == nullptr) {
-            ORIGIN_DEBUG_ERR("Logger set pattern failed. Name: [{}]. pattern nullptr.",
+            ORIGIN_DEBUG_ERROR("Logger set pattern failed. Name: [{}]. pattern nullptr.",
                              logger->ptr->name());
             return;
         }
@@ -226,12 +226,12 @@ void origin_logger_set_formatter(const LoggerSt* logger, const FormatterSt* form
 {
     try {
         if (PTR_INVALID(logger)) {
-            ORIGIN_DEBUG_ERR("Logger set formatter failed. {}", kLoggerNullLog);
+            ORIGIN_DEBUG_ERROR("Logger set formatter failed. {}", kLoggerNullLog);
             return;
         }
 
         if (PTR_INVALID(formatter)) {
-            ORIGIN_DEBUG_ERR("Logger set formatter failed. Name: [{}]. {}",
+            ORIGIN_DEBUG_ERROR("Logger set formatter failed. Name: [{}]. {}",
                              logger->ptr->name(),
                              kFormatterNullLog);
             return;
@@ -245,7 +245,7 @@ void origin_logger_flush(const LoggerSt* logger)
 {
     try {
         if (PTR_INVALID(logger)) {
-            ORIGIN_DEBUG_ERR("Logger flush failed. {}", kLoggerNullLog);
+            ORIGIN_DEBUG_ERROR("Logger flush failed. {}", kLoggerNullLog);
             return;
         }
         logger->ptr->flush();
@@ -263,16 +263,16 @@ void origin_logger_log(const LoggerSt* logger,
 {
     try {
         if (PTR_INVALID(logger)) {
-            ORIGIN_DEBUG_ERR("Logger log failed. {}", kLoggerNullLog);
+            ORIGIN_DEBUG_ERROR("Logger log failed. {}", kLoggerNullLog);
             return;
         }
         if (log_level_c_invalid(level)) {
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "Logger log failed. Name: [{}]. {}", logger->ptr->name(), kLogLevelCInvalidLog);
             return;
         }
         if (format == nullptr) {
-            ORIGIN_DEBUG_ERR("Logger log failed. Name: [{}]. format nullptr.", logger->ptr->name());
+            ORIGIN_DEBUG_ERROR("Logger log failed. Name: [{}]. format nullptr.", logger->ptr->name());
             return;
         }
         va_list args;

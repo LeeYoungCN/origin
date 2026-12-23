@@ -12,7 +12,7 @@
 #include <string_view>
 
 #include "origin/common/constants/date_time_constants.h"
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 #include "origin/common/types/date_time_types.h"
@@ -86,7 +86,7 @@ namespace origin::date_time {
 std::string_view get_month_full_name(uint32_t month)
 {
     if (month < kMinMonth || month > kMaxMonth) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Month invalid out of range [{}, {}]. month: {}.", kMinMonth, kMaxMonth, month);
         return {};
     }
@@ -96,7 +96,7 @@ std::string_view get_month_full_name(uint32_t month)
 std::string_view get_month_abbr_name(uint32_t month)
 {
     if (month < kMinMonth || month > kMaxMonth) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Month invalid out of range [{}, {}]. month: {}.", kMinMonth, kMaxMonth, month);
         return {};
     }
@@ -106,7 +106,7 @@ std::string_view get_month_abbr_name(uint32_t month)
 std::string_view get_weekday_full_name(uint32_t weekday)
 {
     if (weekday < kMinWeekday || weekday > kMaxWeekday) {
-        ORIGIN_DEBUG_ERR("Weekday invalid out of range [{}, {}]. weekday: {}.",
+        ORIGIN_DEBUG_ERROR("Weekday invalid out of range [{}, {}]. weekday: {}.",
                          kMinWeekday,
                          kMaxWeekday,
                          weekday);
@@ -118,7 +118,7 @@ std::string_view get_weekday_full_name(uint32_t weekday)
 std::string_view get_weekday_abbr_name(uint32_t weekday)
 {
     if (weekday < kMinWeekday || weekday > kMaxWeekday) {
-        ORIGIN_DEBUG_ERR("Weekday invalid out of range [{}, {}]. weekday: {}.",
+        ORIGIN_DEBUG_ERROR("Weekday invalid out of range [{}, {}]. weekday: {}.",
                          kMinWeekday,
                          kMaxWeekday,
                          weekday);
@@ -258,7 +258,7 @@ ErrorCode format_time_buffer_impl(char* buffer,
 {
     out_len = 0;
     if (buffer == nullptr || buffer_size == 0) {
-        ORIGIN_DEBUG_ERR("Invalid param!");
+        ORIGIN_DEBUG_ERROR("Invalid param!");
         return ERR_COMM_PARAM_INVALID;
     }
     size_t format_idx = 0;
@@ -271,7 +271,7 @@ ErrorCode format_time_buffer_impl(char* buffer,
     auto insert_date_time_number = [&](uint32_t number, size_t number_len) -> bool {
         uint32_t tmp = number;
         if (buffer_idx + number_len >= buffer_size) {
-            ORIGIN_DEBUG_ERR("Failed to insert number: %lu", number);
+            ORIGIN_DEBUG_ERROR("Failed to insert number: %lu", number);
             return false;
         }
 
@@ -289,7 +289,7 @@ ErrorCode format_time_buffer_impl(char* buffer,
         std::string_view insert_name = name.empty() ? "?" : name;
 
         if (buffer_idx + insert_name.length() >= buffer_size) {
-            ORIGIN_DEBUG_ERR("Failed to insert string: {}", insert_name.data());
+            ORIGIN_DEBUG_ERROR("Failed to insert string: {}", insert_name.data());
             return false;
         }
 
@@ -364,7 +364,7 @@ ErrorCode format_time_buffer_impl(char* buffer,
         }
     }
     if (format_idx < format.length() || buffer_idx >= buffer_size) {
-        ORIGIN_DEBUG_ERR("Incomplete format processing (remaining: {}), message: {}",
+        ORIGIN_DEBUG_ERROR("Incomplete format processing (remaining: {}), message: {}",
                          format.data() + format_idx,
                          get_error_message(ERR_COMM_BUFFER_OVERFLOW));
         buffer_idx = 0;

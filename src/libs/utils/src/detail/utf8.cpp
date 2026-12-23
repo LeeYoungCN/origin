@@ -29,7 +29,7 @@
 #include <string_view>
 #include <utility>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 namespace {
 // 从 index 解码一个 UTF-8 码点。成功时 index 前进；失败时 index 不变，并记录原因。
@@ -61,14 +61,14 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
     } else {
         // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
         if (lead >= 0x80U && lead <= 0xBFU) {
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "Invalid UTF-8. Isolated continuation byte. offset: {}, byte: 0x{:02X}, size: "
                 "{}.",
                 index,
                 static_cast<unsigned>(lead),
                 utf8.size());
         } else {
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "Invalid UTF-8. Invalid lead byte. offset: {}, byte: 0x{:02X}, size: {}.",
                 index,
                 static_cast<unsigned>(lead),
@@ -79,7 +79,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
 
     if (index + length > utf8.size()) {
         // 剩余字节数不够，序列被截断。
-        ORIGIN_DEBUG_ERR("Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
+        ORIGIN_DEBUG_ERROR("Invalid UTF-8. Truncated sequence. offset: {}, remaining: {}, size: {}.",
                          index,
                          utf8.size() - index,
                          utf8.size());
@@ -90,7 +90,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
     for (size_t k = 1; k < length; ++k) {
         const auto continuation = static_cast<unsigned char>(utf8[index + k]);
         if ((continuation & 0xC0U) != 0x80U) {
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "Invalid UTF-8. Invalid continuation byte. offset: {}, byte: 0x{:02X}, size: "
                 "{}.",
                 index + k,
@@ -104,7 +104,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
     // min_value 是当前字节数能表示的最小码点。value 小于它，说明这个码点
     // 本可以用更少的字节表示，例如 C0 80 把 U+0000 编成了 2 字节。
     if (value < min_value) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Invalid UTF-8. Overlong encoding. offset: {}, code point: U+{:04X}, size: {}.",
             index,
             static_cast<unsigned>(value),
@@ -114,7 +114,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
 
     // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中。
     if (value >= 0xD800U && value <= 0xDFFFU) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Invalid UTF-8. Surrogate code point. offset: {}, code point: U+{:04X}, size: {}.",
             index,
             static_cast<unsigned>(value),
@@ -124,7 +124,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
 
     // U+10FFFF 是 Unicode 码点的上限。
     if (value > 0x10FFFFU) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Invalid UTF-8. Code point out of range. offset: {}, code point: U+{:04X}, size: "
             "{}.",
             index,
@@ -191,7 +191,7 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
     }
 
     if (utf8.size() > static_cast<size_t>(std::numeric_limits<int32_t>::max())) {
-        ORIGIN_DEBUG_ERR("UTF8 to wide failed. Input too large. size: {}.", utf8.size());
+        ORIGIN_DEBUG_ERROR("UTF8 to wide failed. Input too large. size: {}.", utf8.size());
         return false;
     }
 
@@ -213,9 +213,9 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
     }
 
     if (const DWORD error = GetLastError(); error == ERROR_NO_UNICODE_TRANSLATION) {
-        ORIGIN_DEBUG_ERR("UTF8 to wide failed. Invalid UTF-8 input. size: {}.", utf8.size());
+        ORIGIN_DEBUG_ERROR("UTF8 to wide failed. Invalid UTF-8 input. size: {}.", utf8.size());
     } else {
-        ORIGIN_DEBUG_ERR("UTF8 to wide failed. MultiByteToWideChar failed. size: {}, error: {}.",
+        ORIGIN_DEBUG_ERROR("UTF8 to wide failed. MultiByteToWideChar failed. size: {}, error: {}.",
                          utf8.size(),
                          error);
     }
@@ -230,7 +230,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     }
 
     if (wide.size() > static_cast<size_t>(std::numeric_limits<int32_t>::max())) {
-        ORIGIN_DEBUG_ERR("Wide to utf8 failed. Input too large. size: {}.", wide.size());
+        ORIGIN_DEBUG_ERROR("Wide to utf8 failed. Input too large. size: {}.", wide.size());
         return false;
     }
 
@@ -260,9 +260,9 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     }
 
     if (const DWORD error = GetLastError(); error == ERROR_NO_UNICODE_TRANSLATION) {
-        ORIGIN_DEBUG_ERR("Wide to utf8 failed. Invalid UTF-16 input. size: {}.", wide.size());
+        ORIGIN_DEBUG_ERROR("Wide to utf8 failed. Invalid UTF-16 input. size: {}.", wide.size());
     } else {
-        ORIGIN_DEBUG_ERR("Wide to utf8 failed. WideCharToMultiByte failed. size: {}, error: {}.",
+        ORIGIN_DEBUG_ERROR("Wide to utf8 failed. WideCharToMultiByte failed. size: {}, error: {}.",
                          wide.size(),
                          error);
     }
@@ -309,7 +309,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
         const auto code_point = static_cast<char32_t>(wide[i]);
 
         if (code_point >= 0xD800U && code_point <= 0xDFFFU) {
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "Wide to utf8 failed. Surrogate code point. offset: {}, U+{:04X}, size: {}.",
                 i,
                 static_cast<unsigned>(code_point),
@@ -318,7 +318,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
         }
 
         if (code_point > 0x10FFFFU) {
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "Wide to utf8 failed. Code point out of range. offset: {}, U+{:04X}, size: {}.",
                 i,
                 static_cast<unsigned>(code_point),

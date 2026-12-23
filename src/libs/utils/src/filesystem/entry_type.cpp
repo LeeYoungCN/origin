@@ -11,7 +11,7 @@
 #include <string_view>
 #include <system_error>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 #include "origin/common/types/error_code_types.h"
@@ -46,7 +46,7 @@ ErrorCode get_entry_type(const std::filesystem::path& path, EntryType& out)
         if (!path_to_utf8(path, path_text)) {
             path_text = "<path encoding failed>";
         }
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Get entry type failed. {}. path: \"{}\".", get_error_message(err_code), path_text);
         return err_code;
     }
@@ -93,7 +93,7 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
     std::string_view operation = "Get entry type";
     fs::path p;
     if (!detail::utf8_to_path(path, p)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -105,7 +105,7 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
     EntryType type = EntryType::Unknown;
     const ErrorCode err_code = detail::get_entry_type(p, type);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
     if (type == EntryType::Unknown) {

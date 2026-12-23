@@ -26,7 +26,7 @@
 #include <system_error>
 #include <unordered_map>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/error_code_types.h"
 
 namespace {
@@ -131,11 +131,11 @@ ErrorCode to_error_code(const std::exception& ex)
     }
 
     if (dynamic_cast<const std::bad_alloc*>(&ex) != nullptr) {
-        ORIGIN_DEBUG_ERR("Allocation failure: {}.", ex.what());
+        ORIGIN_DEBUG_ERROR("Allocation failure: {}.", ex.what());
         return ERR_COMM_MALLOC_FAILED;
     }
 
-    ORIGIN_DEBUG_ERR("Non-filesystem exception, ex: {}.", ex.what());
+    ORIGIN_DEBUG_ERROR("Non-filesystem exception, ex: {}.", ex.what());
     return ERR_COMM_GENERIC_ERROR;
 }
 
@@ -166,7 +166,7 @@ ErrorCode to_error_code(const std::error_code& ec)
     }
 
     // 自定义 error_category 是合法输入；FATAL 在 Debug 下会 abort，不能用在这里。
-    ORIGIN_DEBUG_ERR("Unknown error category: {}", ec.category().name());
+    ORIGIN_DEBUG_ERROR("Unknown error category: {}", ec.category().name());
     return ERR_COMM_UNKNOWN_ERROR;
 }
 

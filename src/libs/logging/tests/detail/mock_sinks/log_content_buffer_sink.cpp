@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/log_msg.hpp"
 

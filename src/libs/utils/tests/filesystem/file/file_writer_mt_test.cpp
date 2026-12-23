@@ -206,7 +206,7 @@ TEST_F(FileWriterMtTest, ConcurrentWriteAndFlushKeepsLinesIntact)
 // 允许集合、线程都能结束（无死锁）、结束后 reopen 仍可继续写入。写线程使用唯一 seq
 // （1..256），校验时逐行解析：writer 必须为 1、seq 必须在范围内且不重复；合法失败导致部分
 // seq 缺失是允许的，因此不校验总数（完整性计数由上一个用例负责）。交错期的
-// ORIGIN_DEBUG_ERR 会正常输出，不做抑制。
+// ORIGIN_DEBUG_ERROR 会正常输出，不做抑制。
 TEST_F(FileWriterMtTest, CloseReopenInterleavedWithWriteNoDeadlock)
 {
     // 三个工作线程 + 主线程；close/reopen 持锁 sleep 10ms，起跑对齐后交错更稳定。

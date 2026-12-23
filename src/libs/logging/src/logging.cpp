@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/detail/constants.h"
 #include "origin/logging/formatters/formatter.hpp"
@@ -33,7 +33,7 @@ std::shared_ptr<Logger> get_root_logger_or_throw(const char* action)
 {
     auto logger = root_logger();
     if (!logger) {
-        ORIGIN_DEBUG_ERR("Root logger {} failed. {}", action, kRootLoggerNullLog);
+        ORIGIN_DEBUG_ERROR("Root logger {} failed. {}", action, kRootLoggerNullLog);
         throw std::runtime_error(kRootLoggerNullLog.data());
     }
     return logger;
@@ -169,7 +169,7 @@ void flush_all()
 void apply_all(const std::function<void(const std::shared_ptr<Logger>&)>& fun)
 {
     if (fun == nullptr) {
-        ORIGIN_DEBUG_ERR("Apply all failed. fun nullptr.");
+        ORIGIN_DEBUG_ERROR("Apply all failed. fun nullptr.");
         return;
     }
 

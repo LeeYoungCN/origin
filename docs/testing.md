@@ -93,14 +93,14 @@ Common 现在有独立 `common_test`；涉及 Common 的用例优先放在 `src/
 
 ### 3.4 全局状态与测试隔离
 
-每个测试可执行文件的 `main()` 负责设定本进程的调试级别基线；当前各 `main()` 多为 `ORG_DBG_LVL_INFO`，但这不是强制值，可以按测试需要调整。用例可以临时修改级别（例如验证 `ORIGIN_DEBUG_ERR` 的上报路径），但必须在 `TearDown()` 或 RAII guard 中恢复到进入用例前的值，不能硬编码成另一个级别，也不能让状态泄漏到后续用例。
+每个测试可执行文件的 `main()` 负责设定本进程的调试级别基线；当前各 `main()` 多为 `origin::debug::Level::Info`，但这不是强制值，可以按测试需要调整。用例可以临时修改级别（例如验证 `ORIGIN_DEBUG_ERROR` 的上报路径），但必须在 `TearDown()` 或 RAII guard 中恢复到进入用例前的值，不能硬编码成另一个级别，也不能让状态泄漏到后续用例。
 
 ```cpp
-OriginDbgLvl _level = origin_get_debug_logger_level();
+origin::debug::Level _level = origin::debug::DebugLogger::instance().get_level();
 
 void TearDown() override
 {
-    origin_set_debug_logger_level(_level);
+    origin::debug::DebugLogger::instance().set_level(_level);
 }
 ```
 

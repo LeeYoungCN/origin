@@ -14,7 +14,7 @@
 #include <system_error>
 
 #include "origin/common/constants/filesystem_constants.h"
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 #include "origin/common/types/error_code_types.h"
@@ -35,7 +35,7 @@ constexpr const char* mode_to_string(bool overwrite) noexcept
 
 [[noreturn]] void throw_file_writer_error(const ErrorCode errc, std::string_view file)
 {
-    ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", msg: {}.", file, get_error_message(errc));
+    ORIGIN_DEBUG_ERROR("Open file failed. file: \"{}\", msg: {}.", file, get_error_message(errc));
 
     std::string message = "Failed to open file: \"";
     message.append(file).append("\", msg: ").append(get_error_message(errc));
@@ -94,7 +94,7 @@ ErrorCode FileWriterImpl::close_it()
     }
     if (stream_.fail()) {
         const ErrorCode errc = ERR_FILESYS_IO_ERROR;
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Close file failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
@@ -114,7 +114,7 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
     if (!stream_.is_open()) {
         std::error_code const ec(errno, std::generic_category());
         const ErrorCode errc = to_error_code(ec);
-        ORIGIN_DEBUG_ERR("Open file failed. file: \"{}\", mode: {}, msg: {}",
+        ORIGIN_DEBUG_ERROR("Open file failed. file: \"{}\", mode: {}, msg: {}",
                          file_,
                          mode_to_string(overwrite),
                          get_error_message(errc));
@@ -157,7 +157,7 @@ ErrorCode FileWriterImpl::write_it(std::string_view str)
 {
     if (!stream_.is_open()) {
         const ErrorCode errc = ERR_FILESYS_FILE_NOT_OPEN;
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
@@ -165,7 +165,7 @@ ErrorCode FileWriterImpl::write_it(std::string_view str)
     stream_.write(str.data(), static_cast<std::streamsize>(str.size()));
     if (stream_.fail()) {
         const ErrorCode errc = ERR_FILESYS_IO_ERROR;
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
@@ -190,7 +190,7 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
     stream_.put('\n');
     if (stream_.fail()) {
         const ErrorCode errc = ERR_FILESYS_IO_ERROR;
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Write line failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
@@ -204,7 +204,7 @@ ErrorCode FileWriterImpl::flush()
     std::lock_guard lock(mtx_);
     if (!stream_.is_open()) {
         const ErrorCode errc = ERR_FILESYS_FILE_NOT_OPEN;
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
@@ -212,7 +212,7 @@ ErrorCode FileWriterImpl::flush()
     stream_.flush();
     if (stream_.fail()) {
         const ErrorCode errc = ERR_FILESYS_IO_ERROR;
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }

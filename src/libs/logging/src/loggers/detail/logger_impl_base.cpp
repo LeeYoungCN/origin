@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/formatters/formatter.hpp"
 #include "origin/logging/formatters/pattern_formatter.hpp"
@@ -31,20 +31,20 @@ void LoggerImplBase::throw_if_param_invalid()
 {
     if (name_.empty()) {
         constexpr auto kLoggerNameEmpty = "Name cannot be empty.";
-        ORIGIN_DEBUG_ERR("Create logger failed. {}", kLoggerNameEmpty);
+        ORIGIN_DEBUG_ERROR("Create logger failed. {}", kLoggerNameEmpty);
         throw std::invalid_argument(kLoggerNameEmpty);
     }
 
     if (sinks_.empty()) {
         constexpr auto kSinksEmpty = "Sinks cannot be empty.";
-        ORIGIN_DEBUG_ERR("Create logger failed. Name: [{}]. {}", name_, kSinksEmpty);
+        ORIGIN_DEBUG_ERROR("Create logger failed. Name: [{}]. {}", name_, kSinksEmpty);
         throw std::invalid_argument(kSinksEmpty);
     }
 
     for (const auto& sink : sinks_) {
         if (sink == nullptr) {
             constexpr auto kSinkNull = "Sink cannot be nullptr.";
-            ORIGIN_DEBUG_ERR("Create logger failed. Name: [{}]. {}", name_, kSinkNull);
+            ORIGIN_DEBUG_ERROR("Create logger failed. Name: [{}]. {}", name_, kSinkNull);
             throw std::invalid_argument(kSinkNull);
         }
     }
@@ -98,7 +98,7 @@ void LoggerImplBase::set_pattern(const std::string_view pattern) const
 void LoggerImplBase::set_formatter(const std::unique_ptr<Formatter>& formatter) const
 {
     if (formatter == nullptr) {
-        ORIGIN_DEBUG_ERR("Logger set formatter failed. Name: [{}]. formatter nullptr.", name_);
+        ORIGIN_DEBUG_ERROR("Logger set formatter failed. Name: [{}]. formatter nullptr.", name_);
         return;
     }
     for (auto& sink : sinks_) {

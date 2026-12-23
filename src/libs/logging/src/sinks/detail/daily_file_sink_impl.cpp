@@ -16,7 +16,7 @@
 #include <vector>
 
 #include "origin/common/constants/date_time_constants.h"
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/date_time_types.h"
 
 #include "origin/date_time/date_time.h"
@@ -68,22 +68,22 @@ DailyFileSinkImpl::DailyFileSinkImpl(const std::string_view file,
       minute_(minute)
 {
     if (file.empty()) {
-        ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. base_file empty.");
+        ORIGIN_DEBUG_ERROR("Create DailyFileSinkImpl failed. base_file empty.");
         throw std::invalid_argument("base_file empty.");
     }
 
     if (hour_ < kMinHour || hour_ > kMaxHour) {
-        ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. hour invalid: {}.", hour_);
+        ORIGIN_DEBUG_ERROR("Create DailyFileSinkImpl failed. hour invalid: {}.", hour_);
         throw std::out_of_range("hour out of range.");
     }
 
     if (minute_ < kMinMinute || minute_ > kMaxMinute) {
-        ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. minute invalid: {}.", hour);
+        ORIGIN_DEBUG_ERROR("Create DailyFileSinkImpl failed. minute invalid: {}.", hour);
         throw std::out_of_range("minute out of range.");
     }
 
     if (max_files > DailyFileSink::kMaxFiles) {
-        ORIGIN_DEBUG_ERR("Create DailyFileSinkImpl failed. max_files out of range: {}.", max_files);
+        ORIGIN_DEBUG_ERROR("Create DailyFileSinkImpl failed. max_files out of range: {}.", max_files);
         throw std::out_of_range("max_files out of range.");
     }
 
@@ -109,7 +109,7 @@ void DailyFileSinkImpl::set_max_files(const uint32_t max_files)
     if (max_files <= DailyFileSink::kMaxFiles) {
         set_max_files_it(max_files);
     } else {
-        ORIGIN_DEBUG_ERR("max_files invalid: {}. max_files should be less than or equal to {}.",
+        ORIGIN_DEBUG_ERROR("max_files invalid: {}. max_files should be less than or equal to {}.",
                          max_files,
                          DailyFileSink::kMaxFiles);
     }

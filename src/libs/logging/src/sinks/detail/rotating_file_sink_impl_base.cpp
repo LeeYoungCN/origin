@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 
@@ -43,7 +43,7 @@ bool delete_file_retry(const std::string_view file,
         sleep_ms(interval_ms);
     }
 
-    ORIGIN_DEBUG_ERR("Delete file failed. file: \"{}\".", file);
+    ORIGIN_DEBUG_ERROR("Delete file failed. file: \"{}\".", file);
     return false;
 }
 
@@ -61,7 +61,7 @@ bool rename_file_retry(const std::string_view src,
         sleep_ms(interval_ms);
     }
 
-    ORIGIN_DEBUG_ERR("Rename file failed. file: \"{}\".", dest);
+    ORIGIN_DEBUG_ERROR("Rename file failed. file: \"{}\".", dest);
     return false;
 }
 }  // namespace
@@ -105,7 +105,7 @@ void RotatingFileSinkImplBase::push_back_file(const std::string_view file)
 void RotatingFileSinkImplBase::rotate(const std::string_view new_file)
 {
     if (const auto errc = file_writer_.close(); errc != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("Close log file before rotation failed. file: \"{}\", msg: {}.",
+        ORIGIN_DEBUG_ERROR("Close log file before rotation failed. file: \"{}\", msg: {}.",
                          file(),
                          get_error_message(errc));
         // 不阻断轮转：旧数据可能丢失，但句柄通常已关闭，仍应尝试恢复写入。
@@ -117,12 +117,12 @@ void RotatingFileSinkImplBase::rotate(const std::string_view new_file)
         ORIGIN_DEBUG_DBG("Rotate log file success. {}", new_file);
 
         if (const auto errc = file_writer_.reopen(true); errc != ERR_COMM_SUCCESS) {
-            ORIGIN_DEBUG_ERR("Failed to reopen log file after rotation. file: \"{}\", msg: {}.",
+            ORIGIN_DEBUG_ERROR("Failed to reopen log file after rotation. file: \"{}\", msg: {}.",
                              new_file,
                              get_error_message(errc));
         }
     } else if (const auto errc = file_writer_.reopen(false); errc != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("Failed to reopen log file after rename failure. file: \"{}\", msg: {}.",
+        ORIGIN_DEBUG_ERROR("Failed to reopen log file after rename failure. file: \"{}\", msg: {}.",
                          file(),
                          get_error_message(errc));
     }
@@ -137,7 +137,7 @@ void RotatingFileSinkImplBase::enforce_max_files()
     while (file_queue_.size() > max_files_.load()) {
         auto file = file_queue_.front();
         if (!delete_file_retry(file, kDeleteFileRetry, kDeleteFileSleepMs)) {
-            ORIGIN_DEBUG_ERR("Delete {} failed. {}", item_name_, file);
+            ORIGIN_DEBUG_ERROR("Delete {} failed. {}", item_name_, file);
         } else {
             ORIGIN_DEBUG_DBG("Delete {} success. {}", item_name_, file);
         }

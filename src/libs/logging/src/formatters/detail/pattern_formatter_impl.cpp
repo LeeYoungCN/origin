@@ -12,7 +12,7 @@
 #include <string>
 #include <string_view>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/date_time_types.h"
 
 #include "origin/date_time/date_time.h"
@@ -29,7 +29,7 @@ namespace origin::logging::detail {
 PatternFormatterImpl::PatternFormatterImpl(const std::string_view pattern) : pattern_(pattern)
 {
     if (pattern_.empty()) {
-        ORIGIN_DEBUG_ERR("PatternFormatter create failed. pattern is empty.");
+        ORIGIN_DEBUG_ERROR("PatternFormatter create failed. pattern is empty.");
         throw std::invalid_argument("pattern is empty.");
     }
 }

@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 namespace origin::container {
 
@@ -44,7 +44,7 @@ public:
     {
         if (capacity == 0) {
             auto errmsg = std::format("Capacity invalid. capacity: {}.", capacity);
-            ORIGIN_DEBUG_ERR(errmsg);
+            ORIGIN_DEBUG_ERROR(errmsg);
             throw std::invalid_argument(errmsg);
         }
     }
@@ -114,7 +114,7 @@ public:
     bool dequeue()
     {
         if (empty()) {
-            ORIGIN_DEBUG_ERR("Queue empty.");
+            ORIGIN_DEBUG_ERROR("Queue empty.");
             return false;
         }
 
@@ -126,7 +126,7 @@ public:
     bool front(T& item)
     {
         if (empty()) {
-            ORIGIN_DEBUG_ERR("Queue empty.");
+            ORIGIN_DEBUG_ERROR("Queue empty.");
             return false;
         }
         item = *items_[head_];
@@ -162,7 +162,7 @@ public:
     {
         if (idx >= size()) {
             std::string errmsg = std::format("Out of range. idx: {}, queue size: {}.", idx, size());
-            ORIGIN_DEBUG_ERR(errmsg);
+            ORIGIN_DEBUG_ERROR(errmsg);
             throw std::out_of_range(errmsg);
         }
     }

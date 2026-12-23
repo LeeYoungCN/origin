@@ -1,10 +1,8 @@
 /**
  * @file debug_logger.cpp
- * @brief debug_logger 实现。
+ * @brief debug_logger C++ 实现。
  */
-#include "origin/common/debug/debug_logger.h"
-
-#include <string_view>
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/common/macros/compiler.h"
 
@@ -27,23 +25,18 @@
 #else
 #error "Unsupport system"
 #endif
-
-#include <cstdarg>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <format>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <sstream>
-#include <stdexcept>
 #include <string>
-
-#include "origin/common/base/singleton.h"
-#include "origin/common/macros/compiler.h"
+#include <string_view>
 
 namespace {
 int64_t get_now_timestamp_ms()
@@ -112,96 +105,65 @@ size_t get_current_tid()
 #endif
 }
 
-std::string va_list_to_string(const char* format, va_list args)
-{
-    va_list args_copy;
-
-    va_copy(args_copy, args);
-    const int len = vsnprintf(nullptr, 0, format, args_copy);
-    va_end(args_copy);
-
-    if (len < 0) {
-        throw std::runtime_error("vsnprintf failed.");
-    }
-
-    std::string message(static_cast<uint32_t>(len), '\0');
-    vsnprintf(message.data(), static_cast<uint32_t>(len) + 1, format, args);
-    return message;
-}
-const char* get_debug_log_lvl_str(OriginDbgLvl level)
+const char* get_debug_log_lvl_str(origin::debug::Level level)
 {
     switch (level) {
-        case ORG_DBG_LVL_TRACE:
+        case origin::debug::Level::Trace:
             return "T";
-        case ORG_DBG_LVL_DEBUG:
+        case origin::debug::Level::Debug:
             return "D";
-        case ORG_DBG_LVL_INFO:
+        case origin::debug::Level::Info:
             return "I";
-        case ORG_DBG_LVL_WARN:
+        case origin::debug::Level::Warn:
             return "W";
-        case ORG_DBG_LVL_ERR:
+        case origin::debug::Level::Error:
             return "E";
-        case ORG_DBG_LVL_FATAL:
+        case origin::debug::Level::Fatal:
             return "F";
-        case ORG_DBG_LVL_OFF:
+        case origin::debug::Level::Off:
             return "O";
         default:
             return "UNKNOWN";
     }
 }
+}  // namespace
 
-class DebugLoggerImpl : public origin::common::base::SingletonBase<DebugLoggerImpl> {
-    friend class SingletonBase;
+namespace origin::debug {
 
+class DebugLogger::Impl {
 public:
-    OriginDbgLvl get_debug_log_level() { return log_level_; }
+    [[nodiscard]] Level get_level() const { return log_level_; }
 
-    void set_debug_log_level(const OriginDbgLvl level) { log_level_ = level; }
+    void set_level(const Level level) { log_level_ = level; }
 
-    [[nodiscard]] bool should_log(const OriginDbgLvl level) const
+    [[nodiscard]] bool should_log(const Level level) const
     {
-        return (log_level_ != OriginDbgLvl::ORG_DBG_LVL_OFF && level >= log_level_);
-    }
-
-    void log_va(const char* file,
-                const int line,
-                const char* func,
-                const OriginDbgLvl level,
-                const char* format,
-                va_list args)
-    {
-        log(file, line, func, level, va_list_to_string(format, args));
+        return (log_level_ != Level::Off && level >= log_level_);
     }
 
     void log(const char* file,
              const int line,
              const char* func,
-             const OriginDbgLvl level,
+             const Level level,
              const std::string& message)
     {
         const auto log_msg = format_log(level, message, file, line, func);
         std::lock_guard const lock(mtx_);
-        if (level > ORG_DBG_LVL_INFO) {
+        if (level > Level::Info) {
             std::cerr << log_msg << std::endl;
         } else {
             std::cout << log_msg << std::endl;
         }
 #if ORIGIN_BUILD_DEBUG || ORIGIN_BUILD_RELWITHDEBINFO || ORIGIN_DEBUG_LOG_ALL_LEVELS
-        if (level == ORG_DBG_LVL_FATAL) {
+        if (level == Level::Fatal) {
             std::abort();
         }
 #endif
     }
 
 private:
-    DebugLoggerImpl() = default;
-    ~DebugLoggerImpl() override = default;
-
-    static std::string format_log(const OriginDbgLvl level,
-                                  const std::string& message,
-                                  const char* file,
-                                  int line,
-                                  const char* func)
+    static std::string format_log(
+        const Level level, const std::string& message, const char* file, int line, const char* func)
     {
         const std::string_view file_view = file ? std::string_view(file) : std::string_view{};
         const auto slash = file_view.find_last_of("/\\");
@@ -220,69 +182,46 @@ private:
 
 private:
 #if ORIGIN_BUILD_DEBUG || ORIGIN_BUILD_RELWITHDEBINFO
-    OriginDbgLvl log_level_ = OriginDbgLvl::ORG_DBG_LVL_INFO;
+    Level log_level_ = Level::Info;
 #else
-    OriginDbgLvl log_level_ = OriginDbgLvl::ORG_DBG_LVL_ERR;
+    Level log_level_ = Level::Error;
 #endif
     std::mutex mtx_;
 };
 
-}  // namespace
-
-extern "C" {
-OriginDbgLvl origin_get_debug_logger_level()
+DebugLogger& DebugLogger::instance()
 {
-    return DebugLoggerImpl::instance().get_debug_log_level();
+    static DebugLogger s_instance;
+    return s_instance;
 }
 
-void origin_set_debug_logger_level(const OriginDbgLvl level)
+DebugLogger::DebugLogger() : p_impl_(std::make_unique<Impl>()) {}
+
+DebugLogger::~DebugLogger() = default;
+
+Level DebugLogger::get_level() const
 {
-    DebugLoggerImpl::instance().set_debug_log_level(level);
+    return p_impl_->get_level();
 }
 
-bool origin_debug_logger_should_log(const OriginDbgLvl level)
+void DebugLogger::set_level(const Level level)
 {
-    return DebugLoggerImpl::instance().should_log(level);
+    p_impl_->set_level(level);
 }
 
-void origin_debug_logger_c(const char* file,
-                           const int line,
-                           const char* func,
-                           const OriginDbgLvl level,
-                           const char* format,
-                           ...)
+bool DebugLogger::should_log(const Level level) const
 {
-    // C ABI 边界不允许异常穿出；格式化失败时退回固定文本。
-    try {
-        if (!DebugLoggerImpl::instance().should_log(level)) {
-            return;
-        }
-        if (format == nullptr) {
-            std::fputs("origin_debug_logger_c: format is nullptr\n", stderr);
-            return;
-        }
+    return p_impl_->should_log(level);
+}
 
-        va_list args;
-        va_start(args, format);
-        try {
-            DebugLoggerImpl::instance().log_va(file, line, func, level, format, args);
-        } catch (...) {
-            std::fputs("origin_debug_logger_c: failed to format or write log\n", stderr);
-        }
-        va_end(args);
-    } catch (...) {
-        std::fputs("origin_debug_logger_c: failed inside logger\n", stderr);
+void DebugLogger::log(const char* file,
+                      const int line,
+                      const char* func,
+                      const Level level,
+                      const std::string& message)
+{
+    if (p_impl_->should_log(level)) {
+        p_impl_->log(file, line, func, level, message);
     }
 }
-}
-
-void origin_debug_logger_log(const char* file,
-                             const int line,
-                             const char* func,
-                             const OriginDbgLvl level,
-                             const std::string& message)
-{
-    if (origin_debug_logger_should_log(level)) {
-        DebugLoggerImpl::instance().log(file, line, func, level, message);
-    }
-}
+}  // namespace origin::debug

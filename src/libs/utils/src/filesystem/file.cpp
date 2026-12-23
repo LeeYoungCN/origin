@@ -36,7 +36,7 @@
 #include <utility>
 #include <vector>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
@@ -69,12 +69,12 @@ ErrorCode check_existing_file(const std::filesystem::path& path,
         return error_code;
     }
     if (type == EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERR("{} failed. file not found. {}.", operation, param);
+        ORIGIN_DEBUG_ERROR("{} failed. file not found. {}.", operation, param);
         return ERR_FILESYS_NOT_FOUND;
     }
 
     if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
         return ERR_FILESYS_NOT_FILE;
     }
@@ -98,12 +98,12 @@ ErrorCode check_destination_file(const std::filesystem::path& path,
     }
 
     if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "{} failed. dest invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
         return ERR_FILESYS_NOT_FILE;
     }
     if (!overwrite) {
-        ORIGIN_DEBUG_ERR("{} failed. dest already exist. {}.", operation, param);
+        ORIGIN_DEBUG_ERROR("{} failed. dest already exist. {}.", operation, param);
         return ERR_FILESYS_ALREADY_EXISTS;
     }
 
@@ -127,7 +127,7 @@ ErrorCode write_file_impl(std::string_view path,
     const std::string_view operation = binary ? "Write binary file" : "Write text file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -141,7 +141,7 @@ ErrorCode write_file_impl(std::string_view path,
         return status_code;
     }
     if (type != EntryType::Nonexistent && type != EntryType::File) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "{} failed. file invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
         return ERR_FILESYS_NOT_FILE;
     }
@@ -160,7 +160,7 @@ ErrorCode write_file_impl(std::string_view path,
     const int open_errno = errno;
     if (!file.is_open()) {
         const ErrorCode code = map_io_errno(open_errno);
-        ORIGIN_DEBUG_ERR("{} failed to open. {}. {}.", operation, get_error_message(code), param);
+        ORIGIN_DEBUG_ERROR("{} failed to open. {}. {}.", operation, get_error_message(code), param);
         return code;
     }
 
@@ -170,7 +170,7 @@ ErrorCode write_file_impl(std::string_view path,
         const int write_errno = errno;
         if (file.fail()) {
             const ErrorCode code = map_io_errno(write_errno);
-            ORIGIN_DEBUG_ERR(
+            ORIGIN_DEBUG_ERROR(
                 "{} failed while writing. {}. {}.", operation, get_error_message(code), param);
             return code;
         }
@@ -181,7 +181,7 @@ ErrorCode write_file_impl(std::string_view path,
     const int close_errno = errno;
     if (file.fail()) {
         const ErrorCode code = map_io_errno(close_errno);
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "{} failed while closing. {}. {}.", operation, get_error_message(code), param);
         return code;
     }
@@ -209,7 +209,7 @@ ErrorCode read_file_impl(std::string_view path,
 {
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -227,7 +227,7 @@ ErrorCode read_file_impl(std::string_view path,
     const int open_errno = errno;
     if (!file.is_open()) {
         const ErrorCode code = map_io_errno(open_errno);
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(code), param);
         return code;
     }
 
@@ -243,7 +243,7 @@ ErrorCode read_file_impl(std::string_view path,
     }
     if (file.bad() || !file.eof()) {
         err_code = ERR_FILESYS_IO_ERROR;
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
 
@@ -260,12 +260,12 @@ ErrorCode get_file_size_impl(const std::filesystem::path& path,
     const std::uintmax_t raw_size = fs::file_size(path, ec);
 
     if (const ErrorCode err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
         return err_code;
     }
 
     if (raw_size > std::numeric_limits<FileSize>::max()) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. file size out of range. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. file size out of range. {}.",
                          kOperation,
                          get_error_message(ERR_FILESYS_IO_ERROR),
                          param);
@@ -288,7 +288,7 @@ ErrorCode get_file_modify_time_impl(const std::filesystem::path& path,
         !ok) {
         const ErrorCode err_code = detail::to_error_code(
             std::error_code(static_cast<int>(GetLastError()), std::system_category()));
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
         return err_code;
     }
 
@@ -306,7 +306,7 @@ ErrorCode get_file_modify_time_impl(const std::filesystem::path& path,
     fs::file_time_type const file_time = fs::last_write_time(path, ec);
     const ErrorCode err_code = detail::to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
         return err_code;
     }
     auto sys_time = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
@@ -328,7 +328,7 @@ ErrorCode is_file(std::string_view path, bool& out)
     std::string_view operation = "Is file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -356,7 +356,7 @@ ErrorCode create_file(std::string_view path)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -373,7 +373,7 @@ ErrorCode create_file(std::string_view path)
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. type: {}, {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. type: {}, {}.",
                          operation,
                          get_error_message(ERR_FILESYS_NOT_FILE),
                          get_entry_type_name(type),
@@ -387,7 +387,7 @@ ErrorCode create_file(std::string_view path)
     }
     std::error_code const ec(errno, std::generic_category());
     const ErrorCode code = detail::to_error_code(ec);
-    ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(code), param);
+    ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(code), param);
     return code;
 }
 
@@ -397,7 +397,7 @@ ErrorCode delete_file(std::string_view path)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -416,7 +416,7 @@ ErrorCode delete_file(std::string_view path)
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERR(
+        ORIGIN_DEBUG_ERROR(
             "{} failed. {}. {}.", operation, get_error_message(ERR_FILESYS_NOT_FILE), param);
         return ERR_FILESYS_NOT_FILE;
     }
@@ -425,7 +425,7 @@ ErrorCode delete_file(std::string_view path)
     fs::remove(fs_path, ec);
 
     if (ErrorCode err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} success. {}", operation, param);
@@ -440,7 +440,7 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
     fs::path fs_src;
     fs::path fs_dest;
     if (!detail::utf8_to_path(src, fs_src) || !detail::utf8_to_path(dest, fs_dest)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. src size: {}, dest size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. src size: {}, dest size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          src.size(),
@@ -467,7 +467,7 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
     fs::copy_file(fs_src, fs_dest, option, ec);
     err_code = detail::to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
@@ -481,7 +481,7 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
     fs::path fs_src;
     fs::path fs_dest;
     if (!detail::utf8_to_path(src, fs_src) || !detail::utf8_to_path(dest, fs_dest)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. src size: {}, dest size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. src size: {}, dest size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          src.size(),
@@ -506,7 +506,7 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
     fs::rename(fs_src, fs_dest, ec);
     err_code = detail::to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
@@ -553,7 +553,7 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
     constexpr std::string_view kOperation = "Get file size";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          kOperation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -581,7 +581,7 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
     constexpr std::string_view kOperation = "Get file modify time";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          kOperation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -609,7 +609,7 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          kOperation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -625,7 +625,7 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
     }
 
     if (file_info.type == EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERR("{} failed. file not found. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. file not found. {}.",
                          kOperation,
                          get_error_message(ERR_FILESYS_NOT_FOUND),
                          param);
@@ -633,7 +633,7 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
     }
 
     if (file_info.type != EntryType::File) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. type: {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. type: {}. {}.",
                          kOperation,
                          get_entry_type_name(file_info.type),
                          get_error_message(ERR_FILESYS_NOT_FILE),

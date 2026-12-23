@@ -8,7 +8,7 @@
 #include <string_view>
 #include <system_error>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 #include "origin/common/types/error_code_types.h"
@@ -40,7 +40,7 @@ ErrorCode is_directory(std::string_view path, bool& out)
     std::string_view operation = "Is directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -67,7 +67,7 @@ ErrorCode create_directory(std::string_view path, bool recursive)
     std::string_view operation = "Create directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -86,7 +86,7 @@ ErrorCode create_directory(std::string_view path, bool recursive)
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, type: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_NOT_DIRECTORY),
                          param,
@@ -102,7 +102,7 @@ ErrorCode create_directory(std::string_view path, bool recursive)
     }
     const ErrorCode err_code = detail::to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
@@ -114,7 +114,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
     std::string_view operation = "Delete directory";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
                          path.size());
@@ -132,7 +132,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Directory) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}, type: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, type: {}.",
                          operation,
                          get_error_message(ERR_FILESYS_NOT_DIRECTORY),
                          param,
@@ -149,7 +149,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
         err_code = detail::remove_directory_native(fs_path);
     }
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);

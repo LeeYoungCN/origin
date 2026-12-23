@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 
 #include "origin/filesystem/filesystem.h"
@@ -64,7 +64,7 @@ protected:
     std::shared_ptr<BasicFileSink> sink_;
     std::string name_;
     std::string file_;
-    OriginDbgLvl level_ = origin_get_debug_logger_level();
+    origin::debug::Level level_ = origin::debug::DebugLogger::instance().get_level();
 };
 
 void SinkApiTest::init_sink(const testing::TestInfo* test_info)
@@ -85,7 +85,7 @@ void SinkApiTest::SetUp()
 void SinkApiTest::TearDown()
 {
     // 用例只临时调整级别，结束时恢复到进入测试前的值。
-    origin_set_debug_logger_level(level_);
+    origin::debug::DebugLogger::instance().set_level(level_);
     sink_.reset();
     EXPECT_EQ(delete_directory(dir_, true), ERR_COMM_SUCCESS);
     EXPECT_FALSE(is_directory(dir_));
@@ -141,8 +141,8 @@ TEST_F(SinkApiTest, LogFailureIsReported)
     init_sink(test_info_);
     sink_->set_formatter(std::make_unique<ThrowingFormatter>());
 
-    // 临时：sink 故障经 ORIGIN_DEBUG_ERR 上报，需要运行时级别允许 ERR。
-    origin_set_debug_logger_level(ORG_DBG_LVL_ERR);
+    // 临时：sink 故障经 ORIGIN_DEBUG_ERROR 上报，需要运行时级别允许 ERR。
+    origin::debug::DebugLogger::instance().set_level(origin::debug::Level::Error);
 
     std::ostringstream captured;
     auto* const old_buffer = std::cerr.rdbuf(captured.rdbuf());
@@ -162,8 +162,8 @@ TEST_F(SinkApiTest, NonStdExceptionIsReported)
     init_sink(test_info_);
     sink_->set_formatter(std::make_unique<ThrowingNonStdFormatter>());
 
-    // 临时：sink 故障经 ORIGIN_DEBUG_ERR 上报，需要运行时级别允许 ERR。
-    origin_set_debug_logger_level(ORG_DBG_LVL_ERR);
+    // 临时：sink 故障经 ORIGIN_DEBUG_ERROR 上报，需要运行时级别允许 ERR。
+    origin::debug::DebugLogger::instance().set_level(origin::debug::Level::Error);
 
     std::ostringstream captured;
     auto* const old_buffer = std::cerr.rdbuf(captured.rdbuf());

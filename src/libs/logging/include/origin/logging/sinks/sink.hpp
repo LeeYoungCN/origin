@@ -18,7 +18,7 @@ struct LogMsg;
  * @brief 日志输出端接口：决定一条已格式化（或待格式化）的日志最终写到哪里。
  *
  * sink 位于日志链路末端，`log()` / `flush()` 都在调用线程上同步执行。
- * 实现必须在内部消化异常（失败用 `ORIGIN_DEBUG_ERR` 上报），不得抛回调用方；
+ * 实现必须在内部消化异常（失败用 `ORIGIN_DEBUG_ERROR` 上报），不得抛回调用方；
  * 内部需要自行保证同一 sink 上的并发安全。
  */
 class LOGGING_API Sink {

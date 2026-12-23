@@ -5,6 +5,7 @@ set(LIB_NAME common)
 set(SRC_LIST
     src/c/version_c.cpp
     src/debug/debug_logger.cpp
+    src/debug/debug_logger_c.cpp
     src/error/error_message.cpp
     src/version.cpp
 )

@@ -11,7 +11,7 @@
 #include <string_view>
 #include <utility>
 
-#include "origin/common/debug/debug_logger.h"
+#include "origin/common/debug/debug_logger.hpp"
 
 #include "origin/logging/formatters/formatter.hpp"
 #include "origin/logging/formatters/pattern_formatter.hpp"
@@ -48,7 +48,7 @@ void SinkImplBase::flush()
 void SinkImplBase::report_error(const char* action, const char* detail) const noexcept
 {
     try {
-        ORIGIN_DEBUG_ERR("Sink {} failed. [Param]: \"{}\". [Exception]: \"{}\".",
+        ORIGIN_DEBUG_ERROR("Sink {} failed. [Param]: \"{}\". [Exception]: \"{}\".",
                          action,
                          param_str_,
                          (detail == nullptr ? "unknown" : detail));
@@ -83,7 +83,7 @@ void SinkImplBase::set_pattern(const std::string_view pattern)
 void SinkImplBase::set_formatter(std::unique_ptr<Formatter> formatter)
 {
     if (!formatter) {
-        ORIGIN_DEBUG_ERR("Sink set formatter failed.");
+        ORIGIN_DEBUG_ERROR("Sink set formatter failed.");
         return;
     }
     std::lock_guard const lock(sink_mtx_);

@@ -152,7 +152,70 @@ TEST_F(FileWriterStTest, WriteAfterCloseReportsNotOpen)
     EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
 
     EXPECT_EQ(file_writer_->write("should fail"), ERR_FILESYS_FILE_NOT_OPEN);
+    EXPECT_EQ(file_writer_->write_line("should fail"), ERR_FILESYS_FILE_NOT_OPEN);
     EXPECT_EQ(file_writer_->flush(), ERR_FILESYS_FILE_NOT_OPEN);
+}
+
+TEST_F(FileWriterStTest, ConstructorRejectsDirectoryPath)
+{
+    ASSERT_EQ(create_directory(directory_, true), ERR_COMM_SUCCESS);
+    EXPECT_THROW(FileWriter{directory_}, std::runtime_error);
+}
+
+TEST_F(FileWriterStTest, ReopenOverwriteTruncatesFile)
+{
+    file_writer_ = std::make_shared<FileWriter>(test_file_);
+    ASSERT_EQ(file_writer_->write("first"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
+    ASSERT_GT(file_writer_->size(), 0U);
+
+    ASSERT_EQ(file_writer_->reopen(true), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->size(), 0U);
+
+    ASSERT_EQ(file_writer_->write("second"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->size(), 6U);
+    EXPECT_EQ(read_text_file(test_file_), "second");
+}
+
+TEST_F(FileWriterStTest, ReopenOpenFailureClosesStream)
+{
+    file_writer_ = std::make_shared<FileWriter>(test_file_);
+    ASSERT_EQ(file_writer_->write("data"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
+
+    // 用同名目录占住文件路径，让 reopen 的 open_it 稳定失败。
+    ASSERT_EQ(delete_file(test_file_), ERR_COMM_SUCCESS);
+    ASSERT_EQ(create_directory(test_file_, true), ERR_COMM_SUCCESS);
+
+    EXPECT_NE(file_writer_->reopen(false), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->write("x"), ERR_FILESYS_FILE_NOT_OPEN);
+    EXPECT_EQ(file_writer_->write_line("x"), ERR_FILESYS_FILE_NOT_OPEN);
+    EXPECT_EQ(file_writer_->flush(), ERR_FILESYS_FILE_NOT_OPEN);
+    EXPECT_EQ(file_writer_->size(), 0U);
+}
+
+TEST_F(FileWriterStTest, RepeatedCloseReturnsSuccess)
+{
+    file_writer_ = std::make_shared<FileWriter>(test_file_);
+    ASSERT_EQ(file_writer_->write("abc"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->close(), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->size(), 3U);
+}
+
+TEST_F(FileWriterStTest, WriteEmptyStringSucceeds)
+{
+    file_writer_ = std::make_shared<FileWriter>(test_file_);
+    ASSERT_EQ(file_writer_->write(""), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->size(), 0U);
+
+    ASSERT_EQ(file_writer_->write("abc"), ERR_COMM_SUCCESS);
+    ASSERT_EQ(file_writer_->write(""), ERR_COMM_SUCCESS);
+    EXPECT_EQ(file_writer_->size(), 3U);
+
+    ASSERT_EQ(file_writer_->flush(), ERR_COMM_SUCCESS);
+    EXPECT_EQ(read_text_file(test_file_), "abc");
 }
 
 TEST_F(FileWriterStTest, UnicodePathOpenAndWrite)

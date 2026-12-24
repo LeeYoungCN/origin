@@ -12,6 +12,7 @@
 
 #include "origin/common/common_api.h"
 #include "origin/common/debug/debug_levels.h"
+#include "origin/common/macros/warnings.h"
 
 namespace origin::debug {
 
@@ -69,7 +70,10 @@ private:
     ~DebugLogger();
 
     class Impl;
+    ORIGIN_WARNINGS_PUSH
+    ORIGIN_WARNINGS_DISABLE_4251
     std::unique_ptr<Impl> p_impl_;
+    ORIGIN_WARNINGS_POP
 };
 }  // namespace origin::debug
 

@@ -253,6 +253,9 @@ origin::headers_match_binary();    // 头文件与二进制是否一致
 - 拼写检查：`.cspell.json`；
 - 编辑器：`.clangd` 指向 `out/build/compile_commands.json`；该文件不在 preset 目录里，
   需要把当前 preset 的 `out/build/<preset>/compile_commands.json` 复制到 `out/build/`；
+  `.vscode/settings.json` 已为 clangd 配置 `--query-driver=**/g++.exe`，使其按 g++ 查询
+  MinGW 的 target 与系统头路径，避免把 MinGW 编译命令按 MSVC 解析；该参数只匹配 g++ 命令，
+  MSVC 的 `cl.exe` 命令由 clangd 原生按 MSVC 解析，切换 preset 无需改配置；
 - CI：`.github/workflows/clang-tidy.yml` 在 Windows / Linux / macOS 三平台跑同一套
   检查（不设 required，不阻塞合并；Windows 需 LLVM 22.1.8）；
 - 提交前建议至少跑一遍：

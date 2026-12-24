@@ -422,7 +422,7 @@ function init_cmake_env() {
         print_log "[${cmake_preset}] build dir is not configured: ${cmake_binary_dir}" error
         exit 1
     fi
-    # cp "${cmake_binary_dir}/compile_commands.json" "${BUILD_CACHE_ROOT_DIR}/compile_commands.json"
+    cp "${cmake_binary_dir}/compile_commands.json" "${BUILD_CACHE_ROOT_DIR}/compile_commands.json"
     cmake_configure_param_cfg="${cmake_binary_dir}/origin_build.conf"
 
     if [ -e "${cmake_configure_param_cfg}" ]; then

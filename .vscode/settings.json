@@ -33,6 +33,7 @@
         "--ranking-model=decision_forest",
         "--pch-storage=disk",
         "--all-scopes-completion",
+        "--query-driver=**/g++.exe", // 仅对 g++ 命令生效：查询其 target 与系统头路径；cl.exe 命令由 clangd 原生按 MSVC 解析，不受影响
         "--log=info",
         "-j=4"
     ]

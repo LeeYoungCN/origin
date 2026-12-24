@@ -5,8 +5,8 @@
 #include "filesystem/detail/file_writer_impl.hpp"
 
 #include <cerrno>
-#include <fstream>
-#include <ios>
+#include <cstdint>
+#include <cstdio>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -22,6 +22,7 @@
 
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
 namespace {
@@ -81,17 +82,16 @@ FileWriterImpl::FileWriterImpl(std::string_view file, bool overwrite)
 
 ErrorCode FileWriterImpl::close_it()
 {
-    if (!stream_.is_open()) {
+    if (!stream_) {
         return ERR_COMM_SUCCESS;
     }
 
     reset_io_errno();
-    stream_.close();
-    if (!stream_.is_open()) {
-        curr_size_ = 0;
-    }
-    if (stream_.fail()) {
-        const ErrorCode errc = to_error_code_from_io_error(errno);
+    const int close_rc = std::fclose(stream_.release());
+    const int close_errno = errno;
+    curr_size_ = 0;
+    if (close_rc != 0) {
+        const ErrorCode errc = to_error_code_from_io_error(close_errno);
         ORIGIN_DEBUG_ERROR(
             "Close file failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
@@ -103,13 +103,12 @@ ErrorCode FileWriterImpl::close_it()
 
 ErrorCode FileWriterImpl::open_it(bool overwrite)
 {
-    const std::ios::openmode mode =
-        std::ios::binary | std::ios::out | (overwrite ? std::ios::trunc : std::ios::app);
+    const char* mode = overwrite ? "wb" : "ab";
     reset_io_errno();
-    stream_ = std::ofstream(fs_file_, mode);
+    stream_ = open_file(fs_file_, mode);
     const int open_errno = errno;
 
-    if (!stream_.is_open()) {
+    if (!stream_) {
         const ErrorCode errc = to_error_code_from_io_error(open_errno);
         ORIGIN_DEBUG_ERROR("Open file failed. file: \"{}\", mode: {}, msg: {}",
                            file_,
@@ -118,11 +117,22 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
         return errc;
     }
 
-    FileSize size = 0;
-    if (const ErrorCode errc = get_file_size(file_, size); errc != ERR_COMM_SUCCESS) {
+    // 追加模式打开时 CRT 初始位置在文件开头，统一定位到末尾，保证 tell() 即文件大小。
+    if (const ErrorCode errc = stream_.seek(0, SeekOrigin::End); errc != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("Seek file failed. file: \"{}\", msg: {}.",
+                           file_.c_str(),
+                           get_error_message(errc));
         return errc;
     }
-    curr_size_ = size;
+
+    std::uint64_t pos = 0;
+    if (const ErrorCode errc = stream_.tell(pos); errc != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("Tell file failed. file: \"{}\", msg: {}.",
+                           file_.c_str(),
+                           get_error_message(errc));
+        return errc;
+    }
+    curr_size_ = static_cast<FileSize>(pos);
 
     ORIGIN_DEBUG_TRACE(
         "Open file success. file: \"{}\", mode: {}.", file_.data(), mode_to_string(overwrite));
@@ -140,7 +150,7 @@ ErrorCode FileWriterImpl::reopen(bool overwrite)
     (void)close_it();
 
     // close 失败时旧流状态不可信，丢弃后强制重新关联；close 错误只记录，不阻断恢复。
-    stream_ = std::ofstream{};
+    stream_.reset();
     return open_it(overwrite);
 }
 
@@ -152,7 +162,7 @@ ErrorCode FileWriterImpl::close()
 
 ErrorCode FileWriterImpl::write_it(std::string_view str)
 {
-    if (!stream_.is_open()) {
+    if (!stream_) {
         const ErrorCode errc = ERR_FILESYS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERROR(
             "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
@@ -160,9 +170,10 @@ ErrorCode FileWriterImpl::write_it(std::string_view str)
     }
 
     reset_io_errno();
-    stream_.write(str.data(), static_cast<std::streamsize>(str.size()));
-    if (stream_.fail()) {
-        const ErrorCode errc = to_error_code_from_io_error(errno);
+    const std::size_t written = std::fwrite(str.data(), 1, str.size(), stream_.get());
+    const int write_errno = errno;
+    if (written != str.size()) {
+        const ErrorCode errc = to_error_code_from_io_error(write_errno);
         ORIGIN_DEBUG_ERROR(
             "Write failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
@@ -186,9 +197,10 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
     }
 
     reset_io_errno();
-    stream_.put('\n');
-    if (stream_.fail()) {
-        const ErrorCode errc = to_error_code_from_io_error(errno);
+    const int put_rc = std::fputc('\n', stream_.get());
+    const int write_errno = errno;
+    if (put_rc == EOF) {
+        const ErrorCode errc = to_error_code_from_io_error(write_errno);
         ORIGIN_DEBUG_ERROR(
             "Write line failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
@@ -201,30 +213,32 @@ ErrorCode FileWriterImpl::write_line(std::string_view str)
 ErrorCode FileWriterImpl::flush()
 {
     std::lock_guard lock(mtx_);
-    if (!stream_.is_open()) {
+    if (!stream_) {
         const ErrorCode errc = ERR_FILESYS_FILE_NOT_OPEN;
         ORIGIN_DEBUG_ERROR(
             "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
-    reset_io_errno();
-    stream_.flush();
-    if (stream_.fail()) {
-        const ErrorCode errc = to_error_code_from_io_error(errno);
+    if (const ErrorCode errc = stream_.flush(); errc != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERROR(
             "Flush failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
-    curr_size_ = get_file_size_it();
+    std::uint64_t pos = 0;
+    if (const ErrorCode errc = stream_.tell(pos); errc == ERR_COMM_SUCCESS) {
+        curr_size_ = static_cast<FileSize>(pos);
+    } else {
+        curr_size_ = get_file_size_it();
+    }
     return ERR_COMM_SUCCESS;
 }
 
 FileSize FileWriterImpl::size() const
 {
     std::lock_guard lock(mtx_);
-    if (stream_.is_open()) {
+    if (stream_) {
         return curr_size_;
     }
     FileSize size = 0;

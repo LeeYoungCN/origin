@@ -25,10 +25,9 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <format>
-#include <fstream>
-#include <ios>
 #include <limits>
 #include <string>
 #include <string_view>
@@ -45,12 +44,11 @@
 
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
-// std::ios::out：默认模式，创建文件（若存在则截断）。
-// std::ios::app：追加模式（文件存在时在末尾添加内容，不截断）。
-// std::ios::binary：二进制模式（避免文本模式的换行符转换）。
-// std::ios::trunc 表示如果文件存在则截断它（覆盖原有内容）
+// 文本模式："w" 覆盖 / "a" 追加 / "r" 读取，Windows 下会做换行符转换。
+// 二进制模式："wb" / "ab" / "rb"，避免文本模式处理 0x1A 与 CRLF。
 
 namespace {
 namespace fs = std::filesystem;
@@ -138,19 +136,16 @@ ErrorCode write_file_impl(std::string_view path,
         return ERR_FILESYS_NOT_FILE;
     }
 
-    std::ios::openmode mode = std::ios::out;
+    const char* mode = "w";
     if (binary) {
-        mode |= std::ios::binary;
-    }
-    if (overwrite) {
-        mode |= std::ios::trunc;
+        mode = overwrite ? "wb" : "ab";
     } else {
-        mode |= std::ios::app;
+        mode = overwrite ? "w" : "a";
     }
     detail::reset_io_errno();
-    std::ofstream file(fs_path, mode);
+    detail::FileHandle file = detail::open_file(fs_path, mode);
     const int open_errno = errno;
-    if (!file.is_open()) {
+    if (!file) {
         const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
         ORIGIN_DEBUG_ERROR("{} failed to open. {}. {}.", operation, get_error_message(code), param);
         return code;
@@ -158,9 +153,9 @@ ErrorCode write_file_impl(std::string_view path,
 
     if (!content.empty()) {
         detail::reset_io_errno();
-        file.write(content.data(), static_cast<std::streamsize>(content.size()));
+        const std::size_t written = std::fwrite(content.data(), 1, content.size(), file.get());
         const int write_errno = errno;
-        if (file.fail()) {
+        if (written != content.size()) {
             const ErrorCode code = detail::to_error_code_from_io_error(write_errno);
             ORIGIN_DEBUG_ERROR(
                 "{} failed while writing. {}. {}.", operation, get_error_message(code), param);
@@ -169,9 +164,9 @@ ErrorCode write_file_impl(std::string_view path,
     }
 
     detail::reset_io_errno();
-    file.close();
+    const int close_rc = std::fclose(file.release());
     const int close_errno = errno;
-    if (file.fail()) {
+    if (close_rc != 0) {
         const ErrorCode code = detail::to_error_code_from_io_error(close_errno);
         ORIGIN_DEBUG_ERROR(
             "{} failed while closing. {}. {}.", operation, get_error_message(code), param);
@@ -196,7 +191,7 @@ void append_read_data(std::vector<uint8_t>& content, const char* data, std::size
 template <typename Container>
 ErrorCode read_file_impl(std::string_view path,
                          Container& out,
-                         std::ios::openmode mode,
+                         bool binary,
                          std::string_view operation)
 {
     fs::path fs_path;
@@ -215,28 +210,32 @@ ErrorCode read_file_impl(std::string_view path,
     }
 
     detail::reset_io_errno();
-    std::ifstream file(fs_path, mode);
+    detail::FileHandle file = detail::open_file(fs_path, binary ? "rb" : "r");
     const int open_errno = errno;
-    if (!file.is_open()) {
+    if (!file) {
         const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(code), param);
         return code;
     }
 
-    // 分块读取，结束后检查流状态；成功后才写入 out，失败时保持原值。
+    // 分块读取，结束后检查错误状态；成功后才写入 out，失败时保持原值。
     Container content;
     char buffer[4096];
-    while (file) {
-        file.read(buffer, sizeof(buffer));
-        const auto count = file.gcount();
+    for (;;) {
+        detail::reset_io_errno();
+        const std::size_t count = std::fread(buffer, 1, sizeof(buffer), file.get());
+        const int read_errno = errno;
         if (count > 0) {
-            append_read_data(content, buffer, static_cast<std::size_t>(count));
+            append_read_data(content, buffer, count);
         }
-    }
-    if (file.bad() || !file.eof()) {
-        err_code = ERR_FILESYS_IO_ERROR;
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
-        return err_code;
+        if (count < sizeof(buffer)) {
+            if (std::ferror(file.get()) != 0) {
+                err_code = detail::to_error_code_from_io_error(read_errno);
+                ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+                return err_code;
+            }
+            break;  // EOF
+        }
     }
 
     out = std::move(content);
@@ -374,9 +373,9 @@ ErrorCode create_file(std::string_view path)
     }
 
     detail::reset_io_errno();
-    std::ofstream file(fs_path, std::ios::app | std::ios::binary);
+    detail::FileHandle file = detail::open_file(fs_path, "ab");
     const int open_errno = errno;
-    if (file.is_open()) {
+    if (file) {
         return ERR_COMM_SUCCESS;
     }
     const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
@@ -508,7 +507,7 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
 
 ErrorCode read_text_file(std::string_view path, std::string& out)
 {
-    return read_file_impl(path, out, std::ios::in, "Read text file");
+    return read_file_impl(path, out, false, "Read text file");
 }
 
 std::string read_text_file(std::string_view path)
@@ -520,8 +519,7 @@ std::string read_text_file(std::string_view path)
 
 ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
 {
-    // 二进制模式读取，避免 Windows 文本模式处理 0x1A 与 CRLF。
-    return read_file_impl(path, out, std::ios::in | std::ios::binary, "Read binary file");
+    return read_file_impl(path, out, true, "Read binary file");
 }
 
 std::vector<uint8_t> read_binary_file(std::string_view path)

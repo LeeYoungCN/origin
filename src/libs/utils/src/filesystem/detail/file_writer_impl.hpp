@@ -5,13 +5,14 @@
 #ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #define ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H
 #include <filesystem>
-#include <fstream>
 #include <mutex>
 #include <string>
 #include <string_view>
 
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
+
+#include "filesystem/detail/file_handle.hpp"
 
 namespace origin::filesystem::detail {
 
@@ -43,7 +44,7 @@ private:
 private:
     std::string file_;               // 规范化后的绝对 UTF-8 路径
     std::filesystem::path fs_file_;  // file_ 对应的原生路径，用于打开文件
-    std::ofstream stream_;
+    FileHandle stream_;
     FileSize curr_size_{0};
     mutable std::mutex mtx_;
 };

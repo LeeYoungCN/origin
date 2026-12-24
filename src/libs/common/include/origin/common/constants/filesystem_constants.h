@@ -50,8 +50,6 @@ namespace origin::filesystem {
 [[maybe_unused]] constexpr size_t kLfLength = 1;
 #endif
 
-[[maybe_unused]] constexpr unsigned int kFileOpenIntervalMs = 10;
-
 }  // namespace origin::filesystem
 
 #endif  // COMMON_CONSTANTS_FILESYSTEM_CONSTANTS_H

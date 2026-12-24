@@ -28,6 +28,21 @@ namespace origin::filesystem::detail {
  */
 [[nodiscard]] ErrorCode to_error_code(const std::exception& ex);
 
+/**
+ * @brief 清零 errno 与 Windows 的 _doserrno。
+ *
+ * 在可能设置 errno 的 IO 操作前调用，避免失败后读到上一次残留的错误。
+ */
+void reset_io_errno() noexcept;
+
+/**
+ * @brief 把 IO 失败时的 errno 映射为 Origin ErrorCode。
+ *
+ * Windows 下优先用 _doserrno 映射 Win32 错误（如共享冲突），未命中时回退 errno；
+ * 无法映射时返回 ERR_FILESYS_IO_ERROR。
+ */
+[[nodiscard]] ErrorCode to_error_code_from_io_error(int err);
+
 }  // namespace origin::filesystem::detail
 
 #endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_ERROR_CODE_CONVERSION_HPP

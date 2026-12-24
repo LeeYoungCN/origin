@@ -16,9 +16,13 @@
 #include <winerror.h>
 #include <winnt.h>
 
+// NOLINTNEXTLINE(modernize-deprecated-headers): _set_doserrno/_doserrno 为 MSVC CRT 扩展，由 stdlib.h 提供
+#include <stdlib.h>
+
 #include "detail/utf8.hpp"
 #endif
 
+#include <cerrno>
 #include <exception>
 #include <filesystem>
 #include <new>
@@ -168,6 +172,39 @@ ErrorCode to_error_code(const std::error_code& ec)
     // 自定义 error_category 是合法输入；FATAL 在 Debug 下会 abort，不能用在这里。
     ORIGIN_DEBUG_ERROR("Unknown error category: {}", ec.category().name());
     return ERR_COMM_UNKNOWN_ERROR;
+}
+
+void reset_io_errno() noexcept
+{
+    errno = 0;
+#if OS_WINDOWS
+    // 与 errno 一起清零，避免读到上一次残留的 Win32 错误码。
+    (void)_set_doserrno(0);
+#endif
+}
+
+ErrorCode to_error_code_from_io_error(int err)
+{
+#if OS_WINDOWS
+    // CRT 的 _doserrno 保留底层 Win32 错误码，比 errno 更具体（如共享冲突）。
+    // 直接读宏：MSVC 与 MinGW 的 _get_doserrno 参数类型不一致（int* 与 unsigned long*）。
+    // NOLINTNEXTLINE(misc-include-cleaner): _doserrno 是 MSVC CRT 在 stdlib.h 中定义的宏，clang-tidy 无法识别其来源
+    const int dos_err = static_cast<int>(_doserrno);
+    if (dos_err != 0) {
+        const ErrorCode code = to_error_code(std::error_code(dos_err, std::system_category()));
+        // 命中 Win32 具体错误时优先采用；未命中（SYSTEM_ERROR）再回退 errno。
+        if (code != ERR_COMM_SYSTEM_ERROR) {
+            return code;
+        }
+    }
+#endif
+
+    if (err == 0) {
+        return ERR_FILESYS_IO_ERROR;
+    }
+
+    const ErrorCode code = to_error_code(std::error_code(err, std::generic_category()));
+    return code == ERR_COMM_SUCCESS ? ERR_FILESYS_IO_ERROR : code;
 }
 
 }  // namespace origin::filesystem::detail

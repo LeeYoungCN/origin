@@ -110,14 +110,6 @@ ErrorCode check_destination_file(const std::filesystem::path& path,
     return ERR_COMM_SUCCESS;
 }
 
-ErrorCode map_io_errno(int err)
-{
-    const std::error_code ec(err, std::generic_category());
-    const ErrorCode code = detail::to_error_code(ec);
-    // to_error_code 对 errno == 0 返回成功；流失败不能据此返回成功。
-    return code == ERR_COMM_SUCCESS ? ERR_FILESYS_IO_ERROR : code;
-}
-
 // write_text_file 与 write_binary_file 的公共流程。
 ErrorCode write_file_impl(std::string_view path,
                           std::string_view content,
@@ -155,32 +147,32 @@ ErrorCode write_file_impl(std::string_view path,
     } else {
         mode |= std::ios::app;
     }
-    errno = 0;
+    detail::reset_io_errno();
     std::ofstream file(fs_path, mode);
     const int open_errno = errno;
     if (!file.is_open()) {
-        const ErrorCode code = map_io_errno(open_errno);
+        const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
         ORIGIN_DEBUG_ERROR("{} failed to open. {}. {}.", operation, get_error_message(code), param);
         return code;
     }
 
     if (!content.empty()) {
-        errno = 0;
+        detail::reset_io_errno();
         file.write(content.data(), static_cast<std::streamsize>(content.size()));
         const int write_errno = errno;
         if (file.fail()) {
-            const ErrorCode code = map_io_errno(write_errno);
+            const ErrorCode code = detail::to_error_code_from_io_error(write_errno);
             ORIGIN_DEBUG_ERROR(
                 "{} failed while writing. {}. {}.", operation, get_error_message(code), param);
             return code;
         }
     }
 
-    errno = 0;
+    detail::reset_io_errno();
     file.close();
     const int close_errno = errno;
     if (file.fail()) {
-        const ErrorCode code = map_io_errno(close_errno);
+        const ErrorCode code = detail::to_error_code_from_io_error(close_errno);
         ORIGIN_DEBUG_ERROR(
             "{} failed while closing. {}. {}.", operation, get_error_message(code), param);
         return code;
@@ -222,11 +214,11 @@ ErrorCode read_file_impl(std::string_view path,
         return err_code;
     }
 
-    errno = 0;
+    detail::reset_io_errno();
     std::ifstream file(fs_path, mode);
     const int open_errno = errno;
     if (!file.is_open()) {
-        const ErrorCode code = map_io_errno(open_errno);
+        const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(code), param);
         return code;
     }
@@ -381,12 +373,13 @@ ErrorCode create_file(std::string_view path)
         return ERR_FILESYS_NOT_FILE;
     }
 
+    detail::reset_io_errno();
     std::ofstream file(fs_path, std::ios::app | std::ios::binary);
+    const int open_errno = errno;
     if (file.is_open()) {
         return ERR_COMM_SUCCESS;
     }
-    std::error_code const ec(errno, std::generic_category());
-    const ErrorCode code = detail::to_error_code(ec);
+    const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
     ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(code), param);
     return code;
 }

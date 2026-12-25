@@ -15,6 +15,7 @@
 #include "origin/common/types/error_code_types.h"
 
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/native/path_platform.hpp"
 
 namespace fs = std::filesystem;
 
@@ -42,5 +43,10 @@ std::filesystem::path join_paths(const std::vector<std::filesystem::path>& parts
         }
     }
     return combined;
+}
+
+std::filesystem::path normalize_path(const std::filesystem::path& fs_path)
+{
+    return normalize_native(fs_path);
 }
 }  // namespace origin::filesystem::detail

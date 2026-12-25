@@ -133,28 +133,28 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
         out.clear();
         return ERR_COMM_SUCCESS;
     }
-    std::string_view operation = "Normalize path";
+    constexpr std::string_view kOperation = "Normalize path";
     fs::path raw;
     if (!detail::utf8_to_path(path, raw)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    const fs::path p = detail::normalize_native(raw);
+    const fs::path p = detail::normalize_path(raw);
     std::string result;
     if (!detail::path_to_utf8(p, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}, native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}, native_path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
                            path.size(),
                            p.native().size());
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 

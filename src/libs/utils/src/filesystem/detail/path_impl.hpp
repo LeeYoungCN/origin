@@ -36,17 +36,13 @@ namespace origin::filesystem::detail {
 [[nodiscard]] std::filesystem::path join_paths(const std::vector<std::filesystem::path>& parts);
 
 /**
- * @brief 规范化原生路径，保留规范化失败的错误码。
+ * @brief 规范化原生路径。
  * @param fs_path 已转换好的原生路径；UTF-8 校验由调用方负责。
- * @param[out] out 成功时写入规范化结果；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；规范化失败返回映射后的错误码。
+ * @return 规范化后的原生路径。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       纯词法操作不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode normalize_path(const std::filesystem::path& fs_path,
-                                       std::filesystem::path& out,
-                                       std::string_view param = {});
+[[nodiscard]] std::filesystem::path normalize_path(const std::filesystem::path& fs_path);
 
 /**
  * @brief 将相对路径转换为绝对路径，保留转换失败的错误码。

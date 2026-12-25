@@ -15,6 +15,20 @@
 | 文件/目录操作 | `origin/filesystem/filesystem.h` | `origin::filesystem` |
 | 文件写入器 | `origin/filesystem/file_writer.h` | `origin::filesystem` |
 
+## 路径编码与模块边界
+
+- **对外只暴露 UTF-8**：公共头 `origin/filesystem/filesystem.h` 的路径参数与返回值都是
+  `std::string` / `std::string_view`（UTF-8），不暴露 `std::filesystem::path`。
+- **公共入口统一转换一次**：每个公共入口先做一次 `utf8_to_path`，再转发到内部
+  `detail/*_impl` 的 `std::filesystem::path` 接口；返回路径时经 `path_to_utf8` 转回 UTF-8。
+  转换失败返回 `ERR_FILESYS_PATH_UTF8_INVALID`（输入）或 `ERR_FILESYS_PATH_ENCODE_FAILED`
+  （输出），且失败时不修改出参。`is_path_too_long` 只做长度预检、不构造 `fs::path`，是这一
+  约定的例外。
+- **内部分层**：`src/filesystem/detail/` 下的 `*_impl` 接口使用 `std::filesystem::path`，
+  平台差异集中在 `detail/native/`；这些接口不进入公共头、不导出符号，仅供 utils 内部调用。
+- **ABI 结论**：内部三层重构没有改动公共头声明、导出符号（`UTILS_API`）、DLL 导出与
+  `SOVERSION`；依赖方无需重新编译，也不涉及跨语言 ABI 变化。
+
 ## 类型（全局命名空间）
 
 ```cpp

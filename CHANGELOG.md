@@ -303,6 +303,10 @@
   `Utils` → `utils`、`Logging` → `logging`，导出名相应变为 `Origin::common` / `Origin::container` /
   `Origin::utils` / `Origin::logging`；旧名直接移除，不保留兼容 alias，下游需同步更新链接名。
 - MSVC C++ 目标补 `/EHsc`；缺少异常展开语义会让 `std::lock_guard` 析构不执行，异常路径残留互斥锁。
+- `utils`：`filesystem` 内部按三层重组：公共入口（`filesystem/*.cpp`）统一做一次 UTF-8 与原生路径
+  转换后转发到 `detail/*_impl`（`std::filesystem::path`），平台差异集中到 `detail/native/`；
+  读写实现拆分为 `file_io.cpp` / `detail/file_io_impl.*`，调试日志统一为三段式结构。
+  公共头 `origin/filesystem/filesystem.h` 的声明、导出符号与 ABI 均无变化。
 
 ### 修复
 

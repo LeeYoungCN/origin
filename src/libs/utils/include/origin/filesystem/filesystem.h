@@ -21,6 +21,8 @@
  * - 未特别说明时，相对路径相对于**当前工作目录**。
  * - 只有明确写了"要求存在"的接口才访问磁盘，其余是纯词法操作。
  * - 失败返回错误码（`ErrorCode`）或空字符串 / 0，具体见各接口说明。
+ * - 公共头只暴露 UTF-8 的 `std::string` / `std::string_view`，不暴露 `std::filesystem::path`；
+ *   公共入口统一先做一次 UTF-8 与原生路径转换，再调用内部 `detail` 层。
  */
 #ifndef ORIGIN_FILESYSTEM_FILESYSTEM_H
 #define ORIGIN_FILESYSTEM_FILESYSTEM_H

@@ -144,7 +144,7 @@ std::error_code remove_directory_native(const fs::path& path)
 {
 #if OS_WINDOWS
     if (!::RemoveDirectoryW(path.native().c_str())) {
-        return std::error_code(static_cast<int>(::GetLastError()), std::system_category());
+        return {static_cast<int>(::GetLastError()), std::system_category()};
     }
     return {};
 #else

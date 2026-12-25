@@ -20,6 +20,7 @@
 #include "origin/common/error/error_message.h"
 #include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
+#include "origin/common/types/filesystem_types.h"
 
 #include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"

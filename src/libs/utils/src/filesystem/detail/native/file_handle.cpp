@@ -19,9 +19,6 @@
 #include "filesystem/detail/error_code_conversion.hpp"
 
 #if OS_WINDOWS
-#include <windows.h>
-
-#include <corecrt.h>
 #if COMPILER_MSVC
 #include <corecrt_share.h>
 #else
@@ -29,8 +26,6 @@
 #endif
 #include <corecrt_wstdio.h>
 #include <stdio.h>  // NOLINT(modernize-deprecated-headers)
-#else
-#include <sys/types.h>
 #endif
 
 namespace origin::filesystem::detail {

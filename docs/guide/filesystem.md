@@ -70,7 +70,7 @@ struct FileInfo {
 | `join_paths(parts, out)` | 拼接路径；`parts` 可为 `std::vector<std::string>` 或花括号初始化列表（元素为 `const char*` / `std::string` / `std::string_view`）；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
 | `make_absolute_path(rel_path, base_dir, out)` | 空 `rel_path` 返回 `base_dir`（为空取 cwd）；绝对路径忽略 `base_dir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `base_dir / rel_path` |
-| `make_absolute_path(rel_path, out)` | 等价于 `base_dir` 为空（使用 cwd）的三参数形式 |
+| `make_absolute_path(path, out)` | 等价于 `base_dir` 为空（使用 cwd）的三参数形式 |
 | `absolute_path(rel_path, base_dir = "")` | 值返回版本；失败返回空串；`base_dir` 为空时使用 cwd |
 | `get_parent_path(path, out)` | 父目录；`a/b/` → `a/b`；空路径返回空串（成功）；输入非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`，输出无法编码返回 `ERR_FILESYS_PATH_ENCODE_FAILED` |
 | `get_parent_path(path)` | 父目录；失败或空路径返回空串 |

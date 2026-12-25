@@ -46,16 +46,33 @@ namespace origin::filesystem::detail {
 
 /**
  * @brief 将相对路径转换为绝对路径，保留转换失败的错误码。
- * @param rel_path 已转换好的原生相对路径。
- * @param base_dir 已转换好的原生基准目录；rel_path 为空时直接使用。
+ * @param fs_rel 已转换好的原生相对路径。
+ * @param fs_base 已转换好的原生基准目录；fs_rel 为空时直接使用。
  * @param[out] out 成功时写入绝对路径；失败时保持不变。
  * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 rel_path、base_dir 自动生成定位字段。仅同步使用，不得保存。
+ *              用 fs_rel、fs_base 自动生成定位字段。仅同步使用，不得保存。
  * @return 成功返回 ERR_COMM_SUCCESS；转换失败返回映射后的错误码。
  * @note 内部函数，不导出到公共头文件；调用方保证入参来自 utf8_to_path。
+ *       合并后的路径交给三参数重载 make_absolute_path 绝对化；fs_rel 与 fs_base
+ * 均为空时返回当前工作目录。
  */
-[[nodiscard]] ErrorCode make_absolute_path(const std::filesystem::path& rel_path,
-                                           const std::filesystem::path& base_dir,
+[[nodiscard]] ErrorCode make_absolute_path(const std::filesystem::path& fs_rel,
+                                           const std::filesystem::path& fs_base,
+                                           std::filesystem::path& out,
+                                           std::string_view param = {});
+
+/**
+ * @brief 将已合并好的原生路径转换为绝对路径，保留转换失败的错误码。
+ * @param fs_path 已合并好的原生路径。
+ * @param[out] out 成功时写入绝对路径；失败时保持不变。
+ * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
+ *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
+ * @return 成功返回 ERR_COMM_SUCCESS；转换失败返回映射后的错误码。
+ * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       fs_path 为空时直接返回当前工作目录。
+ *       失败时在错误分支记录一条 ERR 日志并返回错误码，调用方只需透传错误码。
+ */
+[[nodiscard]] ErrorCode make_absolute_path(const std::filesystem::path& fs_path,
                                            std::filesystem::path& out,
                                            std::string_view param = {});
 

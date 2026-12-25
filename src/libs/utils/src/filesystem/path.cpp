@@ -4,6 +4,7 @@
  */
 #include <cstddef>
 #include <filesystem>
+#include <format>
 #include <initializer_list>
 #include <string>
 #include <string_view>
@@ -170,66 +171,82 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
     if (rel_path.empty() && base_dir.empty()) {
         return get_current_working_directory(out);
     }
-    std::string_view operation = "Make absolute path";
+    constexpr std::string_view kOperation = "Make absolute path";
     fs::path fs_rel;
     fs::path fs_base;
 
     if (!detail::utf8_to_path(rel_path, fs_rel)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. rel_path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. rel_path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            rel_path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     if (!detail::utf8_to_path(base_dir, fs_base)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. base_dir size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. base_dir_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            base_dir.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    fs::path fs_combined;
-
-    if (rel_path.empty()) {
-        fs_combined = fs_base;
-    } else if (detail::is_platform_absolute(fs_rel) || fs_rel.has_root_name() ||
-               fs_rel.has_root_directory()) {
-        fs_combined = fs_rel;
-    } else {
-        fs_combined = fs_base / fs_rel;
-    }
-
     fs::path fs_result;
-    const ErrorCode err_code = detail::absolute_native(fs_combined, fs_result);
+    const std::string param = std::format("{}, {}",
+                                          detail::format_log_field("rel_path", rel_path),
+                                          detail::format_log_field("base_dir", base_dir));
+    const ErrorCode err_code = detail::make_absolute_path(fs_rel, fs_base, fs_result, param);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. rel_path size: {}, base_dir size: {}.",
-                           operation,
-                           get_error_message(err_code),
-                           rel_path.size(),
-                           base_dir.size());
         return err_code;
     }
     std::string result;
     if (!detail::path_to_utf8(fs_result, result)) {
-        ORIGIN_DEBUG_ERROR(
-            "{} failed. {}. rel_path size: {}, base_dir size: {}, native path size: {}.",
-            operation,
-            get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
-            rel_path.size(),
-            base_dir.size(),
-            fs_result.native().size());
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, native_path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
+                           param,
+                           fs_result.native().size());
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 
-ErrorCode make_absolute_path(std::string_view rel_path, std::string& out)
+ErrorCode make_absolute_path(std::string_view path, std::string& out)
 {
-    return make_absolute_path(rel_path, "", out);
+    if (path.empty()) {
+        return get_current_working_directory(out);
+    }
+    constexpr std::string_view kOperation = "Make absolute path";
+    fs::path fs_path;
+
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                           path.size());
+        return ERR_FILESYS_PATH_UTF8_INVALID;
+    }
+
+    fs::path fs_absolute;
+    const std::string param = detail::format_log_field("path", path);
+    const ErrorCode err_code = detail::make_absolute_path(fs_path, fs_absolute, param);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    std::string result;
+    if (!detail::path_to_utf8(fs_absolute, result)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, native_path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
+                           param,
+                           fs_absolute.native().size());
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
+    return ERR_COMM_SUCCESS;
 }
 
 std::string absolute_path(std::string_view rel_path, std::string_view base_dir)

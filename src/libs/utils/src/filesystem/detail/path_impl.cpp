@@ -5,6 +5,8 @@
 #include "filesystem/detail/path_impl.hpp"
 
 #include <filesystem>
+#include <format>
+#include <string>
 #include <string_view>
 #include <system_error>
 #include <vector>
@@ -15,6 +17,7 @@
 #include "origin/common/types/error_code_types.h"
 
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/path_platform.hpp"
 
 namespace fs = std::filesystem;
@@ -49,4 +52,49 @@ std::filesystem::path normalize_path(const std::filesystem::path& fs_path)
 {
     return normalize_native(fs_path);
 }
+
+ErrorCode make_absolute_path(const std::filesystem::path& fs_rel,
+                             const std::filesystem::path& fs_base,
+                             std::filesystem::path& out,
+                             std::string_view param)
+{
+    fs::path fs_combined;
+
+    if (fs_rel.empty()) {
+        fs_combined = fs_base;
+    } else if (is_platform_absolute(fs_rel) || fs_rel.has_root_name() ||
+               fs_rel.has_root_directory()) {
+        fs_combined = fs_rel;
+    } else {
+        fs_combined = fs_base / fs_rel;
+    }
+    const std::string context = param.empty() ? std::format("{}, {}",
+                                                            format_path_field("rel_path", fs_rel),
+                                                            format_path_field("base_dir", fs_base))
+                                              : std::string(param);
+
+    return make_absolute_path(fs_combined, out, context);
+}
+
+ErrorCode make_absolute_path(const std::filesystem::path& fs_path,
+                             std::filesystem::path& out,
+                             std::string_view param)
+{
+    if (fs_path.empty()) {
+        return get_current_working_directory(out);
+    }
+    constexpr std::string_view kOperation = "Make absolute path";
+    const std::string context =
+        param.empty() ? format_path_field("path", fs_path) : std::string(param);
+
+    fs::path fs_absolute;
+    const ErrorCode err_code = absolute_native(fs_path, fs_absolute);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        return err_code;
+    }
+    out = fs_absolute;
+    return ERR_COMM_SUCCESS;
+}
+
 }  // namespace origin::filesystem::detail

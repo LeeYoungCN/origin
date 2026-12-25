@@ -182,11 +182,11 @@ inline const char* get_file_mode_str(bool overwrite)
 
 /**
  * @brief 将路径转为绝对路径（基准目录为当前工作目录）
- * @param rel_path 相对路径（也允许传绝对路径）
+ * @param path 相对路径（也允许传绝对路径）
  * @param[out] out 绝对路径；失败时不被修改
  * @return 与三参数重载一致
  */
-[[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view rel_path, std::string& out);
+[[nodiscard]] UTILS_API ErrorCode make_absolute_path(std::string_view path, std::string& out);
 
 /**
  * @brief 将相对路径转为绝对路径（值返回）

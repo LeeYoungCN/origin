@@ -6,17 +6,20 @@
 
 ## 1. 行结构
 
+错误日志采用**三段式**：行为 + 错误信息 + 定位信息。
+
 ```text
-[2026-12-25 09:28:23.833][E][Tid: 27996][directory.cpp:93][create_directory]: Create directory failed. code="ERR_FILESYS_NOT_DIRECTORY", message="Target not directory", directory="C:\a=b", recursive=false
+[2026-12-25 09:28:23.833][E][Tid: 27996][directory.cpp:93][create_directory]: Create directory failed. code="ERR_FILESYS_NOT_DIRECTORY", message="Target not directory". directory="C:\a=b", recursive=false.
 ```
 
-正文由**事件句**和**字段列表**组成：
-
-- 事件句：`事件名 + 结果`。事件名是动宾短语、首字母大写（如 `Get entry type`、`Open file`、
+- 行为段：`事件名 + 结果`。事件名是动宾短语、首字母大写（如 `Get entry type`、`Open file`、
   `Create directory`）；结果用 `failed.` / `succeeded.` 或具体状态描述；
-- 事件句与字段列表之间用 `. `（句号 + 空格）分隔；
-- 字段列表由若干 `key=value` 组成，字段之间用 `, `（逗号 + 空格）分隔；
-- 最后一个字段后**不加句号**，避免裸值（数字、布尔）与标点粘连。
+- 错误信息段：固定以 `code="..."`, `message="..."` 开头，解释失败成因的动态字段（`type`、
+  `errno`、失败步骤等）追加在本段；成功日志无错误信息，省略本段；
+- 定位信息段：调用入参、操作对象等上下文（`path`、`directory`、`recursive` 等）；
+  无定位信息时省略本段；
+- 每段末尾都加句号 `.`，段间写成 `. `（句号 + 空格）；段内字段之间用 `, `（逗号 + 空格）
+  分隔；行末同样以 `.` 结尾，紧跟在最后一个值之后（如 `recursive=false.`、`directory="".`）。
 
 ## 2. 字段（KV）
 
@@ -61,8 +64,9 @@
 
 ## 5. 语义约定
 
-- 失败日志：`{operation} failed. code="ERR_...", message="...", <定位字段>`；
-- 成功日志：`{operation} succeeded. <定位字段>`（或具体结果），使用 TRACE 级别；
+- 失败日志：`{operation} failed. code="ERR_...", message="...", <错误细节字段>. <定位字段>.`；
+- 成功日志：`{operation} succeeded. <定位字段>.`（或具体结果，如
+  `{operation} succeeded. Directory already exists. <定位字段>.`），使用 TRACE 级别；
 - 一次失败只在**失败发生层**记录一条 ERROR；上层（公共入口、复合实现）只透传错误码，
   不再重复记录；
 - 成功但结果异常（如入口类型为 `Unknown`）记 WARN，并带 `type` 等字段；
@@ -72,11 +76,14 @@
 ## 6. 解析规则（机器读取）
 
 1. 去掉日志前缀：最后一个 `]: ` 之后为正文；
-2. 按 `, ` 切分字段，容器内（`"..."`、`[...]`、`{...}`）的逗号不切分；
-3. 在第一个 `=` 处切分 key 与 value；
-4. value 首字符为 `"` 时读到闭合引号，为 `[` / `{` 时读到匹配的闭合括号，否则读到下一个
-   `, ` 或行尾；
-5. 容器内按 JSON 字符串/数组/对象规则反转义。
+2. 去掉行末句号 `.`；
+3. 容器外按 `. ` 切段，段内按 `, ` 切分字段；容器内（`"..."`、`[...]`、`{...}`）的逗号、
+   句号不切分；
+4. 第一段为行为段，其余段为字段列表；
+5. 在第一个 `=` 处切分 key 与 value；
+6. value 首字符为 `"` 时读到闭合引号，为 `[` / `{` 时读到匹配的闭合括号，否则读到下一个
+   `, `、`. ` 或行尾；
+7. 容器内按 JSON 字符串/数组/对象规则反转义。
 
 ## 7. 与业界格式的关系
 
@@ -90,8 +97,8 @@
 
 规范定稿后，现有日志需要逐步对齐：
 
-- `origin::format_error_code` 目前输出 `code=ERR_..., message="..."`（`code` 未加引号），
-  需改为 `code="ERR_...", message="..."`；
-- 错误段与定位段之间目前用 `. `，需统一为 `, `；
+- `origin::format_error_code` 已输出 `code="...", message="..."`，错误段与定位段之间已按
+  三段式使用 `. `；
 - `detail::format_log_field` 目前只加引号、未做转义，需按第 4 节补齐；
-- 其余模块的旧格式日志在各自整改时对齐。
+- `filesystem` 已迁移的日志已按三段式与行末句号对齐；其余模块的旧格式日志在各自整改时
+  对齐。

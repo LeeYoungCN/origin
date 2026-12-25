@@ -45,7 +45,7 @@ bool utf8_to_path(std::string_view utf8, std::filesystem::path& out)
 
     if (!converted) {
         ORIGIN_DEBUG_ERROR("UTF-8 to path failed. {}. utf8 size: {}.",
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            utf8.size());
         return false;
     }
@@ -66,7 +66,7 @@ bool path_to_utf8(const std::filesystem::path& path, std::string& out)
 
     if (!converted) {
         ORIGIN_DEBUG_ERROR("Path to UTF-8 failed. {}. native path size: {}.",
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
                            path.native().size());
         return false;
     }

@@ -33,18 +33,14 @@ static_assert(alignof(AlignedProbe) == 16, "ATTR_ALIGNED must affect type alignm
 static_assert(origin::type_traits::kIsConvertibleToStringV<const std::string&>);
 static_assert(origin::type_traits::kIsConvertibleToStringV<int>);
 
-TEST(CommonErrorCodeApiTest, MessagesAndMasking)
+TEST(CommonErrorCodeApiTest, MessagesResolveAcrossModules)
 {
-    // utils 接口也可能返回 Common 错误码：统一入口按 category 解析。
+    // utils 接口也可能返回 Common 错误码：统一入口按错误码数值查表。
     EXPECT_STREQ(get_error_message(ERR_COMM_PARAM_NULL), "Input param NULL");
     EXPECT_STREQ(get_error_message(ERR_COMM_PARAM_OUT_OF_RANGE), "Input param out of range");
     EXPECT_STREQ(get_error_message(ERR_COMM_UNKNOWN_ERROR), "Unknown error");
     EXPECT_STREQ(get_error_message(ERR_FILESYS_NOT_FOUND), "Target not found");
-
-    const ErrorCode code = MAKE_ERROR(0x10001u, 0x20003u);
-    EXPECT_EQ(code & ERR_RESERVED_MASK, 0u);
-    EXPECT_EQ((code & ERR_CATEGORY_MASK) >> ERR_CATEGORY_SHIFT, 1u);
-    EXPECT_EQ((code & ERR_ID_MASK) >> ERR_ID_SHIFT, 3u);
+    EXPECT_STREQ(get_error_code_name(ERR_FILESYS_NOT_FOUND), "ERR_FILESYS_NOT_FOUND");
 }
 
 TEST(CommonErrorCodeApiTest, SuccessIsZeroAndAllErrorsAreNonZero)
@@ -66,8 +62,7 @@ TEST(CommonErrorCodeApiTest, SuccessIsZeroAndAllErrorsAreNonZero)
     };
     for (const ErrorCode value : codes) {
         EXPECT_NE(value, ERR_COMM_SUCCESS);
-        EXPECT_EQ(value & ERR_RESERVED_MASK, 0u);
-        EXPECT_EQ((value & ERR_CATEGORY_MASK) >> ERR_CATEGORY_SHIFT, COMMON_CATEGORY_ID);
+        EXPECT_STRNE(get_error_code_name(value), "ERR_UNKNOWN_CODE");
     }
 }
 

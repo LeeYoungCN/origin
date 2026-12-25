@@ -30,19 +30,14 @@ Common / Container / Utils  <- Logging
 
 ## 2. 错误模型
 
-`ErrorCode` 是 `uint64_t`，按位分成三段（其余位保留为 0）：
+`ErrorCode` 是 `uint64_t`，采用“模块号段 + 段内连续”编号：`0` 固定为 `ERR_COMM_SUCCESS`（唯一成功值，也是唯一从 `0` 开始的编号）；每个模块预留 100 个编号（段首 `base` 保留），除成功码外错误码从所属段 `base + 1` 开始连续追加——`COMM` `0`–`99`、`DATE_TIME` `100`–`199`、`FILESYS` `200`–`299`、`CONTAINER` `300`–`399`，新模块从 `400` 起按百档领取空段；兜底错误码（`ERR_COMM_SYSTEM_ERROR` / `ERR_COMM_GENERIC_ERROR` / `ERR_COMM_UNKNOWN_ERROR`）固定占用 `10000` 起的预留段，位于全表末尾。
 
-```text
-63-48 保留(0) | 47-32 category | 31-16 保留(0) | 15-0 id
-```
-
-- `category`：`COMMON=1`、`DATE_TIME=2`、`FILESYS=3`、`CONTAINER=4`；成功值是 `ERR_COMM_SUCCESS`（`0`），任何非 0 值都表示错误，错误码不分级。
-- 构造用 `MAKE_ERROR(category, id)`，各模块再包一层 `MAKE_*_ERROR`；`MAKE_ERROR` 对每个字段先做 16 位掩码，超宽值不会污染相邻字段。
-- 所有错误码统一登记在 Common 错误目录（`origin/common/error/error_codes.h`），文案在 `src/libs/common/src/error/error_message.cpp` 按 category 查表；统一用 `get_error_message(ErrorCode)` 查询，跨模块返回的码（如 utils 返回 Common 码）不需要调用方选择函数，各模块不再单独提供错误码头。
+- 任何非 0 值都表示错误，错误码不分级；不再使用 category / id / 保留位拆分。
+- 所有错误码统一登记在 Common 错误目录（`origin/common/error/error_codes.h`），直接给出最终数值；名称、文案和格式化由 `src/libs/common/src/error/error_message.cpp` 的静态表提供，统一用 `get_error_code_name(ErrorCode)`、`get_error_message(ErrorCode)`、`origin::format_error_code(ErrorCode)` 查询，跨模块返回的码（如 utils 返回 Common 码）不需要调用方选择函数，各模块不再单独提供错误码头。
 - 可失败接口的标准形态是 `ErrorCode fn(..., Out& out)`，同名 inline 重载直接返回值；值版只适合“不关心失败原因”的场景。
 - 部分路径辅助函数（`get_parent_path`、`join_paths` 等）的值返回重载仍可能抛异常，不能当 `noexcept`。
 
-完整位布局、映射边界和新增错误码步骤见 [错误码指南](guide/system_error_code.md)。
+完整编号规则、查询接口和新增错误码步骤见 [错误码指南](guide/system_error_code.md)。
 
 ## 3. 日志模型
 

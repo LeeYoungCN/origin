@@ -1,116 +1,66 @@
 /**
  * @file error_codes.h
- * @brief Common 错误目录：全部错误类别的错误码定义。
+ * @brief Common 错误目录：全部错误码定义。
  *
- * 所有模块的错误码统一在此登记：category 与 id 的数值和文案一一对应，
- * 字符串查询统一走 get_error_message(ErrorCode)。新增错误码只能追加，
- * 不得修改既有数值，也不得复用已废弃编号。
+ * 编号规则：
+ * - ERR_COMM_SUCCESS（0）是唯一成功值，也是唯一从 0 开始的编号；
+ * - 每个模块预留 100 个编号（段基址 base 起，段首 base 保留不用）；
+ *   除成功码外，错误码从所属段的 base + 1 开始连续追加，段内不得跳号、
+ *   不得越出段尾，已登记的数值不得修改、删除或复用；
+ * - 现有模块号段：COMM 0–99、DATE_TIME 100–199、FILESYS 200–299、
+ *   CONTAINER 300–399；新模块从 400 起按百档顺序领取空段并登记；
+ * - 兜底错误码固定占用 10000 起的预留段，位于全表末尾。
  */
 #ifndef ORIGIN_COMMON_ERROR_ERROR_CODES_H
 #define ORIGIN_COMMON_ERROR_ERROR_CODES_H
 
-#include "origin/common/types/error_code_types.h"
+// 成功：唯一成功值，其余任何非 0 值都表示错误；COMM 段 0–99 的段首即成功码
+#define ERR_COMM_SUCCESS 0ULL
 
-// 错误类别 ID
-#define COMMON_CATEGORY_ID    1
-#define DATE_TIME_CATEGORY_ID 2
-#define FILESYS_CATEGORY_ID   3
-#define CONTAINER_CATEGORY_ID 4
+// ======================== Common 通用错误码（段 0–99，错误码从 1 起） ========================
 
-// ======================== Common 通用错误码 ========================
+#define ERR_COMM_MALLOC_FAILED      1ULL
+#define ERR_COMM_IDX_OUT_OF_RANGE   2ULL
+#define ERR_COMM_ENUM_INVALID       3ULL
+#define ERR_COMM_PARAM_NULL         4ULL
+#define ERR_COMM_PARAM_INVALID      5ULL
+#define ERR_COMM_PARAM_OUT_OF_RANGE 6ULL
+#define ERR_COMM_PARAM_EMPTY        7ULL
+#define ERR_COMM_BUFFER_OVERFLOW    8ULL
 
-typedef enum {
-    COMM_ERR_ID_MALLOC_FAILED = 1,
-    COMM_ERR_ID_IDX_OUT_OF_RANGE,
-    COMM_ERR_ID_ENUM_INVALID,
-    COMM_ERR_ID_PARAM_NULL,
-    COMM_ERR_ID_PARAM_INVALID,
-    COMM_ERR_ID_PARAM_OUT_OF_RANGE,
-    COMM_ERR_ID_PARAM_EMPTY,
-    COMM_ERR_ID_BUFFER_OVERFLOW,
-    COMM_ERR_ID_SYSTEM_ERROR = 100,
-    COMM_ERR_ID_GENERIC_ERROR,
-    COMM_ERR_ID_UNKNOWN_ERROR
-} CommErrId;
+// ======================== date_time（段 100–199，错误码从 101 起） ========================
 
-// 成功：唯一成功值，其余任何非 0 值都表示错误
-#define ERR_COMM_SUCCESS 0
+#define ERR_DATE_TIME_MONTH_INVALID     101ULL
+#define ERR_DATE_TIME_WEEKDAY_INVALID   102ULL
+#define ERR_DATE_TIME_TIMEZONE_INVALID  103ULL
+#define ERR_DATE_TIME_TIMESTAMP_INVALID 104ULL
 
-#define MAKE_COMMON_ERROR(err_id) MAKE_ERROR(COMMON_CATEGORY_ID, err_id)
+// ======================== filesystem（段 200–299，错误码从 201 起） ========================
 
-// 通用错误码
-#define ERR_COMM_MALLOC_FAILED      MAKE_COMMON_ERROR(COMM_ERR_ID_MALLOC_FAILED)
-#define ERR_COMM_IDX_OUT_OF_RANGE   MAKE_COMMON_ERROR(COMM_ERR_ID_IDX_OUT_OF_RANGE)
-#define ERR_COMM_ENUM_INVALID       MAKE_COMMON_ERROR(COMM_ERR_ID_ENUM_INVALID)
-#define ERR_COMM_PARAM_NULL         MAKE_COMMON_ERROR(COMM_ERR_ID_PARAM_NULL)
-#define ERR_COMM_PARAM_INVALID      MAKE_COMMON_ERROR(COMM_ERR_ID_PARAM_INVALID)
-#define ERR_COMM_PARAM_OUT_OF_RANGE MAKE_COMMON_ERROR(COMM_ERR_ID_PARAM_OUT_OF_RANGE)
-#define ERR_COMM_PARAM_EMPTY        MAKE_COMMON_ERROR(COMM_ERR_ID_PARAM_EMPTY)
-#define ERR_COMM_BUFFER_OVERFLOW    MAKE_COMMON_ERROR(COMM_ERR_ID_BUFFER_OVERFLOW)
-#define ERR_COMM_SYSTEM_ERROR       MAKE_COMMON_ERROR(COMM_ERR_ID_SYSTEM_ERROR)
-#define ERR_COMM_GENERIC_ERROR      MAKE_COMMON_ERROR(COMM_ERR_ID_GENERIC_ERROR)
-#define ERR_COMM_UNKNOWN_ERROR      MAKE_COMMON_ERROR(COMM_ERR_ID_UNKNOWN_ERROR)
+#define ERR_FILESYS_NOT_FOUND          201ULL
+#define ERR_FILESYS_PERMISSION_DENIED  202ULL
+#define ERR_FILESYS_PATH_TOO_LONG      203ULL
+#define ERR_FILESYS_ALREADY_EXISTS     204ULL
+#define ERR_FILESYS_NOT_DIRECTORY      205ULL
+#define ERR_FILESYS_NOT_FILE           206ULL
+#define ERR_FILESYS_IO_ERROR           207ULL
+#define ERR_FILESYS_DIR_NOT_EMPTY      208ULL
+#define ERR_FILESYS_PATH_INVALID       209ULL
+#define ERR_FILESYS_SHARING_VIOLATION  210ULL
+#define ERR_FILESYS_IS_A_DIRECTORY     211ULL
+#define ERR_FILESYS_FILE_NOT_OPEN      212ULL
+#define ERR_FILESYS_PATH_UTF8_INVALID  213ULL
+#define ERR_FILESYS_PATH_ENCODE_FAILED 214ULL
 
-// ======================== date_time ========================
+// ======================== Container（段 300–399，错误码从 301 起） ========================
 
-typedef enum {
-    DT_ERR_ID_MONTH_INVALID = 1,
-    DT_ERR_ID_WEEKDAY_INVALID,
-    DT_ERR_ID_TIMEZONE_INVALID,
-    DT_ERR_ID_TIMESTAMP_INVALID
-} DateTimeErrId;
+#define ERR_CONTAINER_OVERFLOW 301ULL
 
-#define MAKE_DATE_TIME_ERROR(err_id) MAKE_ERROR(DATE_TIME_CATEGORY_ID, err_id)
+// ======================== 兜底错误码（预留段 10000 起） ========================
+// 语义泛化的兜底码：仅在无法确定具体原因时使用，不参与模块号段的连续编号。
 
-#define ERR_DATE_TIME_MONTH_INVALID     MAKE_DATE_TIME_ERROR(DT_ERR_ID_MONTH_INVALID)
-#define ERR_DATE_TIME_WEEKDAY_INVALID   MAKE_DATE_TIME_ERROR(DT_ERR_ID_WEEKDAY_INVALID)
-#define ERR_DATE_TIME_TIMEZONE_INVALID  MAKE_DATE_TIME_ERROR(DT_ERR_ID_TIMEZONE_INVALID)
-#define ERR_DATE_TIME_TIMESTAMP_INVALID MAKE_DATE_TIME_ERROR(DT_ERR_ID_TIMESTAMP_INVALID)
-
-// ======================== filesystem ========================
-
-typedef enum {
-    FS_ERR_ID_NOT_FOUND = 1,       ///< 路径不存在
-    FS_ERR_ID_PERMISSION_DENIED,   ///< 权限不足
-    FS_ERR_ID_PATH_TOO_LONG,       ///< 路径长度超过系统限制
-    FS_ERR_ID_ALREADY_EXISTS,      ///< 目标路径已存在
-    FS_ERR_ID_NOT_DIRECTORY,       ///< 路径指向的不是目录
-    FS_ERR_ID_NOT_FILE,            ///< 路径指向的不是文件
-    FS_ERR_ID_IO_ERROR,            ///< I/O操作错误
-    FS_ERR_ID_DIR_NOT_EMPTY,       ///< 文件夹非空
-    FS_ERR_ID_PATH_INVALID,        ///< 路径不合法
-    FS_ERR_ID_SHARING_VIOLATION,   ///< 文件共享冲突
-    FS_ERR_ID_IS_A_DIRECTORY,      ///< 目标是文件夹
-    FS_ERR_ID_FILE_NOT_OPEN,       ///< 文件未打开
-    FS_ERR_ID_PATH_UTF8_INVALID,   ///< 传入路径不是合法 UTF-8
-    FS_ERR_ID_PATH_ENCODE_FAILED,  ///< 原生路径无法编码为 UTF-8
-} FileSysErrId;
-
-#define MAKE_FILESYS_ERROR(err_id) MAKE_ERROR(FILESYS_CATEGORY_ID, err_id)
-
-#define ERR_FILESYS_NOT_FOUND          MAKE_FILESYS_ERROR(FS_ERR_ID_NOT_FOUND)
-#define ERR_FILESYS_PERMISSION_DENIED  MAKE_FILESYS_ERROR(FS_ERR_ID_PERMISSION_DENIED)
-#define ERR_FILESYS_PATH_TOO_LONG      MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_TOO_LONG)
-#define ERR_FILESYS_ALREADY_EXISTS     MAKE_FILESYS_ERROR(FS_ERR_ID_ALREADY_EXISTS)
-#define ERR_FILESYS_NOT_DIRECTORY      MAKE_FILESYS_ERROR(FS_ERR_ID_NOT_DIRECTORY)
-#define ERR_FILESYS_NOT_FILE           MAKE_FILESYS_ERROR(FS_ERR_ID_NOT_FILE)
-#define ERR_FILESYS_IO_ERROR           MAKE_FILESYS_ERROR(FS_ERR_ID_IO_ERROR)
-#define ERR_FILESYS_DIR_NOT_EMPTY      MAKE_FILESYS_ERROR(FS_ERR_ID_DIR_NOT_EMPTY)
-#define ERR_FILESYS_PATH_INVALID       MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_INVALID)
-#define ERR_FILESYS_SHARING_VIOLATION  MAKE_FILESYS_ERROR(FS_ERR_ID_SHARING_VIOLATION)
-#define ERR_FILESYS_IS_A_DIRECTORY     MAKE_FILESYS_ERROR(FS_ERR_ID_IS_A_DIRECTORY)
-#define ERR_FILESYS_FILE_NOT_OPEN      MAKE_FILESYS_ERROR(FS_ERR_ID_FILE_NOT_OPEN)
-#define ERR_FILESYS_PATH_UTF8_INVALID  MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_UTF8_INVALID)
-#define ERR_FILESYS_PATH_ENCODE_FAILED MAKE_FILESYS_ERROR(FS_ERR_ID_PATH_ENCODE_FAILED)
-
-// ======================== Container ========================
-
-typedef enum {
-    CTN_ERR_ID_OVERFLOW = 1,  ///< 溢出
-} ContainerErrId;
-
-#define MAKE_CONTAINER_ERROR(err_id) MAKE_ERROR(CONTAINER_CATEGORY_ID, err_id)
-
-#define ERR_CONTAINER_OVERFLOW MAKE_CONTAINER_ERROR(CTN_ERR_ID_OVERFLOW)
+#define ERR_COMM_SYSTEM_ERROR  10000ULL
+#define ERR_COMM_GENERIC_ERROR 10001ULL
+#define ERR_COMM_UNKNOWN_ERROR 10002ULL
 
 #endif  // ORIGIN_COMMON_ERROR_ERROR_CODES_H

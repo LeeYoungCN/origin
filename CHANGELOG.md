@@ -23,13 +23,12 @@
 ### 新增
 
 - `common`：建立公共错误目录，所有类别的错误码定义集中到
-  `origin/common/error/error_codes.h`，文案集中到 Common 实现，并新增统一查询接口
-  `origin/common/error/error_message.h` 的 `get_error_message(ErrorCode)`：按错误码自身的
-  `category` 分发，跨模块返回（如 utils 接口返回 `ERR_COMM_*`）无需调用方挑选查询函数。
-  按模块命名的旧文案函数 `get_comm_err_msg` / `get_utils_err_msg` 及兼容头
-  `common_error_code.h` / `utils_error_code.h` 已删除，统一使用 `get_error_message`；
-  错误码数值不变；`MAKE_DATE_TIME_ERROR` / `MAKE_FILESYS_ERROR` 去掉枚举限定符，
-  可在 C 编译单元展开。
+  `origin/common/error/error_codes.h`，名称与文案集中到 Common 静态表，并新增统一查询接口
+  `origin/common/error/error_message.h`：`get_error_message(ErrorCode)` 返回可读文案；
+  新增 `get_error_code_name(ErrorCode)` 返回稳定符号名；新增 C++ `origin::format_error_code(ErrorCode)`
+  输出固定格式 `code=..., message="..."`。跨模块返回（如 utils 接口返回 `ERR_COMM_*`）
+  无需调用方挑选查询函数。按模块命名的旧文案函数 `get_comm_err_msg` / `get_utils_err_msg`
+  及兼容头 `common_error_code.h` / `utils_error_code.h` 已删除，统一使用这些查询入口。
 - `logging`：新增 `create_task_pool()` 无参重载与 C ABI `origin_create_task_pool_default()`，
   默认容量 `TASK_POOL_DEFAULT_CAPACITY`（8192）、默认工作线程数
   `TASK_POOL_DEFAULT_THREAD_CNT`（1）。`TaskPool` 补上上限校验：容量上限
@@ -54,19 +53,21 @@
 
 ### 变更
 
-- **BREAKING** `common`：错误码模型收紧——移除严重级别并合并 `module` / `type`。
-  删除 `ErrorSeverity`、`ERR_SEV_*`、`ERR_SEVERITY_MASK/SHIFT`、`ErrModuleId`、`ErrorType`、
-  `ERR_MODULE_MASK/SHIFT`、`ERR_TYPE_MASK/SHIFT` 及各模块的 `*_ERR_TYPE_*` 枚举；新增
-  `ErrCategory`、`ERR_CATEGORY_MASK/SHIFT`、`ERR_RESERVED_MASK`，
-  `MAKE_ERROR(severity, module, type, id)` 改为 `MAKE_ERROR(category, errId)`。
-  类别 ID 统一编号：`COMMON_CATEGORY_ID=1`、`DATE_TIME_CATEGORY_ID=2`、
-  `FILESYS_CATEGORY_ID=3`、`CONTAINER_CATEGORY_ID=4`。`ErrorCode` 仍为 64 位，仅
-  47–32 位（category）与 15–0 位（id）有效，其余保留位恒为 0。
-  `ERR_COMM_SUCCESS`（`0`）是唯一成功值，所有非 0 值都是错误，
-  提示与致命错误分别由日志和异常表达。删除 `origin/container/container_error_code.h` 与
+- **BREAKING** `common`：错误码模型简化为“模块号段 + 段内连续”——`ErrorCode` 仍为 64 位无符号整数，
+  `ERR_COMM_SUCCESS`（`0`）是唯一成功值，也是唯一从 `0` 开始的编号；每个模块预留 100 个编号
+  （段首 `base` 保留），除成功码外错误码从所属段 `base + 1` 开始连续追加：
+  `COMM` `0`–`99`、`DATE_TIME` `100`–`199`、`FILESYS` `200`–`299`、`CONTAINER` `300`–`399`，
+  新模块从 `400` 起按百档顺序领取空段。三个兜底错误码 `ERR_COMM_SYSTEM_ERROR` /
+  `ERR_COMM_GENERIC_ERROR` / `ERR_COMM_UNKNOWN_ERROR` 固定占用 `10000` 起的预留段，位于全表末尾，
+  新增模块错误码不影响其数值。
+  删除 `ErrCategory`、`ErrorId`、`ERR_CATEGORY_MASK/SHIFT`、`ERR_ID_MASK/SHIFT`、
+  `ERR_RESERVED_MASK`、`MAKE_ERROR`、各 `*_CATEGORY_ID`、`*_ERR_ID_*` 枚举以及
+  `MAKE_COMMON_ERROR` / `MAKE_DATE_TIME_ERROR` / `MAKE_FILESYS_ERROR` / `MAKE_CONTAINER_ERROR`
+  构造宏；`ERR_*` 直接使用最终数值。删除 `origin/container/container_error_code.h` 与
   `get_container_err_msg`，container 错误码改从 `origin/common/error/error_codes.h` 获取。
-  错误码宏按类别拆分：日期时间 4 个改为 `ERR_DATE_TIME_*`，文件系统 14 个改为
-  `ERR_FILESYS_*`，`ERR_CONTAINER_*` 不变。
+  错误码宏按模块保留前缀：`ERR_COMM_*`、`ERR_DATE_TIME_*`、`ERR_FILESYS_*`、`ERR_CONTAINER_*`。
+  成功码文案由 `"success"` 统一为 `"Success"`，`ERR_COMM_MALLOC_FAILED` 文案由
+  `"malloc failed"` 统一为 `"Malloc failed"`。
 - **BREAKING** `common`：`origin::type_traits` 的命名统一为 `PascalCase` / `kPascalCase`：
   `remove_cvref_t` → `RemoveCvRefT`，`is_direct_string_type` / `is_numeric_type` /
   `is_convertible_to_string` → `IsDirectStringType` / `IsNumericType` / `IsConvertibleToString`，

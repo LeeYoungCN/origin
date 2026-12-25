@@ -2,71 +2,81 @@
 
 本文分两部分：
 
-1. Origin 自己的错误码体系（Common 统一错误目录 + 按 category 分发的文本查询）；
+1. Origin 自己的错误码体系（Common 统一错误目录 + 静态表查询）；
 2. C++ 标准库的 `std::error_category`（`generic_category` / `system_category`），
    以及它们与 Origin 错误码的对应关系。
 
 ## 一、Origin 错误码
 
-### 1.1 位布局
+### 1.1 编号规则
 
-`ErrorCode` 是 64 位无符号整数，按位拆成三段（其余位保留）：
+`ErrorCode` 是 64 位无符号整数，采用“模块号段 + 段内连续”编号：
 
-| 字段 | 位 | 掩码 | 说明 |
+- `0` 固定为 `ERR_COMM_SUCCESS`，是唯一成功值，也是唯一从 `0` 开始的编号；
+- 每个模块预留 100 个编号（段基址 `base` 起，段首 `base` 保留不用）；除成功码外，
+  错误码从所属段的 `base + 1` 开始连续追加，段内不得跳号、不得越出段尾；
+- 已登记的数值不得修改、删除或复用；
+- 新模块从 `400` 起按百档顺序领取空段（`400`–`9999`），并在本文档登记；
+- 兜底错误码（`ERR_COMM_SYSTEM_ERROR` / `ERR_COMM_GENERIC_ERROR` / `ERR_COMM_UNKNOWN_ERROR`）
+  固定占用 `10000` 起的预留段，排在全表末尾；
+- 不再使用 category / id / 保留位拆分，`ErrorCode` 就是全局错误编号。
+
+| 模块 | 段范围 | 段首 | 当前错误码 |
 |---|---|---|---|
-| reserved | 63–48、31–16 | `ERR_RESERVED_MASK` | 保留位，必须为 0 |
-| category | 47–32 | `ERR_CATEGORY_MASK` | 错误类别（模块/子域统一编号） |
-| id | 15–0 | `ERR_ID_MASK` | 类别内具体错误编号 |
+| COMM | `0`–`99` | `0` 为成功码 | `1`–`8` |
+| DATE_TIME | `100`–`199` | `100` 保留 | `101`–`104` |
+| FILESYS | `200`–`299` | `200` 保留 | `201`–`214` |
+| CONTAINER | `300`–`399` | `300` 保留 | `301` |
+| 新模块 | `400`–`9999` | 每百档段首保留 | 按百档顺序领取 |
+| 兜底 | `10000` 起 | `10000` | `10000`–`10002` |
 
-错误码不设严重级别：`ERR_COMM_SUCCESS`（`0`）表示成功，任何非 0 值都表示错误；
-提示和致命错误分别由日志与异常表达，不进入错误码。
+错误码不设严重级别：任何非 0 值都表示错误；提示和致命错误分别由日志与异常表达，
+不进入错误码。
 
 ```cpp
 typedef uint64_t ErrorCode;
-typedef uint16_t ErrCategory;
-typedef uint16_t ErrorId;
-
-#define MAKE_ERROR(category, errId)                                        \
-    ((ErrorCode)(((uint64_t)(category) << ERR_CATEGORY_SHIFT) |            \
-                 ((uint64_t)(errId) << ERR_ID_SHIFT)))
 ```
 
-### 1.2 错误类别 ID
+### 1.2 公共错误目录
 
-| 宏 | 值 | 归属 |
-|---|---|---|
-| `COMMON_CATEGORY_ID` | 1 | Common 通用错误 |
-| `DATE_TIME_CATEGORY_ID` | 2 | date_time |
-| `FILESYS_CATEGORY_ID` | 3 | filesystem |
-| `CONTAINER_CATEGORY_ID` | 4 | container |
+所有类别的错误码定义统一登记在 `origin/common/error/error_codes.h`，直接给出最终数值；
+各模块不再单独提供错误码头，直接包含公共错误目录即可。
 
-### 1.3 公共错误目录
-
-所有类别的错误码定义（类别 ID、`ErrorId` 枚举、构造宏、`ERR_*` 常量）统一登记在
-`origin/common/error/error_codes.h`；各模块不再单独提供错误码头，直接包含公共错误目录即可。
-
-| 构造宏 | 示例 |
-|---|---|
-| `MAKE_COMMON_ERROR(id)` | `ERR_COMM_PARAM_INVALID`、`ERR_COMM_MALLOC_FAILED`、`ERR_COMM_SUCCESS` |
-| `MAKE_DATE_TIME_ERROR(id)` | `ERR_DATE_TIME_MONTH_INVALID`、`ERR_DATE_TIME_TIMEZONE_INVALID` |
-| `MAKE_FILESYS_ERROR(id)` | `ERR_FILESYS_NOT_FOUND`、`ERR_FILESYS_PERMISSION_DENIED` |
-| `MAKE_CONTAINER_ERROR(id)` | `ERR_CONTAINER_OVERFLOW` |
+```cpp
+#define ERR_COMM_SUCCESS       0ULL
+#define ERR_COMM_MALLOC_FAILED 1ULL
+#define ERR_FILESYS_NOT_FOUND  201ULL
+#define ERR_COMM_SYSTEM_ERROR  10000ULL
+```
 
 `ERR_COMM_SUCCESS` 的值为 `0`，所有非零值都表示某种错误。通用错误（参数为空、越界、
-缓冲区溢出等）只在 Common 登记一份，各模块不复制。
+缓冲区溢出等）只在 Common 登记一份，各模块不复制。三个兜底错误码
+（`SYSTEM_ERROR` / `GENERIC_ERROR` / `UNKNOWN_ERROR`）仅在无法确定具体原因时使用，
+固定在 `10000` 起的预留段，不参与模块号段的连续编号。
 
-### 1.4 错误信息
+错误码宏按模块保留前缀：`ERR_COMM_*`、`ERR_DATE_TIME_*`、`ERR_FILESYS_*`、
+`ERR_CONTAINER_*`。
+
+### 1.3 错误信息
 
 ```cpp
 #include <origin/common/error/error_message.h>
 
-const char* text = get_error_message(errCode);   // 任意模块的错误码 → 可读文本
+const char* name = get_error_code_name(errCode);   // "ERR_FILESYS_NOT_FOUND"
+const char* text = get_error_message(errCode);     // "Target not found"
+const std::string line = origin::format_error_code(errCode);
+// code=ERR_FILESYS_NOT_FOUND, message="Target not found"
 ```
 
-`get_error_message` 按错误码自身的 `category` 分发，跨模块返回（如 utils 接口返回
-`ERR_COMM_*`）不需要调用方选择函数，统一使用这一入口。
+- `get_error_code_name` 返回稳定符号名，适合日志字段和机器匹配；
+- `get_error_message` 返回可读文案，适合展示；
+- `origin::format_error_code` 输出固定格式 `code=..., message="..."`，是展示层统一出口；
+- 三者都按错误码数值查询同一张静态表。成功码（`0`）符号名为 `"ERR_COMM_SUCCESS"`、
+  文案为 `"Success"`；未登记的值分别返回 `"ERR_UNKNOWN_CODE"` / `"Unknown error code"`，
+  `format_error_code` 还会输出原始数值 `UNKNOWN(0x...)`；
+- 返回的 `const char*` 为静态存储期字符串，调用方不需要释放，进程生命周期内有效。
 
-### 1.5 utils 的错误返回
+### 1.4 utils 的错误返回
 
 utils 的可失败接口统一返回 `ErrorCode`，错误文本用纯函数获取：
 
@@ -153,8 +163,6 @@ Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系�
 
 ### 2.4 实现边界（读代码前必看）
 
-- `MAKE_ERROR` 会先把 `category/id` 各自截到 16 位再拼接，超宽值不会污染相邻字段；
-  但截断仍会改变原值，新增类别/错误编号时应保持在 16 位范围内；保留位恒为 0。
 - `system_category` 到 Origin 错误码的映射仍有限：Windows 覆盖常见 Win32 错误；
   POSIX 的 `system_category` 复用 `generic_category` 的 errno 映射，未命中时回退
   `ERR_COMM_SYSTEM_ERROR`。不要指望从 `ErrorCode` 反推出精确的 `errno`。
@@ -164,32 +172,30 @@ Origin 内部会把系统错误转换成自己的 `ErrorCode`（例如文件系�
 - C ABI 入口已统一捕获异常：失败时返回
   `nullptr` / `false` / `OFF`，`void` 入口静默返回。C 侧不会收到异常，但也拿不到
   详细错误码，不能把“返回安全值”当成“成功”。
-- 文案统一由 `get_error_message` 按 `category` 查 `src/libs/common/src/error/error_message.cpp` 中的静态表：
-  成功码返回 `"success"`，保留位非 0、未知 category 或未知 id 返回 `"Unknown error code"`；
-  返回静态存储期字符串，不分配内存。错误文本只用于展示，**不要解析文本做逻辑判断**。
+- 名称与文案统一由 `src/libs/common/src/error/error_message.cpp` 内的静态表提供：
+  成功码符号名为 `"ERR_COMM_SUCCESS"`、文案为 `"Success"`；未登记的值分别返回
+  `"ERR_UNKNOWN_CODE"` / `"Unknown error code"`；返回静态存储期字符串，不分配内存。
+  错误文本只用于展示，**不要解析文本做逻辑判断**。
 
 ## 三、添加新错误码
 
-1. 在 `origin/common/error/error_codes.h` 里登记 `ErrorId` 枚举值和 `ERR_*` 构造宏（现有编号不得修改或复用）；
-2. 用统一构造宏生成错误码：
-
-```cpp
-#define MAKE_MYMOD_ERROR(errId) \
-    MAKE_ERROR(MYMOD_CATEGORY_ID, errId)
-
-#define ERR_MYMOD_BAD_CONFIG MAKE_MYMOD_ERROR(MYMOD_ERR_ID_BAD_CONFIG)
-```
-
-3. 新类别 ID 选一个未占用的值（当前 1~4 已用，见 1.2）；
-4. 在 `src/libs/common/src/error/error_message.cpp` 的对应类别文案表里补上文案，并同步
-   `common/tests/error_code_test.cpp` 的全量列表（测试会检查缺文案）。
+1. 在所属模块段内追加 `ERR_*` 宏：`COMM` 取 `1`–`99` 的下一个未用值，其他模块取
+   `base + 1` 起的下一个未用值（段首 `base` 保留，`10000`–`10002` 固定给兜底码）；
+   不得修改已有数值、不得跨段尾；
+2. 新增模块先在 `400`–`9999` 领取一个百档空段并更新本文档的号段表，再按第 1 条分配；
+3. 在 `src/libs/common/src/error/error_message.cpp` 的 `kErrorCodeTable` 中追加表项
+   `MAKE_ERROR_CODE_ENTRY(ERR_..., "文案")`；必须保持按错误码升序（各模块段在前、兜底项在最后），
+   编译期 `static_assert` 会校验顺序和唯一性，符号名由 `#ERR_...` 自动生成；
+4. 同步 `src/libs/common/tests/error_code_test.cpp` 的全量列表与 `kModuleRanges` 段表，
+   确保所有错误码都能查到名称和文案；如有需要，同步更新本文档与 `CHANGELOG.md`。
 
 ## 四、最佳实践
 
 - **对外统一用 `ErrorCode`**，避免把 `std::error_code` 泄漏到公共接口；
 - **错误文本统一用 `get_error_message(ErrorCode)`** 获取，不按来源模块挑 `get_*_err_msg`；
+- **日志/统计用 `get_error_code_name(ErrorCode)` 或 `origin::format_error_code(ErrorCode)`**，
+  不要依赖可读文案做逻辑判断；
 - **不关心错误原因时可用值返回重载**（失败返回空串 / `0` / `Unknown`）；
   需要区分错误原因时用 `ErrorCode` 版；
 - **跨平台比较用 `std::errc`**，不要直接比较 Windows 的 Win32 错误码；
-- **错误信息只用于展示**，逻辑判断用错误码本身；
 - 在异步/线程池场景下，错误码随返回值传递，不需要额外保存上下文。

@@ -15,7 +15,7 @@
 | 公开数据成员（含结构体字段） | `snake_case`，不加后缀 | `logger_name` |
 | 编译期常量（`constexpr` 等） | `kPascalCase` | `kWriterCount`、`kMaxRetryCount` |
 | 运行期只读的 `const` 变量 | `snake_case`，不加 `k` | `const std::string name = read_config();` |
-| C 风格枚举值、错误码、C ABI 常量 | `UPPER_SNAKE_CASE` + 模块/类别前缀 | `ERR_COMM_SUCCESS`、`COMM_ERR_ID_PARAM_NULL`、`ORIGIN_DEBUG_LEVEL_INFO` |
+| C 风格枚举值、错误码、C ABI 常量 | `UPPER_SNAKE_CASE` + 模块/类别前缀 | `ERR_COMM_SUCCESS`、`ERR_FILESYS_NOT_FOUND`、`ORIGIN_DEBUG_LEVEL_INFO` |
 | C++ `enum class` 枚举值 | `PascalCase` | `PathType::File`、`LogLevel::Info` |
 | 宏 | 尽量避免；必须时 `UPPER_SNAKE_CASE` | `ORIGIN_BUILD_DEBUG` |
 

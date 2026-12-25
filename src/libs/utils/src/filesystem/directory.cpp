@@ -35,10 +35,10 @@ ErrorCode is_directory(std::string_view path, bool& out)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -65,10 +65,10 @@ ErrorCode create_directory(std::string_view path, bool recursive)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -89,10 +89,10 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 

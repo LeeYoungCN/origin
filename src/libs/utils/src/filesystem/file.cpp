@@ -205,10 +205,10 @@ ErrorCode is_file(std::string_view path, bool& out)
     constexpr std::string_view kOperation = "Is file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -227,10 +227,10 @@ ErrorCode create_file(std::string_view path)
     constexpr std::string_view kOperation = "Create file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -242,10 +242,10 @@ ErrorCode delete_file(std::string_view path)
     constexpr std::string_view kOperation = "Delete file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -348,10 +348,10 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
     constexpr std::string_view kOperation = "Get file size";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -370,10 +370,10 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
     constexpr std::string_view kOperation = "Get file modify time";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -392,10 +392,10 @@ ErrorCode get_file_info(std::string_view path, FileInfo& out)
     constexpr std::string_view kOperation = "Get file info";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
+                           format_kv_field("path_size", path.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 

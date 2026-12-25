@@ -31,13 +31,13 @@
 namespace fs = std::filesystem;
 
 namespace origin::filesystem::detail {
-namespace {
-ErrorCode check_existing_file(const std::filesystem::path& path,
+
+ErrorCode check_existing_file(const std::filesystem::path& fs_path,
                               std::string_view operation,
                               std::string_view context)
 {
     EntryType type = EntryType::Unknown;
-    if (const ErrorCode err_code = get_entry_type(path, type, context);
+    if (const ErrorCode err_code = get_entry_type(fs_path, type, context);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -59,6 +59,7 @@ ErrorCode check_existing_file(const std::filesystem::path& path,
     return ERR_COMM_SUCCESS;
 }
 
+namespace {
 ErrorCode check_destination_file(const std::filesystem::path& path,
                                  bool overwrite,
                                  std::string_view operation,

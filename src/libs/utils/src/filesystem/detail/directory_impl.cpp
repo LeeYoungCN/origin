@@ -26,7 +26,7 @@ namespace origin::filesystem::detail {
 ErrorCode is_directory(const std::filesystem::path& fs_path, bool& out, std::string_view param)
 {
     const std::string context =
-        param.empty() ? format_path_field(fs_path, "directory") : std::string(param);
+        param.empty() ? format_path_field("directory", fs_path) : std::string(param);
     EntryType type = EntryType::Unknown;
     if (const ErrorCode err_code = get_entry_type(fs_path, type, context);
         err_code != ERR_COMM_SUCCESS) {

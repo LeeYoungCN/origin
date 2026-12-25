@@ -22,12 +22,12 @@ std::string format_log_field(std::string_view key, std::string_view value);
 
 /**
  * @brief 把原生文件系统路径格式化为日志字段 `key="<UTF-8 路径>"`。
+ * @param key 字段名，调用方保证只含 `[A-Za-z0-9_.-]`。
  * @param path 原生文件系统路径。
- * @param key 字段名，默认 `path`。
  * @return 形如 `key="<UTF-8 路径>"`；路径无法转为 UTF-8 时返回 `key="<invalid path>"`。
  * @note 路径转 UTF-8 失败时 path_to_utf8 会记录一条 ERR 日志。
  */
-std::string format_path_field(const std::filesystem::path& path, std::string_view key = "path");
+std::string format_path_field(std::string_view key, const std::filesystem::path& path);
 
 /**
  * @brief 把目录路径与递归标志格式化为日志定位文本。

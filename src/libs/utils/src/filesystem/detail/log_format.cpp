@@ -18,7 +18,7 @@ std::string format_log_field(std::string_view key, std::string_view value)
     return std::format(R"({}="{}")", key, value);
 }
 
-std::string format_path_field(const std::filesystem::path& path, std::string_view key)
+std::string format_path_field(std::string_view key, const std::filesystem::path& path)
 {
     std::string path_text;
     if (!path_to_utf8(path, path_text)) {

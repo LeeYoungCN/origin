@@ -38,7 +38,8 @@ ErrorCode get_entry_type(const std::filesystem::path& fs_path,
             return ERR_COMM_SUCCESS;
         }
         const ErrorCode err_code = to_error_code(ec);
-        const std::string context = param.empty() ? format_path_field(fs_path) : std::string(param);
+        const std::string context =
+            param.empty() ? format_path_field("path", fs_path) : std::string(param);
 
         ORIGIN_DEBUG_ERROR("Get entry type failed. {}. {}.", format_error_code(err_code), context);
         return err_code;
@@ -74,7 +75,7 @@ ErrorCode get_entry_type(const std::filesystem::path& fs_path,
         case fs::file_type::unknown:
         default: {
             const std::string context =
-                param.empty() ? format_path_field(fs_path) : std::string(param);
+                param.empty() ? format_path_field("path", fs_path) : std::string(param);
             ORIGIN_DEBUG_WARN("Get entry type failed. Unknown entry type. {}. type: {}.",
                               context,
                               static_cast<int>(status.type()));

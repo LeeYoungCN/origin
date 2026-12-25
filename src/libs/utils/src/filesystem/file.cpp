@@ -370,43 +370,30 @@ ErrorCode delete_file(std::string_view path)
 
 ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
 {
-    std::string_view operation = "Copy file";
-
+    constexpr std::string_view kOperation = "Copy file";
     fs::path fs_src;
     fs::path fs_dest;
-    if (!detail::utf8_to_path(src, fs_src) || !detail::utf8_to_path(dest, fs_dest)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. src size: {}, dest size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                           src.size(),
-                           dest.size());
+    if (!detail::utf8_to_path(src, fs_src)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                           detail::format_log_field("src_size", src.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    std::string param =
-        std::format(R"(src: "{}", dest: "{}", overwrite: {})", src, dest, overwrite);
-
-    ErrorCode err_code = check_existing_file(fs_src, operation, param);
-    if (err_code != ERR_COMM_SUCCESS) {
-        return err_code;
+    if (!detail::utf8_to_path(dest, fs_dest)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                           detail::format_log_field("dest_size", dest.size()));
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    err_code = check_destination_file(fs_dest, overwrite, operation, param);
-    if (err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-    fs::copy_options const option =
-        (overwrite ? fs::copy_options::overwrite_existing : fs::copy_options::none);
-
-    std::error_code ec;
-    fs::copy_file(fs_src, fs_dest, option, ec);
-    err_code = detail::to_error_code(ec);
-    if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
-        return err_code;
-    }
-    ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
-    return ERR_COMM_SUCCESS;
+    const std::string param = std::format("{}, {}, {}",
+                                          detail::format_log_field("src", src),
+                                          detail::format_log_field("dest", dest),
+                                          detail::format_log_field("overwrite", overwrite));
+    return detail::copy_file(fs_src, fs_dest, overwrite, param);
 }
 
 ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrite)

@@ -69,7 +69,8 @@ namespace origin::filesystem::detail {
  * @param fs_dest 已转换好的原生目标文件路径。
  * @param overwrite 目标文件已存在时是否覆盖。
  * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_src、fs_dest 自动生成 `src="...", dest="..."`。仅同步使用，不得保存。
+ *              用 fs_src、fs_dest 自动生成 `src="...", dest="...", overwrite=false`。
+ *              仅同步使用，不得保存。
  * @return 成功返回 ERR_COMM_SUCCESS；源文件不存在返回 ERR_FILESYS_NOT_FOUND；源或目标不是
  *         普通文件返回 ERR_FILESYS_NOT_FILE；目标已存在且不覆盖返回
  *         ERR_FILESYS_ALREADY_EXISTS；复制失败返回映射后的错误码。
@@ -87,7 +88,8 @@ namespace origin::filesystem::detail {
  * @param fs_dest 已转换好的原生目标文件路径。
  * @param overwrite 目标文件已存在时是否覆盖。
  * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_src、fs_dest 自动生成 `src="...", dest="..."`。仅同步使用，不得保存。
+ *              用 fs_src、fs_dest 自动生成 `src="...", dest="...", overwrite=false`。
+ *              仅同步使用，不得保存。
  * @return 成功返回 ERR_COMM_SUCCESS；源文件不存在返回 ERR_FILESYS_NOT_FOUND；源或目标不是
  *         普通文件返回 ERR_FILESYS_NOT_FILE；目标已存在且不覆盖返回
  *         ERR_FILESYS_ALREADY_EXISTS；重命名失败返回映射后的错误码。

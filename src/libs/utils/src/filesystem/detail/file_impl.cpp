@@ -6,6 +6,7 @@
 
 #include <cerrno>
 #include <filesystem>
+#include <format>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -21,7 +22,71 @@
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/file_handle.hpp"
 
+namespace fs = std::filesystem;
+
 namespace origin::filesystem::detail {
+namespace {
+ErrorCode check_existing_file(const std::filesystem::path& path,
+                              std::string_view operation,
+                              std::string_view context)
+{
+    EntryType type = EntryType::Unknown;
+    if (const ErrorCode err_code = get_entry_type(path, type, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    if (type == EntryType::Nonexistent) {
+        ORIGIN_DEBUG_ERROR(
+            "{} failed. {}. {}.", operation, format_error_code(ERR_FILESYS_NOT_FOUND), context);
+        return ERR_FILESYS_NOT_FOUND;
+    }
+
+    if (type != EntryType::File) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
+                           operation,
+                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_log_field("type", get_entry_type_name(type)),
+                           context);
+        return ERR_FILESYS_NOT_FILE;
+    }
+
+    return ERR_COMM_SUCCESS;
+}
+
+ErrorCode check_destination_file(const std::filesystem::path& path,
+                                 bool overwrite,
+                                 std::string_view operation,
+                                 std::string_view context)
+{
+    EntryType type = EntryType::Unknown;
+    if (const ErrorCode err_code = get_entry_type(path, type, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    if (type == EntryType::Nonexistent) {
+        return ERR_COMM_SUCCESS;
+    }
+
+    if (type != EntryType::File) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
+                           operation,
+                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_log_field("type", get_entry_type_name(type)),
+                           context);
+        return ERR_FILESYS_NOT_FILE;
+    }
+    if (!overwrite) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+                           operation,
+                           format_error_code(ERR_FILESYS_ALREADY_EXISTS),
+                           context);
+        return ERR_FILESYS_ALREADY_EXISTS;
+    }
+
+    return ERR_COMM_SUCCESS;
+}
+}  // namespace
 
 ErrorCode is_file(const std::filesystem::path& fs_path, bool& out, std::string_view param)
 {
@@ -105,6 +170,42 @@ ErrorCode delete_file(const std::filesystem::path& fs_path, std::string_view par
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
 
+    return ERR_COMM_SUCCESS;
+}
+
+ErrorCode copy_file(const std::filesystem::path& fs_src,
+                    const std::filesystem::path& fs_dest,
+                    bool overwrite,
+                    std::string_view param)
+{
+    constexpr std::string_view kOperation = "Copy file";
+    const std::string context =
+        param.empty() ? std::format("{}, {}, {}",
+                                    format_path_field("src", fs_src),
+                                    format_path_field("dest", fs_dest),
+                                    format_log_field("overwrite", overwrite))
+                      : std::string(param);
+
+    ErrorCode err_code = check_existing_file(fs_src, kOperation, context);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    err_code = check_destination_file(fs_dest, overwrite, kOperation, context);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    const fs::copy_options option =
+        (overwrite ? fs::copy_options::overwrite_existing : fs::copy_options::none);
+
+    std::error_code ec;
+    fs::copy_file(fs_src, fs_dest, option, ec);
+    err_code = to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        return err_code;
+    }
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
     return ERR_COMM_SUCCESS;
 }
 

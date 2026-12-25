@@ -2,7 +2,7 @@
  * @file path_platform.cpp
  * @brief 路径接口平台差异封装的实现。
  */
-#include "filesystem/detail/path_platform.hpp"
+#include "filesystem/detail/native/path_platform.hpp"
 
 #include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"

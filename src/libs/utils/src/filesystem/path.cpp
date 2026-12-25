@@ -18,8 +18,8 @@
 #include "origin/filesystem/filesystem.h"
 
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/native/path_platform.hpp"
 #include "filesystem/detail/path_encoding.hpp"
-#include "filesystem/detail/path_platform.hpp"
 
 namespace origin::filesystem {
 namespace fs = std::filesystem;

@@ -8,16 +8,16 @@ set(SRC_LIST
     # utf8
     src/detail/utf8.cpp
     # filesystem
-    src/filesystem/entry_type.cpp
     src/filesystem/directory.cpp
+    src/filesystem/entry_type.cpp
     src/filesystem/file.cpp
-    src/filesystem/path.cpp
     src/filesystem/file_writer.cpp
+    src/filesystem/path.cpp
     src/filesystem/detail/error_code_conversion.cpp
-    src/filesystem/detail/file_handle.cpp
     src/filesystem/detail/file_writer_impl.cpp
     src/filesystem/detail/path_encoding.cpp
-    src/filesystem/detail/path_platform.cpp
+    src/filesystem/detail/native/file_handle.cpp
+    src/filesystem/detail/native/path_platform.cpp
     # process / string / thread
     src/process/process.cpp
     src/strings.cpp

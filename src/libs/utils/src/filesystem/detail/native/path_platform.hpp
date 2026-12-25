@@ -4,8 +4,8 @@
  * @details 仅供 Utils 内部使用：集中 Windows/POSIX 在绝对化、词法规范化、UNC 判定和
  *          路径长度限制上的差异，业务层不直接包含平台头文件。
  */
-#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_PATH_PLATFORM_HPP
-#define ORIGIN_UTILS_FILESYSTEM_DETAIL_PATH_PLATFORM_HPP
+#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_NATIVE_PATH_PLATFORM_HPP
+#define ORIGIN_UTILS_FILESYSTEM_DETAIL_NATIVE_PATH_PLATFORM_HPP
 
 #include <filesystem>
 #include <string_view>
@@ -57,4 +57,4 @@ namespace origin::filesystem::detail {
 
 }  // namespace origin::filesystem::detail
 
-#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_PATH_PLATFORM_HPP
+#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_NATIVE_PATH_PLATFORM_HPP

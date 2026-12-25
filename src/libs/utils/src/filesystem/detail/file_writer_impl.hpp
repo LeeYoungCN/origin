@@ -12,7 +12,7 @@
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
-#include "filesystem/detail/file_handle.hpp"
+#include "filesystem/detail/native/file_handle.hpp"
 
 namespace origin::filesystem::detail {
 

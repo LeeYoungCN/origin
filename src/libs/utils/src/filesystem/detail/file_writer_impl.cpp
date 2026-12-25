@@ -22,7 +22,7 @@
 
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
-#include "filesystem/detail/file_handle.hpp"
+#include "filesystem/detail/native/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
 namespace {

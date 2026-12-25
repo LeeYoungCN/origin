@@ -4,8 +4,8 @@
  * @details 统一封装 C 文件接口：Windows 使用 _wfsopen 支持 UTF-8 路径，
  *          POSIX 使用 fopen；FileHandle 负责 RAII 关闭与基本读写操作。
  */
-#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_HANDLE_HPP
-#define ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_HANDLE_HPP
+#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_NATIVE_FILE_HANDLE_HPP
+#define ORIGIN_UTILS_FILESYSTEM_DETAIL_NATIVE_FILE_HANDLE_HPP
 
 #include <cstddef>
 #include <cstdint>
@@ -129,4 +129,4 @@ private:
 
 }  // namespace origin::filesystem::detail
 
-#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_HANDLE_HPP
+#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_NATIVE_FILE_HANDLE_HPP

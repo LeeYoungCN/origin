@@ -355,44 +355,17 @@ ErrorCode create_file(std::string_view path)
 
 ErrorCode delete_file(std::string_view path)
 {
-    std::string_view operation = "Delete file";
-
+    constexpr std::string_view kOperation = "Delete file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    std::string param = std::format(R"(file: "{}")", path);
-    EntryType type = EntryType::Unknown;
-    if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
-        status_code != ERR_COMM_SUCCESS) {
-        return status_code;
-    }
-    if (type == EntryType::Nonexistent) {
-        // 删除不存在的文件视为成功（幂等）。
-        ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
-        return ERR_COMM_SUCCESS;
-    }
-    if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR(
-            "{} failed. {}. {}.", operation, get_error_message(ERR_FILESYS_NOT_FILE), param);
-        return ERR_FILESYS_NOT_FILE;
-    }
-
-    std::error_code ec;
-    fs::remove(fs_path, ec);
-
-    if (ErrorCode err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
-        return err_code;
-    }
-    ORIGIN_DEBUG_TRACE("{} success. {}", operation, param);
-
-    return ERR_COMM_SUCCESS;
+    return detail::delete_file(fs_path, detail::format_log_field("file", path));
 }
 
 ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)

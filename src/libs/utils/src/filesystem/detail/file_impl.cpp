@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
@@ -62,11 +63,49 @@ ErrorCode create_file(const std::filesystem::path& fs_path, std::string_view par
     FileHandle file = open_file(fs_path, "ab");
     const int open_errno = errno;
     if (file) {
-        ORIGIN_DEBUG_TRACE("{} succeeded. {}", kOperation, context);
+        ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
         return ERR_COMM_SUCCESS;
     }
-    const ErrorCode code = to_error_code_from_io_error(open_errno);
-    ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(code), context);
-    return code;
+    const ErrorCode err_code = to_error_code_from_io_error(open_errno);
+    ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+    return err_code;
 }
+
+ErrorCode delete_file(const std::filesystem::path& fs_path, std::string_view param)
+{
+    constexpr std::string_view kOperation = "Delete file";
+    const std::string context =
+        param.empty() ? format_path_field("file", fs_path) : std::string(param);
+    EntryType type = EntryType::Unknown;
+    if (const ErrorCode status_code = get_entry_type(fs_path, type, context);
+        status_code != ERR_COMM_SUCCESS) {
+        return status_code;
+    }
+    if (type == EntryType::Nonexistent) {
+        // 删除不存在的文件视为成功（幂等）。
+        ORIGIN_DEBUG_TRACE("{} succeeded. File not found. {}.", kOperation, context);
+        return ERR_COMM_SUCCESS;
+    }
+    if (type != EntryType::File) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_log_field("type", get_entry_type_name(type)),
+                           context);
+        return ERR_FILESYS_NOT_FILE;
+    }
+
+    std::error_code ec;
+    std::filesystem::remove(fs_path, ec);
+
+    const ErrorCode err_code = to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        return err_code;
+    }
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
+
+    return ERR_COMM_SUCCESS;
+}
+
 }  // namespace origin::filesystem::detail

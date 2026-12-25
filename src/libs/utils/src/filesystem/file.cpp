@@ -3,8 +3,6 @@
  * @brief 文件操作实现。
  */
 
-#include "origin/common/error/error_codes.h"
-#include "origin/common/error/error_message.h"
 #include "origin/common/macros/compiler.h"
 
 #if OS_WINDOWS
@@ -21,7 +19,6 @@
 #else
 #include <chrono>
 #endif
-
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
@@ -233,7 +230,8 @@ ErrorCode read_file_impl(std::string_view path,
         if (count < sizeof(buffer)) {
             if (std::ferror(file.get()) != 0) {
                 err_code = detail::to_error_code_from_io_error(read_errno);
-                ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
+                ORIGIN_DEBUG_ERROR(
+                    "{} failed. {}. {}.", operation, get_error_message(err_code), param);
                 return err_code;
             }
             break;  // EOF

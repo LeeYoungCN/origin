@@ -119,17 +119,15 @@ ErrorCode FileWriterImpl::open_it(bool overwrite)
 
     // 追加模式打开时 CRT 初始位置在文件开头，统一定位到末尾，保证 tell() 即文件大小。
     if (const ErrorCode errc = stream_.seek(0, SeekOrigin::End); errc != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("Seek file failed. file: \"{}\", msg: {}.",
-                           file_.c_str(),
-                           get_error_message(errc));
+        ORIGIN_DEBUG_ERROR(
+            "Seek file failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
 
     std::uint64_t pos = 0;
     if (const ErrorCode errc = stream_.tell(pos); errc != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("Tell file failed. file: \"{}\", msg: {}.",
-                           file_.c_str(),
-                           get_error_message(errc));
+        ORIGIN_DEBUG_ERROR(
+            "Tell file failed. file: \"{}\", msg: {}.", file_.c_str(), get_error_message(errc));
         return errc;
     }
     curr_size_ = static_cast<FileSize>(pos);

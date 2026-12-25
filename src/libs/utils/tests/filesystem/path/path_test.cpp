@@ -274,4 +274,16 @@ TEST_F(FilesystemPathTest, IsPathTooLongUsesPlatformNativeUnits)
 #endif
 }
 
+TEST_F(FilesystemPathTest, IsPathTooLongInvalidUtf8)
+{
+    const std::string invalid(1, static_cast<char>(0xFF));
+#if OS_WINDOWS
+    // 无法转成 UTF-16 的路径不可能被 Windows API 使用，按“过长”处理。
+    EXPECT_TRUE(is_path_too_long(invalid));
+#else
+    // POSIX 只比较 UTF-8 字节数，不校验内容。
+    EXPECT_FALSE(is_path_too_long(invalid));
+#endif
+}
+
 }  // namespace utils_test::filesystem_test

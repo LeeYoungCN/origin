@@ -65,6 +65,16 @@ TEST_F(FilesystemDirectoryTest, IsDirectoryNonDirectory)
     EXPECT_FALSE(is_directory(process_));
 }
 
+TEST_F(FilesystemDirectoryTest, IsDirectoryUnicodePath)
+{
+    const std::string dir = join_paths({test_dir1_, "目录_判断"});
+    ASSERT_FALSE(dir.empty());
+    EXPECT_FALSE(is_directory(dir));
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(is_directory(dir));
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
+}
+
 TEST_F(FilesystemDirectoryTest, IsDirectoryErrorCode)
 {
     bool out = false;

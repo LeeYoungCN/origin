@@ -20,6 +20,7 @@ set(SRC_LIST
     filesystem/path/path_test.cpp
     filesystem/path/make_absolute_path_test.cpp
     filesystem/path/filename_test.cpp
+    filesystem/path/relative_path_test.cpp
     filesystem/directory/directory_test.cpp
     filesystem/entry_type/entry_type_test.cpp
     # thread

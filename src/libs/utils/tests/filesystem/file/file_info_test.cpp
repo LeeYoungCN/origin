@@ -62,6 +62,17 @@ TEST_F(FilesystemFileInfoTest, IsFileErrorCode)
     EXPECT_FALSE(out);
 }
 
+TEST_F(FilesystemFileInfoTest, IsFileUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_判断"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    EXPECT_FALSE(is_file(file));
+    ASSERT_EQ(write_text_file(file, "a"), ERR_COMM_SUCCESS);
+    EXPECT_TRUE(is_file(file));
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+}
+
 TEST_F(FilesystemFileInfoTest, IsFileInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));
@@ -125,6 +136,19 @@ TEST_F(FilesystemFileInfoTest, GetFileSizeDirectory)
     FileSize size = 42;
     EXPECT_EQ(get_file_size(process_parent_, size), ERR_FILESYS_NOT_FILE);
     EXPECT_EQ(size, 42);
+}
+
+TEST_F(FilesystemFileInfoTest, GetFileSizeUnicodePath)
+{
+    const std::string file = join_paths({process_parent_, "文件_大小"});
+    ASSERT_FALSE(file.empty());
+    ASSERT_EQ(delete_file(file), ERR_COMM_SUCCESS);
+    ASSERT_EQ(write_text_file(file, "hello", true), ERR_COMM_SUCCESS);
+
+    FileSize size = 0;
+    EXPECT_EQ(get_file_size(file, size), ERR_COMM_SUCCESS);
+    EXPECT_EQ(size, 5u);
+    EXPECT_EQ(delete_file(file), ERR_COMM_SUCCESS);
 }
 
 TEST_F(FilesystemFileInfoTest, GetFileSizeInvalidUtf8)

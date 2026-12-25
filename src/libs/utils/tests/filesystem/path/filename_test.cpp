@@ -43,6 +43,17 @@ TEST_F(FilesystemFilenameTest, GetFilenameInvalidUtf8)
     EXPECT_EQ(get_filename(invalid), "");
 }
 
+TEST_F(FilesystemFilenameTest, GetFilenameStemExtensionUnicodePath)
+{
+    EXPECT_EQ(get_filename("目录/文件.txt"), "文件.txt");
+    EXPECT_EQ(get_stem("目录/文件.tar.gz"), "文件.tar");
+    EXPECT_EQ(get_extension("目录/文件.txt"), ".txt");
+
+    EXPECT_EQ(get_filename("目录/表情😀.md"), "表情😀.md");
+    EXPECT_EQ(get_stem("目录/表情😀.md"), "表情😀");
+    EXPECT_EQ(get_extension("目录/表情😀.md"), ".md");
+}
+
 TEST_F(FilesystemFilenameTest, GetFilenameMatchesStemAndExtension)
 {
     const std::string file_with_ext = get_stem(process_) + get_extension(process_);

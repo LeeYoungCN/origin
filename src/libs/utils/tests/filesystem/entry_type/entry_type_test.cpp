@@ -60,6 +60,21 @@ TEST_F(FilesystemEntryTypeTest, GetEntryTypeDirectory)
     EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
 }
 
+TEST_F(FilesystemEntryTypeTest, GetEntryTypeUnicodePath)
+{
+    const std::string dir = join_paths({cwd_, "origin_entry_type_目录_测试"});
+    ASSERT_FALSE(dir.empty());
+    (void)delete_directory(dir, true);
+    ASSERT_EQ(create_directory(dir, true), ERR_COMM_SUCCESS);
+    const std::string file = join_paths({dir, "文件_测试.txt"});
+    ASSERT_EQ(create_file(file), ERR_COMM_SUCCESS);
+
+    EXPECT_EQ(get_entry_type(dir), EntryType::Directory);
+    EXPECT_EQ(get_entry_type(file), EntryType::File);
+
+    EXPECT_EQ(delete_directory(dir, true), ERR_COMM_SUCCESS);
+}
+
 TEST_F(FilesystemEntryTypeTest, GetEntryTypeMissingPath)
 {
     EXPECT_EQ(get_entry_type("origin_ec_test_missing_file"), EntryType::Nonexistent);

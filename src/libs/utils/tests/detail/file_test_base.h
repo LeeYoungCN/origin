@@ -6,7 +6,6 @@
 
 #include "gtest/gtest.h"
 
-#include <filesystem>
 #include <fstream>
 #include <ios>
 #include <string>
@@ -40,13 +39,6 @@ protected:
     std::string test_file_;
     std::string test_filename_{"test_file"};
 };
-
-// 测试写入也用 UTF-8 路径，避免 Windows 下 std::ofstream(std::string) 按 ACP 解释。
-inline std::filesystem::path to_filesystem_path(const std::string& utf8_path)
-{
-    const auto* data = reinterpret_cast<const char8_t*>(utf8_path.data());
-    return std::u8string(data, utf8_path.size());
-}
 
 inline bool write_file_bytes(const std::string& utf8_path, std::string_view content)
 {

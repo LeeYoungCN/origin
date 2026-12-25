@@ -3,32 +3,14 @@
  * @brief 文件操作实现。
  */
 
-#include "origin/common/macros/compiler.h"
-
-#if OS_WINDOWS
-// NOLINTNEXTLINE(misc-include-cleaner): SDK 窄头文件的平台宏由 windows.h 建立
-#include <windows.h>
-
-#include <errhandlingapi.h>
-#include <fileapi.h>
-#include <minwinbase.h>
-#include <minwindef.h>
-#include <winnt.h>
-
-#include "origin/common/constants/date_time_constants.h"
-#else
-#include <chrono>
-#endif
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <format>
-#include <limits>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -54,9 +36,6 @@
 namespace {
 namespace fs = std::filesystem;
 using namespace origin::filesystem;
-#if OS_WINDOWS
-using namespace origin::date_time;
-#endif  // OS_WINDOWS
 
 ErrorCode check_existing_file(const std::filesystem::path& path,
                               std::string_view operation,
@@ -215,73 +194,6 @@ ErrorCode read_file_impl(std::string_view path,
     out = std::move(content);
     return ERR_COMM_SUCCESS;
 }
-
-ErrorCode get_file_size_impl(const std::filesystem::path& path,
-                             std::string_view param,
-                             FileSize& out)
-{
-    constexpr std::string_view kOperation = "Get file size";
-    std::error_code ec;
-    const std::uintmax_t raw_size = fs::file_size(path, ec);
-
-    if (const ErrorCode err_code = detail::to_error_code(ec); err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
-        return err_code;
-    }
-
-    if (raw_size > std::numeric_limits<FileSize>::max()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. file size out of range. {}.",
-                           kOperation,
-                           get_error_message(ERR_FILESYS_IO_ERROR),
-                           param);
-        return ERR_FILESYS_IO_ERROR;
-    }
-
-    out = static_cast<FileSize>(raw_size);
-    return ERR_COMM_SUCCESS;
-}
-
-ErrorCode get_file_modify_time_impl(const std::filesystem::path& path,
-                                    std::string_view param,
-                                    TimestampMs& out)
-{
-    constexpr std::string_view kOperation = "Get file modify time";
-#if OS_WINDOWS
-    WIN32_FILE_ATTRIBUTE_DATA file_attr{};
-    if (const BOOL ok =
-            GetFileAttributesExW(path.native().c_str(), GetFileExInfoStandard, &file_attr);
-        !ok) {
-        const ErrorCode err_code = detail::to_error_code(
-            std::error_code(static_cast<int>(GetLastError()), std::system_category()));
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
-        return err_code;
-    }
-
-    const auto [low_date_time, high_date_time] = file_attr.ftLastWriteTime;
-    ULARGE_INTEGER ul;
-    ul.LowPart = low_date_time;
-    ul.HighPart = high_date_time;
-
-    // FILETIME基准：1601-01-01 单位100ns
-    // 转毫秒，再减去1601到1970的毫秒差值 11644473600000
-    const int64_t total_ms = static_cast<int64_t>(ul.QuadPart) / kHundredNanosecondsPerMillisecond;
-    out = total_ms - kWindowsEpochToUnixEpochMs;
-#else
-    std::error_code ec;
-    fs::file_time_type const file_time = fs::last_write_time(path, ec);
-    const ErrorCode err_code = detail::to_error_code(ec);
-    if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, get_error_message(err_code), param);
-        return err_code;
-    }
-    auto sys_time = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
-        file_time - std::filesystem::file_time_type::clock::now() +
-        std::chrono::system_clock::now());
-    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(sys_time.time_since_epoch());
-    out = static_cast<TimestampMs>(ms.count());
-#endif
-    return ERR_COMM_SUCCESS;
-}
 }  // namespace
 
 namespace origin::filesystem {
@@ -436,20 +348,14 @@ ErrorCode get_file_size(std::string_view path, FileSize& out)
     constexpr std::string_view kOperation = "Get file size";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
                            kOperation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    const std::string param = std::format(R"(file: "{}")", path);
-    if (const ErrorCode file_code = check_existing_file(fs_path, kOperation, param);
-        file_code != ERR_COMM_SUCCESS) {
-        return file_code;
-    }
-
-    return get_file_size_impl(fs_path, param, out);
+    return detail::get_file_size(fs_path, out, format_kv_field("file", path));
 }
 
 FileSize get_file_size(std::string_view path)
@@ -464,19 +370,14 @@ ErrorCode get_file_modify_time(std::string_view path, TimestampMs& out)
     constexpr std::string_view kOperation = "Get file modify time";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
                            kOperation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
-    const std::string param = std::format(R"(file: "{}")", path);
-    if (const ErrorCode file_code = check_existing_file(fs_path, kOperation, param);
-        file_code != ERR_COMM_SUCCESS) {
-        return file_code;
-    }
 
-    return get_file_modify_time_impl(fs_path, param, out);
+    return detail::get_file_modify_time(fs_path, out, format_kv_field("file", path));
 }
 
 TimestampMs get_file_modify_time(std::string_view path)
@@ -489,52 +390,21 @@ TimestampMs get_file_modify_time(std::string_view path)
 ErrorCode get_file_info(std::string_view path, FileInfo& out)
 {
     constexpr std::string_view kOperation = "Get file info";
-
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
                            kOperation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    const std::string param = std::format(R"(file: "{}")", path);
-    ErrorCode err_code = ERR_COMM_SUCCESS;
-    FileInfo file_info{};
-    file_info.path = path;
-    if (err_code = detail::get_entry_type(fs_path, file_info.type); err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-
-    if (file_info.type == EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR("{} failed. file not found. {}.",
-                           kOperation,
-                           get_error_message(ERR_FILESYS_NOT_FOUND),
-                           param);
-        return ERR_FILESYS_NOT_FOUND;
-    }
-
-    if (file_info.type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. type: {}. {}.",
-                           kOperation,
-                           get_entry_type_name(file_info.type),
-                           get_error_message(ERR_FILESYS_NOT_FILE),
-                           param);
-        return ERR_FILESYS_NOT_FILE;
-    }
-
-    if (err_code = get_file_size_impl(fs_path, param, file_info.size);
+    const std::string param = format_kv_field("file", path);
+    if (const ErrorCode err_code = detail::get_file_info(fs_path, out, param);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
-
-    if (err_code = get_file_modify_time_impl(fs_path, param, file_info.modify_time);
-        err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-
-    out = file_info;
+    out.path = std::string(path);
     return ERR_COMM_SUCCESS;
 }
 

@@ -194,6 +194,7 @@ namespace origin::filesystem::detail {
  * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_FILESYS_NOT_FOUND；不是普通文件
  *         返回 ERR_FILESYS_NOT_FILE；查询失败返回映射后的错误码。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       时间查询委托 native::get_file_modify_time_native，失败日志由本函数记录。
  *       失败时在错误分支记录一条 ERR 日志并返回错误码，调用方只需透传错误码。
  */
 [[nodiscard]] ErrorCode get_file_modify_time(const std::filesystem::path& fs_path,
@@ -209,6 +210,7 @@ namespace origin::filesystem::detail {
  * @return 成功返回 ERR_COMM_SUCCESS；文件不存在返回 ERR_FILESYS_NOT_FOUND；不是普通文件
  *         返回 ERR_FILESYS_NOT_FILE；大小或修改时间查询失败返回对应错误码。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       成功时写入 type/size/modify_time，out.path 为空串，由调用方写入原始入参。
  *       失败时在错误分支记录一条 ERR 日志并返回错误码，调用方只需透传错误码。
  */
 [[nodiscard]] ErrorCode get_file_info(const std::filesystem::path& fs_path,

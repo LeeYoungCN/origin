@@ -5,16 +5,20 @@
 #include "filesystem/detail/file_impl.hpp"
 
 #include <cerrno>
+#include <cstdint>
 #include <filesystem>
 #include <format>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 #include "origin/common/format/kv.hpp"
+#include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -22,6 +26,7 @@
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/file_handle.hpp"
+#include "filesystem/detail/native/file_platform.hpp"
 
 namespace fs = std::filesystem;
 
@@ -109,6 +114,46 @@ std::string format_src_dest_context(const std::filesystem::path& fs_src,
                        format_path_field("src", fs_src),
                        format_path_field("dest", fs_dest),
                        format_kv_field("overwrite", overwrite));
+}
+
+// 查询原生文件大小，调用方负责先确认路径是普通文件。
+ErrorCode query_file_size(const std::filesystem::path& fs_path,
+                          FileSize& out,
+                          std::string_view context)
+{
+    constexpr std::string_view kOperation = "Get file size";
+    std::error_code ec;
+    const std::uintmax_t raw_size = fs::file_size(fs_path, ec);
+    const ErrorCode err_code = to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        return err_code;
+    }
+    if (raw_size > std::numeric_limits<FileSize>::max()) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_IO_ERROR),
+                           format_kv_field("raw_size", raw_size),
+                           context);
+        return ERR_FILESYS_IO_ERROR;
+    }
+
+    out = static_cast<FileSize>(raw_size);
+    return ERR_COMM_SUCCESS;
+}
+
+// 查询原生文件最后修改时间，调用方负责先确认路径是普通文件。
+ErrorCode query_file_modify_time(const std::filesystem::path& fs_path,
+                                 TimestampMs& out,
+                                 std::string_view context)
+{
+    constexpr std::string_view kOperation = "Get file modify time";
+    const ErrorCode err_code = get_file_modify_time_native(fs_path, out);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        return err_code;
+    }
+    return ERR_COMM_SUCCESS;
 }
 }  // namespace
 
@@ -246,6 +291,62 @@ ErrorCode rename_file(const std::filesystem::path& fs_src,
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
+    return ERR_COMM_SUCCESS;
+}
+
+ErrorCode get_file_size(const std::filesystem::path& fs_path, FileSize& out, std::string_view param)
+{
+    constexpr std::string_view kOperation = "Get file size";
+    const std::string context =
+        param.empty() ? format_path_field("file", fs_path) : std::string(param);
+
+    if (const ErrorCode err_code = check_existing_file(fs_path, kOperation, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    return query_file_size(fs_path, out, context);
+}
+
+ErrorCode get_file_modify_time(const std::filesystem::path& fs_path,
+                               TimestampMs& out,
+                               std::string_view param)
+{
+    constexpr std::string_view kOperation = "Get file modify time";
+    const std::string context =
+        param.empty() ? format_path_field("file", fs_path) : std::string(param);
+
+    if (const ErrorCode err_code = check_existing_file(fs_path, kOperation, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    return query_file_modify_time(fs_path, out, context);
+}
+
+ErrorCode get_file_info(const std::filesystem::path& fs_path,
+                        FileInfo& out,
+                        std::string_view param)
+{
+    constexpr std::string_view kOperation = "Get file info";
+    const std::string context =
+        param.empty() ? format_path_field("file", fs_path) : std::string(param);
+
+    if (const ErrorCode err_code = check_existing_file(fs_path, kOperation, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    FileInfo file_info{};
+    file_info.type = EntryType::File;
+    if (const ErrorCode err_code = query_file_size(fs_path, file_info.size, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    if (const ErrorCode err_code = query_file_modify_time(fs_path, file_info.modify_time, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    out = std::move(file_info);
     return ERR_COMM_SUCCESS;
 }
 

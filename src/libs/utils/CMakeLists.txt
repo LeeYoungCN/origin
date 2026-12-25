@@ -22,6 +22,7 @@ set(SRC_LIST
     src/filesystem/detail/path_encoding.cpp
     src/filesystem/detail/path_impl.cpp
     src/filesystem/detail/native/file_handle.cpp
+    src/filesystem/detail/native/file_platform.cpp
     src/filesystem/detail/native/path_platform.cpp
     # process / string / thread
     src/process/process.cpp

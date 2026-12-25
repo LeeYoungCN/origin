@@ -28,4 +28,19 @@ std::string format_path_field(const std::filesystem::path& path, std::string_vie
     return format_log_field(key, path_text);
 }
 
+std::string format_directory_param(std::string_view path, bool recursive)
+{
+    return std::format(R"({}, recursive={})", format_log_field("directory", path), recursive);
+}
+
+std::string format_directory_path_param(const std::filesystem::path& fs_path, bool recursive)
+{
+    std::string directory_text;
+    if (!path_to_utf8(fs_path, directory_text)) {
+        return format_directory_param("<invalid path>", recursive);
+    }
+
+    return format_directory_param(directory_text, recursive);
+}
+
 }  // namespace origin::filesystem::detail

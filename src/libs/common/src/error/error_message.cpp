@@ -22,7 +22,11 @@ struct ErrorCodeEntry {
 };
 
 // code 既是表项的数值来源，也用 #code 自动生成稳定符号名；message 仍手写。
-#define MAKE_ERROR_CODE_ENTRY(code, message) ErrorCodeEntry{(code), #code, (message)}
+#define MAKE_ERROR_CODE_ENTRY(code, message) \
+    ErrorCodeEntry                           \
+    {                                        \
+        (code), #code, (message)             \
+    }
 
 // 约束：按 code 严格升序登记；数值来自各模块号段（见 error_codes.h），兜底码排在最后。
 constexpr ErrorCodeEntry kErrorCodeTable[] = {
@@ -75,7 +79,9 @@ static_assert(is_error_code_table_sorted(), "kErrorCodeTable must be sorted by c
 const ErrorCodeEntry* find_error_code_entry(ErrorCode err_code) noexcept
 {
     const auto* it = std::lower_bound(
-        std::begin(kErrorCodeTable), std::end(kErrorCodeTable), err_code,
+        std::begin(kErrorCodeTable),
+        std::end(kErrorCodeTable),
+        err_code,
         [](const ErrorCodeEntry& entry, ErrorCode value) { return entry.code < value; });
     return (it != std::end(kErrorCodeTable) && it->code == err_code) ? it : nullptr;
 }
@@ -102,10 +108,9 @@ namespace origin {
 std::string format_error_code(ErrorCode err_code)
 {
     const ErrorCodeEntry* entry = find_error_code_entry(err_code);
-    const std::string name = entry != nullptr
-                                 ? std::string(entry->name)
-                                 : std::format("UNKNOWN(0x{:016X})", err_code);
-    return std::format("code=\"{}\", message=\"{}\"", name, get_error_message(err_code));
+    const std::string name =
+        entry != nullptr ? std::string(entry->name) : std::format("UNKNOWN(0x{:016X})", err_code);
+    return std::format(R"(code="{}", message="{}")", name, get_error_message(err_code));
 }
 
 }  // namespace origin

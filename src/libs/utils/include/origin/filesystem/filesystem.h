@@ -540,8 +540,8 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 创建目录
  * @param path 要创建的目录路径
  * @param recursive 是否递归创建父目录（默认为true）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 不是合法 UTF-8
- *         返回 ERR_FILESYS_PATH_UTF8_INVALID
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 为空返回
+ *         ERR_COMM_PARAM_EMPTY；path 不是合法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID
  */
 [[nodiscard]] UTILS_API ErrorCode create_directory(std::string_view path, bool recursive = true);
 

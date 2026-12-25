@@ -2,6 +2,8 @@
  * @file directory.cpp
  * @brief 目录操作实现。
  */
+#include "filesystem/detail/directory.hpp"
+
 #include <filesystem>
 #include <format>
 #include <string>
@@ -18,6 +20,7 @@
 
 #include "filesystem/detail/entry_type.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/path_platform.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
@@ -64,49 +67,26 @@ bool is_directory(std::string_view path)
 
 ErrorCode create_directory(std::string_view path, bool recursive)
 {
-    std::string_view operation = "Create directory";
+    constexpr std::string_view kOperation = "Create directory";
+    if (path.empty()) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}",
+                           kOperation,
+                           format_error_code(ERR_COMM_PARAM_EMPTY),
+                           detail::format_log_field("directory", path));
+        return ERR_COMM_PARAM_EMPTY;
+    }
+
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
-    const std::string param =
-        std::format("dir: \"{}\", mode: {}", path, recursive_mode_str(recursive));
 
-    EntryType type = EntryType::Unknown;
-    if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
-        status_code != ERR_COMM_SUCCESS) {
-        return status_code;
-    }
-    if (type == EntryType::Directory) {
-        ORIGIN_DEBUG_TRACE("{} success. Already exist. {}", operation, param);
-        return ERR_COMM_SUCCESS;
-    }
-    if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, type: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_NOT_DIRECTORY),
-                           param,
-                           get_entry_type_name(type));
-        return ERR_FILESYS_NOT_DIRECTORY;
-    }
-
-    std::error_code ec;
-    if (recursive) {
-        (void)fs::create_directories(fs_path, ec);
-    } else {
-        (void)fs::create_directory(fs_path, ec);
-    }
-    const ErrorCode err_code = detail::to_error_code(ec);
-    if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
-        return err_code;
-    }
-    ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
-    return ERR_COMM_SUCCESS;
+    return detail::create_directory(
+        fs_path, recursive, detail::format_directory_param(path, recursive));
 }
 
 ErrorCode delete_directory(std::string_view path, bool recursive)

@@ -151,6 +151,12 @@ TEST_F(FilesystemDirectoryTest, CreateDirectoryRecursiveCreatesParents)
     EXPECT_TRUE(is_directory(test_dir2_));
 }
 
+TEST_F(FilesystemDirectoryTest, CreateDirectoryEmptyPathReturnsParamEmpty)
+{
+    EXPECT_EQ(create_directory(""), ERR_COMM_PARAM_EMPTY);
+    EXPECT_EQ(create_directory("", false), ERR_COMM_PARAM_EMPTY);
+}
+
 TEST_F(FilesystemDirectoryTest, CreateDirectoryInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));

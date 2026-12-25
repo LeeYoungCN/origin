@@ -178,11 +178,11 @@ TEST(ErrorCodeTest, UnknownCodesReturnDefaults)
 TEST(ErrorCodeTest, FormatErrorCodeUsesFixedLayout)
 {
     EXPECT_EQ(origin::format_error_code(ERR_FILESYS_NOT_FOUND),
-              "code=ERR_FILESYS_NOT_FOUND, message=\"Target not found\"");
+              "code=\"ERR_FILESYS_NOT_FOUND\", message=\"Target not found\"");
     EXPECT_EQ(origin::format_error_code(ERR_COMM_SUCCESS),
-              "code=ERR_COMM_SUCCESS, message=\"Success\"");
+              "code=\"ERR_COMM_SUCCESS\", message=\"Success\"");
     EXPECT_EQ(origin::format_error_code(999),
-              "code=UNKNOWN(0x00000000000003E7), message=\"Unknown error code\"");
+              "code=\"UNKNOWN(0x00000000000003E7)\", message=\"Unknown error code\"");
 }
 
 }  // namespace common_test

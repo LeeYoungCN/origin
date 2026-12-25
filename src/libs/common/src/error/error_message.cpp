@@ -105,7 +105,7 @@ std::string format_error_code(ErrorCode err_code)
     const std::string name = entry != nullptr
                                  ? std::string(entry->name)
                                  : std::format("UNKNOWN(0x{:016X})", err_code);
-    return std::format("code={}, message=\"{}\"", name, get_error_message(err_code));
+    return std::format("code=\"{}\", message=\"{}\"", name, get_error_message(err_code));
 }
 
 }  // namespace origin

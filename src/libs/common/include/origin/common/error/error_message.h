@@ -45,7 +45,7 @@ COMMON_API const char* get_error_message(ErrorCode err_code);
 namespace origin {
 
 /**
- * @brief 将错误码格式化为固定文本：code=..., message="..."。
+ * @brief 将错误码格式化为固定文本：code="...", message="..."。
  *
  * 未登记的错误码名称输出为 UNKNOWN(0x...)，用于排查原始数值；
  * message 原样取自错误码表，因此表内文案不得含引号、反斜杠或控制字符（由单测校验）。

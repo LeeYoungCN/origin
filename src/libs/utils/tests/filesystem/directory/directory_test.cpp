@@ -84,6 +84,14 @@ TEST_F(FilesystemDirectoryTest, IsDirectoryErrorCode)
     EXPECT_FALSE(out);
 }
 
+TEST_F(FilesystemDirectoryTest, IsDirectoryEmptyPathReturnsParamEmpty)
+{
+    bool out = true;
+    EXPECT_EQ(is_directory("", out), ERR_COMM_PARAM_EMPTY);
+    EXPECT_TRUE(out);
+    EXPECT_FALSE(is_directory(""));
+}
+
 TEST_F(FilesystemDirectoryTest, IsDirectoryInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));

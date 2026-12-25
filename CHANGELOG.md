@@ -99,7 +99,8 @@
   分别判断路径是否为普通文件、是否为目录，语义不变。
 - **BREAKING** `utils`：`create_dir()` / `delete_dir()` 重命名为
   `create_directory()` / `delete_directory()`，语义不变。
-- `utils`：`create_directory` / `delete_directory` 输入空路径返回 `ERR_COMM_PARAM_EMPTY`。
+- `utils`：`is_directory` / `create_directory` / `delete_directory` 输入空路径返回
+  `ERR_COMM_PARAM_EMPTY`。
 - `utils`：新增 `ErrorCode is_directory(std::string_view, bool&)` 重载；路径非法 UTF-8
   返回 `ERR_FILESYS_PATH_UTF8_INVALID`。
 - `utils`：`create_file` / `delete_file` 校验输入路径 UTF-8，非法路径返回

@@ -9,12 +9,10 @@
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
 #include "origin/common/types/error_code_types.h"
-#include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
 
 #include "filesystem/detail/directory_impl.hpp"
-#include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
@@ -25,22 +23,25 @@ namespace fs = std::filesystem;
 
 ErrorCode is_directory(std::string_view path, bool& out)
 {
-    std::string_view operation = "Is directory";
+    constexpr std::string_view kOperation = "Is directory";
+    if (path.empty()) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_COMM_PARAM_EMPTY),
+                           detail::format_log_field("directory", path));
+        return ERR_COMM_PARAM_EMPTY;
+    }
+
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
-    EntryType type = EntryType::Unknown;
-    if (const ErrorCode err_code = detail::get_entry_type(fs_path, type);
-        err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-    out = type == EntryType::Directory;
-    return ERR_COMM_SUCCESS;
+
+    return detail::is_directory(fs_path, out, detail::format_log_field("directory", path));
 }
 
 bool is_directory(std::string_view path)

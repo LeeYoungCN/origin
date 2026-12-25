@@ -23,6 +23,19 @@
 namespace fs = std::filesystem;
 
 namespace origin::filesystem::detail {
+ErrorCode is_directory(const std::filesystem::path& fs_path, bool& out, std::string_view param)
+{
+    const std::string context =
+        param.empty() ? format_path_field(fs_path, "directory") : std::string(param);
+    EntryType type = EntryType::Unknown;
+    if (const ErrorCode err_code = get_entry_type(fs_path, type, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    out = type == EntryType::Directory;
+    return ERR_COMM_SUCCESS;
+}
+
 ErrorCode create_directory(const std::filesystem::path& fs_path,
                            bool recursive,
                            std::string_view param)

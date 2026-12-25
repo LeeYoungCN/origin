@@ -520,8 +520,9 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 判断路径是否为目录
  * @param path 待判断的路径（UTF-8）
  * @param[out] out 成功时写入判断结果；失败时保持不变
- * @return 成功返回 ERR_COMM_SUCCESS；path 不是合法 UTF-8 返回
- *         ERR_FILESYS_PATH_UTF8_INVALID；路径查询失败（如权限不足）返回映射后的原始错误码
+ * @return 成功返回 ERR_COMM_SUCCESS；path 为空返回 ERR_COMM_PARAM_EMPTY；path 不是
+ *         合法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID；路径查询失败（如权限不足）
+ *         返回映射后的原始错误码
  * @note 路径不存在或不是目录时仍返回 ERR_COMM_SUCCESS，out 为 false；
  *       查询失败时 out 保持不变。
  */

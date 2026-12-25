@@ -24,12 +24,12 @@ namespace origin::filesystem {
 
 ErrorCode get_entry_type(std::string_view path, EntryType& out)
 {
-    std::string_view operation = "Get entry type";
+    constexpr std::string_view kOperation = "Get entry type";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }

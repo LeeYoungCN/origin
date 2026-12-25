@@ -9,6 +9,8 @@
 #include <string>
 #include <string_view>
 
+#include "origin/common/format/kv.hpp"
+
 #include "filesystem/detail/path_encoding.hpp"
 
 namespace origin::filesystem::detail {
@@ -17,16 +19,16 @@ std::string format_path_field(std::string_view key, const std::filesystem::path&
 {
     std::string path_text;
     if (!path_to_utf8(path, path_text)) {
-        return format_log_field(key, "<invalid path>");
+        return format_kv_field(key, "<invalid path>");
     }
 
-    return format_log_field(key, path_text);
+    return format_kv_field(key, path_text);
 }
 
 std::string format_directory_param(std::string_view path, bool recursive)
 {
     return std::format(
-        R"({}, {})", format_log_field("directory", path), format_log_field("recursive", recursive));
+        R"({}, {})", format_kv_field("directory", path), format_kv_field("recursive", recursive));
 }
 
 std::string format_directory_path_param(const std::filesystem::path& fs_path, bool recursive)

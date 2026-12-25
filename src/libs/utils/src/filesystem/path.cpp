@@ -14,11 +14,11 @@
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
 
 #include "origin/filesystem/filesystem.h"
 
-#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 #include "filesystem/detail/path_impl.hpp"
 
@@ -67,7 +67,7 @@ ErrorCode join_paths_impl(const Parts& parts, std::string& out)
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, format_kv_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 
@@ -93,12 +93,12 @@ ErrorCode path_lexical_impl(std::string_view operation, std::string_view path, s
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}, native_path_size={}.",
                            operation,
                            format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           detail::format_log_field("path", path),
+                           format_kv_field("path", path),
                            fs_result.native().size());
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", operation, detail::format_log_field("path", out));
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", operation, format_kv_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 
@@ -185,7 +185,7 @@ ErrorCode normalize_path(std::string_view path, std::string& out)
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, format_kv_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 
@@ -223,8 +223,8 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
 
     fs::path fs_result;
     const std::string param = std::format("{}, {}",
-                                          detail::format_log_field("rel_path", rel_path),
-                                          detail::format_log_field("base_dir", base_dir));
+                                          format_kv_field("rel_path", rel_path),
+                                          format_kv_field("base_dir", base_dir));
     const ErrorCode err_code = detail::make_absolute_path(fs_rel, fs_base, fs_result, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
@@ -239,7 +239,7 @@ ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_di
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, format_kv_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 
@@ -260,7 +260,7 @@ ErrorCode make_absolute_path(std::string_view path, std::string& out)
     }
 
     fs::path fs_absolute;
-    const std::string param = detail::format_log_field("path", path);
+    const std::string param = format_kv_field("path", path);
     const ErrorCode err_code = detail::make_absolute_path(fs_path, fs_absolute, param);
     if (err_code != ERR_COMM_SUCCESS) {
         return err_code;
@@ -275,7 +275,7 @@ ErrorCode make_absolute_path(std::string_view path, std::string& out)
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
     out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, format_kv_field("path", out));
     return ERR_COMM_SUCCESS;
 }
 

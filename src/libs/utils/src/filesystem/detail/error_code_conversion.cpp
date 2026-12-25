@@ -4,8 +4,6 @@
  */
 #include "filesystem/detail/error_code_conversion.hpp"
 
-#include "filesystem/detail/log_format.hpp"
-
 #include "origin/common/error/error_codes.h"
 #include "origin/common/macros/compiler.h"
 
@@ -33,6 +31,7 @@
 #include <unordered_map>
 
 #include "origin/common/debug/debug_logger.hpp"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
 
 namespace {
@@ -128,16 +127,16 @@ ErrorCode to_error_code(const std::exception& ex)
     // 永远不会命中，所有异常都会被当成普通 std::exception。
     if (const auto* fse = dynamic_cast<const std::filesystem::filesystem_error*>(&ex)) {
         ORIGIN_DEBUG_WARN("File system error. {}, {}, value={}.",
-                          format_log_field("message", fse->what()),
-                          format_log_field("category", fse->code().category().name()),
+                          format_kv_field("message", fse->what()),
+                          format_kv_field("category", fse->code().category().name()),
                           fse->code().value());
         return fse->code() ? to_error_code(fse->code()) : ERR_COMM_SYSTEM_ERROR;
     }
 
     if (const auto* se = dynamic_cast<const std::system_error*>(&ex)) {
         ORIGIN_DEBUG_WARN("System error. {}, {}, value={}.",
-                          format_log_field("message", se->what()),
-                          format_log_field("category", se->code().category().name()),
+                          format_kv_field("message", se->what()),
+                          format_kv_field("category", se->code().category().name()),
                           se->code().value());
         return se->code() ? to_error_code(se->code()) : ERR_COMM_SYSTEM_ERROR;
     }
@@ -159,8 +158,8 @@ ErrorCode to_error_code(const std::error_code& ec)
     // 转换失败时输出 WARN，便于默认 INFO 级别下观察映射线索；调用方仍会自行上报，
     // Debug 下可能出现重复日志。
     ORIGIN_DEBUG_WARN("Convert error. {}, {}, value={}.",
-                      format_log_field("message", error_message_utf8(ec)),
-                      format_log_field("category", ec.category().name()),
+                      format_kv_field("message", error_message_utf8(ec)),
+                      format_kv_field("category", ec.category().name()),
                       ec.value());
 
     if (ec.category() == std::system_category()) {

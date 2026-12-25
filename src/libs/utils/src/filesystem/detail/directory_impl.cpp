@@ -12,6 +12,7 @@
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -57,7 +58,7 @@ ErrorCode create_directory(const std::filesystem::path& fs_path,
         ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_NOT_DIRECTORY),
-                           format_log_field("type", get_entry_type_name(type)),
+                           format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_DIRECTORY;
     }
@@ -98,7 +99,7 @@ ErrorCode delete_directory(const std::filesystem::path& fs_path,
         ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_NOT_DIRECTORY),
-                           format_log_field("type", get_entry_type_name(type)),
+                           format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_DIRECTORY;
     }

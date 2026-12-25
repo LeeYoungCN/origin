@@ -35,6 +35,7 @@
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
@@ -44,7 +45,6 @@
 #include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/file_impl.hpp"
-#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
@@ -300,7 +300,7 @@ ErrorCode is_file(std::string_view path, bool& out)
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::is_file(fs_path, out, detail::format_log_field("file", path));
+    return detail::is_file(fs_path, out, format_kv_field("file", path));
 }
 
 bool is_file(std::string_view path)
@@ -322,7 +322,7 @@ ErrorCode create_file(std::string_view path)
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::create_file(fs_path, detail::format_log_field("file", path));
+    return detail::create_file(fs_path, format_kv_field("file", path));
 }
 
 ErrorCode delete_file(std::string_view path)
@@ -337,7 +337,7 @@ ErrorCode delete_file(std::string_view path)
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::delete_file(fs_path, detail::format_log_field("file", path));
+    return detail::delete_file(fs_path, format_kv_field("file", path));
 }
 
 ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
@@ -349,7 +349,7 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           detail::format_log_field("src_size", src.size()));
+                           format_kv_field("src_size", src.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -357,14 +357,14 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           detail::format_log_field("dest_size", dest.size()));
+                           format_kv_field("dest_size", dest.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     const std::string param = std::format("{}, {}, {}",
-                                          detail::format_log_field("src", src),
-                                          detail::format_log_field("dest", dest),
-                                          detail::format_log_field("overwrite", overwrite));
+                                          format_kv_field("src", src),
+                                          format_kv_field("dest", dest),
+                                          format_kv_field("overwrite", overwrite));
     return detail::copy_file(fs_src, fs_dest, overwrite, param);
 }
 
@@ -377,7 +377,7 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           detail::format_log_field("src_size", src.size()));
+                           format_kv_field("src_size", src.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
@@ -385,14 +385,14 @@ ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrit
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           detail::format_log_field("dest_size", dest.size()));
+                           format_kv_field("dest_size", dest.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
     const std::string param = std::format("{}, {}, {}",
-                                          detail::format_log_field("src", src),
-                                          detail::format_log_field("dest", dest),
-                                          detail::format_log_field("overwrite", overwrite));
+                                          format_kv_field("src", src),
+                                          format_kv_field("dest", dest),
+                                          format_kv_field("overwrite", overwrite));
 
     return detail::rename_file(fs_src, fs_dest, overwrite, param);
 }

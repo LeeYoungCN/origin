@@ -14,6 +14,7 @@
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
@@ -45,7 +46,7 @@ ErrorCode check_existing_file(const std::filesystem::path& path,
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
                            operation,
                            format_error_code(ERR_FILESYS_NOT_FILE),
-                           format_log_field("type", get_entry_type_name(type)),
+                           format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
     }
@@ -72,7 +73,7 @@ ErrorCode check_destination_file(const std::filesystem::path& path,
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
                            operation,
                            format_error_code(ERR_FILESYS_NOT_FILE),
-                           format_log_field("type", get_entry_type_name(type)),
+                           format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
     }
@@ -107,7 +108,7 @@ std::string format_src_dest_context(const std::filesystem::path& fs_src,
     return std::format("{}, {}, {}",
                        format_path_field("src", fs_src),
                        format_path_field("dest", fs_dest),
-                       format_log_field("overwrite", overwrite));
+                       format_kv_field("overwrite", overwrite));
 }
 }  // namespace
 
@@ -142,7 +143,7 @@ ErrorCode create_file(const std::filesystem::path& fs_path, std::string_view par
         ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_NOT_FILE),
-                           format_log_field("type", get_entry_type_name(type)),
+                           format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
     }
@@ -178,7 +179,7 @@ ErrorCode delete_file(const std::filesystem::path& fs_path, std::string_view par
         ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_NOT_FILE),
-                           format_log_field("type", get_entry_type_name(type)),
+                           format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
     }

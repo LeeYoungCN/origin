@@ -8,6 +8,7 @@
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
 
 #include "origin/filesystem/filesystem.h"
@@ -28,7 +29,7 @@ ErrorCode is_directory(std::string_view path, bool& out)
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_COMM_PARAM_EMPTY),
-                           detail::format_log_field("directory", path));
+                           format_kv_field("directory", path));
         return ERR_COMM_PARAM_EMPTY;
     }
 
@@ -41,7 +42,7 @@ ErrorCode is_directory(std::string_view path, bool& out)
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::is_directory(fs_path, out, detail::format_log_field("directory", path));
+    return detail::is_directory(fs_path, out, format_kv_field("directory", path));
 }
 
 bool is_directory(std::string_view path)
@@ -58,7 +59,7 @@ ErrorCode create_directory(std::string_view path, bool recursive)
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_COMM_PARAM_EMPTY),
-                           detail::format_log_field("directory", path));
+                           format_kv_field("directory", path));
         return ERR_COMM_PARAM_EMPTY;
     }
 
@@ -82,7 +83,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_COMM_PARAM_EMPTY),
-                           detail::format_log_field("directory", path));
+                           format_kv_field("directory", path));
         return ERR_COMM_PARAM_EMPTY;
     }
 

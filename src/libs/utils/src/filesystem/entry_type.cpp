@@ -9,13 +9,13 @@
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
 #include "origin/common/error/error_message.h"
+#include "origin/common/format/kv.hpp"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
 
 #include "filesystem/detail/entry_type_impl.hpp"
-#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
 namespace fs = std::filesystem;
@@ -34,7 +34,7 @@ ErrorCode get_entry_type(std::string_view path, EntryType& out)
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::get_entry_type(fs_path, out, detail::format_log_field("path", path));
+    return detail::get_entry_type(fs_path, out, format_kv_field("path", path));
 }
 
 EntryType get_entry_type(std::string_view path)

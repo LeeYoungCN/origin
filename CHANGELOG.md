@@ -32,6 +32,8 @@
   输出固定格式 `code="...", message="..."`。跨模块返回（如 utils 接口返回 `ERR_COMM_*`）
   无需调用方挑选查询函数。按模块命名的旧文案函数 `get_comm_err_msg` / `get_utils_err_msg`
   及兼容头 `common_error_code.h` / `utils_error_code.h` 已删除，统一使用这些查询入口。
+- `common`：新增公共头 `origin/common/format/kv.hpp`，提供 `origin::format_kv_field(key, value)`
+  生成单个 KV 字段文本：算术类型（数字、布尔）裸写，字符串加双引号，供日志与文本输出复用。
 - `logging`：新增 `create_task_pool()` 无参重载与 C ABI `origin_create_task_pool_default()`，
   默认容量 `TASK_POOL_DEFAULT_CAPACITY`（8192）、默认工作线程数
   `TASK_POOL_DEFAULT_THREAD_CNT`（1）。`TaskPool` 补上上限校验：容量上限

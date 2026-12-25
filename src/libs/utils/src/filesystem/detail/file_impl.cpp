@@ -86,6 +86,29 @@ ErrorCode check_destination_file(const std::filesystem::path& path,
 
     return ERR_COMM_SUCCESS;
 }
+
+ErrorCode check_src_dest(const std::filesystem::path& fs_src,
+                         const std::filesystem::path& fs_dest,
+                         bool overwrite,
+                         std::string_view operation,
+                         std::string_view context)
+{
+    if (const ErrorCode err_code = check_existing_file(fs_src, operation, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+    return check_destination_file(fs_dest, overwrite, operation, context);
+}
+
+std::string format_src_dest_context(const std::filesystem::path& fs_src,
+                                    const std::filesystem::path& fs_dest,
+                                    bool overwrite)
+{
+    return std::format("{}, {}, {}",
+                       format_path_field("src", fs_src),
+                       format_path_field("dest", fs_dest),
+                       format_log_field("overwrite", overwrite));
+}
 }  // namespace
 
 ErrorCode is_file(const std::filesystem::path& fs_path, bool& out, std::string_view param)
@@ -180,19 +203,10 @@ ErrorCode copy_file(const std::filesystem::path& fs_src,
 {
     constexpr std::string_view kOperation = "Copy file";
     const std::string context =
-        param.empty() ? std::format("{}, {}, {}",
-                                    format_path_field("src", fs_src),
-                                    format_path_field("dest", fs_dest),
-                                    format_log_field("overwrite", overwrite))
-                      : std::string(param);
+        param.empty() ? format_src_dest_context(fs_src, fs_dest, overwrite) : std::string(param);
 
-    ErrorCode err_code = check_existing_file(fs_src, kOperation, context);
-    if (err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-
-    err_code = check_destination_file(fs_dest, overwrite, kOperation, context);
-    if (err_code != ERR_COMM_SUCCESS) {
+    if (const ErrorCode err_code = check_src_dest(fs_src, fs_dest, overwrite, kOperation, context);
+        err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
     const fs::copy_options option =
@@ -200,7 +214,32 @@ ErrorCode copy_file(const std::filesystem::path& fs_src,
 
     std::error_code ec;
     fs::copy_file(fs_src, fs_dest, option, ec);
-    err_code = to_error_code(ec);
+    const ErrorCode err_code = to_error_code(ec);
+    if (err_code != ERR_COMM_SUCCESS) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        return err_code;
+    }
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
+    return ERR_COMM_SUCCESS;
+}
+
+ErrorCode rename_file(const std::filesystem::path& fs_src,
+                      const std::filesystem::path& fs_dest,
+                      bool overwrite,
+                      std::string_view param)
+{
+    constexpr std::string_view kOperation = "Rename file";
+    const std::string context =
+        param.empty() ? format_src_dest_context(fs_src, fs_dest, overwrite) : std::string(param);
+
+    if (const ErrorCode err_code = check_src_dest(fs_src, fs_dest, overwrite, kOperation, context);
+        err_code != ERR_COMM_SUCCESS) {
+        return err_code;
+    }
+
+    std::error_code ec;
+    fs::rename(fs_src, fs_dest, ec);
+    const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
         ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
         return err_code;

@@ -81,34 +81,6 @@ ErrorCode check_existing_file(const std::filesystem::path& path,
     return ERR_COMM_SUCCESS;
 }
 
-ErrorCode check_destination_file(const std::filesystem::path& path,
-                                 bool overwrite,
-                                 std::string_view operation,
-                                 std::string_view param)
-{
-    auto type = EntryType::Unknown;
-    if (const ErrorCode error_code = detail::get_entry_type(path, type);
-        error_code != ERR_COMM_SUCCESS) {
-        return error_code;
-    }
-
-    if (type == EntryType::Nonexistent) {
-        return ERR_COMM_SUCCESS;
-    }
-
-    if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR(
-            "{} failed. dest invalid. type: {}. {}.", operation, get_entry_type_name(type), param);
-        return ERR_FILESYS_NOT_FILE;
-    }
-    if (!overwrite) {
-        ORIGIN_DEBUG_ERROR("{} failed. dest already exist. {}.", operation, param);
-        return ERR_FILESYS_ALREADY_EXISTS;
-    }
-
-    return ERR_COMM_SUCCESS;
-}
-
 // write_text_file 与 write_binary_file 的公共流程。
 ErrorCode write_file_impl(std::string_view path,
                           std::string_view content,
@@ -398,41 +370,31 @@ ErrorCode copy_file(std::string_view src, std::string_view dest, bool overwrite)
 
 ErrorCode rename_file(std::string_view src, std::string_view dest, bool overwrite)
 {
-    std::string_view operation = "Rename file";
-
+    constexpr std::string_view kOperation = "Rename file";
     fs::path fs_src;
     fs::path fs_dest;
-    if (!detail::utf8_to_path(src, fs_src) || !detail::utf8_to_path(dest, fs_dest)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. src size: {}, dest size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                           src.size(),
-                           dest.size());
+    if (!detail::utf8_to_path(src, fs_src)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                           detail::format_log_field("src_size", src.size()));
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    std::string param =
-        std::format(R"(src: "{}", dest: "{}", overwrite: {})", src, dest, overwrite);
-
-    ErrorCode err_code = check_existing_file(fs_src, operation, param);
-    if (err_code != ERR_COMM_SUCCESS) {
-        return err_code;
+    if (!detail::utf8_to_path(dest, fs_dest)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                           detail::format_log_field("dest_size", dest.size()));
+        return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    err_code = check_destination_file(fs_dest, overwrite, operation, param);
-    if (err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
+    const std::string param = std::format("{}, {}, {}",
+                                          detail::format_log_field("src", src),
+                                          detail::format_log_field("dest", dest),
+                                          detail::format_log_field("overwrite", overwrite));
 
-    std::error_code ec;
-    fs::rename(fs_src, fs_dest, ec);
-    err_code = detail::to_error_code(ec);
-    if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(err_code), param);
-        return err_code;
-    }
-    ORIGIN_DEBUG_TRACE("{} success. {}.", operation, param);
-    return ERR_COMM_SUCCESS;
+    return detail::rename_file(fs_src, fs_dest, overwrite, param);
 }
 
 ErrorCode read_text_file(std::string_view path, std::string& out)

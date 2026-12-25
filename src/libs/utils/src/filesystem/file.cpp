@@ -43,6 +43,8 @@
 
 #include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
+#include "filesystem/detail/file_impl.hpp"
+#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 
@@ -316,22 +318,17 @@ namespace fs = std::filesystem;
 
 ErrorCode is_file(std::string_view path, bool& out)
 {
-    std::string_view operation = "Is file";
+    constexpr std::string_view kOperation = "Is file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
-    EntryType type = EntryType::Unknown;
-    if (const ErrorCode err_code = detail::get_entry_type(fs_path, type);
-        err_code != ERR_COMM_SUCCESS) {
-        return err_code;
-    }
-    out = type == EntryType::File;
-    return ERR_COMM_SUCCESS;
+
+    return detail::is_file(fs_path, out, detail::format_log_field("file", path));
 }
 
 bool is_file(std::string_view path)

@@ -16,6 +16,7 @@ set(SRC_LIST
     src/filesystem/detail/directory_impl.cpp
     src/filesystem/detail/entry_type_impl.cpp
     src/filesystem/detail/error_code_conversion.cpp
+    src/filesystem/detail/file_impl.cpp
     src/filesystem/detail/file_writer_impl.cpp
     src/filesystem/detail/log_format.cpp
     src/filesystem/detail/path_encoding.cpp

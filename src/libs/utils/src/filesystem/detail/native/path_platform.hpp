@@ -9,6 +9,7 @@
 
 #include <filesystem>
 #include <string_view>
+#include <system_error>
 
 #include "origin/common/types/error_code_types.h"
 
@@ -43,11 +44,13 @@ namespace origin::filesystem::detail {
 [[nodiscard]] std::filesystem::path normalize_native(const std::filesystem::path& path);
 
 /**
- * @brief 删除空目录（非递归）。
+ * @brief 删除空目录（非递归），返回原始系统错误码。
  * @details Windows 使用 RemoveDirectoryW，避免 MinGW 的 std::filesystem::remove
  *          把非空目录误报为 access denied；POSIX 使用 std::filesystem::remove。
+ * @return 成功返回空的 std::error_code；失败返回系统错误码，由调用方通过
+ *         to_error_code 映射为 Origin ErrorCode。
  */
-[[nodiscard]] ErrorCode remove_directory_native(const std::filesystem::path& path);
+[[nodiscard]] std::error_code remove_directory_native(const std::filesystem::path& path);
 
 /**
  * @brief 判断 UTF-8 路径是否超过平台路径长度限制。

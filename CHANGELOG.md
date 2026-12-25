@@ -29,7 +29,7 @@
   `origin/common/error/error_codes.h`，名称与文案集中到 Common 静态表，并新增统一查询接口
   `origin/common/error/error_message.h`：`get_error_message(ErrorCode)` 返回可读文案；
   新增 `get_error_code_name(ErrorCode)` 返回稳定符号名；新增 C++ `origin::format_error_code(ErrorCode)`
-  输出固定格式 `code=..., message="..."`。跨模块返回（如 utils 接口返回 `ERR_COMM_*`）
+  输出固定格式 `code="...", message="..."`。跨模块返回（如 utils 接口返回 `ERR_COMM_*`）
   无需调用方挑选查询函数。按模块命名的旧文案函数 `get_comm_err_msg` / `get_utils_err_msg`
   及兼容头 `common_error_code.h` / `utils_error_code.h` 已删除，统一使用这些查询入口。
 - `logging`：新增 `create_task_pool()` 无参重载与 C ABI `origin_create_task_pool_default()`，
@@ -99,6 +99,7 @@
   分别判断路径是否为普通文件、是否为目录，语义不变。
 - **BREAKING** `utils`：`create_dir()` / `delete_dir()` 重命名为
   `create_directory()` / `delete_directory()`，语义不变。
+- `utils`：`create_directory` / `delete_directory` 输入空路径返回 `ERR_COMM_PARAM_EMPTY`。
 - `utils`：新增 `ErrorCode is_directory(std::string_view, bool&)` 重载；路径非法 UTF-8
   返回 `ERR_FILESYS_PATH_UTF8_INVALID`。
 - `utils`：`create_file` / `delete_file` 校验输入路径 UTF-8，非法路径返回

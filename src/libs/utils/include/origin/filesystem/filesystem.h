@@ -549,8 +549,8 @@ UTILS_API bool is_file(std::string_view path);
  * @brief 删除目录
  * @param path 要删除的目录路径
  * @param recursive 是否递归删除非空目录（默认为true）
- * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 不是合法 UTF-8
- *         返回 ERR_FILESYS_PATH_UTF8_INVALID
+ * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码；path 为空返回
+ *         ERR_COMM_PARAM_EMPTY；path 不是合法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID
  */
 [[nodiscard]] UTILS_API ErrorCode delete_directory(std::string_view path, bool recursive = true);
 

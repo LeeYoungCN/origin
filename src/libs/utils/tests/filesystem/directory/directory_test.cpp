@@ -179,6 +179,12 @@ TEST_F(FilesystemDirectoryTest, DeleteDirectoryNonDirectory)
     EXPECT_EQ(delete_directory(process_), ERR_FILESYS_NOT_DIRECTORY);
 }
 
+TEST_F(FilesystemDirectoryTest, DeleteDirectoryEmptyPathReturnsParamEmpty)
+{
+    EXPECT_EQ(delete_directory(""), ERR_COMM_PARAM_EMPTY);
+    EXPECT_EQ(delete_directory("", false), ERR_COMM_PARAM_EMPTY);
+}
+
 TEST_F(FilesystemDirectoryTest, DeleteDirectoryInvalidUtf8ReturnsPathInvalid)
 {
     const std::string invalid(1, static_cast<char>(0xFF));

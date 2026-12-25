@@ -23,7 +23,7 @@ protected:
     {
         process_ = origin::process::get_executable_path();
         process_parent_ = origin::filesystem::get_parent_path(process_);
-        cwd_ = origin::filesystem::get_current_working_dir();
+        cwd_ = origin::filesystem::get_current_working_directory();
         pid_ = origin::process::get_curr_proc_id();
     };
     void TearDown() override {};

@@ -99,6 +99,8 @@
   分别判断路径是否为普通文件、是否为目录，语义不变。
 - **BREAKING** `utils`：`create_dir()` / `delete_dir()` 重命名为
   `create_directory()` / `delete_directory()`，语义不变。
+- **BREAKING** `utils`：`get_current_working_dir()` 重命名为
+  `get_current_working_directory()`，语义不变。
 - `utils`：`is_directory` / `create_directory` / `delete_directory` 输入空路径返回
   `ERR_COMM_PARAM_EMPTY`。
 - `utils`：新增 `ErrorCode is_directory(std::string_view, bool&)` 重载；路径非法 UTF-8
@@ -195,10 +197,10 @@
   `get_curr_thread_name` 直接返回 `std::string`。这些接口没有可恢复的运行时失败，不再用
   `ErrorCode` 表达“参数越界/未设置”。
 - `filesystem` 的读/路径接口改为 `ErrorCode` + 出参：`read_text_file`、
-  `get_file_size`、`get_entry_type`、`get_current_working_dir`、`join_paths`、
+  `get_file_size`、`get_entry_type`、`get_current_working_directory`、`join_paths`、
   `normalize_path`、`make_absolute_path`；兼容重载已删除。
 - 新增路径编码错误码：`ERR_FILESYS_PATH_UTF8_INVALID`（输入路径不是合法 UTF-8）、
-  `ERR_FILESYS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_dir`
+  `ERR_FILESYS_PATH_ENCODE_FAILED`（原生路径无法编码为 UTF-8）；`get_current_working_directory`
   在 `path_to_utf8` 失败时返回后者。
 - `join_paths` 空列表不再返回 `ERR_FILESYS_PATH_INVALID`，改为成功并返回空串；空片段会被忽略；
   拼接过程改为先转 `fs::path`，失败返回 `ERR_FILESYS_PATH_UTF8_INVALID` / `ERR_FILESYS_PATH_ENCODE_FAILED`。

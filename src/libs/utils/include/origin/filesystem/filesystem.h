@@ -79,14 +79,14 @@ inline const char* get_file_mode_str(bool overwrite)
  * @param[out] out 当前工作路径；失败时不被修改
  * @return 成功返回 ERR_COMM_SUCCESS，失败返回错误码
  */
-[[nodiscard]] UTILS_API ErrorCode get_current_working_dir(std::string& out);
+[[nodiscard]] UTILS_API ErrorCode get_current_working_directory(std::string& out);
 
 /**
  * @brief 获取当前工作路径（忽略错误码）
  * @return 当前工作路径；获取失败或结果无法编码为 UTF-8 时返回空串
  * @note 与 ErrorCode 重载语义一致；需要错误原因时改用 ErrorCode 版本。
  */
-[[nodiscard]] UTILS_API std::string get_current_working_dir();
+[[nodiscard]] UTILS_API std::string get_current_working_directory();
 
 /**
  * @brief 拼接多个路径片段为完整路径

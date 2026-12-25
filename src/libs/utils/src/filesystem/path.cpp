@@ -6,7 +6,6 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -17,29 +16,28 @@
 
 #include "origin/filesystem/filesystem.h"
 
-#include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/native/path_platform.hpp"
 #include "filesystem/detail/path_encoding.hpp"
+#include "filesystem/detail/path_impl.hpp"
 
 namespace origin::filesystem {
 namespace fs = std::filesystem;
 
 // ------------------------------ 系统路径接口 ------------------------------
 
-ErrorCode get_current_working_dir(std::string& out)
+ErrorCode get_current_working_directory(std::string& out)
 {
-    std::error_code ec;
-    const fs::path cwd = fs::current_path(ec);
-    std::string_view operation = "Get current working directory";
-    if (ErrorCode err = detail::to_error_code(ec); err != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}.", operation, get_error_message(err));
-        return err;
+    constexpr std::string_view kOperation = "Get current working directory";
+    fs::path cwd;
+    const ErrorCode err_code = detail::get_current_working_directory(cwd);
+    if (err_code != ERR_COMM_SUCCESS) {
+        return err_code;
     }
     std::string result;
     if (!detail::path_to_utf8(cwd, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. native_path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
                            cwd.native().size());
         return ERR_FILESYS_PATH_ENCODE_FAILED;
     }
@@ -47,10 +45,10 @@ ErrorCode get_current_working_dir(std::string& out)
     return ERR_COMM_SUCCESS;
 }
 
-std::string get_current_working_dir()
+std::string get_current_working_directory()
 {
     std::string out;
-    (void)get_current_working_dir(out);
+    (void)get_current_working_directory(out);
     return out;
 }
 
@@ -140,7 +138,7 @@ std::string normalize_path(std::string_view path)
 ErrorCode make_absolute_path(std::string_view rel_path, std::string_view base_dir, std::string& out)
 {
     if (rel_path.empty() && base_dir.empty()) {
-        return get_current_working_dir(out);
+        return get_current_working_directory(out);
     }
     std::string_view operation = "Make absolute path";
     fs::path fs_rel;

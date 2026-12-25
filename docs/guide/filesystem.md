@@ -66,7 +66,7 @@ struct FileInfo {
 | `get_entry_type(path, out)` | 查询条目类型；成功返回 `ERR_COMM_SUCCESS`，不存在时 `out` 为 `Nonexistent`，无法识别的类型为 `Unknown`；路径非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`；查询失败返回原始错误码且 `out` 不变；符号链接返回链接本身 |
 | `get_entry_type(path)` | 返回 `EntryType`；不存在返回 `Nonexistent`，转换失败或查询失败返回 `Unknown`；符号链接返回链接本身 |
 | `get_entry_type_name(type)` | 枚举转字符串 |
-| `get_current_working_dir(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_FILESYS_PATH_ENCODE_FAILED` |
+| `get_current_working_directory(out)` | 当前工作目录；`path_to_utf8` 失败返回 `ERR_FILESYS_PATH_ENCODE_FAILED` |
 | `join_paths(parts, out)` | 拼接路径；空列表返回空串（成功），空片段忽略；片段不是合法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID` |
 | `normalize_path(path, out)` | `lexically_normal`：折叠 `.`、`..`、重复分隔符 |
 | `make_absolute_path(rel_path, base_dir, out)` | 空 `rel_path` 返回 `base_dir`（为空取 cwd）；绝对路径忽略 `base_dir`；Windows `\foo`、`C:foo` 按系统语义解析；其余按 `base_dir / rel_path` |
@@ -162,7 +162,7 @@ public:
 
 | 接口 | 失败时 |
 |---|---|
-| `std::string get_current_working_dir()` | 空串 |
+| `std::string get_current_working_directory()` | 空串 |
 | `std::string join_paths(parts)` | 空串（空列表也返回空串） |
 | `std::string normalize_path(path)` | 空串 |
 | `std::string absolute_path(rel_path, base_dir = "")` | 空串 |

@@ -19,6 +19,7 @@ set(SRC_LIST
     src/filesystem/detail/file_writer_impl.cpp
     src/filesystem/detail/log_format.cpp
     src/filesystem/detail/path_encoding.cpp
+    src/filesystem/detail/path_impl.cpp
     src/filesystem/detail/native/file_handle.cpp
     src/filesystem/detail/native/path_platform.cpp
     # process / string / thread

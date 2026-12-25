@@ -99,6 +99,7 @@
 
 - `origin::format_error_code` 已输出 `code="...", message="..."`，错误段与定位段之间已按
   三段式使用 `. `；
-- `detail::format_log_field` 目前只加引号、未做转义，需按第 4 节补齐；
+- `detail::format_log_field` 已按值类型区分：算术类型（数字、布尔）裸写，字符串加引号，
+  但字符串转义尚未实现，需按第 4 节补齐；
 - `filesystem` 已迁移的日志已按三段式与行末句号对齐；其余模块的旧格式日志在各自整改时
   对齐。

@@ -13,11 +13,6 @@
 
 namespace origin::filesystem::detail {
 
-std::string format_log_field(std::string_view key, std::string_view value)
-{
-    return std::format(R"({}="{}")", key, value);
-}
-
 std::string format_path_field(std::string_view key, const std::filesystem::path& path)
 {
     std::string path_text;
@@ -30,7 +25,8 @@ std::string format_path_field(std::string_view key, const std::filesystem::path&
 
 std::string format_directory_param(std::string_view path, bool recursive)
 {
-    return std::format(R"({}, recursive={})", format_log_field("directory", path), recursive);
+    return std::format(
+        R"({}, {})", format_log_field("directory", path), format_log_field("recursive", recursive));
 }
 
 std::string format_directory_path_param(const std::filesystem::path& fs_path, bool recursive)

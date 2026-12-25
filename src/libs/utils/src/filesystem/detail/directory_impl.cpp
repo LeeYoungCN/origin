@@ -50,11 +50,11 @@ ErrorCode create_directory(const std::filesystem::path& fs_path,
         return status_code;
     }
     if (type == EntryType::Directory) {
-        ORIGIN_DEBUG_TRACE("{} succeeded. Directory already exists. {}", kOperation, context);
+        ORIGIN_DEBUG_TRACE("{} succeeded. Directory already exists. {}.", kOperation, context);
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}",
+        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_NOT_DIRECTORY),
                            format_log_field("type", get_entry_type_name(type)),
@@ -70,10 +70,10 @@ ErrorCode create_directory(const std::filesystem::path& fs_path,
     }
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
         return err_code;
     }
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}", kOperation, context);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
     return ERR_COMM_SUCCESS;
 }
 
@@ -91,11 +91,11 @@ ErrorCode delete_directory(const std::filesystem::path& fs_path,
         return status_code;
     }
     if (type == EntryType::Nonexistent) {
-        ORIGIN_DEBUG_TRACE("{} succeeded. Directory not found. {}", kOperation, context);
+        ORIGIN_DEBUG_TRACE("{} succeeded. Directory not found. {}.", kOperation, context);
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Directory) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}",
+        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_NOT_DIRECTORY),
                            format_log_field("type", get_entry_type_name(type)),
@@ -111,10 +111,10 @@ ErrorCode delete_directory(const std::filesystem::path& fs_path,
     }
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
         return err_code;
     }
-    ORIGIN_DEBUG_TRACE("{} succeeded. {}", kOperation, context);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
     return ERR_COMM_SUCCESS;
 }
 }  // namespace origin::filesystem::detail

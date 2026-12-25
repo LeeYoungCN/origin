@@ -55,7 +55,7 @@ ErrorCode create_directory(std::string_view path, bool recursive)
 {
     constexpr std::string_view kOperation = "Create directory";
     if (path.empty()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_COMM_PARAM_EMPTY),
                            detail::format_log_field("directory", path));
@@ -64,7 +64,7 @@ ErrorCode create_directory(std::string_view path, bool recursive)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
@@ -79,7 +79,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
 {
     constexpr std::string_view kOperation = "Delete directory";
     if (path.empty()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
                            kOperation,
                            format_error_code(ERR_COMM_PARAM_EMPTY),
                            detail::format_log_field("directory", path));
@@ -88,7 +88,7 @@ ErrorCode delete_directory(std::string_view path, bool recursive)
 
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
                            kOperation,
                            format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());

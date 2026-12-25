@@ -5,6 +5,7 @@
 #include "filesystem/detail/directory_impl.hpp"
 
 #include <filesystem>
+#include <format>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -20,10 +21,24 @@
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/path_platform.hpp"
+#include "filesystem/detail/path_encoding.hpp"
 
 namespace fs = std::filesystem;
 
 namespace origin::filesystem::detail {
+namespace {
+std::string format_directory_path_param(const std::filesystem::path& fs_path, bool recursive)
+{
+    std::string directory_text;
+    if (!path_to_utf8(fs_path, directory_text)) {
+        directory_text = "<invalid path>";
+    }
+    return std::format("{}, {}",
+                       format_kv_field("directory", directory_text),
+                       format_kv_field("recursive", recursive));
+}
+}  // namespace
+
 ErrorCode is_directory(const std::filesystem::path& fs_path, bool& out, std::string_view param)
 {
     const std::string context =

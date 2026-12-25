@@ -122,4 +122,9 @@ bool is_absolute_path(const std::filesystem::path& fs_path)
     return is_platform_absolute(fs_path);
 }
 
+bool is_path_too_long(std::string_view path)
+{
+    return is_path_too_long_utf8(path);
+}
+
 }  // namespace origin::filesystem::detail

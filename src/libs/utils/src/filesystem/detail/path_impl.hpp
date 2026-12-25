@@ -121,6 +121,15 @@ namespace origin::filesystem::detail {
  */
 [[nodiscard]] bool is_absolute_path(const std::filesystem::path& fs_path);
 
+/**
+ * @brief 判断 UTF-8 路径是否超过平台长度限制。
+ * @param path 待检查的 UTF-8 路径文本；不做 UTF-8 转原生路径。
+ * @return 超过限制返回 true，否则返回 false；Windows 下非法 UTF-8 按过长处理。
+ * @note 内部函数，不导出到公共头文件；按平台原生单位计算（Windows 转 UTF-16 码元，
+ *       POSIX 比较 UTF-8 字节数），仅作快速预检，不返回 ErrorCode，也不记录日志。
+ */
+[[nodiscard]] bool is_path_too_long(std::string_view path);
+
 }  // namespace origin::filesystem::detail
 
 #endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_PATH_IMPL_HPP

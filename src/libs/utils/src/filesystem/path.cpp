@@ -19,7 +19,6 @@
 #include "origin/filesystem/filesystem.h"
 
 #include "filesystem/detail/log_format.hpp"
-#include "filesystem/detail/native/path_platform.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 #include "filesystem/detail/path_impl.hpp"
 
@@ -360,7 +359,7 @@ bool is_absolute_path(std::string_view path)
 
 bool is_path_too_long(std::string_view path)
 {
-    return detail::is_path_too_long_utf8(path);
+    return detail::is_path_too_long(path);
 }
 
 }  // namespace origin::filesystem

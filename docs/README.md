@@ -21,6 +21,7 @@
 ## 组件与工具
 
 - [Logging](guide/logging.md)：logger、formatter、sink 和 C API
+- [调试日志内容格式](guide/log_format.md)：`ORIGIN_DEBUG_*` 日志正文的事件句与 KV 字段规范
 - [日期时间](guide/date_time.md)：`origin::date_time`
 - [文件系统](guide/filesystem.md)：`origin::filesystem`
 - [错误码](guide/system_error_code.md)：`ErrorCode` 与 `std::error_category`

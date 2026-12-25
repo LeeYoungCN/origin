@@ -24,6 +24,9 @@
 
 静态库形态可用 `LOGGING_STATIC` 宏控制（默认导出动态库）。
 
+本模块的 `Logger` 输出自由文本；库内各模块通过 `ORIGIN_DEBUG_*` 输出的调试日志正文格式见
+[调试日志内容格式](log_format.md)。
+
 ## 2. 快速开始
 
 库内部已经默认创建了一个 root logger（`SyncLogger` + `StdoutSink`），所以什么都不配置也能直接输出：

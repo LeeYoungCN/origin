@@ -22,6 +22,9 @@
 
 ### 新增
 
+- 文档：新增 `docs/guide/log_format.md`，约定调试日志正文采用“事件句 + `key=value` 字段”，
+  值按类型定界（字符串始终 `"..."`、数字/布尔裸写、数组 `[...]`、对象 `{...}`），
+  容器内按 JSON 规则转义；同步文档索引与 Logging 指南入口。
 - `common`：建立公共错误目录，所有类别的错误码定义集中到
   `origin/common/error/error_codes.h`，名称与文案集中到 Common 静态表，并新增统一查询接口
   `origin/common/error/error_message.h`：`get_error_message(ErrorCode)` 返回可读文案；

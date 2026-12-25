@@ -97,4 +97,29 @@ ErrorCode make_absolute_path(const std::filesystem::path& fs_path,
     return ERR_COMM_SUCCESS;
 }
 
+std::filesystem::path get_parent_path(const std::filesystem::path& fs_path)
+{
+    return fs_path.parent_path();
+}
+
+std::filesystem::path get_filename(const std::filesystem::path& fs_path)
+{
+    return fs_path.filename();
+}
+
+std::filesystem::path get_stem(const std::filesystem::path& fs_path)
+{
+    return fs_path.stem();
+}
+
+std::filesystem::path get_extension(const std::filesystem::path& fs_path)
+{
+    return fs_path.extension();
+}
+
+bool is_absolute_path(const std::filesystem::path& fs_path)
+{
+    return is_platform_absolute(fs_path);
+}
+
 }  // namespace origin::filesystem::detail

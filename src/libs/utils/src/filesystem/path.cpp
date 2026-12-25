@@ -72,6 +72,37 @@ ErrorCode join_paths_impl(const Parts& parts, std::string& out)
     return ERR_COMM_SUCCESS;
 }
 
+// 纯词法路径操作的公共实现：统一处理空路径短路、UTF-8 转换、日志与错误码。
+template <std::filesystem::path (*Op)(const std::filesystem::path&)>
+ErrorCode path_lexical_impl(std::string_view operation, std::string_view path, std::string& out)
+{
+    if (path.empty()) {
+        out.clear();
+        return ERR_COMM_SUCCESS;
+    }
+    fs::path fs_path;
+    if (!detail::utf8_to_path(path, fs_path)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           operation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                           path.size());
+        return ERR_FILESYS_PATH_UTF8_INVALID;
+    }
+    const fs::path fs_result = Op(fs_path);
+    std::string result;
+    if (!detail::path_to_utf8(fs_result, result)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, native_path_size={}.",
+                           operation,
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
+                           detail::format_log_field("path", path),
+                           fs_result.native().size());
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", operation, detail::format_log_field("path", out));
+    return ERR_COMM_SUCCESS;
+}
+
 }  // namespace
 
 // ------------------------------ 系统路径接口 ------------------------------
@@ -258,34 +289,7 @@ std::string absolute_path(std::string_view rel_path, std::string_view base_dir)
 
 ErrorCode get_parent_path(std::string_view path, std::string& out)
 {
-    if (path.empty()) {
-        out.clear();
-        return ERR_COMM_SUCCESS;
-    }
-
-    std::string_view operation = "Get parent path";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
-        return ERR_FILESYS_PATH_UTF8_INVALID;
-    }
-
-    fs::path fs_result = fs_path.parent_path();
-    std::string result;
-    if (!detail::path_to_utf8(fs_result, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}, native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           path.size(),
-                           fs_result.native().size());
-        return ERR_FILESYS_PATH_ENCODE_FAILED;
-    }
-    out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
-    return ERR_COMM_SUCCESS;
+    return path_lexical_impl<detail::get_parent_path>("Get parent path", path, out);
 }
 
 std::string get_parent_path(std::string_view path)
@@ -297,34 +301,7 @@ std::string get_parent_path(std::string_view path)
 
 ErrorCode get_filename(std::string_view path, std::string& out)
 {
-    if (path.empty()) {
-        out.clear();
-        return ERR_COMM_SUCCESS;
-    }
-
-    std::string_view operation = "Get filename";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
-        return ERR_FILESYS_PATH_UTF8_INVALID;
-    }
-
-    fs::path fs_result = fs_path.filename();
-    std::string result;
-    if (!detail::path_to_utf8(fs_result, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}, native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           path.size(),
-                           fs_result.native().size());
-        return ERR_FILESYS_PATH_ENCODE_FAILED;
-    }
-    out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
-    return ERR_COMM_SUCCESS;
+    return path_lexical_impl<detail::get_filename>("Get filename", path, out);
 }
 
 std::string get_filename(std::string_view path)
@@ -336,34 +313,7 @@ std::string get_filename(std::string_view path)
 
 ErrorCode get_stem(std::string_view path, std::string& out)
 {
-    if (path.empty()) {
-        out.clear();
-        return ERR_COMM_SUCCESS;
-    }
-
-    std::string_view operation = "Get stem";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
-        return ERR_FILESYS_PATH_UTF8_INVALID;
-    }
-
-    fs::path fs_result = fs_path.stem();
-    std::string result;
-    if (!detail::path_to_utf8(fs_result, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}, native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           path.size(),
-                           fs_result.native().size());
-        return ERR_FILESYS_PATH_ENCODE_FAILED;
-    }
-    out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
-    return ERR_COMM_SUCCESS;
+    return path_lexical_impl<detail::get_stem>("Get stem", path, out);
 }
 
 std::string get_stem(std::string_view path)
@@ -375,34 +325,7 @@ std::string get_stem(std::string_view path)
 
 ErrorCode get_extension(std::string_view path, std::string& out)
 {
-    if (path.empty()) {
-        out.clear();
-        return ERR_COMM_SUCCESS;
-    }
-
-    std::string_view operation = "Get extension";
-    fs::path fs_path;
-    if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                           path.size());
-        return ERR_FILESYS_PATH_UTF8_INVALID;
-    }
-
-    fs::path fs_result = fs_path.extension();
-    std::string result;
-    if (!detail::path_to_utf8(fs_result, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}, native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           path.size(),
-                           fs_result.native().size());
-        return ERR_FILESYS_PATH_ENCODE_FAILED;
-    }
-    out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
-    return ERR_COMM_SUCCESS;
+    return path_lexical_impl<detail::get_extension>("Get extension", path, out);
 }
 
 std::string get_extension(std::string_view path)
@@ -414,17 +337,17 @@ std::string get_extension(std::string_view path)
 
 ErrorCode is_absolute_path(std::string_view path, bool& out)
 {
-    std::string_view operation = "Check absolute path";
+    constexpr std::string_view kOperation = "Check absolute path";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    out = detail::is_platform_absolute(fs_path);
+    out = detail::is_absolute_path(fs_path);
     return ERR_COMM_SUCCESS;
 }
 

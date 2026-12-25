@@ -77,69 +77,49 @@ namespace origin::filesystem::detail {
                                            std::string_view param = {});
 
 /**
- * @brief 获取原生路径的父目录，保留处理失败的错误码。
- * @param fs_path 已转换好的原生路径。
- * @param[out] out 成功时写入父目录；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；处理失败返回映射后的错误码。
+ * @brief 获取原生路径的父目录。
+ * @param fs_path 已转换好的原生路径；UTF-8 校验由调用方负责。
+ * @return 父目录原生路径。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       纯词法操作不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode get_parent_path(const std::filesystem::path& fs_path,
-                                        std::filesystem::path& out,
-                                        std::string_view param = {});
+[[nodiscard]] std::filesystem::path get_parent_path(const std::filesystem::path& fs_path);
 
 /**
- * @brief 获取原生路径的文件名，保留处理失败的错误码。
- * @param fs_path 已转换好的原生路径。
- * @param[out] out 成功时写入文件名；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；处理失败返回映射后的错误码。
+ * @brief 获取原生路径的文件名。
+ * @param fs_path 已转换好的原生路径；UTF-8 校验由调用方负责。
+ * @return 文件名原生路径。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       纯词法操作不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode get_filename(const std::filesystem::path& fs_path,
-                                     std::filesystem::path& out,
-                                     std::string_view param = {});
+[[nodiscard]] std::filesystem::path get_filename(const std::filesystem::path& fs_path);
 
 /**
- * @brief 获取原生路径的主干名，保留处理失败的错误码。
- * @param fs_path 已转换好的原生路径。
- * @param[out] out 成功时写入主干名；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；处理失败返回映射后的错误码。
+ * @brief 获取原生路径的主干名。
+ * @param fs_path 已转换好的原生路径；UTF-8 校验由调用方负责。
+ * @return 主干名原生路径。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       纯词法操作不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode get_stem(const std::filesystem::path& fs_path,
-                                 std::filesystem::path& out,
-                                 std::string_view param = {});
+[[nodiscard]] std::filesystem::path get_stem(const std::filesystem::path& fs_path);
 
 /**
- * @brief 获取原生路径的扩展名，保留处理失败的错误码。
- * @param fs_path 已转换好的原生路径。
- * @param[out] out 成功时写入扩展名；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；处理失败返回映射后的错误码。
+ * @brief 获取原生路径的扩展名。
+ * @param fs_path 已转换好的原生路径；UTF-8 校验由调用方负责。
+ * @return 扩展名原生路径。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       纯词法操作不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode get_extension(const std::filesystem::path& fs_path,
-                                      std::filesystem::path& out,
-                                      std::string_view param = {});
+[[nodiscard]] std::filesystem::path get_extension(const std::filesystem::path& fs_path);
 
 /**
  * @brief 判断原生路径是否为绝对路径。
- * @param fs_path 已转换好的原生路径。
- * @param[out] out 成功时写入判断结果；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              用 fs_path 自动生成 `path="..."`。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；判断失败返回映射后的错误码。
+ * @param fs_path 已转换好的原生路径；UTF-8 校验由调用方负责。
+ * @return fs_path 是否为绝对路径（含平台语义，如 Windows 的 UNC 与扩展长度路径）。
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
+ *       纯词法判断不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode is_absolute_path(const std::filesystem::path& fs_path,
-                                         bool& out,
-                                         std::string_view param = {});
+[[nodiscard]] bool is_absolute_path(const std::filesystem::path& fs_path);
 
 }  // namespace origin::filesystem::detail
 

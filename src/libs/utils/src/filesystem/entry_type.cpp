@@ -3,8 +3,6 @@
  * @brief 文件系统入口实现。
  */
 
-#include "filesystem/detail/entry_type.hpp"
-
 #include <filesystem>
 #include <string_view>
 
@@ -16,6 +14,7 @@
 
 #include "origin/filesystem/filesystem.h"
 
+#include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 

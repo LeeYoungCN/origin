@@ -13,8 +13,8 @@ set(SRC_LIST
     src/filesystem/file.cpp
     src/filesystem/file_writer.cpp
     src/filesystem/path.cpp
-    src/filesystem/detail/directory.cpp
-    src/filesystem/detail/entry_type.cpp
+    src/filesystem/detail/directory_impl.cpp
+    src/filesystem/detail/entry_type_impl.cpp
     src/filesystem/detail/error_code_conversion.cpp
     src/filesystem/detail/file_writer_impl.cpp
     src/filesystem/detail/log_format.cpp

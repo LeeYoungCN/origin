@@ -36,13 +36,15 @@
 #include <vector>
 
 #include "origin/common/debug/debug_logger.hpp"
+#include "origin/common/error/error_codes.h"
+#include "origin/common/error/error_message.h"
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
 #include "origin/filesystem/filesystem.h"
 
-#include "filesystem/detail/entry_type.hpp"
+#include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/native/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"

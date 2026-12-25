@@ -1,8 +1,8 @@
 /**
- * @file directory.cpp
+ * @file directory_impl.cpp
  * @brief 内部目录操作的实现。
  */
-#include "filesystem/detail/directory.hpp"
+#include "filesystem/detail/directory_impl.hpp"
 
 #include <filesystem>
 #include <string>
@@ -15,7 +15,7 @@
 #include "origin/common/types/error_code_types.h"
 #include "origin/common/types/filesystem_types.h"
 
-#include "filesystem/detail/entry_type.hpp"
+#include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/path_platform.hpp"

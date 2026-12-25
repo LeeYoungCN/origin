@@ -1,11 +1,11 @@
 /**
- * @file entry_type.hpp
+ * @file entry_type_impl.hpp
  * @brief 内部文件系统入口类型查询。
  * @details 仅供 Utils 内部使用，不对外暴露；公共接口仍是
  *          origin::filesystem::get_entry_type(std::string_view)。
  */
-#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_HPP
-#define ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_HPP
+#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_IMPL_HPP
+#define ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_IMPL_HPP
 
 #include <filesystem>
 #include <string_view>
@@ -35,4 +35,4 @@ namespace origin::filesystem::detail {
 
 }  // namespace origin::filesystem::detail
 
-#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_HPP
+#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_ENTRY_TYPE_IMPL_HPP

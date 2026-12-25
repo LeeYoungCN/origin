@@ -1,11 +1,11 @@
 /**
- * @file directory.hpp
+ * @file directory_impl.hpp
  * @brief 内部目录操作接口。
  * @details 仅供 Utils 内部使用，不对外暴露；公共接口仍是
  *          origin::filesystem::create_directory / delete_directory。
  */
-#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_DIRECTORY_HPP
-#define ORIGIN_UTILS_FILESYSTEM_DETAIL_DIRECTORY_HPP
+#ifndef ORIGIN_UTILS_FILESYSTEM_DETAIL_DIRECTORY_IMPL_HPP
+#define ORIGIN_UTILS_FILESYSTEM_DETAIL_DIRECTORY_IMPL_HPP
 
 #include <filesystem>
 #include <string_view>
@@ -56,5 +56,5 @@ bool is_directory(const std::filesystem::path&);
 [[nodiscard]] ErrorCode delete_directory(const std::filesystem::path& fs_path,
                                          bool recursive,
                                          std::string_view param = {});
-}
-#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_DIRECTORY_HPP
+}  // namespace origin::filesystem::detail
+#endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_DIRECTORY_IMPL_HPP

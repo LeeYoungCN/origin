@@ -2,8 +2,6 @@
  * @file directory.cpp
  * @brief 目录操作实现。
  */
-#include "filesystem/detail/directory.hpp"
-
 #include <filesystem>
 #include <string_view>
 
@@ -15,7 +13,8 @@
 
 #include "origin/filesystem/filesystem.h"
 
-#include "filesystem/detail/entry_type.hpp"
+#include "filesystem/detail/directory_impl.hpp"
+#include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 

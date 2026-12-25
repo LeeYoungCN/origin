@@ -1,9 +1,9 @@
 /**
- * @file entry_type.cpp
+ * @file entry_type_impl.cpp
  * @brief 内部入口类型查询的实现。
  */
 
-#include "filesystem/detail/entry_type.hpp"
+#include "filesystem/detail/entry_type_impl.hpp"
 
 #include <filesystem>
 #include <string>

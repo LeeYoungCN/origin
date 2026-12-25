@@ -20,7 +20,7 @@
 
 #include "origin/filesystem/filesystem.h"
 
-#include "filesystem/detail/entry_type.hpp"
+#include "filesystem/detail/entry_type_impl.hpp"
 #include "filesystem/detail/error_code_conversion.hpp"
 #include "filesystem/detail/native/file_handle.hpp"
 #include "filesystem/detail/path_encoding.hpp"

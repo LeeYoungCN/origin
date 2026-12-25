@@ -27,17 +27,13 @@ namespace origin::filesystem::detail {
 [[nodiscard]] ErrorCode get_current_working_directory(std::filesystem::path& out);
 
 /**
- * @brief 拼接多段原生路径，保留拼接失败的错误码。
+ * @brief 拼接多段原生路径。
  * @param parts 原生路径分段；空分段被忽略。
- * @param[out] out 拼接成功时写入结果路径；失败时保持不变。
- * @param param 定位文本，形如 `key="value"`（见 log_format.hpp）；为空时日志由本函数
- *              自动生成定位字段。仅同步使用，不得保存。
- * @return 成功返回 ERR_COMM_SUCCESS；任一分段无效或拼接失败返回映射后的错误码。
+ * @return 拼接后的原生路径；parts 为空或全为空分段时返回空路径。
  * @note 内部函数，不导出到公共头文件；调用方保证 parts 来自 utf8_to_path。
+ *       纯路径拼接不访问文件系统、不会失败，因此不返回 ErrorCode，也不记录日志。
  */
-[[nodiscard]] ErrorCode join_paths(const std::vector<std::filesystem::path>& parts,
-                                   std::filesystem::path& out,
-                                   std::string_view param = {});
+[[nodiscard]] std::filesystem::path join_paths(const std::vector<std::filesystem::path>& parts);
 
 /**
  * @brief 规范化原生路径，保留规范化失败的错误码。

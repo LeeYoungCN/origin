@@ -4,6 +4,7 @@
  */
 #include <cstddef>
 #include <filesystem>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -16,12 +17,61 @@
 
 #include "origin/filesystem/filesystem.h"
 
+#include "filesystem/detail/log_format.hpp"
 #include "filesystem/detail/native/path_platform.hpp"
 #include "filesystem/detail/path_encoding.hpp"
 #include "filesystem/detail/path_impl.hpp"
 
 namespace origin::filesystem {
 namespace fs = std::filesystem;
+
+namespace {
+
+// join_paths 的公共实现：Parts 为 std::vector<std::string> 或
+// std::initializer_list<std::string_view>，统一按 string_view 逐段处理。
+template <typename Parts>
+ErrorCode join_paths_impl(const Parts& parts, std::string& out)
+{
+    if (parts.size() == 0) {
+        out.clear();
+        return ERR_COMM_SUCCESS;
+    }
+    constexpr std::string_view kOperation = "Join paths";
+    std::vector<fs::path> fs_parts;
+    fs_parts.reserve(parts.size());
+    size_t idx = 0;
+    for (const auto& element : parts) {
+        const std::string_view part = element;
+        if (!part.empty()) {
+            fs::path fs_part;
+            if (!detail::utf8_to_path(part, fs_part)) {
+                ORIGIN_DEBUG_ERROR("{} failed. {}. idx={}, size={}.",
+                                   kOperation,
+                                   format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
+                                   idx,
+                                   part.size());
+                return ERR_FILESYS_PATH_UTF8_INVALID;
+            }
+            fs_parts.push_back(std::move(fs_part));
+        }
+        ++idx;
+    }
+    const fs::path combined = detail::join_paths(fs_parts);
+    std::string result;
+    if (!detail::path_to_utf8(combined, result)) {
+        ORIGIN_DEBUG_ERROR("{} failed. {}. parts={}, native_path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
+                           parts.size(),
+                           combined.native().size());
+        return ERR_FILESYS_PATH_ENCODE_FAILED;
+    }
+    out = std::move(result);
+    ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, detail::format_log_field("path", out));
+    return ERR_COMM_SUCCESS;
+}
+
+}  // namespace
 
 // ------------------------------ 系统路径接口 ------------------------------
 
@@ -55,42 +105,22 @@ std::string get_current_working_directory()
 // ------------------------------ 路径处理接口 ------------------------------
 ErrorCode join_paths(const std::vector<std::string>& parts, std::string& out)
 {
-    if (parts.empty()) {
-        out.clear();
-        return ERR_COMM_SUCCESS;
-    }
-    std::string_view operation = "Join paths";
-    fs::path combine;
-    for (size_t i = 0; i < parts.size(); ++i) {
-        if (parts[i].empty()) {
-            continue;
-        }
-        fs::path tmp;
-        if (!detail::utf8_to_path(parts[i], tmp)) {
-            ORIGIN_DEBUG_ERROR("{} failed. {}. idx: {}, size: {}.",
-                               operation,
-                               get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
-                               i,
-                               parts[i].size());
-            return ERR_FILESYS_PATH_UTF8_INVALID;
-        }
-        combine /= tmp;
-    }
-    std::string result;
-    if (!detail::path_to_utf8(combine, result)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. parts: {}, native path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           parts.size(),
-                           combine.native().size());
-        return ERR_FILESYS_PATH_ENCODE_FAILED;
-    }
-    out = std::move(result);
-    ORIGIN_DEBUG_TRACE("{} success. path: \"{}\".", operation, out);
-    return ERR_COMM_SUCCESS;
+    return join_paths_impl(parts, out);
+}
+
+ErrorCode join_paths(std::initializer_list<std::string_view> parts, std::string& out)
+{
+    return join_paths_impl(parts, out);
 }
 
 std::string join_paths(const std::vector<std::string>& parts)
+{
+    std::string out;
+    (void)join_paths(parts, out);
+    return out;
+}
+
+std::string join_paths(std::initializer_list<std::string_view> parts)
 {
     std::string out;
     (void)join_paths(parts, out);

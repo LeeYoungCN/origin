@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "origin/common/constants/filesystem_constants.h"
@@ -238,6 +239,22 @@ TEST_F(FilesystemPathTest, JoinPathsInvalidUtf8)
     EXPECT_EQ(join_paths({"a", invalid}, out), ERR_FILESYS_PATH_UTF8_INVALID);
     EXPECT_EQ(out, "sentinel");
     EXPECT_EQ(join_paths({invalid}), "");
+}
+
+TEST_F(FilesystemPathTest, JoinPathsInitializerListAcceptsStringView)
+{
+    std::string expect(kMaxPathStd, '\0');
+    const auto len = snprintf(expect.data(), kMaxPathStd, "a%sb%sc", kPathSep, kPathSep);
+    expect.resize(static_cast<size_t>(len));
+
+    const std::string dir = "a";
+    const std::string_view sub = "b";
+    std::string out = "dirty";
+    EXPECT_EQ(join_paths({dir, sub, "c"}, out), ERR_COMM_SUCCESS);
+    EXPECT_EQ(out, expect);
+
+    EXPECT_EQ(join_paths({dir, sub, "c"}), expect);
+    EXPECT_EQ(join_paths({dir, std::string_view(""), "c"}), join_paths({dir, "c"}));
 }
 
 TEST_F(FilesystemPathTest, IsPathTooLongUsesPlatformNativeUnits)

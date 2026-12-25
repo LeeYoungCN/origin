@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <string_view>
 #include <system_error>
+#include <vector>
 
 #include "origin/common/debug/debug_logger.hpp"
 #include "origin/common/error/error_codes.h"
@@ -30,5 +31,16 @@ ErrorCode get_current_working_directory(std::filesystem::path& out)
     }
     out = cwd;
     return ERR_COMM_SUCCESS;
+}
+
+std::filesystem::path join_paths(const std::vector<std::filesystem::path>& parts)
+{
+    fs::path combined;
+    for (const fs::path& part : parts) {
+        if (!part.empty()) {
+            combined /= part;
+        }
+    }
+    return combined;
 }
 }  // namespace origin::filesystem::detail

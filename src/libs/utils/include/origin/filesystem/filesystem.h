@@ -26,6 +26,7 @@
 #define ORIGIN_FILESYSTEM_FILESYSTEM_H
 
 #include <cstdint>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -103,6 +104,18 @@ inline const char* get_file_mode_str(bool overwrite)
                                              std::string& out);
 
 /**
+ * @brief 拼接多个路径片段为完整路径（花括号初始化列表重载）
+ * @param parts 路径片段列表；元素可以是 `const char*`、`std::string` 或 `std::string_view`
+ * @param[out] out 拼接后的完整路径字符串；失败时不被修改
+ * @return 成功返回 ERR_COMM_SUCCESS（列表为空时成功，out 为空串）；
+ *         片段不是合法 UTF-8 返回 ERR_FILESYS_PATH_UTF8_INVALID
+ * @note 与 `std::vector<std::string>` 重载语义一致；花括号调用优先匹配本重载，
+ *       不再构造临时 `std::string` / `std::vector`
+ */
+[[nodiscard]] UTILS_API ErrorCode join_paths(std::initializer_list<std::string_view> parts,
+                                             std::string& out);
+
+/**
  * @brief 拼接多个路径片段为完整路径（忽略错误码）
  * @param parts 路径片段列表
  * @return 拼接后的完整路径；片段不是合法 UTF-8 时返回空串；空列表返回空串
@@ -110,6 +123,14 @@ inline const char* get_file_mode_str(bool overwrite)
  *       需要错误原因时改用 ErrorCode 版本。
  */
 [[nodiscard]] UTILS_API std::string join_paths(const std::vector<std::string>& parts);
+
+/**
+ * @brief 拼接多个路径片段为完整路径（花括号初始化列表重载，忽略错误码）
+ * @param parts 路径片段列表；元素可以是 `const char*`、`std::string` 或 `std::string_view`
+ * @return 拼接后的完整路径；片段不是合法 UTF-8 时返回空串；空列表返回空串
+ * @note 与 `std::initializer_list` 的 ErrorCode 重载语义一致；花括号调用优先匹配本重载。
+ */
+[[nodiscard]] UTILS_API std::string join_paths(std::initializer_list<std::string_view> parts);
 
 /**
  * @brief 纯词法规范化路径（不访问磁盘）

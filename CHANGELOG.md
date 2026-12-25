@@ -53,6 +53,9 @@
   视为绝对路径。
 - `utils`：新增 `ErrorCode is_file(std::string_view, bool&)` 重载，
   输入非法 UTF-8 返回 `ERR_FILESYS_PATH_UTF8_INVALID`；值返回重载失败时返回 `false`。
+- `utils`：`join_paths` 新增 `std::initializer_list<std::string_view>` 重载（ErrorCode 与值返回
+  各一个），花括号调用支持 `const char*` / `std::string` / `std::string_view` 混用，不再构造
+  临时 `std::string` / `std::vector`；原有 `std::vector<std::string>` 重载保留，语义一致。
 
 ### 变更
 

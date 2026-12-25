@@ -340,44 +340,17 @@ bool is_file(std::string_view path)
 
 ErrorCode create_file(std::string_view path)
 {
-    std::string_view operation = "Create file";
-
+    constexpr std::string_view kOperation = "Create file";
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. path size: {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_PATH_UTF8_INVALID),
+        ORIGIN_DEBUG_ERROR("{} failed. {}. path_size={}.",
+                           kOperation,
+                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
                            path.size());
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
-    std::string param = std::format(R"(file: "{}")", path);
-    EntryType type = EntryType::Unknown;
-    if (const ErrorCode status_code = detail::get_entry_type(fs_path, type);
-        status_code != ERR_COMM_SUCCESS) {
-        return status_code;
-    }
-    if (type == EntryType::File) {
-        ORIGIN_DEBUG_TRACE("{} success. File already exist. {}.", operation, param);
-        return ERR_COMM_SUCCESS;
-    }
-    if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. type: {}, {}.",
-                           operation,
-                           get_error_message(ERR_FILESYS_NOT_FILE),
-                           get_entry_type_name(type),
-                           param);
-        return ERR_FILESYS_NOT_FILE;
-    }
 
-    detail::reset_io_errno();
-    detail::FileHandle file = detail::open_file(fs_path, "ab");
-    const int open_errno = errno;
-    if (file) {
-        return ERR_COMM_SUCCESS;
-    }
-    const ErrorCode code = detail::to_error_code_from_io_error(open_errno);
-    ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", operation, get_error_message(code), param);
-    return code;
+    return detail::create_file(fs_path, detail::format_log_field("file", path));
 }
 
 ErrorCode delete_file(std::string_view path)

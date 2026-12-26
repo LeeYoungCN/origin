@@ -59,29 +59,8 @@ FileSize FileWriter::size() const
     return p_impl_->size();
 }
 
-std::string FileWriter::filename_stem() const
-{
-    return p_impl_->filename_stem();
-}
-
-std::string FileWriter::filename() const
-{
-    return p_impl_->filename();
-}
-
-std::string FileWriter::directory() const
-{
-    return p_impl_->directory();
-}
-
 std::string FileWriter::full_path() const
 {
     return p_impl_->full_path();
 }
-
-std::string FileWriter::extension() const
-{
-    return p_impl_->extension();
-}
-
 }  // namespace origin::filesystem

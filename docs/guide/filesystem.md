@@ -26,8 +26,10 @@
   约定的例外。
 - **内部分层**：`src/filesystem/detail/` 下的 `*_impl` 接口使用 `std::filesystem::path`，
   平台差异集中在 `detail/native/`；这些接口不进入公共头、不导出符号，仅供 utils 内部调用。
-- **ABI 结论**：内部三层重构没有改动公共头声明、导出符号（`UTILS_API`）、DLL 导出与
-  `SOVERSION`；依赖方无需重新编译，也不涉及跨语言 ABI 变化。
+- **ABI 结论**：内部三层重构本身没有改动公共头声明、导出符号（`UTILS_API`）与 DLL 导出，
+  也不涉及跨语言 ABI 变化；但 2.0.0（major）同时移除了 `FileWriter` 的
+  `filename_stem()` / `filename()` / `directory()` / `extension()` 四个公共成员，
+  依赖这些接口的下游需改用 `full_path()` 加路径辅助函数并重新编译。
 
 ## 类型（全局命名空间）
 
@@ -36,7 +38,7 @@ enum class PathType { Nonexistent, File, Directory };
 
 enum class EntryType {
     Nonexistent = 0, File, Directory, SymbolLink,
-    CharacterDevice, BlockDevice, Fifo, Socket, Unknown
+    CharacterDevice, BlockDevice, Fifo, Socket, Unknown, None
 };
 
 enum class Permission { None = 0, Read = 1 << 0, Write = 1 << 1,
@@ -147,6 +149,9 @@ public:
     [[nodiscard]] ErrorCode write(std::string_view str);
     [[nodiscard]] ErrorCode write_line(std::string_view str);
     [[nodiscard]] ErrorCode flush();
+
+    [[nodiscard]] FileSize size() const;
+    [[nodiscard]] std::string full_path() const;
 };
 ```
 
@@ -162,12 +167,15 @@ public:
 - `write` / `write_line` 以 binary 模式写入，不做平台换行转换：`write_line` 固定追加 1 个 `\n`，Windows 下也是 LF；`size()` 按字节数记账，与磁盘实际大小一致，`flush()` 后仍会用实际文件大小校准；
 - `flush()` 只刷新写缓冲，文件保持打开；失败时数据未落盘，但文件仍可用，可以重试；
 - `close()` 只负责释放句柄，不显式 flush；需要判断缓冲是否落盘时先调用 `flush()` 并检查返回值，再调用 `close()`。`close()` 返回错误表示关闭过程不干净或数据可能未落盘，对象不应继续写入；需要继续写时用 `reopen()`；
-- `close()` 可重复调用；关闭后 `size()` 回退到磁盘查询。
+- `close()` 可重复调用；关闭后 `size()` 回退到磁盘查询；
+- `full_path()` 返回构造时规范化后的绝对路径；不再提供 `filename_stem()` / `filename()` /
+  `directory()` / `extension()` 便捷接口，需要时用 `full_path()` 配合 `get_stem` /
+  `get_filename` / `get_parent_path` / `get_extension` 拆分。
 
 线程安全：
 
 - 同一实例上的 `write` / `write_line` / `flush` / `reopen` / `close` / `size` 由内部互斥锁串行化，可多线程并发调用；`write_line` 的内容写入与换行追加、`reopen` 的关闭与重新打开都在单次持锁期间完成；调用顺序由锁和线程调度决定；
-- `filename_stem()` / `filename()` / `directory()` / `full_path()` / `extension()` 只读取构造后不再变化的路径信息（`full_path()` 为规范化后的绝对路径），不参与加锁；
+- `full_path()` 只读取构造后不再变化的绝对路径信息，不参与加锁；
 - 锁只保护单个 `FileWriter` 实例；多个实例并发操作同一文件时的写入交错、截断等仍需调用方自行同步；对象销毁时也需由调用方保证没有其他线程正在访问该实例。
 
 ### 值返回便捷重载（忽略错误码）

@@ -22,24 +22,20 @@ public:
     explicit FileWriterImpl(std::string_view file, bool overwrite = true);
     ~FileWriterImpl() = default;
 
-    ErrorCode reopen(bool overwrite = true);
+    [[nodiscard]] ErrorCode reopen(bool overwrite = true);
     [[nodiscard]] ErrorCode close();
-    ErrorCode write(std::string_view str);
-    ErrorCode write_line(std::string_view str);
-    ErrorCode flush();
+    [[nodiscard]] ErrorCode write(std::string_view str);
+    [[nodiscard]] ErrorCode write_line(std::string_view str);
+    [[nodiscard]] ErrorCode flush();
 
     [[nodiscard]] FileSize size() const;
-    [[nodiscard]] std::string filename_stem() const;
-    [[nodiscard]] std::string filename() const;
-    [[nodiscard]] std::string directory() const;
     [[nodiscard]] std::string full_path() const;
-    [[nodiscard]] std::string extension() const;
 
 private:
-    ErrorCode open_it(bool overwrite);
-    ErrorCode close_it();
+    [[nodiscard]] ErrorCode open_it(bool overwrite);
+    [[nodiscard]] ErrorCode close_it();
     [[nodiscard]] FileSize get_file_size_it() const;
-    ErrorCode write_it(std::string_view str);
+    [[nodiscard]] ErrorCode write_it(std::string_view operation, std::string_view str);
 
 private:
     std::string file_;               // 规范化后的绝对 UTF-8 路径
@@ -47,6 +43,7 @@ private:
     FileHandle stream_;
     FileSize curr_size_{0};
     mutable std::mutex mtx_;
+    std::string param_;
 };
 }  // namespace origin::filesystem::detail
 #endif  // ORIGIN_UTILS_FILESYSTEM_DETAIL_FILE_WRITER_IMPL_H

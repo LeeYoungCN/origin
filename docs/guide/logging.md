@@ -24,8 +24,9 @@
 
 静态库形态可用 `LOGGING_STATIC` 宏控制（默认导出动态库）。
 
-本模块的 `Logger` 输出自由文本；库内各模块通过 `ORIGIN_DEBUG_*` 输出的调试日志正文格式见
-[调试日志内容格式](log_format.md)。
+本模块的 `Logger` 是 Origin 对外暴露的日志接口，输出自由文本，格式由 `PatternFormatter`
+的 pattern 或自定义 `Formatter` 决定；模块内部通过 `ORIGIN_DEBUG_*` 输出的自诊断日志属于
+Origin 内部调试日志，格式见 [调试日志内容格式](log_format.md)。
 
 ## 2. 快速开始
 

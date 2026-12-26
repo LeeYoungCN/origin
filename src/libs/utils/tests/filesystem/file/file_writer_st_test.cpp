@@ -53,15 +53,7 @@ void FileWriterStTest::TearDown()
 
 TEST_F(FileWriterStTest, FileNameEmpty)
 {
-    EXPECT_THROW(FileWriter(""), std::invalid_argument);
-}
-
-TEST_F(FileWriterStTest, FileNameProcess)
-{
-    file_writer_ = std::make_shared<FileWriter>(test_file_);
-    EXPECT_EQ(file_writer_->filename(), filename_ + suffix_);
-    EXPECT_EQ(file_writer_->filename_stem(), filename_);
-    EXPECT_EQ(file_writer_->directory(), directory_);
+    EXPECT_THROW(FileWriter{""}, std::invalid_argument);
 }
 
 TEST_F(FileWriterStTest, OpenSuccess)
@@ -143,7 +135,7 @@ TEST_F(FileWriterStTest, ConstructorReportsOpenFailure)
 {
     ASSERT_EQ(create_directory(directory_, true), ERR_COMM_SUCCESS);
     ASSERT_EQ(create_file(test_file_), ERR_COMM_SUCCESS);
-    EXPECT_THROW(FileWriter(test_file_ + "/child"), std::runtime_error);
+    EXPECT_THROW(FileWriter{test_file_ + "/child"}, std::runtime_error);
 }
 
 TEST_F(FileWriterStTest, WriteAfterCloseReportsNotOpen)

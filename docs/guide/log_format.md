@@ -1,26 +1,38 @@
 # 调试日志内容格式
 
-本文约定 Origin 各模块通过 `ORIGIN_DEBUG_*` 输出的调试日志**正文**格式，即
-`[时间][级别][Tid:线程][文件:行号][函数]:` 前缀之后的部分。`Logging` 组件的 `Logger`
-业务日志目前不强制套用本规范，但建议保持一致。
+本文约定 Origin 各模块通过 `ORIGIN_DEBUG_*` 输出的**内部调试日志**正文格式，即
+`[时间][级别][Tid:线程][文件:行号][函数]:` 前缀之后的部分。
+
+- `debug` 仅供 Origin 内部排查使用，不属于对外 API，格式与字段可以随内部需要调整；
+- `logging` 才是对外暴露的日志模块，其 `Logger` 输出的业务日志正文由调用方与
+  `PatternFormatter` / `Formatter` 决定，不套用本规范，也不附带 Origin 内部调用栈
+  （`LogSource` 只记录调用点信息）；`logging` 模块自身的自诊断仍通过 `ORIGIN_DEBUG_*`
+  输出，属于内部调试日志，适用本规范。
+
+> **首要原则：日志面向开发人员阅读。** 正文应让人一眼看懂“哪个操作、结果如何、为什么失败、
+> 涉及哪个对象”；下方 KV 字段与分段规则服务于可读性与 grep，机器解析是次要目标，
+> 不为了严格可解析牺牲自然的表达。
 
 ## 1. 行结构
 
-错误日志采用**三段式**：行为 + 错误信息 + 定位信息。
+错误日志推荐采用**三段式**：行为 + 错误信息 + 定位信息（阅读优先，允许按语义自然调整）。
 
 ```text
 [2026-12-25 09:28:23.833][E][Tid: 27996][directory.cpp:93][create_directory]: Create directory failed. code="ERR_FILESYS_NOT_DIRECTORY", message="Target not directory". directory="C:\a=b", recursive=false.
 ```
 
 - 行为段：`事件名 + 结果`。事件名是动宾短语、首字母大写（如 `Get entry type`、`Open file`、
-  `Create directory`）；结果用 `failed.` / `succeeded.` 或具体状态描述；
-- 错误信息段：固定以 `code="..."`, `message="..."` 开头，解释失败成因的动态字段（`type`、
+  `Create directory`）；需要点明具体失败步骤时可直接写进事件名（如
+  `Construct FileWriter convert utf8 to path failed`、`FileWriter fopen failed`），
+  不必强行拆成 `step` 字段；结果用 `failed.` / `succeeded.` 或具体状态描述；
+- 错误信息段：通常以 `code="..."`, `message="..."` 给出，解释失败成因的动态字段（`type`、
   `errno`、失败步骤等）追加在本段；没有 `ErrorCode` 的底层工具可省略 `code`，以
   `message="..."` 开头；成功日志无错误信息，省略本段；
 - 定位信息段：调用入参、操作对象等上下文（`path`、`directory`、`recursive` 等）；
   无定位信息时省略本段；
-- 每段末尾都加句号 `.`，段间写成 `. `（句号 + 空格）；段内字段之间用 `, `（逗号 + 空格）
-  分隔；行末同样以 `.` 结尾，紧跟在最后一个值之后（如 `recursive=false.`、`directory="".`）。
+- 行末以 `.` 结尾（如 `recursive=false.`、`directory="".`）；段内字段之间用 `, ` 分隔；
+  段间优先写 `. `，行为段与错误段之间也可用 `, ` 紧接（如 `Open file failed, code=...`），
+  以读起来自然为准。
 
 ## 2. 字段（KV）
 
@@ -50,6 +62,9 @@
 
 ## 4. 转义
 
+> 当前 `origin::format_kv_field` 只加双引号、**不做转义**，字符串值按原样写入；本节规则为
+> 需要严格机器解析或后续补齐时的约定，现阶段实现不套用。
+
 容器内无条件按 JSON 字符串规则逐字符转义：
 
 | 字符 | 转义为 |
@@ -61,20 +76,26 @@
 
 - 转义是无条件逐字符处理，不做“先判断内容是否需要引号”的条件分支；
 - 不需要转义的字符：空格、`,`、`=`、`:`、`/` 和非 ASCII 字节，它们都位于容器内；
+- 非法 UTF-8 字节原样保留（`format_kv_field` 不转义、不替换），日志文件按原始字节记录；
 - 数组/对象内部按 JSON 标准转义。
 
 ## 5. 语义约定
 
 - 失败日志：`{operation} failed. code="ERR_...", message="...", <错误细节字段>. <定位字段>.`；
+  需要点明步骤时也可写成 `{operation} {step} failed, code="ERR_...", message="...". <定位字段>.`；
 - 成功日志：`{operation} succeeded. <定位字段>.`（或具体结果，如
   `{operation} succeeded. Directory already exists. <定位字段>.`），使用 TRACE 级别；
-- 一次失败只在**失败发生层**记录一条 ERROR；上层（公共入口、复合实现）只透传错误码，
-  不再重复记录；
+- 调用链上的每一层（底层 native、`detail/*_impl`、公共入口）失败时可以各自记录 ERROR，
+  允许重复（底层被多个上层复用，单条日志难以定位）；日志前缀的 `[文件:行号][函数]` 给出
+  当前层位置，同一调用链的多条日志共享错误码与定位字段，按时间顺序串联即可还原调用栈；
 - 成功但结果异常（如入口类型为 `Unknown`）记 WARN，并带 `type` 等字段；
 - 错误码用符号名（`code`），可读文案取自错误码表（`message`）；动态系统细节（errno、
   系统错误文本、失败步骤等）作为额外字段追加，不拼进 `message`。
 
-## 6. 解析规则（机器读取）
+## 6. 解析规则（机器读取，参考实现）
+
+> 日志以开发人员阅读为先，正文可能带自然语言子句或不同的段间连接符；机器读取时应优先
+> 扫描 `key=value` 模式提取字段，不应假设固定段数或强制依赖 `. ` 分段。
 
 1. 去掉日志前缀：最后一个 `]: ` 之后为正文；
 2. 去掉行末句号 `.`；
@@ -100,7 +121,7 @@
 
 - `origin::format_error_code` 已输出 `code="...", message="..."`，错误段与定位段之间已按
   三段式使用 `. `；
-- `origin::format_kv_field`（`origin/common/format/kv.hpp`）已按值类型区分：算术类型（数字、
-  布尔）裸写，字符串加引号，但字符串转义尚未实现，需按第 4 节补齐；
-- `filesystem` 与 `utils/detail/utf8.cpp` 的日志已按三段式与行末句号对齐；其余模块的旧格式
-  日志在各自整改时对齐。
+- `origin::format_kv_field`（`origin/common/format/kv.hpp`）按值类型区分：算术类型（数字、
+  布尔）裸写，字符串加引号、不转义（原样输出）；第 4 节转义规则暂未在实现中启用；
+- `filesystem`（含 `detail/file_writer_impl.cpp`）与 `utils/detail/utf8.cpp` 的日志已按三段式与
+  行末句号对齐；其余模块的旧格式日志在各自整改时对齐。

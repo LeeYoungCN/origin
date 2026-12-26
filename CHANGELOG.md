@@ -89,6 +89,9 @@
 - **BREAKING** `utils`：`FileWriter` 改为 binary 模式写入，`write_line` 固定追加 `\n`，
   Windows 下不再把 `\n` 转成 `\r\n`；`size()` 按实际字节数记账。`write_text_file` 未改，
   仍按文本模式在 Windows 写 CRLF。
+- **BREAKING** `utils`：`FileWriter` 移除 `filename_stem()` / `filename()` / `directory()` /
+  `extension()` 四个只读便捷接口；需要路径信息时使用 `full_path()`，再按需用 `get_stem()` /
+  `get_filename()` / `get_parent_path()` / `get_extension()` 拆分。
 - `utils`：`write_text_file` 目标文件不存在时创建文件，不再返回 `ERR_FILESYS_NOT_FOUND`；
   不会创建父目录，目标存在但不是普通文件时返回 `ERR_FILESYS_NOT_FILE`。
 - `utils`：`read_text_file` / `read_binary_file` 共用分块读取与流状态检查；读取流错误返回

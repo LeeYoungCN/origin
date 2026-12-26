@@ -65,14 +65,10 @@ public:
     [[nodiscard]] ErrorCode flush();
 
     [[nodiscard]] FileSize size() const;
-    [[nodiscard]] std::string filename_stem() const;
-    [[nodiscard]] std::string filename() const;
-    [[nodiscard]] std::string directory() const;
     /**
      * @brief 返回构造时规范化后的绝对路径（UTF-8）。
      */
     [[nodiscard]] std::string full_path() const;
-    [[nodiscard]] std::string extension() const;
 
 private:
     ORIGIN_WARNINGS_PUSH

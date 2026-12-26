@@ -16,7 +16,8 @@
 #include <winerror.h>
 #include <winnt.h>
 
-// NOLINTNEXTLINE(modernize-deprecated-headers): _set_doserrno/_doserrno 为 MSVC CRT 扩展，由 stdlib.h 提供
+// NOLINTNEXTLINE(modernize-deprecated-headers): _set_doserrno/_doserrno 为 MSVC CRT 扩展，由
+// stdlib.h 提供
 #include <stdlib.h>
 
 #include "detail/utf8.hpp"
@@ -123,30 +124,44 @@ namespace origin::filesystem::detail {
 ErrorCode to_error_code(const std::exception& ex)
 {
     // 必须按动态类型判型。不要用 throw_with_nested(ex)：模板参数取的是 ex 的静态
-    // 类型 std::exception，抛出的对象只派生自 std::exception，下面两个派生类型分支
+    // 类型 std::exception，抛出的对象只派生自 std::exception，下面的具体类型分支
     // 永远不会命中，所有异常都会被当成普通 std::exception。
+    // filesystem_error 派生自 system_error，必须先判，否则会被下面的 system_error 分支吞掉。
     if (const auto* fse = dynamic_cast<const std::filesystem::filesystem_error*>(&ex)) {
-        ORIGIN_DEBUG_WARN("File system error. {}, {}, value={}.",
+        // 文件系统异常：保留其 error_code 的具体映射；无错误码时按系统错误兜底。
+        ORIGIN_DEBUG_WARN("Convert exception. {}, {}, {}, {}.",
                           format_kv_field("message", fse->what()),
+                          format_kv_field("type", "std::filesystem::filesystem_error"),
                           format_kv_field("category", fse->code().category().name()),
-                          fse->code().value());
+                          format_kv_field("value", fse->code().value()));
         return fse->code() ? to_error_code(fse->code()) : ERR_COMM_SYSTEM_ERROR;
     }
 
     if (const auto* se = dynamic_cast<const std::system_error*>(&ex)) {
-        ORIGIN_DEBUG_WARN("System error. {}, {}, value={}.",
+        // 其他系统异常：同样按 error_code 映射；无错误码时按系统错误兜底。
+        ORIGIN_DEBUG_WARN("Convert exception. {}, {}, {}, {}.",
                           format_kv_field("message", se->what()),
+                          format_kv_field("type", "std::system_error"),
                           format_kv_field("category", se->code().category().name()),
-                          se->code().value());
+                          format_kv_field("value", se->code().value()));
         return se->code() ? to_error_code(se->code()) : ERR_COMM_SYSTEM_ERROR;
     }
 
     if (dynamic_cast<const std::bad_alloc*>(&ex) != nullptr) {
-        ORIGIN_DEBUG_ERROR("Allocation failure: {}.", ex.what());
+        // 内存分配失败（含派生类 bad_array_new_length），统一映射为分配失败码。
+        const bool is_bad_array_new_length =
+            dynamic_cast<const std::bad_array_new_length*>(&ex) != nullptr;
+        ORIGIN_DEBUG_ERROR(
+            "Convert exception. {}, {}.",
+            format_kv_field("message", ex.what()),
+            format_kv_field(
+                "type", is_bad_array_new_length ? "std::bad_array_new_length" : "std::bad_alloc"));
         return ERR_COMM_MALLOC_FAILED;
     }
 
-    ORIGIN_DEBUG_ERROR("Non-filesystem exception, ex: {}.", ex.what());
+    // 未识别的 std::exception 类型：无法映射到具体错误码，转换失败，回退通用错误。
+    ORIGIN_DEBUG_ERROR("Convert exception failed. Unknown exception. {}.",
+                       format_kv_field("message", ex.what()));
     return ERR_COMM_GENERIC_ERROR;
 }
 
@@ -155,12 +170,12 @@ ErrorCode to_error_code(const std::error_code& ec)
     if (!ec) {
         return ERR_COMM_SUCCESS;
     }
-    // 转换失败时输出 WARN，便于默认 INFO 级别下观察映射线索；调用方仍会自行上报，
-    // Debug 下可能出现重复日志。
-    ORIGIN_DEBUG_WARN("Convert error. {}, {}, value={}.",
+    // 转换前输出 WARN 记录原始错误码，便于默认 INFO 级别下看到具体失败原因；
+    // 具体失败由调用层继续上报。
+    ORIGIN_DEBUG_WARN("Convert std::error_code. {}, {}, {}.",
                       format_kv_field("message", error_message_utf8(ec)),
                       format_kv_field("category", ec.category().name()),
-                      ec.value());
+                      format_kv_field("value", ec.value()));
 
     if (ec.category() == std::system_category()) {
 #if OS_WINDOWS
@@ -177,7 +192,9 @@ ErrorCode to_error_code(const std::error_code& ec)
     }
 
     // 自定义 error_category 是合法输入；FATAL 在 Debug 下会 abort，不能用在这里。
-    ORIGIN_DEBUG_ERROR("Unknown error category: {}", ec.category().name());
+    ORIGIN_DEBUG_ERROR("Convert error code. {}, {}.",
+                       format_kv_field("message", "Unknown error category"),
+                       format_kv_field("category", ec.category().name()));
     return ERR_COMM_UNKNOWN_ERROR;
 }
 
@@ -195,7 +212,8 @@ ErrorCode to_error_code_from_io_error(int err)
 #if OS_WINDOWS
     // CRT 的 _doserrno 保留底层 Win32 错误码，比 errno 更具体（如共享冲突）。
     // 直接读宏：MSVC 与 MinGW 的 _get_doserrno 参数类型不一致（int* 与 unsigned long*）。
-    // NOLINTNEXTLINE(misc-include-cleaner): _doserrno 是 MSVC CRT 在 stdlib.h 中定义的宏，clang-tidy 无法识别其来源
+    // NOLINTNEXTLINE(misc-include-cleaner): _doserrno 是 MSVC CRT 在 stdlib.h
+    // 中定义的宏，clang-tidy 无法识别其来源
     const int dos_err = static_cast<int>(_doserrno);
     if (dos_err != 0) {
         const ErrorCode code = to_error_code(std::error_code(dos_err, std::system_category()));

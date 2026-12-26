@@ -24,7 +24,7 @@ namespace origin::filesystem::detail {
  * @brief 把标准异常映射为 Origin ErrorCode。
  *
  * filesystem_error / system_error 会保留其错误码的具体映射；
- * bad_alloc 映射 ERR_COMM_MALLOC_FAILED，其余异常回退 ERR_COMM_GENERIC_ERROR。
+ * bad_alloc 映射 ERR_COMM_MALLOC_FAILED，未识别的异常类型回退 ERR_COMM_GENERIC_ERROR。
  */
 [[nodiscard]] ErrorCode to_error_code(const std::exception& ex);
 

@@ -27,7 +27,9 @@ namespace origin::filesystem::detail {
  *         out 为 Unknown。
  * @note 内部函数，不导出到公共头文件；调用方保证 path 来自 utf8_to_path。
  *       查询失败时在错误分支记录一条带定位文本的 ERR 日志并返回错误码；类型为
- *       none/unknown 时记录一条 WARN 日志。调用方只需透传错误码，无需重复记录。
+ *       none 时映射为 `EntryType::None` 正常返回；类型为 unknown 或无法识别的值时
+ *       记录一条 WARN 日志并映射为 `EntryType::Unknown`。调用方只需透传错误码，
+ *       无需重复记录。
  */
 [[nodiscard]] ErrorCode get_entry_type(const std::filesystem::path& fs_path,
                                        EntryType& out,

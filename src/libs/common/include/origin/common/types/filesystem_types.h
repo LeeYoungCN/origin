@@ -12,10 +12,13 @@
 
 #include "origin/common/types/date_time_types.h"
 
+/**
+ * @brief 路径存在性分类（只区分不存在、普通文件与目录）。
+ */
 enum class PathType {
-    Nonexistent,  // 不存在
-    File,         // 是文件
-    Directory     // 是文件夹
+    Nonexistent,  ///< 路径不存在
+    File,         ///< 普通文件
+    Directory     ///< 目录
 };
 
 /**
@@ -24,19 +27,21 @@ enum class PathType {
 typedef size_t FileSize;
 
 /**
- * @brief 文件/目录条目类型枚举
+ * @brief 文件/目录条目类型枚举，对应 `std::filesystem::file_type`。
  */
 enum class EntryType {
-    Nonexistent = 0,  // 路径不存在
-    File,             // 普通文件
-    Directory,        // 目录
-    SymbolLink,       // 符号链接
-    CharacterDevice,  // 字符设备
-    BlockDevice,      // 块设备
-    Fifo,             // 管道(FIFO)
-    Socket,           // 套接字
-    Unknown           // 未知类型
+    Nonexistent = 0,  ///< 路径不存在（含路径中间段不是目录）
+    File,             ///< 普通文件
+    Directory,        ///< 目录
+    SymbolLink,       ///< 符号链接（不跟随链接目标）
+    CharacterDevice,  ///< 字符设备
+    BlockDevice,      ///< 块设备
+    Fifo,             ///< 命名管道（FIFO）
+    Socket,           ///< 套接字
+    Unknown,          ///< 未知类型（无法解析的具体类型）
+    None              ///< 类型未确定（对应 `std::filesystem::file_type::none`）
 };
+
 /**
  * @brief 文件权限枚举，跨平台统一封装
  */
@@ -74,7 +79,8 @@ namespace origin::filesystem {
 /**
  * @brief 获取 EntryType 的显示名称。
  * @param type 条目类型。
- * @return 静态存储的显示名，用于日志等场景；未知类型返回 "Unknown"。
+ * @return 静态存储的英文显示名（如 "Nonexistent"、"File"、"Symbol link"），用于日志等场景；
+ *         `EntryType::None` 返回 "None"，未知或越界值返回 "Unknown"。
  */
 [[nodiscard]] constexpr std::string_view get_entry_type_name(EntryType type) noexcept
 {
@@ -87,15 +93,18 @@ namespace origin::filesystem {
             return "Directory";
         case EntryType::SymbolLink:
             return "Symbol link";
-        case EntryType::BlockDevice:
-            return "Block device";
         case EntryType::CharacterDevice:
             return "Character device";
+        case EntryType::BlockDevice:
+            return "Block device";
         case EntryType::Fifo:
             return "FIFO";
         case EntryType::Socket:
             return "Socket";
         case EntryType::Unknown:
+            return "Unknown";
+        case EntryType::None:
+            return "None";
         default:
             return "Unknown";
     }

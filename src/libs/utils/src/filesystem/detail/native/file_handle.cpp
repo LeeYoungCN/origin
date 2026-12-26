@@ -21,12 +21,17 @@
 #if OS_WINDOWS
 #if COMPILER_MSVC
 #include <corecrt_share.h>
-#else
+#else  // !COMPILER_MSVC
 #include <share.h>
-#endif
+#endif  // COMPILER_MSVC
 #include <corecrt_wstdio.h>
-#include <stdio.h>  // NOLINT(modernize-deprecated-headers)
-#endif
+// NOLINTNEXTLINE(modernize-deprecated-headers)
+#include <stdio.h>
+#else  // !OS_WINDOWS
+// NOLINTNEXTLINE(modernize-deprecated-headers)
+#include <stdio.h>
+#include <sys/types.h>
+#endif  // OS_WINDOWS
 
 namespace origin::filesystem::detail {
 namespace {

@@ -27,7 +27,9 @@
 #include <filesystem>
 #include <system_error>
 
+#if OS_WINDOWS
 #include "origin/common/constants/date_time_constants.h"
+#endif  // OS_WINDOWS
 #include "origin/common/types/date_time_types.h"
 #include "origin/common/types/error_code_types.h"
 

@@ -16,8 +16,8 @@
 #include <winerror.h>
 #include <winnt.h>
 
-// NOLINTNEXTLINE(modernize-deprecated-headers): _set_doserrno/_doserrno 为 MSVC CRT 扩展，由
-// stdlib.h 提供
+// _set_doserrno/_doserrno 为 MSVC CRT 扩展，由 stdlib.h 提供
+// NOLINTNEXTLINE(modernize-deprecated-headers)
 #include <stdlib.h>
 
 #include "detail/utf8.hpp"
@@ -212,8 +212,8 @@ ErrorCode to_error_code_from_io_error(int err)
 #if OS_WINDOWS
     // CRT 的 _doserrno 保留底层 Win32 错误码，比 errno 更具体（如共享冲突）。
     // 直接读宏：MSVC 与 MinGW 的 _get_doserrno 参数类型不一致（int* 与 unsigned long*）。
-    // NOLINTNEXTLINE(misc-include-cleaner): _doserrno 是 MSVC CRT 在 stdlib.h
-    // 中定义的宏，clang-tidy 无法识别其来源
+    // _doserrno 是 MSVC CRT 在 stdlib.h 中定义的宏，clang-tidy 无法识别其来源
+    // NOLINTNEXTLINE(misc-include-cleaner)
     const int dos_err = static_cast<int>(_doserrno);
     if (dos_err != 0) {
         const ErrorCode code = to_error_code(std::error_code(dos_err, std::system_category()));

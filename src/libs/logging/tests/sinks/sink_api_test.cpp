@@ -4,9 +4,7 @@
  */
 #include "gtest/gtest.h"
 
-#include <iostream>
 #include <memory>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -49,6 +47,22 @@ public:
     {
         return std::make_unique<ThrowingNonStdFormatter>();
     }
+};
+
+// 用例临时重定向调试日志并抬高级别，结束时恢复，避免影响同进程其他测试。
+class DebugOutputGuard {
+public:
+    DebugOutputGuard() : level_(ORIGIN_DEBUG_LOGGER().get_level()) {}
+    ~DebugOutputGuard()
+    {
+        (void)ORIGIN_DEBUG_LOGGER().set_output(origin::debug::Output::Stdout);
+        ORIGIN_DEBUG_LOGGER().set_level(level_);
+    }
+    DebugOutputGuard(const DebugOutputGuard&) = delete;
+    DebugOutputGuard& operator=(const DebugOutputGuard&) = delete;
+
+private:
+    origin::debug::Level level_;
 };
 }  // namespace
 
@@ -138,44 +152,36 @@ TEST_F(SinkApiTest, SetFormatter)
 
 TEST_F(SinkApiTest, LogFailureIsReported)
 {
+    DebugOutputGuard debug_guard;
     init_sink(test_info_);
     sink_->set_formatter(std::make_unique<ThrowingFormatter>());
 
-    // 临时：sink 故障经 ORIGIN_DEBUG_ERROR 上报，需要运行时级别允许 ERR。
+    // sink 故障经 ORIGIN_DEBUG_ERROR 上报，重定向到文件捕获；需要运行时级别允许 ERR。
+    const std::string debug_file = join_paths({dir_, name_ + ".debug.log"});
+    ASSERT_TRUE(
+        ORIGIN_DEBUG_LOGGER().set_output(origin::debug::Output::File, debug_file, true));
     ORIGIN_DEBUG_LOGGER().set_level(origin::debug::Level::Error);
 
-    std::ostringstream captured;
-    auto* const old_buffer = std::cerr.rdbuf(captured.rdbuf());
-    try {
-        EXPECT_NO_THROW(sink_->log(create_log_msg(LOG_SRC_LOCAL, name_, LogLevel::Info, "Test.")));
-    } catch (...) {
-        std::cerr.rdbuf(old_buffer);
-        throw;
-    }
-    std::cerr.rdbuf(old_buffer);
+    EXPECT_NO_THROW(sink_->log(create_log_msg(LOG_SRC_LOCAL, name_, LogLevel::Info, "Test.")));
 
-    EXPECT_NE(captured.str().find("Sink log failed"), std::string::npos);
+    EXPECT_NE(read_text_file(debug_file).find("Sink log failed"), std::string::npos);
 }
 
 TEST_F(SinkApiTest, NonStdExceptionIsReported)
 {
+    DebugOutputGuard debug_guard;
     init_sink(test_info_);
     sink_->set_formatter(std::make_unique<ThrowingNonStdFormatter>());
 
-    // 临时：sink 故障经 ORIGIN_DEBUG_ERROR 上报，需要运行时级别允许 ERR。
+    // sink 故障经 ORIGIN_DEBUG_ERROR 上报，重定向到文件捕获；需要运行时级别允许 ERR。
+    const std::string debug_file = join_paths({dir_, name_ + ".debug.log"});
+    ASSERT_TRUE(
+        ORIGIN_DEBUG_LOGGER().set_output(origin::debug::Output::File, debug_file, true));
     ORIGIN_DEBUG_LOGGER().set_level(origin::debug::Level::Error);
 
-    std::ostringstream captured;
-    auto* const old_buffer = std::cerr.rdbuf(captured.rdbuf());
-    try {
-        EXPECT_NO_THROW(sink_->log(create_log_msg(LOG_SRC_LOCAL, name_, LogLevel::Info, "Test.")));
-    } catch (...) {
-        std::cerr.rdbuf(old_buffer);
-        throw;
-    }
-    std::cerr.rdbuf(old_buffer);
+    EXPECT_NO_THROW(sink_->log(create_log_msg(LOG_SRC_LOCAL, name_, LogLevel::Info, "Test.")));
 
-    EXPECT_NE(captured.str().find("unknown exception"), std::string::npos);
+    EXPECT_NE(read_text_file(debug_file).find("unknown exception"), std::string::npos);
 }
 
 TEST_F(SinkApiTest, LogLevelFilter)

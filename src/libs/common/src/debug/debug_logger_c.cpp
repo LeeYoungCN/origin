@@ -33,6 +33,19 @@ std::string va_list_to_string(const char* format, va_list args)
 
 // C ABI 仅做薄封装，转发到 C++ 主实现。
 extern "C" {
+bool origin_debug_logger_set_output(const OriginDebugOutput output,
+                                    const char* const utf8_path,
+                                    const bool overwrite)
+{
+    try {
+        const std::string path = utf8_path != nullptr ? utf8_path : std::string{};
+        return origin::debug::DebugLogger::instance().set_output(
+            static_cast<origin::debug::Output>(output), path, overwrite);
+    } catch (...) {
+        return false;
+    }
+}
+
 OriginDebugLevel origin_debug_logger_get_level(void)
 {
     return static_cast<OriginDebugLevel>(origin::debug::DebugLogger::instance().get_level());

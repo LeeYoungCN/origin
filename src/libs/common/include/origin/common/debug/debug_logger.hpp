@@ -31,11 +31,21 @@ enum class Level : int {
 };
 
 /**
+ * @enum Output
+ * @brief 调试日志输出目标，数值与 C 接口 `OriginDebugOutput` 一致。
+ */
+enum class Output : int {
+    Stdout = 0,  // 所有级别写 stdout（默认行为）
+    Stderr = 1,  // 所有级别写 stderr
+    File   = 2   // 所有级别写 UTF-8 路径指定的文件
+};
+
+/**
  * @class DebugLogger
  * @brief 进程级调试日志单例。
  *
  * `instance()` 实现位于 `origin_common` 共享库中，各动态库与主程序共享同一实例，
- * `set_level()` 对本进程内所有调用方生效。
+ * `set_level()` 与 `set_output()` 对本进程内所有调用方生效。
  */
 class COMMON_API DebugLogger {
 public:
@@ -49,6 +59,17 @@ public:
     void set_level(Level level);
 
     [[nodiscard]] bool should_log(Level level) const;
+
+    /**
+     * @brief 设置输出目标；失败时保持原输出不变。
+     *
+     * `Stdout` / `Stderr` 忽略 `utf8_path` 与 `overwrite`；
+     * `File` 要求 `utf8_path` 为非空合法 UTF-8 路径，`overwrite=false` 追加，
+     * `true` 截断覆盖。
+     */
+    [[nodiscard]] bool set_output(Output output,
+                                  const std::string& utf8_path = {},
+                                  bool overwrite = false);
 
     void log(const char* file, int line, const char* func, Level level, const std::string& message);
 

@@ -26,6 +26,18 @@ typedef enum {
     ORIGIN_DEBUG_LEVEL_OFF = ORIGIN_DEBUG_LEVEL_VALUE_OFF
 } OriginDebugLevel;
 
+typedef enum {
+    ORIGIN_DEBUG_OUTPUT_STDOUT = 0,  // 所有级别写 stdout（默认行为）
+    ORIGIN_DEBUG_OUTPUT_STDERR = 1,  // 所有级别写 stderr
+    ORIGIN_DEBUG_OUTPUT_FILE   = 2   // 所有级别写 UTF-8 路径指定的文件
+} OriginDebugOutput;
+
+// 设置输出目标；失败时保持原输出不变。
+// STDOUT / STDERR 忽略 utf8_path 与 overwrite（utf8_path 可为 NULL）；
+// FILE 要求 utf8_path 为非空合法 UTF-8 路径，overwrite=false 追加、true 截断覆盖。
+COMMON_API bool origin_debug_logger_set_output(
+    OriginDebugOutput output, const char* utf8_path, bool overwrite);
+
 COMMON_API OriginDebugLevel origin_debug_logger_get_level(void);
 
 COMMON_API void origin_debug_logger_set_level(OriginDebugLevel level);

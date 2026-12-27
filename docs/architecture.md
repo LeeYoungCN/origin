@@ -63,6 +63,14 @@ Logger ──shared_ptr──> Sink ──unique_ptr──> Formatter
 
 创建/注册流程、sink 行为和已知缺陷见 [日志指南](guide/logging.md)。
 
+Origin 内部自诊断（`ORIGIN_DEBUG_*`）是独立于上述 Logging 对象的另一条链路，由 `Common`
+的进程级 `DebugLogger` 单例负责，不经过 Registry / Sink；运行时通过
+`origin::debug::DebugLogger::instance().set_output(Output, utf8_path, overwrite)`
+（C 接口 `origin_debug_logger_set_output`）把输出设为 `Stdout`（默认，单一流）、
+`Stderr` 或 `File`（UTF-8 路径，追加或覆盖）。所有目标统一以 `FILE*` 写入，
+切换与写入共用单例互斥锁，失败时保持原输出不变，每条写入后立即 flush。
+默认行为已由原先的按级别分流（INFO 及以下 stdout、WARN 及以上 stderr）收敛为单一 stdout。
+
 ## 4. 所有权与生命周期
 
 | 对象 | 谁拥有 | 释放方式 | 注意 |

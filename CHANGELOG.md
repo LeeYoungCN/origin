@@ -22,6 +22,14 @@
 
 ### 新增
 
+- `common`：调试日志支持运行时配置输出目标。新增 C++ 接口
+  `origin::debug::DebugLogger::set_output(Output, utf8_path = {}, overwrite = false)` 与
+  C 接口 `origin_debug_logger_set_output(OriginDebugOutput, utf8_path, overwrite)`，
+  支持 `Stdout`（默认）、`Stderr`、`File`（UTF-8 路径，追加或覆盖）；所有目标统一以
+  `FILE*` 写入，切换失败保持原输出不变，每条写入后立即 flush。**行为变更**：默认输出由
+  原来的「INFO 及以下 stdout、WARN 及以上 stderr」按级别分流收敛为单一 stdout 流，
+  与 `Logging` 的默认 `StdoutSink` 一致；级别过滤、日志格式与 `FATAL` abort 语义不变，
+  不增加 C ABI 版本。
 - 文档：新增 `docs/guide/log_format.md`，约定调试日志正文采用“事件句 + `key=value` 字段”，
   值按类型定界（字符串始终 `"..."`、数字/布尔裸写、数组 `[...]`、对象 `{...}`），
   容器内按 JSON 规则转义；同步文档索引与 Logging 指南入口。

@@ -133,6 +133,13 @@ cpack --preset=win_msvc_x64_debug_pkg
 | `ORIGIN_INSTALL` | `ON` | 生成 install 与 export 规则 |
 | `ORIGIN_DEBUG_LOG_ALL_LEVELS` | `OFF` | 编译进全部 `ORIGIN_DEBUG_*` 级别；运行时过滤仍由 `origin::debug::DebugLogger::instance().set_level`（C 接口 `origin_debug_logger_set_level`）控制 |
 
+> 调试日志（`ORIGIN_DEBUG_*`）的输出目标可运行时配置：C++ 用
+> `origin::debug::DebugLogger::instance().set_output(Output, utf8_path, overwrite)`，
+> C 用 `origin_debug_logger_set_output`，支持 `Stdout`（默认，所有级别写 stdout）、
+> `Stderr`、`File`（UTF-8 路径，追加或覆盖）；设置失败时保持原输出不变。
+> 默认行为由原来的「INFO 及以下 stdout、WARN 及以上 stderr」收敛为单一 stdout 流，
+> 与 `Logging` 的默认 `StdoutSink` 一致。这只是 Origin 内部自诊断链路，与 `Logging` 相互独立。
+
 > 这些选项在所有模式下统一使用 `ORIGIN_` 前缀，嵌入父项目时不会和父项目同名选项冲突。
 > 另注意：所有 `*_build` preset 的 target 包含 `all` 和 `install`，`cmake --build --preset=*_build` 会顺带安装。
 

@@ -318,6 +318,9 @@
   转换后转发到 `detail/*_impl`（`std::filesystem::path`），平台差异集中到 `detail/native/`；
   读写实现拆分为 `file_io.cpp` / `detail/file_io_impl.*`，调试日志统一为三段式结构。
   公共头 `origin/filesystem/filesystem.h` 的声明、导出符号与 ABI 均无变化。
+- 删除遗留脚本 `script/deploy_origin.sh`：其 configure / build / install 流程已由统一入口
+  `script/cmake_tools.sh`（`--configure --build --install`）覆盖，且存在 `--preset=all` 无效、
+  每次配置清空构建目录等问题；日常构建与安装请使用 `cmake_tools.sh`。
 
 ### 修复
 

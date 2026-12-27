@@ -18,16 +18,19 @@
 错误日志推荐采用**三段式**：行为 + 错误信息 + 定位信息（阅读优先，允许按语义自然调整）。
 
 ```text
-[2026-12-25 09:28:23.833][E][Tid: 27996][directory.cpp:93][create_directory]: Create directory failed. code="ERR_FILESYS_NOT_DIRECTORY", message="Target not directory". directory="C:\a=b", recursive=false.
+[2026-12-25 09:28:23.833][E][Tid: 27996][directory.cpp:93][create_directory]: Create directory failed: target is not a directory. code="ERR_FILESYS_NOT_DIRECTORY". type="File", directory="C:\a=b", recursive=false.
 ```
 
 - 行为段：`事件名 + 结果`。事件名是动宾短语、首字母大写（如 `Get entry type`、`Open file`、
-  `Create directory`）；需要点明具体失败步骤时可直接写进事件名（如
-  `Construct FileWriter convert utf8 to path failed`、`FileWriter fopen failed`），
-  不必强行拆成 `step` 字段；结果用 `failed.` / `succeeded.` 或具体状态描述；
-- 错误信息段：通常以 `code="..."`, `message="..."` 给出，解释失败成因的动态字段（`type`、
-  `errno`、失败步骤等）追加在本段；没有 `ErrorCode` 的底层工具可省略 `code`，以
-  `message="..."` 开头；成功日志无错误信息，省略本段；
+  `Create directory`）；需要点明失败原因或子步骤时，写成 `{operation} failed: {reason} failed`
+  或 `{operation} failed: {reason}`，原因用名词短语且保留方向信息（如
+  `Create directory failed: native path conversion failed`、
+  `Construct FileWriter failed: file UTF-8 conversion failed`），不必拆成 `step` 字段；
+  结果用 `failed.` / `succeeded.` 或具体状态描述；
+- 错误信息段：以 `code="..."` 给出错误码符号名（内部调试日志不附带错误码表文案
+  `message`，文案仅供对外展示），解释失败成因的动态字段（`type`、`error_value`、
+  `errno`、`system_message` 等）追加在本段；没有 `ErrorCode` 的底层工具可省略 `code`，
+  直接列出动态字段；成功日志无错误信息，省略本段；
 - 定位信息段：调用入参、操作对象等上下文（`path`、`directory`、`recursive` 等）；
   无定位信息时省略本段；
 - 行末以 `.` 结尾（如 `recursive=false.`、`directory="".`）；段内字段之间用 `, ` 分隔；
@@ -55,7 +58,7 @@
 | 数组 | `[...]`，内部按 JSON | `tags=["a","b"]` |
 | 对象 | `{...}`，内部按 JSON | `extra={"retry":3}` |
 
-- 错误码符号名、枚举名、路径、`message`、空串都按字符串处理：
+- 错误码符号名、枚举名、路径、`system_message`、空串都按字符串处理：
   `code="ERR_..."`、`type="File"`、`directory=""`；
 - 数字和布尔只含 `[0-9a-zA-Z+-.]`，不会与 `, ` 或 `=` 冲突，因此可以裸写；
 - 数组/对象目前尚未使用，规则预留给后续结构化字段。
@@ -81,16 +84,18 @@
 
 ## 5. 语义约定
 
-- 失败日志：`{operation} failed. code="ERR_...", message="...", <错误细节字段>. <定位字段>.`；
-  需要点明步骤时也可写成 `{operation} {step} failed, code="ERR_...", message="...". <定位字段>.`；
+- 失败日志：`{operation} failed. code="ERR_...". <定位字段>.`；需要点明原因或步骤时写成
+  `{operation} failed: {reason}. code="ERR_...". <错误细节字段>. <定位字段>.`，子步骤失败
+  常用 `{reason} failed`，直接原因用 `{reason}`（如 `source not found`）；
 - 成功日志：`{operation} succeeded. <定位字段>.`（或具体结果，如
   `{operation} succeeded. Directory already exists. <定位字段>.`），使用 TRACE 级别；
 - 调用链上的每一层（底层 native、`detail/*_impl`、公共入口）失败时可以各自记录 ERROR，
   允许重复（底层被多个上层复用，单条日志难以定位）；日志前缀的 `[文件:行号][函数]` 给出
   当前层位置，同一调用链的多条日志共享错误码与定位字段，按时间顺序串联即可还原调用栈；
 - 成功但结果异常（如入口类型为 `Unknown`）记 WARN，并带 `type` 等字段；
-- 错误码用符号名（`code`），可读文案取自错误码表（`message`）；动态系统细节（errno、
-  系统错误文本、失败步骤等）作为额外字段追加，不拼进 `message`。
+- 错误码用符号名（`code`）；内部调试日志通过 `format_error_code_name` 只输出符号名，
+  可读文案通过 `format_error_code` / `get_error_message` 供对外展示；动态系统细节
+  （`error_value` / `errno`、`system_message` 等）作为额外字段追加。
 
 ## 6. 解析规则（机器读取，参考实现）
 
@@ -119,8 +124,9 @@
 
 规范定稿后，现有日志需要逐步对齐：
 
-- `origin::format_error_code` 已输出 `code="...", message="..."`，错误段与定位段之间已按
-  三段式使用 `. `；
+- `origin::format_error_code_name` 输出 `code="..."` 供内部调试日志使用，
+  `origin::format_error_code` 输出 `code="...", message="..."` 供对外展示；错误段与定位段
+  之间已按三段式使用 `. `；
 - `origin::format_kv_field`（`origin/common/format/kv.hpp`）按值类型区分：算术类型（数字、
   布尔）裸写，字符串加引号、不转义（原样输出）；第 4 节转义规则暂未在实现中启用；
 - `filesystem`（含 `detail/file_writer_impl.cpp`）与 `utils/detail/utf8.cpp` 的日志已按三段式与

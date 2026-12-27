@@ -30,7 +30,10 @@ ErrorCode get_current_working_directory(std::filesystem::path& out)
     const fs::path cwd = fs::current_path(ec);
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}.", kOperation, format_error_code(err_code));
+        ORIGIN_DEBUG_ERROR("{} failed: current_path failed. {}, {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec));
         return err_code;
     }
     out = cwd;
@@ -90,7 +93,10 @@ ErrorCode make_absolute_path(const std::filesystem::path& fs_path,
     fs::path fs_absolute;
     const ErrorCode err_code = absolute_native(fs_path, fs_absolute);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed: absolute_native failed. {}. {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           context);
         return err_code;
     }
     out = fs_absolute;

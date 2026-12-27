@@ -10,10 +10,6 @@
 #include <string_view>
 #include <utility>
 
-#include "origin/common/debug/debug_logger.hpp"
-#include "origin/common/error/error_codes.h"
-#include "origin/common/error/error_message.h"
-#include "origin/common/format/kv.hpp"
 #include "origin/common/macros/compiler.h"
 
 #include "detail/utf8.hpp"
@@ -44,13 +40,7 @@ bool utf8_to_path(std::string_view utf8, std::filesystem::path& out)
     }
 #endif
 
-    if (!converted) {
-        ORIGIN_DEBUG_ERROR("UTF-8 to path failed. {}. {}.",
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("utf8_size", utf8.size()));
-        return false;
-    }
-    return true;
+    return converted;
 }
 
 bool path_to_utf8(const std::filesystem::path& path, std::string& out)
@@ -66,9 +56,6 @@ bool path_to_utf8(const std::filesystem::path& path, std::string& out)
 #endif
 
     if (!converted) {
-        ORIGIN_DEBUG_ERROR("Path to UTF-8 failed. {}. {}.",
-                           format_error_code(ERR_FILESYS_PATH_ENCODE_FAILED),
-                           format_kv_field("native_path_size", path.native().size()));
         return false;
     }
     out = std::move(result);

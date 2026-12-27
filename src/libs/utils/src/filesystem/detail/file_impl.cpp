@@ -32,9 +32,9 @@ namespace fs = std::filesystem;
 
 namespace origin::filesystem::detail {
 
-ErrorCode check_existing_file(const std::filesystem::path& fs_path,
-                              std::string_view operation,
-                              std::string_view context)
+ErrorCode check_source_file(const std::filesystem::path& fs_path,
+                            std::string_view operation,
+                            std::string_view context)
 {
     EntryType type = EntryType::Unknown;
     if (const ErrorCode err_code = get_entry_type(fs_path, type, context);
@@ -42,15 +42,17 @@ ErrorCode check_existing_file(const std::filesystem::path& fs_path,
         return err_code;
     }
     if (type == EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR(
-            "{} failed. {}. {}.", operation, format_error_code(ERR_FILESYS_NOT_FOUND), context);
+        ORIGIN_DEBUG_ERROR("{} failed: source not found. {}. {}.",
+                           operation,
+                           format_error_code_name(ERR_FILESYS_NOT_FOUND),
+                           context);
         return ERR_FILESYS_NOT_FOUND;
     }
 
     if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: source is not a file. {}. {}, {}.",
                            operation,
-                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_error_code_name(ERR_FILESYS_NOT_FILE),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
@@ -76,17 +78,17 @@ ErrorCode check_destination_file(const std::filesystem::path& path,
     }
 
     if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: destination is not a file. {}. {}, {}.",
                            operation,
-                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_error_code_name(ERR_FILESYS_NOT_FILE),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
     }
     if (!overwrite) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: destination already exists. {}. {}.",
                            operation,
-                           format_error_code(ERR_FILESYS_ALREADY_EXISTS),
+                           format_error_code_name(ERR_FILESYS_ALREADY_EXISTS),
                            context);
         return ERR_FILESYS_ALREADY_EXISTS;
     }
@@ -100,7 +102,7 @@ ErrorCode check_src_dest(const std::filesystem::path& fs_src,
                          std::string_view operation,
                          std::string_view context)
 {
-    if (const ErrorCode err_code = check_existing_file(fs_src, operation, context);
+    if (const ErrorCode err_code = check_source_file(fs_src, operation, context);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -127,13 +129,17 @@ ErrorCode query_file_size(const std::filesystem::path& fs_path,
     const std::uintmax_t raw_size = fs::file_size(fs_path, ec);
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed: file_size failed. {}, {}. {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
     if (raw_size > std::numeric_limits<FileSize>::max()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: file size exceeds FileSize range. {}. {}, {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_IO_ERROR),
+                           format_error_code_name(ERR_FILESYS_IO_ERROR),
                            format_kv_field("raw_size", raw_size),
                            context);
         return ERR_FILESYS_IO_ERROR;
@@ -151,7 +157,10 @@ ErrorCode query_file_modify_time(const std::filesystem::path& fs_path,
     constexpr std::string_view kOperation = "Get file modify time";
     const ErrorCode err_code = get_file_modify_time_native(fs_path, out);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed: native query failed. {}. {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           context);
         return err_code;
     }
     return ERR_COMM_SUCCESS;
@@ -186,9 +195,9 @@ ErrorCode create_file(const std::filesystem::path& fs_path, std::string_view par
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: target is not a file. {}. {}, {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_error_code_name(ERR_FILESYS_NOT_FILE),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
@@ -202,7 +211,11 @@ ErrorCode create_file(const std::filesystem::path& fs_path, std::string_view par
         return ERR_COMM_SUCCESS;
     }
     const ErrorCode err_code = to_error_code_from_io_error(open_errno);
-    ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+    ORIGIN_DEBUG_ERROR("{} failed: open failed. {}, {}. {}.",
+                       kOperation,
+                       format_error_code_name(err_code),
+                       format_io_error_fields(open_errno),
+                       context);
     return err_code;
 }
 
@@ -222,9 +235,9 @@ ErrorCode delete_file(const std::filesystem::path& fs_path, std::string_view par
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: target is not a file. {}. {}, {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_error_code_name(ERR_FILESYS_NOT_FILE),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
@@ -235,7 +248,11 @@ ErrorCode delete_file(const std::filesystem::path& fs_path, std::string_view par
 
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed: remove failed. {}, {}. {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
@@ -263,7 +280,11 @@ ErrorCode copy_file(const std::filesystem::path& fs_src,
     fs::copy_file(fs_src, fs_dest, option, ec);
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed: copy_file failed. {}, {}. {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
@@ -288,7 +309,11 @@ ErrorCode rename_file(const std::filesystem::path& fs_src,
     fs::rename(fs_src, fs_dest, ec);
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("{} failed: rename failed. {}, {}. {}.",
+                           kOperation,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
@@ -301,7 +326,7 @@ ErrorCode get_file_size(const std::filesystem::path& fs_path, FileSize& out, std
     const std::string context =
         param.empty() ? format_path_field("file", fs_path) : std::string(param);
 
-    if (const ErrorCode err_code = check_existing_file(fs_path, kOperation, context);
+    if (const ErrorCode err_code = check_source_file(fs_path, kOperation, context);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -316,22 +341,20 @@ ErrorCode get_file_modify_time(const std::filesystem::path& fs_path,
     const std::string context =
         param.empty() ? format_path_field("file", fs_path) : std::string(param);
 
-    if (const ErrorCode err_code = check_existing_file(fs_path, kOperation, context);
+    if (const ErrorCode err_code = check_source_file(fs_path, kOperation, context);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
     return query_file_modify_time(fs_path, out, context);
 }
 
-ErrorCode get_file_info(const std::filesystem::path& fs_path,
-                        FileInfo& out,
-                        std::string_view param)
+ErrorCode get_file_info(const std::filesystem::path& fs_path, FileInfo& out, std::string_view param)
 {
     constexpr std::string_view kOperation = "Get file info";
     const std::string context =
         param.empty() ? format_path_field("file", fs_path) : std::string(param);
 
-    if (const ErrorCode err_code = check_existing_file(fs_path, kOperation, context);
+    if (const ErrorCode err_code = check_source_file(fs_path, kOperation, context);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }

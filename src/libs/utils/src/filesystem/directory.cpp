@@ -33,25 +33,25 @@ std::string format_directory_param(std::string_view path, bool recursive)
 
 ErrorCode is_directory(std::string_view path, bool& out)
 {
-    constexpr std::string_view kOperation = "Is directory";
+    constexpr std::string_view kOperation = "Check directory";
     if (path.empty()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: directory is empty. {}.",
                            kOperation,
-                           format_error_code(ERR_COMM_PARAM_EMPTY),
-                           format_kv_field("directory", path));
+                           format_error_code_name(ERR_COMM_PARAM_EMPTY));
         return ERR_COMM_PARAM_EMPTY;
     }
 
+    const std::string param = format_kv_field("directory", path);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::is_directory(fs_path, out, format_kv_field("directory", path));
+    return detail::is_directory(fs_path, out, param);
 }
 
 bool is_directory(std::string_view path)
@@ -65,46 +65,48 @@ ErrorCode create_directory(std::string_view path, bool recursive)
 {
     constexpr std::string_view kOperation = "Create directory";
     if (path.empty()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: directory is empty. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_COMM_PARAM_EMPTY),
-                           format_kv_field("directory", path));
+                           format_error_code_name(ERR_COMM_PARAM_EMPTY),
+                           format_kv_field("recursive", recursive));
         return ERR_COMM_PARAM_EMPTY;
     }
 
+    const std::string param = format_directory_param(path, recursive);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::create_directory(fs_path, recursive, format_directory_param(path, recursive));
+    return detail::create_directory(fs_path, recursive, param);
 }
 
 ErrorCode delete_directory(std::string_view path, bool recursive)
 {
     constexpr std::string_view kOperation = "Delete directory";
     if (path.empty()) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: directory is empty. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_COMM_PARAM_EMPTY),
-                           format_kv_field("directory", path));
+                           format_error_code_name(ERR_COMM_PARAM_EMPTY),
+                           format_kv_field("recursive", recursive));
         return ERR_COMM_PARAM_EMPTY;
     }
 
+    const std::string param = format_directory_param(path, recursive);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::delete_directory(fs_path, recursive, format_directory_param(path, recursive));
+    return detail::delete_directory(fs_path, recursive, param);
 }
 
 }  // namespace origin::filesystem

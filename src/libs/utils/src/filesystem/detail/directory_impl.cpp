@@ -70,9 +70,9 @@ ErrorCode create_directory(const std::filesystem::path& fs_path,
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Nonexistent) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: target is not a directory. {}. {}, {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_NOT_DIRECTORY),
+                           format_error_code_name(ERR_FILESYS_NOT_DIRECTORY),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_DIRECTORY;
@@ -86,7 +86,14 @@ ErrorCode create_directory(const std::filesystem::path& fs_path,
     }
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        const std::string_view reason =
+            recursive ? "create_directories failed" : "create_directory failed";
+        ORIGIN_DEBUG_ERROR("{} failed: {}. {}, {}. {}.",
+                           kOperation,
+                           reason,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);
@@ -111,9 +118,9 @@ ErrorCode delete_directory(const std::filesystem::path& fs_path,
         return ERR_COMM_SUCCESS;
     }
     if (type != EntryType::Directory) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: target is not a directory. {}. {}, {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_NOT_DIRECTORY),
+                           format_error_code_name(ERR_FILESYS_NOT_DIRECTORY),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_DIRECTORY;
@@ -127,7 +134,14 @@ ErrorCode delete_directory(const std::filesystem::path& fs_path,
     }
     const ErrorCode err_code = to_error_code(ec);
     if (err_code != ERR_COMM_SUCCESS) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.", kOperation, format_error_code(err_code), context);
+        const std::string_view reason =
+            recursive ? "remove_all failed" : "remove_directory_native failed";
+        ORIGIN_DEBUG_ERROR("{} failed: {}. {}, {}. {}.",
+                           kOperation,
+                           reason,
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
     ORIGIN_DEBUG_TRACE("{} succeeded. {}.", kOperation, context);

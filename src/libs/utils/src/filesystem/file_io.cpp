@@ -28,25 +28,25 @@ namespace fs = std::filesystem;
 namespace {
 std::string format_write_param(std::string_view path, bool overwrite)
 {
-    return std::format("{}, {}",
-                       format_kv_field("file", path),
-                       format_kv_field("overwrite", overwrite));
+    return std::format(
+        "{}, {}", format_kv_field("file", path), format_kv_field("overwrite", overwrite));
 }
 }  // namespace
 
 ErrorCode read_text_file(std::string_view path, std::string& out)
 {
     constexpr std::string_view kOperation = "Read text file";
+    const std::string param = format_kv_field("file", path);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::read_text_file(fs_path, out, format_kv_field("file", path));
+    return detail::read_text_file(fs_path, out, param);
 }
 
 std::string read_text_file(std::string_view path)
@@ -59,16 +59,17 @@ std::string read_text_file(std::string_view path)
 ErrorCode read_binary_file(std::string_view path, std::vector<uint8_t>& out)
 {
     constexpr std::string_view kOperation = "Read binary file";
+    const std::string param = format_kv_field("file", path);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::read_binary_file(fs_path, out, format_kv_field("file", path));
+    return detail::read_binary_file(fs_path, out, param);
 }
 
 std::vector<uint8_t> read_binary_file(std::string_view path)
@@ -81,33 +82,33 @@ std::vector<uint8_t> read_binary_file(std::string_view path)
 ErrorCode write_text_file(std::string_view path, std::string_view content, bool overwrite)
 {
     constexpr std::string_view kOperation = "Write text file";
+    const std::string param = format_write_param(path, overwrite);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::write_text_file(
-        fs_path, content, overwrite, format_write_param(path, overwrite));
+    return detail::write_text_file(fs_path, content, overwrite, param);
 }
 
 ErrorCode write_binary_file(std::string_view path, std::string_view content, bool overwrite)
 {
     constexpr std::string_view kOperation = "Write binary file";
+    const std::string param = format_write_param(path, overwrite);
     fs::path fs_path;
     if (!detail::utf8_to_path(path, fs_path)) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: native path conversion failed. {}. {}.",
                            kOperation,
-                           format_error_code(ERR_FILESYS_PATH_UTF8_INVALID),
-                           format_kv_field("path_size", path.size()));
+                           format_error_code_name(ERR_FILESYS_PATH_UTF8_INVALID),
+                           param);
         return ERR_FILESYS_PATH_UTF8_INVALID;
     }
 
-    return detail::write_binary_file(
-        fs_path, content, overwrite, format_write_param(path, overwrite));
+    return detail::write_binary_file(fs_path, content, overwrite, param);
 }
 
 }  // namespace origin::filesystem

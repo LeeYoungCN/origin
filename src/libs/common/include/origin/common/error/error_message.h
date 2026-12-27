@@ -52,6 +52,15 @@ namespace origin {
  */
 COMMON_API std::string format_error_code(ErrorCode err_code);
 
+/**
+ * @brief 将错误码格式化为日志字段：code="..."。
+ *
+ * 仅输出稳定符号名，不附带错误码表文案；message 供对外展示使用
+ * （get_error_message / format_error_code）。未登记的错误码输出为
+ * code="UNKNOWN(0x...)"，便于排查原始数值。
+ */
+COMMON_API std::string format_error_code_name(ErrorCode err_code);
+
 }  // namespace origin
 #endif
 

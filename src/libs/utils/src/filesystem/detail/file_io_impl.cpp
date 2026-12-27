@@ -52,7 +52,7 @@ ErrorCode read_file_impl(const std::filesystem::path& fs_path,
                          std::string_view operation,
                          std::string_view context)
 {
-    if (const ErrorCode err_code = check_existing_file(fs_path, operation, context);
+    if (const ErrorCode err_code = check_source_file(fs_path, operation, context);
         err_code != ERR_COMM_SUCCESS) {
         return err_code;
     }
@@ -62,10 +62,10 @@ ErrorCode read_file_impl(const std::filesystem::path& fs_path,
     const int open_errno = errno;
     if (!file) {
         const ErrorCode err_code = to_error_code_from_io_error(open_errno);
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: open failed. {}, {}. {}.",
                            operation,
-                           format_error_code(err_code),
-                           format_kv_field("step", "open"),
+                           format_error_code_name(err_code),
+                           format_io_error_fields(open_errno),
                            context);
         return err_code;
     }
@@ -83,10 +83,10 @@ ErrorCode read_file_impl(const std::filesystem::path& fs_path,
         if (count < sizeof(buffer)) {
             if (std::ferror(file.get()) != 0) {
                 const ErrorCode err_code = to_error_code_from_io_error(read_errno);
-                ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+                ORIGIN_DEBUG_ERROR("{} failed: read failed. {}, {}. {}.",
                                    operation,
-                                   format_error_code(err_code),
-                                   format_kv_field("step", "read"),
+                                   format_error_code_name(err_code),
+                                   format_io_error_fields(read_errno),
                                    context);
                 return err_code;
             }
@@ -112,9 +112,9 @@ ErrorCode write_file_impl(const std::filesystem::path& fs_path,
         return err_code;
     }
     if (type != EntryType::Nonexistent && type != EntryType::File) {
-        ORIGIN_DEBUG_ERROR("{} failed. {}. {}, {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: target is not a file. {}. {}, {}.",
                            operation,
-                           format_error_code(ERR_FILESYS_NOT_FILE),
+                           format_error_code_name(ERR_FILESYS_NOT_FILE),
                            format_kv_field("type", get_entry_type_name(type)),
                            context);
         return ERR_FILESYS_NOT_FILE;
@@ -131,10 +131,10 @@ ErrorCode write_file_impl(const std::filesystem::path& fs_path,
     const int open_errno = errno;
     if (!file) {
         const ErrorCode err_code = to_error_code_from_io_error(open_errno);
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: open failed. {}, {}. {}.",
                            operation,
-                           format_error_code(err_code),
-                           format_kv_field("step", "open"),
+                           format_error_code_name(err_code),
+                           format_io_error_fields(open_errno),
                            context);
         return err_code;
     }
@@ -145,10 +145,10 @@ ErrorCode write_file_impl(const std::filesystem::path& fs_path,
         const int write_errno = errno;
         if (written != content.size()) {
             const ErrorCode err_code = to_error_code_from_io_error(write_errno);
-            ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+            ORIGIN_DEBUG_ERROR("{} failed: write failed. {}, {}. {}.",
                                operation,
-                               format_error_code(err_code),
-                               format_kv_field("step", "write"),
+                               format_error_code_name(err_code),
+                               format_io_error_fields(write_errno),
                                context);
             return err_code;
         }
@@ -159,10 +159,10 @@ ErrorCode write_file_impl(const std::filesystem::path& fs_path,
     const int close_errno = errno;
     if (close_rc != 0) {
         const ErrorCode err_code = to_error_code_from_io_error(close_errno);
-        ORIGIN_DEBUG_ERROR("{} failed. {}, {}. {}.",
+        ORIGIN_DEBUG_ERROR("{} failed: close failed. {}, {}. {}.",
                            operation,
-                           format_error_code(err_code),
-                           format_kv_field("step", "close"),
+                           format_error_code_name(err_code),
+                           format_io_error_fields(close_errno),
                            context);
         return err_code;
     }
@@ -172,9 +172,8 @@ ErrorCode write_file_impl(const std::filesystem::path& fs_path,
 
 std::string format_write_context(const std::filesystem::path& fs_path, bool overwrite)
 {
-    return std::format("{}, {}",
-                       format_path_field("file", fs_path),
-                       format_kv_field("overwrite", overwrite));
+    return std::format(
+        "{}, {}", format_path_field("file", fs_path), format_kv_field("overwrite", overwrite));
 }
 }  // namespace
 

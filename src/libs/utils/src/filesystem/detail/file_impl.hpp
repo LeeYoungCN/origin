@@ -19,7 +19,7 @@
 namespace origin::filesystem::detail {
 
 /**
- * @brief 校验原生路径指向已存在的普通文件。
+ * @brief 校验源文件：原生路径必须已存在且为普通文件。
  * @param fs_path 已转换好的原生路径。
  * @param operation 行为段事件名，如 `Read text file`。
  * @param context 定位文本，形如 `key="value"`（见 log_format.hpp），不得为空。
@@ -28,9 +28,9 @@ namespace origin::filesystem::detail {
  * @note 内部函数，不导出到公共头文件；调用方保证 fs_path 来自 utf8_to_path。
  *       失败时在错误分支记录一条 ERR 日志并返回错误码，调用方只需透传错误码。
  */
-[[nodiscard]] ErrorCode check_existing_file(const std::filesystem::path& fs_path,
-                                            std::string_view operation,
-                                            std::string_view context);
+[[nodiscard]] ErrorCode check_source_file(const std::filesystem::path& fs_path,
+                                          std::string_view operation,
+                                          std::string_view context);
 
 /**
  * @brief 判断原生路径是否为普通文件，保留查询失败的错误码。

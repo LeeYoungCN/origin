@@ -185,4 +185,12 @@ TEST(ErrorCodeTest, FormatErrorCodeUsesFixedLayout)
               "code=\"UNKNOWN(0x00000000000003E7)\", message=\"Unknown error code\"");
 }
 
+TEST(ErrorCodeTest, FormatErrorCodeNameOmitsMessage)
+{
+    EXPECT_EQ(origin::format_error_code_name(ERR_FILESYS_NOT_FOUND),
+              "code=\"ERR_FILESYS_NOT_FOUND\"");
+    EXPECT_EQ(origin::format_error_code_name(ERR_COMM_SUCCESS), "code=\"ERR_COMM_SUCCESS\"");
+    EXPECT_EQ(origin::format_error_code_name(999), "code=\"UNKNOWN(0x00000000000003E7)\"");
+}
+
 }  // namespace common_test

@@ -66,15 +66,13 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
         // 0x80-0xBF 是孤立续字节；0xF8-0xFF 不是合法 lead。
         if (lead >= 0x80U && lead <= 0xBFU) {
             ORIGIN_DEBUG_ERROR(
-                "Decode UTF-8 failed. {}. {}, {}, {}.",
-                format_kv_field("message", "Isolated continuation byte"),
+                "Decode UTF-8 failed: isolated continuation byte. {}, {}, {}.",
                 format_kv_field("offset", index),
                 format_kv_field("byte", std::format("0x{:02X}", static_cast<unsigned>(lead))),
                 format_kv_field("utf8_size", utf8.size()));
         } else {
             ORIGIN_DEBUG_ERROR(
-                "Decode UTF-8 failed. {}. {}, {}, {}.",
-                format_kv_field("message", "Invalid lead byte"),
+                "Decode UTF-8 failed: invalid lead byte. {}, {}, {}.",
                 format_kv_field("offset", index),
                 format_kv_field("byte", std::format("0x{:02X}", static_cast<unsigned>(lead))),
                 format_kv_field("utf8_size", utf8.size()));
@@ -84,8 +82,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
 
     if (index + length > utf8.size()) {
         // 剩余字节数不够，序列被截断。
-        ORIGIN_DEBUG_ERROR("Decode UTF-8 failed. {}. {}, {}, {}.",
-                           format_kv_field("message", "Truncated sequence"),
+        ORIGIN_DEBUG_ERROR("Decode UTF-8 failed: truncated sequence. {}, {}, {}.",
                            format_kv_field("offset", index),
                            format_kv_field("remaining", utf8.size() - index),
                            format_kv_field("utf8_size", utf8.size()));
@@ -97,8 +94,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
         const auto continuation = static_cast<unsigned char>(utf8[index + k]);
         if ((continuation & 0xC0U) != 0x80U) {
             ORIGIN_DEBUG_ERROR(
-                "Decode UTF-8 failed. {}. {}, {}, {}.",
-                format_kv_field("message", "Invalid continuation byte"),
+                "Decode UTF-8 failed: invalid continuation byte. {}, {}, {}.",
                 format_kv_field("offset", index + k),
                 format_kv_field("byte",
                                 std::format("0x{:02X}", static_cast<unsigned>(continuation))),
@@ -112,8 +108,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
     // 本可以用更少的字节表示，例如 C0 80 把 U+0000 编成了 2 字节。
     if (value < min_value) {
         ORIGIN_DEBUG_ERROR(
-            "Decode UTF-8 failed. {}. {}, {}, {}.",
-            format_kv_field("message", "Overlong encoding"),
+            "Decode UTF-8 failed: overlong encoding. {}, {}, {}.",
             format_kv_field("offset", index),
             format_kv_field("code_point", std::format("U+{:04X}", static_cast<unsigned>(value))),
             format_kv_field("utf8_size", utf8.size()));
@@ -123,8 +118,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
     // U+D800..U+DFFF 是 UTF-16 代理区，不能出现在 UTF-8 中。
     if (value >= 0xD800U && value <= 0xDFFFU) {
         ORIGIN_DEBUG_ERROR(
-            "Decode UTF-8 failed. {}. {}, {}, {}.",
-            format_kv_field("message", "Surrogate code point"),
+            "Decode UTF-8 failed: surrogate code point. {}, {}, {}.",
             format_kv_field("offset", index),
             format_kv_field("code_point", std::format("U+{:04X}", static_cast<unsigned>(value))),
             format_kv_field("utf8_size", utf8.size()));
@@ -134,8 +128,7 @@ bool decode_one(std::string_view utf8, size_t& index, char32_t& code_point)
     // U+10FFFF 是 Unicode 码点的上限。
     if (value > 0x10FFFFU) {
         ORIGIN_DEBUG_ERROR(
-            "Decode UTF-8 failed. {}. {}, {}, {}.",
-            format_kv_field("message", "Code point out of range"),
+            "Decode UTF-8 failed: code point out of range. {}, {}, {}.",
             format_kv_field("offset", index),
             format_kv_field("code_point", std::format("U+{:04X}", static_cast<unsigned>(value))),
             format_kv_field("utf8_size", utf8.size()));
@@ -200,8 +193,7 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
     }
 
     if (utf8.size() > static_cast<size_t>(std::numeric_limits<int32_t>::max())) {
-        ORIGIN_DEBUG_ERROR("Convert UTF-8 to wide failed. {}. {}.",
-                           format_kv_field("message", "Input too large"),
+        ORIGIN_DEBUG_ERROR("Convert UTF-8 to wide failed: input too large. {}.",
                            format_kv_field("utf8_size", utf8.size()));
         return false;
     }
@@ -224,12 +216,10 @@ bool utf8_to_wide(std::string_view utf8, std::wstring& out)
     }
 
     if (const DWORD error = GetLastError(); error == ERROR_NO_UNICODE_TRANSLATION) {
-        ORIGIN_DEBUG_ERROR("Convert UTF-8 to wide failed. {}. {}.",
-                           format_kv_field("message", "Invalid UTF-8 input"),
+        ORIGIN_DEBUG_ERROR("Convert UTF-8 to wide failed. Invalid UTF-8 input. {}.",
                            format_kv_field("utf8_size", utf8.size()));
     } else {
-        ORIGIN_DEBUG_ERROR("Convert UTF-8 to wide failed. {}, {}. {}.",
-                           format_kv_field("message", "MultiByteToWideChar failed"),
+        ORIGIN_DEBUG_ERROR("Convert UTF-8 to wide failed. MultiByteToWideChar failed, {}. {}.",
                            format_kv_field("error", error),
                            format_kv_field("utf8_size", utf8.size()));
     }
@@ -244,8 +234,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     }
 
     if (wide.size() > static_cast<size_t>(std::numeric_limits<int32_t>::max())) {
-        ORIGIN_DEBUG_ERROR("Convert wide to UTF-8 failed. {}. {}.",
-                           format_kv_field("message", "Input too large"),
+        ORIGIN_DEBUG_ERROR("Convert wide to UTF-8 failed. Input too large. {}.",
                            format_kv_field("wide_size", wide.size()));
         return false;
     }
@@ -276,12 +265,10 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
     }
 
     if (const DWORD error = GetLastError(); error == ERROR_NO_UNICODE_TRANSLATION) {
-        ORIGIN_DEBUG_ERROR("Convert wide to UTF-8 failed. {}. {}.",
-                           format_kv_field("message", "Invalid UTF-16 input"),
+        ORIGIN_DEBUG_ERROR("Convert wide to UTF-8 failed. Invalid UTF-16 input. {}.",
                            format_kv_field("wide_size", wide.size()));
     } else {
-        ORIGIN_DEBUG_ERROR("Convert wide to UTF-8 failed. {}, {}. {}.",
-                           format_kv_field("message", "WideCharToMultiByte failed"),
+        ORIGIN_DEBUG_ERROR("Convert wide to UTF-8 failed. WideCharToMultiByte failed, {}. {}.",
                            format_kv_field("error", error),
                            format_kv_field("wide_size", wide.size()));
     }
@@ -329,8 +316,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
 
         if (code_point >= 0xD800U && code_point <= 0xDFFFU) {
             ORIGIN_DEBUG_ERROR(
-                "Convert wide to UTF-8 failed. {}. {}, {}, {}.",
-                format_kv_field("message", "Surrogate code point"),
+                "Convert wide to UTF-8 failed: surrogate code point. {}, {}, {}.",
                 format_kv_field("offset", i),
                 format_kv_field("code_point",
                                 std::format("U+{:04X}", static_cast<unsigned>(code_point))),
@@ -340,8 +326,7 @@ bool wide_to_utf8(std::wstring_view wide, std::string& out)
 
         if (code_point > 0x10FFFFU) {
             ORIGIN_DEBUG_ERROR(
-                "Convert wide to UTF-8 failed. {}. {}, {}, {}.",
-                format_kv_field("message", "Code point out of range"),
+                "Convert wide to UTF-8 failed: code point out of range. {}, {}, {}.",
                 format_kv_field("offset", i),
                 format_kv_field("code_point",
                                 std::format("U+{:04X}", static_cast<unsigned>(code_point))),

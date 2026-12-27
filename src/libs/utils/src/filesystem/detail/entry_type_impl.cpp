@@ -45,7 +45,10 @@ ErrorCode get_entry_type(const std::filesystem::path& fs_path,
         }
         const ErrorCode err_code = to_error_code(ec);
 
-        ORIGIN_DEBUG_ERROR("Get entry type failed. {}. {}.", format_error_code(err_code), context);
+        ORIGIN_DEBUG_ERROR("Get entry type failed: symlink_status failed. {}, {}. {}.",
+                           format_error_code_name(err_code),
+                           format_system_error_fields(ec),
+                           context);
         return err_code;
     }
 
